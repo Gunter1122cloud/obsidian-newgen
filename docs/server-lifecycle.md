@@ -464,14 +464,14 @@ jobs before quitting. App-quit **Stop** uses the same graceful path
 5. `enqueueStop(id, false)` — SaveWorld / DoExit **without** a nested
    `pre_stop` snapshot (avoids double backup and nested `stop-and-backup` lock).
 6. `createPreRestartBackup` (`pre_restart`, world only, `skipFlush: true`; #518)
-   — **fail-hard**: on failure the server stays stopped and start is not called.
+   — on failure, attempt one recovery start under the same restart lock and still reject the restart with the backup error.
 7. `startForMaintenance` under the same `"restart"` lock (same start path as
    `servers:start`, including `openNativeConsole` from the renderer).
 
 `App.restartServer` calls a single `window.api.restartServer` IPC. Failure
 table: lock conflict / not running → reject before work; stop failure → no
-backup/start; backup failure → stopped, no start; start failure → left stopped
-with a completed `pre_restart` snapshot.
+backup/start; backup failure → one recovery start, report failure; start failure → left stopped
+with a completed `pre_restart` snapshot if the backup succeeded.
 
 **App quit (#59):** Tray **Quit YARK**, sidebar footer **Quit YARK** (#532), and
 closing the window with **Close window to tray** disabled all enter
@@ -818,7 +818,7 @@ the path field (including folders already owned by another YARK profile):
 | `tests/unit/configuration-wizard-model.test.ts`        | Presets, difficulty, preserve unknowns                                                    |
 | `tests/unit/asa-log-tail.test.ts`                      | Saved/Logs decode + follow for Runtime                                                    |
 | `tests/unit/instance-stop.test.ts`                     | Pre-stop backup order / best-effort failure                                               |
-| `tests/unit/instance-restart.test.ts`                  | Restart order, fail-hard backup, lock conflict                                            |
+| `tests/unit/instance-restart.test.ts`                  | Restart order, backup failure recovery, lock conflict                                     |
 | `tests/integration/process-manager-real-start.test.ts` | win32 direct spawn / spaced paths                                                         |
 | `tests/unit/public-ip-service.test.ts`                 | ipify JSON parse, non-IPv4 rejection, timeout envelope                                    |
 | `…/JoinInfoModal/joinInfoModel.test.ts`                | `open IP:port` builder, host validation, password mask                                    |

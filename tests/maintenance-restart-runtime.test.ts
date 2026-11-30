@@ -329,6 +329,32 @@ describe("MaintenanceRestartRuntime", () => {
     }
   });
 
+  it("runs the daily 04:25 restart exactly once without a wild wipe", async () => {
+    vi.useFakeTimers();
+    try {
+      const now = new Date(2026, 10, 30, 4, 24, 30);
+      vi.setSystemTime(now);
+      const policy = {
+        ...defaultMaintenancePolicy("s1", "t"),
+        restartEnabled: true,
+        restartDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+        restartTimeLocal: "04:25",
+        wipeEnabled: false,
+        restartWarnings: { preset: "none" as const, customOffsets: [], lastMinuteChat: false, template: "Restart" },
+      };
+      const { runtime, instances } = makeRuntime(policy);
+      await runtime.runScheduledCycle();
+      await vi.advanceTimersByTimeAsync(31_000);
+      await runtime.runScheduledCycle();
+      await vi.advanceTimersByTimeAsync(610_000);
+      expect(instances.restart).toHaveBeenCalledTimes(1);
+      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", { recordEvent: false });
+      expect(runtime.enrichStatus(policy).lastRestartOk).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("notifies the peer runtime when fail-streak pauses schedules", async () => {
     vi.useFakeTimers();
     try {

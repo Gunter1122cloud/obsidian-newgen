@@ -187,7 +187,7 @@ describe("InstanceService.restart", () => {
     expect(processes.start).not.toHaveBeenCalled();
   });
 
-  it("aborts start when pre_restart backup fails", async () => {
+  it("restores service once and reports failure when pre_restart backup fails", async () => {
     const profile = makeProfile();
     const repo = makeRepo(profile);
     const processes = makeProcesses(profile);
@@ -200,9 +200,29 @@ describe("InstanceService.restart", () => {
     const service = new InstanceService(repo, processes, backups, new InstanceLockManager());
 
     await expect(service.restart(profile.id)).rejects.toThrow("disk full");
-    expect(processes.finishGracefulStop).toHaveBeenCalled();
-    expect(processes.start).not.toHaveBeenCalled();
-    expect(processes.isActive()).toBe(false);
+    expect(processes.finishGracefulStop).toHaveBeenCalledTimes(1);
+    expect(processes.beginGracefulStop).toHaveBeenCalledTimes(1);
+    expect(processes.start).toHaveBeenCalledTimes(1);
+    expect(processes.isActive()).toBe(true);
+  });
+
+  it("reports both backup and recovery start failures without another stop", async () => {
+    const profile = makeProfile();
+    const repo = makeRepo(profile);
+    const processes = makeProcesses(profile);
+    vi.mocked(processes.start).mockImplementation(() => {
+      throw new Error("spawn failed");
+    });
+    const backups = {
+      createPreRestartBackup: vi.fn(async () => {
+        throw new Error("disk full");
+      }),
+    } as unknown as BackupService;
+    const service = new InstanceService(repo, processes, backups, new InstanceLockManager());
+
+    await expect(service.restart(profile.id)).rejects.toThrow(/disk full.*spawn failed/);
+    expect(processes.beginGracefulStop).toHaveBeenCalledTimes(1);
+    expect(processes.start).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the server stopped when start fails after backup", async () => {

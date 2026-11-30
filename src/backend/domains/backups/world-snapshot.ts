@@ -162,9 +162,12 @@ export function isDatedWorldAutosaveName(fileName: string): boolean {
   return stem.toLowerCase() !== token.toLowerCase();
 }
 
-/** Primary map `.ark` (not a dated autosave). */
-export function isPrimaryWorldSaveName(fileName: string): boolean {
+/** Primary map `.ark`: use the configured token when known, discovery otherwise. */
+export function isPrimaryWorldSaveName(fileName: string, mapToken?: string): boolean {
   const baseName = basename(fileName);
+  if (mapToken !== undefined) {
+    return isSafeMapToken(mapToken) && baseName.toLowerCase() === `${mapToken.trim().toLowerCase()}.ark`;
+  }
   if (!/\.ark$/i.test(baseName) || isTransientWorldSaveName(baseName)) {
     return false;
   }
@@ -203,9 +206,9 @@ export function isAntiCorruptionWorldSaveName(fileName: string, mapToken: string
  * Dated autosaves are never selected for packaging.
  */
 export function isEssentialWorldSaveName(fileName: string, mapToken?: string): boolean {
+  if (isPrimaryWorldSaveName(fileName, mapToken)) return true;
   if (isDatedWorldAutosaveName(fileName)) return false;
   if (isTransientWorldSaveName(fileName)) return false;
-  if (isPrimaryWorldSaveName(fileName)) return true;
   if (isWorldProfileOrTribeName(fileName)) return true;
   if (mapToken !== undefined && isAntiCorruptionWorldSaveName(fileName, mapToken)) {
     return true;
@@ -216,12 +219,9 @@ export function isEssentialWorldSaveName(fileName: string, mapToken?: string): b
 
 /** Whether a file under a map folder should be packaged into a world ZIP. */
 export function isSelectableWorldBackupFileName(fileName: string, mapToken: string): boolean {
+  if (isPrimaryWorldSaveName(fileName, mapToken)) return true;
   if (isTransientWorldSaveName(fileName)) return false;
   if (isDatedWorldAutosaveName(fileName)) return false;
-  if (isPrimaryWorldSaveName(fileName)) {
-    const token = mapTokenFromWorldSaveName(fileName);
-    return token !== null && token.toLowerCase() === mapToken.trim().toLowerCase();
-  }
   if (isAntiCorruptionWorldSaveName(fileName, mapToken)) return true;
   if (isWorldProfileOrTribeName(fileName)) return true;
   return false;
@@ -296,6 +296,10 @@ export function selectWorldBackupSourceFiles(
     const name = candidate.name;
     if (isTransientWorldSaveName(name)) {
       skippedTransientCount += 1;
+      continue;
+    }
+    if (mapToken.length > 0 && isPrimaryWorldSaveName(name, mapToken)) {
+      selected.push(candidate);
       continue;
     }
     if (isDatedWorldAutosaveName(name)) {

@@ -102,10 +102,13 @@ async function packageWorld(server: ServerProfile, targetDir: string): Promise<{
       },
     };
   }
-  const candidates = await collectWorldBackupCandidates(enumerated, stat);
+  const candidates = await collectWorldBackupCandidates(
+    enumerated.filter((file) => !isPrimaryWorldSaveName(basename(file), mapToken) || dirname(file) === mapSourceDir),
+    stat,
+  );
   const selection = selectWorldBackupSourceFiles(candidates, { mapToken });
   const sourceFiles = selection.selected.map((candidate) => candidate.path);
-  const hasPrimary = sourceFiles.some((file) => isPrimaryWorldSaveName(basename(file)));
+  const hasPrimary = sourceFiles.some((file) => isPrimaryWorldSaveName(basename(file), mapToken));
   if (!hasPrimary) {
     throw new Error(`No primary world save found for map ${mapToken} (${mapToken}.ark in ${resolved.folderName})`);
   }
