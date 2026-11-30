@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { packageKind } from "@backend/domains/backups/backup-package";
+import type { ServerProfile } from "@shared/types";
 import {
   collectWorldBackupCandidates,
   copySavedArksFiles,
@@ -37,6 +39,55 @@ describe("world-snapshot helpers", () => {
     expect(isSelectableWorldBackupFileName("Genesis_WP.ark", "Genesis_WP")).toBe(true);
     expect(isSelectableWorldBackupFileName("Genesis_WP_28.07.2026_06.53.34.ark", "Genesis_WP")).toBe(false);
     expect(isSelectableWorldBackupFileName("TheIsland_WP.ark", "Genesis_WP")).toBe(false);
+  });
+
+  it.each([
+    ["TheIsland_WP", "TheIsland"],
+    ["Custom_Multi_Part_WP", "CustomMultiPart"],
+    ["Asa_N_Chill_Hub", "ChillHub"],
+  ])("packages the configured primary save %s in %s", async (map, mapSaveFolder) => {
+    const root = await mkdtemp(join(tmpdir(), "world-token-"));
+    try {
+      const folder = join(root, "ShooterGame", "Saved", "SavedArks", mapSaveFolder);
+      const target = join(root, "backup");
+      await mkdir(folder, { recursive: true });
+      await writeFile(join(folder, `${map}.ark`), "PRIMARY");
+      await writeFile(join(folder, `${map}_28.07.2026_06.53.34.ark`), "DATED");
+      await writeFile(join(folder, "Other_WP.ark"), "OTHER");
+      const profile = { map, mapSaveFolder, installDir: root } as ServerProfile;
+      const result = await packageKind(profile, "world", target);
+      expect(result.meta.fileCount).toBe(1);
+      expect(await readFile(join(target, "SavedArks", map, `${map}.ark`), "utf8")).toBe("PRIMARY");
+      expect(isEssentialWorldSaveName(`${map}.ark`, map)).toBe(true);
+      expect(isPrimaryWorldSaveName("Other_WP.ark", map)).toBe(false);
+      expect(isSelectableWorldBackupFileName(`${map}_28.07.2026_06.53.34.ark`, map)).toBe(false);
+      await expect(
+        copySavedArksFiles(folder, target, [join(folder, `${map}.ark`)], async () => {
+          throw Object.assign(new Error("gone"), { code: "ENOENT" });
+        }, { mapToken: map }),
+      ).rejects.toThrow(/Essential world save disappeared/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects unrelated, dated, sibling and nested world files as the configured primary", async () => {
+    const root = await mkdtemp(join(tmpdir(), "world-wrong-folder-"));
+    try {
+      const map = "Asa_N_Chill_Hub";
+      const saved = join(root, "ShooterGame", "Saved", "SavedArks");
+      const folder = join(saved, "ChillHub");
+      await mkdir(join(folder, "nested"), { recursive: true });
+      await mkdir(join(saved, map), { recursive: true });
+      await writeFile(join(folder, "Other_WP.ark"), "OTHER");
+      await writeFile(join(folder, `${map}_28.07.2026_06.53.34.ark`), "DATED");
+      await writeFile(join(folder, "nested", `${map}.ark`), "NESTED");
+      await writeFile(join(saved, map, `${map}.ark`), "SIBLING");
+      const profile = { map, mapSaveFolder: "ChillHub", installDir: root } as ServerProfile;
+      await expect(packageKind(profile, "world", join(root, "backup"))).rejects.toThrow(/No primary world save/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   it("lists map folder name candidates without scanning sibling .ark files", () => {

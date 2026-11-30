@@ -421,7 +421,7 @@ export class InstanceService extends EventEmitter {
       throw new Error("Server stop and backup are still in progress");
     }
     return this.locks.withLock(id, "restart", async () => {
-      await this.stops.withCriticalJob(id, async () => {
+      const backupFailure = await this.stops.withCriticalJob(id, async () => {
         const outcome = await this.stops.enqueue(id, false);
         if (outcome === "killed") {
           throw new Error("Restart aborted: SaveWorld failed and the process was force-killed");
@@ -429,11 +429,28 @@ export class InstanceService extends EventEmitter {
         if (outcome === "absent" || outcome === "noop") {
           throw new Error("Restart aborted: server is not running");
         }
-        await this.backups.createPreRestartBackup(id, { skipFlush: true });
+        try {
+          await this.backups.createPreRestartBackup(id, { skipFlush: true });
+          return null;
+        } catch (error) {
+          return { error };
+        }
       });
-      // Start is outside the critical job so a quit that only waited for
-      // stop/backup would see a stopped server. App quit also waits for the
-      // restart lock (see settleForAppQuit) to cover sync → spawn, then stopAll.
+      // Keep the same restart lock through start, including recovery after a
+      // failed backup. Do not enqueue a second stop or report backup success.
+      if (backupFailure !== null) {
+        if (!this.processes.isActive(id)) {
+          try {
+            await this.startForMaintenance(id, options);
+          } catch (startError) {
+            const backupMessage = String(backupFailure.error);
+            const startMessage = String(startError);
+            throw new Error(`Pre-restart backup failed: ${backupMessage}; recovery start failed: ${startMessage}`);
+          }
+        }
+        throw backupFailure.error;
+      }
+      // App quit waits for the restart lock (see settleForAppQuit) through spawn.
       await this.startForMaintenance(id, options);
     });
   }
