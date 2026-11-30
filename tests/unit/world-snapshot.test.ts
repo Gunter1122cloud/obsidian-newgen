@@ -62,9 +62,15 @@ describe("world-snapshot helpers", () => {
       expect(isPrimaryWorldSaveName("Other_WP.ark", map)).toBe(false);
       expect(isSelectableWorldBackupFileName(`${map}_28.07.2026_06.53.34.ark`, map)).toBe(false);
       await expect(
-        copySavedArksFiles(folder, target, [join(folder, `${map}.ark`)], async () => {
-          throw Object.assign(new Error("gone"), { code: "ENOENT" });
-        }, { mapToken: map }),
+        copySavedArksFiles(
+          folder,
+          target,
+          [join(folder, `${map}.ark`)],
+          async () => {
+            throw Object.assign(new Error("gone"), { code: "ENOENT" });
+          },
+          { mapToken: map },
+        ),
       ).rejects.toThrow(/Essential world save disappeared/);
     } finally {
       await rm(root, { recursive: true, force: true });

@@ -136,7 +136,8 @@ Execute path (schedule or Run now):
    warnings are Off, so T0 still runs without chat).
 3. At T0: `InstanceService.restart` (omit `openNativeConsole`) → stop `{ backup: false }` →
    fail-hard `pre_restart` → `startForMaintenance` (Settings **Show server console on start**
-   fills when omitted — see [server-lifecycle.md](server-lifecycle.md)).
+   fills when omitted — see [server-lifecycle.md](server-lifecycle.md)). If the backup fails after stop,
+   attempt one recovery start under the same restart lock, report the backup failure, and skip wild wipe.
 4. Late: if remaining &lt; **-30s**, skip and mark `completedTargets`.
 
 ## Wild wipe after restart (#488)

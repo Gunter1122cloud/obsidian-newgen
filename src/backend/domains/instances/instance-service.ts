@@ -406,7 +406,8 @@ export class InstanceService extends EventEmitter {
   }
 
   /**
-   * Atomic restart: stop (no pre_stop) → fail-hard `pre_restart` backup → start.
+   * Atomic restart: stop (no pre_stop) → `pre_restart` backup → start.
+   * A failed backup is still an error, but recover the stopped server once.
    * Holds the instance lock for the whole sequence (#13).
    * Registers a critical job through stop + pre_restart only so quit can wait
    * for the recovery ZIP while the server is still stopped, then run stopAll

@@ -9,6 +9,11 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Recognize the configured ASA map token in its save folder for world backups, including custom map names without `_WP`.
+- Recover a stopped server once if its pre-restart backup fails, report the failure, and skip post-restart wild wipe.
+
 - Verify the GitHub-only 0.30.0 release.
 
 ## [0.30.0] - 2026-11-27
