@@ -27,6 +27,19 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.30.1",
+    date: "2026-11-30",
+    sections: [
+      {
+        title: "Fixed",
+        items: [
+          "Recognize custom ASA map saves without the _WP suffix when creating world backups, including Chillhub.",
+          "If a pre-restart backup fails after the server stops, try to start the server once, report the failure, and skip the wild dino wipe.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.30.0",
     date: "2026-11-27",
     sections: [
