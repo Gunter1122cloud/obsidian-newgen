@@ -818,7 +818,7 @@ the path field (including folders already owned by another YARK profile):
 | `tests/unit/configuration-wizard-model.test.ts`        | Presets, difficulty, preserve unknowns                                                    |
 | `tests/unit/asa-log-tail.test.ts`                      | Saved/Logs decode + follow for Runtime                                                    |
 | `tests/unit/instance-stop.test.ts`                     | Pre-stop backup order / best-effort failure                                               |
-| `tests/unit/instance-restart.test.ts`                  | Restart order, backup failure recovery, lock conflict                                            |
+| `tests/unit/instance-restart.test.ts`                  | Restart order, backup failure recovery, lock conflict                                     |
 | `tests/integration/process-manager-real-start.test.ts` | win32 direct spawn / spaced paths                                                         |
 | `tests/unit/public-ip-service.test.ts`                 | ipify JSON parse, non-IPv4 rejection, timeout envelope                                    |
 | `…/JoinInfoModal/joinInfoModel.test.ts`                | `open IP:port` builder, host validation, password mask                                    |
