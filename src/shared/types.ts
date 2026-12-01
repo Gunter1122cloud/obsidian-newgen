@@ -194,6 +194,9 @@ export interface ServerRuntimeInfo {
    * Optional on older snapshots / test fixtures — treat missing as false.
    */
   asaApiLoading?: boolean;
+  /** Actual launch mode, independent of the saved profile. */
+  asaApiMode?: "off" | "versionDll" | "loader";
+  asaApiFallback?: boolean;
   /**
    * Present while crash recovery (#563) has a retry scheduled for this server.
    * `null`/missing means no pending restart. Optional on older snapshots.
@@ -434,6 +437,8 @@ export const EMPTY_WIPE_STALE_MESSAGE =
 export interface StartServerOptions {
   /** Internal maintenance launch: require the current ASA advertising log line, not RCON. */
   requireStartupAdvertisement?: boolean;
+  /** Internal maintenance launch override; never persisted to the profile. */
+  withoutAsaApi?: boolean;
   /**
    * When true, skip only **inconclusive** host port probe failures.
    * Busy ports still always block start.
