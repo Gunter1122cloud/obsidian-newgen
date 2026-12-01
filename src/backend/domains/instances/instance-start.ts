@@ -105,7 +105,14 @@ export class InstanceStart {
         },
       });
     } catch (error) {
-      if (!(error instanceof SafeStartCancelledError)) this.host.processes.recordSafeStartupFailure(id, String(error));
+      if (error instanceof SafeStartCancelledError) {
+        // Downloads Cancel has no subsequent manual lifecycle action to own cleanup.
+        if (!controller.signal.aborted && isCancelled?.() && identity !== undefined) {
+          await this.host.processes.discardFailedStartup(id, identity);
+        }
+      } else {
+        this.host.processes.recordSafeStartupFailure(id, String(error));
+      }
       throw error;
     } finally {
       if (this.safeStarts.get(id) === controller) this.safeStarts.delete(id);

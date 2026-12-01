@@ -341,7 +341,7 @@ export class UpdatePerformer {
             safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails",
           );
           preUpdateBackups = await this.backups.createPreUpdateBackupForJob(serverId, {
-            ...(safeApiUpdate ? { skipFlush: true } : {}),
+            ...(safeApiUpdate ? { skipFlush: true, requireStableWorld: isCurrentlyRunning } : {}),
             onKindProgress: (kind, index, total) => {
               const label = formatPreUpdateBackupKindLabel(kind);
               const percent = computePreUpdateBackupProgressPercent(index, total);
@@ -362,8 +362,13 @@ export class UpdatePerformer {
           if (this.isCancelRequested() || this.isPauseRequested()) throw new OperationCancelledError();
           if (!this.processes.isActive(serverId)) throw new Error("Server stopped while the backup was running");
           this.checkpointJob(job, "stopping-server");
-          await this.processes.stop(this.processes.applyRuntimePorts(server));
-          if (this.processes.isActive(serverId)) throw new Error("Server did not stop before SteamCMD");
+          const runtimeProfile = this.processes.applyRuntimePorts(server);
+          const preparation = await this.processes.beginGracefulStop(runtimeProfile);
+          if (preparation.phase !== "saved") throw new Error("Graceful stop failed before SteamCMD");
+          const outcome = await this.processes.finishGracefulStop(runtimeProfile, preparation.handle);
+          if (outcome === "replaced" || this.processes.isActive(serverId)) {
+            throw new Error("Server did not stop before SteamCMD");
+          }
         }
         this.appendSteamCmdConsole("Pre-update backups ready; starting SteamCMD…");
         this.setProgress(25, "Starting SteamCMD…", "Pre-update backups complete");
@@ -372,6 +377,7 @@ export class UpdatePerformer {
         updateLogPath = buildUpdateLogPath(this.updatesLogDir, serverId, startedAt);
         if (job !== undefined) job.context.updateLogPath = updateLogPath;
 
+        if (safeApiUpdate && (this.isCancelRequested() || this.isPauseRequested())) throw new OperationCancelledError();
         this.checkpointJob(job, "applying-files");
         const cmd = await this.runSteamUpdate(server.installDir, "update", serverId);
         const durationMs = Date.now() - startedAt.getTime();

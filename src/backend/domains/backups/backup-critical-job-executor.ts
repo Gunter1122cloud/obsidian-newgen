@@ -12,6 +12,7 @@ export const CRITICAL_BACKUP_KINDS: readonly BackupKind[] = ["world"];
 export interface BackupCriticalJobProgressHandlers {
   /** Caller has already confirmed a fresh SaveWorld. */
   skipFlush?: boolean;
+  requireStableWorld?: boolean;
   onKindProgress?: (kind: BackupKind, index: number, total: number) => void;
   onProgressMessage?: (message: string) => void;
 }
@@ -32,6 +33,7 @@ export interface BackupCriticalJobExecutor {
 
 interface CriticalBackupCreateOptions {
   skipFlush?: boolean;
+  requireStableWorld?: boolean;
   respectCancel?: boolean;
   onProgressMessage?: (message: string) => void;
 }
@@ -112,6 +114,7 @@ export class DefaultBackupCriticalJobExecutor implements BackupCriticalJobExecut
           {
             respectCancel: true,
             ...(control.progress?.skipFlush === true ? { skipFlush: true } : {}),
+            ...(control.progress?.requireStableWorld === true ? { requireStableWorld: true } : {}),
             onProgressMessage: control.progress?.onProgressMessage,
           },
         );

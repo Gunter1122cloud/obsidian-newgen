@@ -9,6 +9,7 @@ import {
   collectWorldBackupCandidates,
   copySavedArksFiles,
   isPrimaryWorldSaveName,
+  isEssentialWorldSaveName,
   missingEssentialWorldRels,
   resolveWorldMapSaveDir,
   selectWorldBackupSourceFiles,
@@ -54,9 +55,10 @@ export async function packageKind(
   server: ServerProfile,
   kind: BackupKind,
   targetDir: string,
+  options?: { requireStableWorld?: boolean },
 ): Promise<{ meta: Record<string, unknown> }> {
   if (kind === "world") {
-    return packageWorld(server, targetDir);
+    return packageWorld(server, targetDir, options?.requireStableWorld === true);
   }
   if (kind === "players") {
     return packagePlayers(server, targetDir);
@@ -64,7 +66,11 @@ export async function packageKind(
   return packageIni(server, targetDir);
 }
 
-async function packageWorld(server: ServerProfile, targetDir: string): Promise<{ meta: Record<string, unknown> }> {
+async function packageWorld(
+  server: ServerProfile,
+  targetDir: string,
+  requireStableWorld = false,
+): Promise<{ meta: Record<string, unknown> }> {
   const mapToken = server.map.trim();
   if (!isSafeMapToken(mapToken)) {
     throw new Error(MAP_NAME_COPY.mustBeSafeFolder);
@@ -113,7 +119,20 @@ async function packageWorld(server: ServerProfile, targetDir: string): Promise<{
     throw new Error(`No primary world save found for map ${mapToken} (${mapToken}.ark in ${resolved.folderName})`);
   }
 
+  // A protected update must never proceed with a live world archive whose
+  // essential source files changed during the copy. Leave the live server alone.
+  const essentialFiles = requireStableWorld
+    ? sourceFiles.filter((file) => isEssentialWorldSaveName(basename(file), mapToken))
+    : [];
+  const before = await Promise.all(essentialFiles.map((file) => stat(file)));
   const copyResult = await copySavedArksFiles(mapSourceDir, dest, sourceFiles, copyFileTo, { mapToken });
+  for (const [index, file] of essentialFiles.entries()) {
+    const original = before[index]!;
+    const after = await stat(file);
+    if (original.size !== after.size || original.mtimeMs !== after.mtimeMs || original.ctimeMs !== after.ctimeMs) {
+      throw new Error(`World changed during protected backup: ${basename(file)}`);
+    }
+  }
   const destFiles = await listFilesRecursive(dest);
   const missing = missingEssentialWorldRels(mapSourceDir, dest, sourceFiles, destFiles, { mapToken });
   if (missing.length > 0) {

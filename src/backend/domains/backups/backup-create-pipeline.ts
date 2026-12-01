@@ -91,6 +91,7 @@ export class BackupCreatePipeline {
     kinds: BackupKind[],
     options?: {
       skipFlush?: boolean;
+      requireStableWorld?: boolean;
       onKindProgress?: (kind: BackupKind, index: number, total: number) => void;
       onProgressMessage?: (message: string) => void;
       respectCancel?: boolean;
@@ -112,6 +113,7 @@ export class BackupCreatePipeline {
         const record = await this.createBackup(serverId, type, kind, notes, {
           onProgressMessage: options?.onProgressMessage,
           respectCancel: options?.respectCancel === true,
+          requireStableWorld: options?.requireStableWorld,
         });
         if (record !== null) {
           created.push(record);
@@ -159,6 +161,7 @@ export class BackupCreatePipeline {
     options?: {
       playerKey?: string;
       waitForProfile?: boolean;
+      requireStableWorld?: boolean;
       onProgressMessage?: (message: string) => void;
       respectCancel?: boolean;
     },
@@ -206,7 +209,7 @@ export class BackupCreatePipeline {
           ? await packageSinglePlayer(server, stagingDir, options.playerKey, {
               waitForProfile: options.waitForProfile === true,
             })
-          : await packageKind(server, kind, stagingDir);
+          : await packageKind(server, kind, stagingDir, { requireStableWorld: options?.requireStableWorld });
 
       // Per-player session archives with no matching profile are not recoverable —
       // drop them so they do not consume retention slots.

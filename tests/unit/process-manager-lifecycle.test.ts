@@ -132,6 +132,34 @@ describe("ProcessManager lifecycle ownership", () => {
     await manager.kill(profile.id);
   });
 
+  it("requires a fresh full startup advertisement for protected launches", async () => {
+    cleanupRoot = await mkdtemp(join(tmpdir(), "yark-protected-log-"));
+    const binaryDir = join(cleanupRoot, "ShooterGame", "Binaries", "Win64");
+    const logsDir = join(cleanupRoot, "ShooterGame", "Saved", "Logs");
+    await mkdir(binaryDir, { recursive: true });
+    await mkdir(logsDir, { recursive: true });
+    await writeFile(join(binaryDir, "ArkAscendedServer.exe"), "");
+    const logPath = join(logsDir, "ShooterGame.log");
+    const message = "Server has completed startup and is now advertising for join.";
+    await writeFile(logPath, `${message}\n`);
+    const child = fakeChild();
+    const manager = new ProcessManager({ spawnProcess: () => child, readyPollMs: 10 });
+    const profile = makeProfile(cleanupRoot);
+    manager.start(profile, { requireStartupAdvertisement: true });
+    child.emit("spawn");
+    try {
+      await appendFile(logPath, "RCON listening\n");
+      await vi.waitFor(() => {
+        expect(manager.getRuntimeLogSnapshot(profile.id).join("\n")).toContain("RCON listening");
+      }, { timeout: 3000 });
+      expect(manager.getStatus(profile.id).status).toBe("starting");
+      await appendFile(logPath, `${message}\n`);
+      await vi.waitFor(() => expect(manager.getStatus(profile.id).status).toBe("running"), { timeout: 3000 });
+    } finally {
+      await manager.kill(profile.id);
+    }
+  });
+
   it("tails ShooterGame.log with native console and keeps Runtime until the next start", async () => {
     cleanupRoot = await mkdtemp(join(tmpdir(), "yark-process-lifecycle-"));
     const binaryDir = join(cleanupRoot, "ShooterGame", "Binaries", "Win64");
