@@ -337,6 +337,7 @@ export class UpdatePerformer {
           this.appendSteamCmdConsole("Creating pre-update backup (world) before SteamCMD…");
           this.setProgress(5, "Creating pre-update backup…", safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails");
           preUpdateBackups = await this.backups.createPreUpdateBackupForJob(serverId, {
+            ...(safeApiUpdate ? { skipFlush: true } : {}),
             onKindProgress: (kind, index, total) => {
               const label = formatPreUpdateBackupKindLabel(kind);
               const percent = computePreUpdateBackupProgressPercent(index, total);
