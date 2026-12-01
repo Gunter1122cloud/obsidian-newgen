@@ -248,6 +248,8 @@ export function createRendererApiMock(overrides: Partial<RendererApi> = {}): Ren
     getOpenNativeConsole: vi.fn().mockResolvedValue({ ok: true, data: false }),
     getOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
+    getAsaApiSafeUpdate: vi.fn().mockResolvedValue({ ok: true, data: false }),
+    setAsaApiSafeUpdate: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOpenNativeConsole: vi.fn().mockResolvedValue({ ok: true, data: false }),
     getLastSeenChangelogVersion: vi.fn().mockResolvedValue({
       ok: true,
