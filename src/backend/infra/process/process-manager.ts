@@ -181,16 +181,24 @@ export class ProcessManager extends EventEmitter {
     return child.exitCode == null && child.signalCode == null;
   }
 
+  private readonly safeStartupFailures = new Map<string, string>();
+
+  recordSafeStartupFailure(serverId: string, message: string): void {
+    this.safeStartupFailures.set(serverId, message);
+    this.appendRuntimeLog(serverId, "error", message);
+    this.emitStatus(serverId);
+  }
+
   getStatus(serverId: string): ServerRuntimeInfo {
     const managed = this.processes.get(serverId);
     if (managed === undefined) {
       return {
         serverId,
-        status: "stopped",
+        status: this.safeStartupFailures.has(serverId) ? "error" : "stopped",
         processLive: false,
         pid: null,
         startedAt: null,
-        lastError: null,
+        lastError: this.safeStartupFailures.get(serverId) ?? null,
         asaApiLoading: false,
       };
     }
@@ -293,6 +301,7 @@ export class ProcessManager extends EventEmitter {
   }
 
   start(profile: ServerProfile, options?: StartServerOptions): void {
+    this.safeStartupFailures.delete(profile.id);
     startManagedProcess(this.startHost(), profile, options);
   }
 
