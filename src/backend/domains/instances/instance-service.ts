@@ -62,6 +62,7 @@ export class InstanceService extends EventEmitter {
   /** Serializes profile row writes so Launch/Mods patches cannot clobber (#209). */
   private readonly profileWrites = new ProfileWriteQueue();
   private readonly starts: InstanceStart;
+  private beforeManualLifecycle?: (id: string) => Promise<void>;
   /**
    * Serializes fleet-wide profile creation (create / import / clone) so uniqueness
    * checks for name, ports, and installDir cannot race across concurrent IPC (#254).
@@ -409,7 +410,18 @@ export class InstanceService extends EventEmitter {
     return this.clones.cancelCopy();
   }
 
+  setManualLifecycleTakeover(callback: (id: string) => Promise<void>): void {
+    this.beforeManualLifecycle = callback;
+  }
+
+  private async takeManualControl(id: string): Promise<void> {
+    this.starts.cancelSafeStart(id);
+    await this.beforeManualLifecycle?.(id);
+    await this.starts.cancelAndWait(id);
+  }
+
   async start(id: string, options?: StartServerOptions): Promise<void> {
+    await this.takeManualControl(id);
     if (this.isStopInProgress(id)) {
       throw new Error("Server stop and backup are still in progress");
     }
@@ -425,6 +437,7 @@ export class InstanceService extends EventEmitter {
    * if start has already begun.
    */
   async restart(id: string, options?: StartServerOptions): Promise<void> {
+    if (!options?.requireStartupAdvertisement) await this.takeManualControl(id);
     this.mustGet(id);
     if (!this.processes.isActive(id)) {
       throw new Error("Server is not running");
@@ -546,11 +559,8 @@ export class InstanceService extends EventEmitter {
     });
   }
 
-  stop(id: string, options?: StopServerOptions): Promise<void> {
-    if (this.starts.cancelSafeStart(id)) {
-      // A manual stop takes precedence over an automatic startup attempt.
-      return this.stops.stop(id, { ...options, backup: false });
-    }
+  async stop(id: string, options?: StopServerOptions): Promise<void> {
+    await this.takeManualControl(id);
     return this.stops.stop(id, options);
   }
 
@@ -601,7 +611,7 @@ export class InstanceService extends EventEmitter {
   }
 
   async kill(id: string): Promise<void> {
-    this.starts.cancelSafeStart(id);
+    await this.takeManualControl(id);
     if (this.isStopInProgress(id)) {
       throw new Error("Force close is disabled while stop or restart backup is in progress");
     }
