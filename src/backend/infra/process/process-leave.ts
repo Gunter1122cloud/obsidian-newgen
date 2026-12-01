@@ -123,6 +123,8 @@ export async function collectLeaveIdentities(
       expectedCommandLine: managed.expectedCommandLine,
       launchArgs: [...managed.launchArgs],
       runtimePorts: { ...managed.runtimePorts },
+      ...(managed.asaApiMode !== undefined ? { asaApiMode: managed.asaApiMode } : {}),
+      ...(managed.asaApiFallback === true ? { asaApiFallback: true } : {}),
       ...(loaderIdentity !== undefined ? { loaderIdentity } : {}),
       osCreationTime,
       osExecutablePath: live?.executablePath ?? null,
@@ -267,6 +269,8 @@ export async function reattachManagedProcess(
     runtimePorts: { ...runtimePorts },
     adminPassword: profile.adminPassword,
     asaApiLoading: false,
+    asaApiMode: record.asaApiMode,
+    asaApiFallback: record.asaApiFallback,
     loaderPid: loaderIdentity?.pid ?? null,
     loaderIdentity,
   };
