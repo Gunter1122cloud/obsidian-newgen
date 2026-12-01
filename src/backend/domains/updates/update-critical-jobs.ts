@@ -6,6 +6,7 @@ export type UpdateCriticalJobType = "install-files" | "update" | "verify-files";
 
 export interface UpdateCriticalJobContext {
   wasRunning?: boolean;
+  safeApiUpdate?: boolean;
   preUpdateBackupIds?: string[];
   rollbackRestoredBackupIds?: string[];
   appliedBuildId?: string | null;
@@ -101,6 +102,7 @@ export function sanitizeUpdateJobContext(raw: unknown): UpdateCriticalJobContext
   }
   const input = raw as Record<string, unknown>;
   const context: UpdateCriticalJobContext = {};
+  if (input.safeApiUpdate === true) context.safeApiUpdate = true;
   if (typeof input.wasRunning === "boolean") {
     context.wasRunning = input.wasRunning;
   }
@@ -157,6 +159,7 @@ export function mergeUpdateCriticalJobs(existing: UpdateCriticalJob, incoming: U
     operatorRetryAllowed: existing.operatorRetryAllowed || incoming.operatorRetryAllowed,
     context: {
       wasRunning: preferred.context.wasRunning ?? secondary.context.wasRunning,
+      ...(preferred.context.safeApiUpdate || secondary.context.safeApiUpdate ? { safeApiUpdate: true } : {}),
       preUpdateBackupIds: [
         ...new Set([...(preferred.context.preUpdateBackupIds ?? []), ...(secondary.context.preUpdateBackupIds ?? [])]),
       ],
