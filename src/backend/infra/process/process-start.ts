@@ -48,6 +48,8 @@ export interface ProcessStartManaged {
   asaApiLoading: boolean;
   requireStartupAdvertisement?: boolean;
   startupAdvertised?: boolean;
+  asaApiMode?: ReturnType<typeof resolveAsaApiInjectMode>;
+  asaApiFallback?: boolean;
 }
 
 export interface ProcessStartHost {
@@ -207,6 +209,8 @@ export function startManagedProcess(
     asaApiLoading,
     requireStartupAdvertisement: options?.requireStartupAdvertisement === true,
     startupAdvertised: false,
+    asaApiMode: injectMode,
+    asaApiFallback: options?.withoutAsaApi === true,
   };
   host.registerManaged(profile.id, managed);
   if (child.stdout !== null) {
