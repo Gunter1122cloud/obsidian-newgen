@@ -647,6 +647,45 @@ describe("UpdateService safe update orchestration", () => {
     await expect(internal.waitForHealthy(h.profile.id, 5_000, { ignoreCancellation: true })).resolves.toBe(true);
   });
 
+  it("bounds manual protected cancellation without dropping a still-running file operation", async () => {
+    const h = createHarness({ wasRunning: true });
+    dirs.push(h.logDir);
+    const now = new Date().toISOString();
+    const job = {
+      id: "protected-update",
+      type: "update" as const,
+      serverId: h.profile.id,
+      attempts: 1,
+      maxAttempts: 1,
+      status: "running" as const,
+      phase: "applying-files",
+      createdAt: now,
+      updatedAt: now,
+      lastError: null,
+      recoveryReason: null,
+      idempotencyKey: `update:${h.profile.id}:`,
+      operatorRetryAllowed: false,
+      context: { safeApiUpdate: true, wasRunning: true },
+    };
+    const internal = h.service as unknown as { queue: Array<typeof job> };
+    internal.queue = [job];
+    vi.useFakeTimers();
+    try {
+      const completion = h.service.cancelProtectedUpdateForManualControl(h.profile.id);
+      const assertion = expect(completion).rejects.toThrow("previous file operation has not exited yet");
+      await vi.advanceTimersByTimeAsync(30_100);
+      await assertion;
+      expect(h.backups.requestCancel).toHaveBeenCalledExactlyOnceWith(h.profile.id);
+      expect(internal.queue).toHaveLength(1);
+      expect(job.status).toBe("running");
+      // Once the original operation exits, no manual acknowledgement is needed.
+      internal.queue = [];
+      await expect(h.service.cancelProtectedUpdateForManualControl(h.profile.id)).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps a running update recoverable while cancellation unwinds", async () => {
     const h = createHarness({ wasRunning: true });
     dirs.push(h.logDir);

@@ -58,9 +58,9 @@ function makeRestoreJob(status: BackupCriticalJob["status"], phase: string): Bac
   };
 }
 
-function createQueue(job: BackupCriticalJob, executor: BackupCriticalJobExecutor): BackupCriticalQueue {
+function createQueue(job: BackupCriticalJob | BackupCriticalJob[], executor: BackupCriticalJobExecutor): BackupCriticalQueue {
   const profile = makeProfile();
-  const store = new Map<string, string | null>([[QUEUE_KEY, JSON.stringify([job])]]);
+  const store = new Map<string, string | null>([[QUEUE_KEY, JSON.stringify(Array.isArray(job) ? job : [job])]]);
   const dependencies: BackupCriticalQueueDependencies = {
     servers: {
       get: vi.fn((serverId: string) => (serverId === profile.id ? profile : null)),
@@ -84,6 +84,28 @@ function createQueue(job: BackupCriticalJob, executor: BackupCriticalJobExecutor
 }
 
 describe("BackupCriticalQueue", () => {
+  it("cancels only the protected map backup without cancelling a different restore", async () => {
+    const executor: BackupCriticalJobExecutor = {
+      resumePreUpdateBackupJob: vi.fn(),
+      resumeRestoreJob: vi.fn(async () => undefined),
+    };
+    const restore = makeRestoreJob("pending", "queued");
+    const backup: BackupCriticalJob = {
+      ...restore,
+      id: "protected-backup",
+      type: "pre-update-backup",
+      backupId: null,
+      idempotencyKey: "pre-update-backup:srv-1:",
+    };
+    const queue = createQueue([backup, restore], executor);
+    expect(queue.requestCancel("srv-1")).toBe(true);
+    expect(queue.getCriticalJobs()).toMatchObject([{ id: restore.id, status: "pending" }]);
+    await queue.processQueue();
+    expect(executor.resumePreUpdateBackupJob).not.toHaveBeenCalled();
+    expect(executor.resumeRestoreJob).toHaveBeenCalledOnce();
+    expect(queue.getCriticalJobs()).toEqual([]);
+  });
+
   it("blocks a non-transient failure after restore application begins", async () => {
     const executor: BackupCriticalJobExecutor = {
       resumePreUpdateBackupJob: vi.fn(),
