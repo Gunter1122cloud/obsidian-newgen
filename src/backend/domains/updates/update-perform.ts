@@ -338,7 +338,9 @@ export class UpdatePerformer {
           this.setProgress(
             5,
             "Creating pre-update backup…",
-            safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails",
+            safeApiUpdate
+              ? "Creating the world safety archive"
+              : "A world snapshot protects rollback if SteamCMD fails",
           );
           preUpdateBackups = await this.backups.createPreUpdateBackupForJob(serverId, {
             ...(safeApiUpdate ? { skipFlush: true, requireStableWorld: isCurrentlyRunning } : {}),

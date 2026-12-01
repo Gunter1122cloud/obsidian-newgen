@@ -159,18 +159,21 @@ export class BackupCriticalQueue {
     this.deps.scheduleProcess();
     return await completion;
   }
-  requestCancel(): boolean {
+  requestCancel(serverId?: string): boolean {
     const actionable = this.queue.filter(
       (job) =>
-        job.status === "pending" ||
-        job.status === "retrying" ||
-        (job.status === "running" && job.phase !== "applying-restore"),
+        (serverId === undefined || (job.serverId === serverId && job.type === "pre-update-backup")) &&
+        (job.status === "pending" ||
+          job.status === "retrying" ||
+          (job.status === "running" && job.phase !== "applying-restore")),
     );
     if (actionable.length === 0 && !this.cancelRequested) {
       return false;
     }
 
-    this.cancelRequested = true;
+    if (serverId === undefined || actionable.some((job) => job.status === "running")) {
+      this.cancelRequested = true;
+    }
     for (const job of actionable) {
       if (job.status === "pending" || job.status === "retrying") {
         job.status = "cancelled";

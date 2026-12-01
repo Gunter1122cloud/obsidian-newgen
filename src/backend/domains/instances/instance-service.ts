@@ -48,10 +48,7 @@ import { InstanceStop, type StopServerOptions } from "./instance-stop";
 import type { SafeStartResult } from "./asa-api-safe-start";
 import { InstanceStart } from "./instance-start";
 import { ENRICHED_INSTALL_INSPECT, InstanceFleetInstall } from "./instance-fleet-install";
-import {
-  defaultResolveOpenNativeConsole,
-  type InstanceServiceOptions,
-} from "./instance-start-options";
+import { defaultResolveOpenNativeConsole, type InstanceServiceOptions } from "./instance-start-options";
 export type { StopServerOptions } from "./instance-stop";
 export type { InstanceServiceOptions } from "./instance-start-options";
 
@@ -489,11 +486,7 @@ export class InstanceService extends EventEmitter {
     await this.starts.start(id, options);
   }
 
-  startForSafeUpdate(
-    id: string,
-    options?: StartServerOptions,
-    isCancelled?: () => boolean,
-  ): Promise<SafeStartResult> {
+  startForSafeUpdate(id: string, options?: StartServerOptions, isCancelled?: () => boolean): Promise<SafeStartResult> {
     return this.starts.startForSafeUpdate(id, options, isCancelled);
   }
 

@@ -149,9 +149,12 @@ describe("ProcessManager lifecycle ownership", () => {
     child.emit("spawn");
     try {
       await appendFile(logPath, "RCON listening\n");
-      await vi.waitFor(() => {
-        expect(manager.getRuntimeLogSnapshot(profile.id).join("\n")).toContain("RCON listening");
-      }, { timeout: 3000 });
+      await vi.waitFor(
+        () => {
+          expect(manager.getRuntimeLogSnapshot(profile.id).join("\n")).toContain("RCON listening");
+        },
+        { timeout: 3000 },
+      );
       expect(manager.getStatus(profile.id).status).toBe("starting");
       await appendFile(logPath, `${message}\n`);
       await vi.waitFor(() => expect(manager.getStatus(profile.id).status).toBe("running"), { timeout: 3000 });

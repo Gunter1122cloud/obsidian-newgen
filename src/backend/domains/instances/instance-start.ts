@@ -38,7 +38,9 @@ export class InstanceStart {
 
   async cancelAndWait(id: string): Promise<boolean> {
     if (!this.cancelSafeStart(id)) return false;
+    const deadline = Date.now() + 30_000;
     while (this.safeStarts.has(id)) {
+      if (Date.now() >= deadline) throw new Error("Cancellation requested; previous startup has not exited yet.");
       await new Promise<void>((resolve) => setTimeout(resolve, 50));
     }
     return true;
@@ -176,5 +178,4 @@ export class InstanceStart {
     }
     return applySessionPortsToProfile(profile, session);
   }
-
 }

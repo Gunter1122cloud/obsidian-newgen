@@ -462,8 +462,14 @@ export class UpdateService extends EventEmitter {
     if (!this.queueRuntime.cancelQueuedProtectedUpdates(serverId)) return;
     const job = this.queueRuntime.getRunningJob();
     if (job?.serverId !== serverId || job.context.safeApiUpdate !== true) return;
-    await this.cancelSteamCmd();
-    while (this.queue.some((candidate) => candidate.id === job.id)) await delay(50);
+    const deadline = Date.now() + 30_000;
+    await runCancelSteamCmd(this.steamCmdControlHost(), job.id);
+    while (this.queue.some((candidate) => candidate.id === job.id)) {
+      if (Date.now() >= deadline) {
+        throw new Error("Cancellation requested; previous file operation has not exited yet. No operator unlock required.");
+      }
+      await delay(50);
+    }
   }
 
   safeApiUpdateEnabled(): boolean {

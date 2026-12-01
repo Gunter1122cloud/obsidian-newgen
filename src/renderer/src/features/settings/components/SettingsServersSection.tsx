@@ -91,8 +91,8 @@ export function SettingsServersSection(props: Props): ReactElement {
               ASA API Safe Update
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Temporarily start without ASA API if an updated server fails to start. Try the original API mode again
-              at the next scheduled restart.
+              Temporarily start without ASA API if an updated server fails to start. Try the original API mode again at
+              the next scheduled restart.
             </Text>
           </div>
           <div className={classes.settingControl}>

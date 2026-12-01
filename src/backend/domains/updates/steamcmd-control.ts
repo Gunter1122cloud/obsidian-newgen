@@ -24,8 +24,9 @@ export interface SteamCmdControlHost {
   emitProgress(force: boolean): void;
 }
 
-export async function cancelSteamCmd(host: SteamCmdControlHost): Promise<boolean> {
+export async function cancelSteamCmd(host: SteamCmdControlHost, protectedJobId?: string): Promise<boolean> {
   const runningJob = host.getQueue().find((job) => job.status === "running");
+  if (protectedJobId !== undefined && runningJob?.id !== protectedJobId) return false;
   const backupBusy = host.backups
     .getCriticalJobs()
     .some((job) => job.status === "pending" || job.status === "retrying" || job.status === "running");
@@ -43,24 +44,27 @@ export async function cancelSteamCmd(host: SteamCmdControlHost): Promise<boolean
   }
 
   host.setCancelRequested(true);
-  host.backups.requestCancel();
+  if (protectedJobId === undefined) host.backups.requestCancel();
+  else host.backups.requestCancel(runningJob?.serverId);
   host.stopDiskProgressMonitor();
   host.appendSteamCmdConsole(
     `Cancelling operation (steamcmd=${host.progressRuntime.getActiveSteamCmd()?.child.pid ?? "n/a"}, sync=${host.progressRuntime.getActiveSyncChild()?.pid ?? "n/a"}, jobs=${host.getQueue().length})`,
   );
   host.setProgress(null, "Cancelling…", "Cancellation requested by the user");
 
-  const steamCmdChild = host.progressRuntime.takeActiveSteamCmdChild();
-  if (steamCmdChild !== null) {
-    const child = steamCmdChild;
-    await killProcessTree(child);
-  }
-  const syncChild = host.progressRuntime.takeActiveSyncChild();
-  if (syncChild !== null) {
-    const child = syncChild;
-    await killProcessTree(child);
-  }
+  // Capture both handles before awaiting. A later queued map must not be killed
+  // by a cancellation that belongs to the preceding map.
+  const steamCmdChild =
+    protectedJobId === undefined
+      ? host.progressRuntime.takeActiveSteamCmdChild()
+      : (host.progressRuntime.getActiveSteamCmd()?.child ?? null);
+  const syncChild =
+    protectedJobId === undefined ? host.progressRuntime.takeActiveSyncChild() : host.progressRuntime.getActiveSyncChild();
+  await Promise.all([steamCmdChild, syncChild].map((child) => (child === null ? undefined : killProcessTree(child))));
 
+  if (protectedJobId !== undefined && host.getQueue().find((job) => job.status === "running")?.id !== protectedJobId) {
+    return true;
+  }
   if (runningJob !== undefined) {
     // Keep the active job recoverable until unwind reaches a durable checkpoint.
     // Queued pending/retrying jobs stay in Downloads and start after this one ends.
@@ -69,8 +73,10 @@ export async function cancelSteamCmd(host: SteamCmdControlHost): Promise<boolean
   }
   host.queueRuntime.persist();
 
-  host.progressRuntime.clearSyncing();
-  host.setProgress(null, "Cancelled", "Operation cancelled by the user");
+  if (protectedJobId === undefined) {
+    host.progressRuntime.clearSyncing();
+    host.setProgress(null, "Cancelled", "Operation cancelled by the user");
+  }
   host.emitProgress(true);
   return true;
 }

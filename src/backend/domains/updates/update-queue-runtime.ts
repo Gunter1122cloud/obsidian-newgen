@@ -399,7 +399,7 @@ export class UpdateQueueRuntime {
       type,
       serverId,
       attempts: 0,
-      maxAttempts: 3,
+      maxAttempts: initialContext?.safeApiUpdate ? 1 : 3,
       status: "pending",
       phase: "queued",
       createdAt: now,
@@ -442,13 +442,13 @@ export class UpdateQueueRuntime {
     if (job.context.safeApiUpdate === true) {
       const failure = error instanceof Error ? error : new Error(String(error));
       this.rejectJob(job.id, failure);
-      this.deps.addJobEvent(job, "update_failed", "error", failure.message);
       this.removeJob(job.id);
       this.persist();
       this.deps.setPauseRequested(false);
       this.deps.setCancelRequested(false);
       this.deps.endFileSync();
       this.deps.emitProgress(true);
+      this.deps.addJobEvent(job, "update_failed", "error", failure.message);
       return false;
     }
     if (this.deps.isPauseRequested() || isOperationPausedError(error)) {
@@ -554,7 +554,7 @@ export class UpdateQueueRuntime {
         const phase = typeof job.phase === "string" ? job.phase : "queued";
         const wasInterrupted = job.status === "running";
         const context = sanitizeUpdateJobContext(job.context);
-        if (context.safeApiUpdate === true && (wasInterrupted || job.status === "failed" || job.status === "blocked")) {
+        if (context.safeApiUpdate === true && job.status !== "pending") {
           // Interrupted protected jobs cannot become a durable operator hold or rollback.
           this.deps.servers.addEvent(job.serverId, "update_failed", "error", "Interrupted ASA API Safe Update ended");
           continue;
