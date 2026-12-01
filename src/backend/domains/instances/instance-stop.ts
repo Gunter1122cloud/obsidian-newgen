@@ -112,10 +112,15 @@ export class InstanceStop {
     await flushPendingIniBestEffort(this.dependencies.flushPendingServerIni, this.dependencies.repo, id, profile.name);
   }
 
-  enqueue(id: string, wantBackup: boolean, reason: ServerStopProgressReason = "user"): Promise<StopJobOutcome> {
+  enqueue(
+    id: string,
+    wantBackup: boolean,
+    reason: ServerStopProgressReason = "user",
+    skipIniFlush = false,
+  ): Promise<StopJobOutcome> {
     const existing = this.stopJobs.get(id);
     if (existing !== undefined) return existing;
-    const job = this.run(id, wantBackup, reason).finally(() => {
+    const job = this.run(id, wantBackup, reason, skipIniFlush).finally(() => {
       if (this.stopJobs.get(id) === job) {
         this.stopJobs.delete(id);
       }
@@ -124,7 +129,12 @@ export class InstanceStop {
     return job;
   }
 
-  private async run(id: string, wantBackup: boolean, reason: ServerStopProgressReason): Promise<StopJobOutcome> {
+  private async run(
+    id: string,
+    wantBackup: boolean,
+    reason: ServerStopProgressReason,
+    skipIniFlush: boolean,
+  ): Promise<StopJobOutcome> {
     const profile = this.mustGet(id);
     let didBackup = false;
     let exitedExternally = false;
@@ -148,7 +158,7 @@ export class InstanceStop {
         );
         await this.dependencies.processes.waitWhileStarting(id);
         if (!this.dependencies.processes.isActive(id)) {
-          await flushPendingIniBestEffort(
+          if (!skipIniFlush) await flushPendingIniBestEffort(
             this.dependencies.flushPendingServerIni,
             this.dependencies.repo,
             id,
@@ -170,7 +180,7 @@ export class InstanceStop {
       const runtimeProfile = this.dependencies.processes.applyRuntimePorts(profile);
       const preparation = await this.dependencies.processes.beginGracefulStop(runtimeProfile);
       if (preparation.phase === "absent") {
-        await flushPendingIniBestEffort(
+        if (!skipIniFlush) await flushPendingIniBestEffort(
           this.dependencies.flushPendingServerIni,
           this.dependencies.repo,
           id,
@@ -180,7 +190,7 @@ export class InstanceStop {
       }
 
       if (preparation.phase === "killed") {
-        await flushPendingIniBestEffort(
+        if (!skipIniFlush) await flushPendingIniBestEffort(
           this.dependencies.flushPendingServerIni,
           this.dependencies.repo,
           id,
@@ -244,7 +254,7 @@ export class InstanceStop {
         }
       }
 
-      await flushPendingIniBestEffort(
+      if (!skipIniFlush) await flushPendingIniBestEffort(
         this.dependencies.flushPendingServerIni,
         this.dependencies.repo,
         id,
