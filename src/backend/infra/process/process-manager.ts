@@ -175,7 +175,7 @@ export class ProcessManager extends EventEmitter {
    */
   hasLiveProcess(serverId: string): boolean {
     const managed = this.processes.get(serverId);
-    if (managed === undefined) return false;
+    if (managed === undefined || managed.spawnFailed === true) return false;
     const { child } = managed;
     // Treat missing props (test fakes / adopted handles) like Node's null = not exited.
     return child.exitCode == null && child.signalCode == null;
