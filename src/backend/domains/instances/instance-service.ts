@@ -426,7 +426,9 @@ export class InstanceService extends EventEmitter {
     }
     return this.locks.withLock(id, "restart", async () => {
       const backupFailure = await this.stops.withCriticalJob(id, async () => {
-        const outcome = await this.stops.enqueue(id, false, undefined, options?.requireStartupAdvertisement === true);
+        const outcome = options?.requireStartupAdvertisement
+          ? await this.stops.enqueue(id, false, undefined, true)
+          : await this.stops.enqueue(id, false);
         if (outcome === "killed") {
           throw new Error("Restart aborted: SaveWorld failed and the process was force-killed");
         }
@@ -501,11 +503,7 @@ export class InstanceService extends EventEmitter {
           while (Date.now() < deadline) {
             if (cancelled() || this.processes.getStartupIdentity(id) !== identity) return "cancelled";
             const state = this.processes.getStatus(id);
-            if (
-              state.status === "running" &&
-              state.processLive &&
-              this.processes.isStartupAdvertised(id, identity)
-            ) {
+            if (state.status === "running" && state.processLive && this.processes.isStartupAdvertised(id, identity)) {
               return "ready";
             }
             if (state.status === "stopping" || state.status === "stopped") return "cancelled";
