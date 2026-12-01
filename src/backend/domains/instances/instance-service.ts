@@ -47,6 +47,8 @@ import { InstanceCreate } from "./instance-create";
 import { InstanceRcon } from "./instance-rcon";
 import { InstanceClone, type CloneParams } from "./instance-clone";
 import { InstanceStop, type StopServerOptions } from "./instance-stop";
+import { runAsaApiSafeStart, SafeStartCancelledError, type SafeStartResult } from "./asa-api-safe-start";
+import { SAFE_UPDATE_STARTUP_TIMEOUT_MS } from "../../infra/process/process-readiness";
 import { ENRICHED_INSTALL_INSPECT, InstanceFleetInstall } from "./instance-fleet-install";
 import {
   defaultResolveOpenNativeConsole,
@@ -62,6 +64,7 @@ export type { InstanceServiceOptions } from "./instance-start-options";
 export class InstanceService extends EventEmitter {
   /** Serializes profile row writes so Launch/Mods patches cannot clobber (#209). */
   private readonly profileWrites = new ProfileWriteQueue();
+  private readonly safeStarts = new Map<string, AbortController>();
   /**
    * Serializes fleet-wide profile creation (create / import / clone) so uniqueness
    * checks for name, ports, and installDir cannot race across concurrent IPC (#254).
@@ -123,7 +126,7 @@ export class InstanceService extends EventEmitter {
     this.processes.on("status", (info: { serverId: string; status: string }) => {
       const previous = this.previousRuntimeStatus.get(info.serverId);
       this.previousRuntimeStatus.set(info.serverId, info.status);
-      if (info.status === "running" && previous === "starting") {
+      if (info.status === "running" && previous === "starting" && !this.processes.isSafeStartup?.(info.serverId)) {
         const epoch = this.bumpPostReadyHealEpoch(info.serverId);
         void this.reapplyProfileOwnedKeysAfterReady(info.serverId, epoch);
       }
@@ -461,7 +464,66 @@ export class InstanceService extends EventEmitter {
     await this.startInternal(id, options);
   }
 
-  private async startInternal(id: string, options?: StartServerOptions): Promise<void> {
+  /** Launch through the existing YARK start path, with a session-only API fallback. */
+  async startForSafeUpdate(
+    id: string,
+    options?: StartServerOptions,
+    isCancelled?: () => boolean,
+  ): Promise<SafeStartResult> {
+    const profile = this.mustGet(id);
+    if (this.safeStarts.has(id)) throw new Error("A safe startup is already running");
+    const controller = new AbortController();
+    this.safeStarts.set(id, controller);
+    const cancelled = () => controller.signal.aborted || isCancelled?.() === true;
+    let identity: object | undefined;
+    try {
+      return await runAsaApiSafeStart({
+        useApi: profile.useAsaApi,
+        attempt: async (withoutAsaApi) => {
+          identity = undefined;
+          if (cancelled() || this.processes.isActive(id)) return "cancelled";
+          try {
+            await this.startInternal(
+              id,
+              { ...options, requireStartupAdvertisement: true, withoutAsaApi },
+              controller.signal,
+            );
+            identity = this.processes.getStartupIdentity(id);
+          } catch (error) {
+            if (cancelled()) return "cancelled";
+            this.processes.appendRuntimeLog(id, "error", String(error));
+            return "failed";
+          }
+          if (identity === undefined) return "failed";
+          const deadline = Date.now() + SAFE_UPDATE_STARTUP_TIMEOUT_MS + 5_000;
+          while (Date.now() < deadline) {
+            if (cancelled() || this.processes.getStartupIdentity(id) !== identity) return "cancelled";
+            const state = this.processes.getStatus(id);
+            if (
+              state.status === "running" &&
+              state.processLive &&
+              this.processes.isStartupAdvertised(id, identity)
+            ) {
+              return "ready";
+            }
+            if (state.status === "stopping" || state.status === "stopped") return "cancelled";
+            if (state.status === "error" || !state.processLive) return "failed";
+            await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
+          }
+          return "failed";
+        },
+        discardFailedAttempt: async () => {
+          if (cancelled()) throw new SafeStartCancelledError();
+          if (identity !== undefined) await this.processes.discardFailedStartup(id, identity);
+          if (this.processes.isActive(id)) throw new Error("Cannot retry over a live server process");
+        },
+      });
+    } finally {
+      if (this.safeStarts.get(id) === controller) this.safeStarts.delete(id);
+    }
+  }
+
+  private async startInternal(id: string, options?: StartServerOptions, signal?: AbortSignal): Promise<void> {
     const profile = this.mustGet(id);
     if (!profile.enabled) {
       throw new Error(`Server "${profile.name}" is disabled`);
@@ -471,7 +533,9 @@ export class InstanceService extends EventEmitter {
     if (!isInstallationReady(installation)) {
       throw new Error(`Server files are not ready (${installation.health}): ${installation.guidance}`);
     }
-    const effective = this.effectiveStartProfile(profile, options);
+    const launchProfile = this.effectiveStartProfile(profile, options);
+    const effective =
+      options?.withoutAsaApi === true ? { ...launchProfile, useAsaApi: false, useAsaApiLoader: false } : launchProfile;
     this.creates.assertValidInput(effective);
     this.assertMapIdentityReadyForStart(effective);
     const running = this.repo
@@ -489,8 +553,11 @@ export class InstanceService extends EventEmitter {
     await assertHostPortsAvailable(effective, others, {
       allowInconclusive: options?.skipPortValidation === true,
     });
-    await this.stops.flushPendingIni(id);
-    await applyProfileOwnedIni(effective, this.syncProfileOwnedKeys);
+    if (!options?.requireStartupAdvertisement) {
+      await this.stops.flushPendingIni(id);
+      await applyProfileOwnedIni(effective, this.syncProfileOwnedKeys);
+    }
+    if (signal?.aborted) throw new SafeStartCancelledError();
     const startOptions = withOpenNativeConsolePref(options, this.resolveOpenNativeConsole);
     this.processes.start(effective, startOptions);
     const sessionNote =
@@ -577,6 +644,12 @@ export class InstanceService extends EventEmitter {
   }
 
   stop(id: string, options?: StopServerOptions): Promise<void> {
+    const safeStart = this.safeStarts.get(id);
+    if (safeStart !== undefined) {
+      safeStart.abort();
+      // A manual stop takes precedence over an automatic startup attempt.
+      return this.stops.stop(id, { ...options, backup: false });
+    }
     return this.stops.stop(id, options);
   }
 
@@ -627,6 +700,7 @@ export class InstanceService extends EventEmitter {
   }
 
   async kill(id: string): Promise<void> {
+    this.safeStarts.get(id)?.abort();
     if (this.isStopInProgress(id)) {
       throw new Error("Force close is disabled while stop or restart backup is in progress");
     }
