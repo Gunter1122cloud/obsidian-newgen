@@ -423,7 +423,7 @@ export class UpdateService extends EventEmitter {
     if (this.processes.isActive(serverId)) {
       throw new Error("Stop the server before updating files");
     }
-    await this.enqueueAndWait("update", serverId);
+    await this.enqueueAndWait("update", serverId, this.safeApiUpdateEnabled() ? { safeApiUpdate: true } : undefined);
   }
 
   /**
@@ -437,7 +437,7 @@ export class UpdateService extends EventEmitter {
     if (this.processes.isActive(serverId)) {
       throw new Error("Stop the server before updating files");
     }
-    await this.enqueueAndStart("update", serverId);
+    await this.enqueueAndStart("update", serverId, this.safeApiUpdateEnabled() ? { safeApiUpdate: true } : undefined);
   }
 
   /**
@@ -448,7 +448,14 @@ export class UpdateService extends EventEmitter {
   async enqueueUpdateForMaintenance(serverId: string, options?: { wasRunning?: boolean }): Promise<void> {
     this.assertStopBackupIdle(serverId);
     const wasRunning = options?.wasRunning ?? this.processes.isActive(serverId);
-    await this.enqueueAndWait("update", serverId, { wasRunning });
+    await this.enqueueAndWait("update", serverId, {
+      wasRunning,
+      ...(this.safeApiUpdateEnabled() ? { safeApiUpdate: true } : {}),
+    });
+  }
+
+  safeApiUpdateEnabled(): boolean {
+    return this.settings.get("asaApiSafeUpdate") === "1";
   }
 
   /** True when this server already has an occupying files job (update/install/verify). */
