@@ -25,6 +25,8 @@ export interface ReadyWaitManaged {
   startedAt: string;
   readinessGeneration: number;
   asaApiLoading?: boolean;
+  requireStartupAdvertisement?: boolean;
+  startupAdvertised?: boolean;
   /** Live RCON port; refreshed when the operator adopts INI ports while starting. */
   runtimePorts: { rconPort: number };
   /** Live admin password; refreshed with {@link runtimePorts} while starting. */
@@ -83,6 +85,32 @@ export async function waitUntilReady(
   for (;;) {
     if (!isSameStartingGeneration(host.getManaged(profile.id), managed, generation)) {
       return;
+    }
+
+    if (managed.requireStartupAdvertisement) {
+      if (managed.startupAdvertised) {
+        managed.status = "running";
+        managed.lastError = null;
+        managed.asaApiLoading = false;
+        host.appendRuntimeLog(profile.id, "system", "Server ready: current ASA startup advertisement confirmed");
+        host.emitStatus(profile.id);
+        return;
+      }
+      if (Date.now() >= deadline) {
+        managed.status = "error";
+        managed.lastError = "Timeout waiting for current ASA startup advertisement";
+        host.appendRuntimeLog(profile.id, "error", managed.lastError);
+        host.clearProcessCheckpoint(profile.id);
+        host.emitStatus(profile.id);
+        try {
+          await host.terminateManaged(profile.id);
+        } catch {
+          // The caller must confirm the failed process has exited before retrying.
+        }
+        return;
+      }
+      await delay(pollMs);
+      continue;
     }
 
     const sawLogSignal = hasReadyLogSignal(host.getRuntimeLogLines(profile.id));
