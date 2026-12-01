@@ -701,7 +701,7 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.appGetAsaApiSafeUpdate, ipcArgSchemas[IPC.appGetAsaApiSafeUpdate], (): boolean => {
-    return updates.safeApiUpdateEnabled();
+    return settings.get("asaApiSafeUpdate") === "1";
   });
   handleValidated(
     IPC.appSetAsaApiSafeUpdate,
