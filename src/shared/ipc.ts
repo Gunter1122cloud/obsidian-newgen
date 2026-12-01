@@ -162,6 +162,8 @@ export const IPC = {
   appSetAppearance: "app:set-appearance",
   appGetOptimizeRamBeforeStart: "app:get-optimize-ram-before-start",
   appSetOptimizeRamBeforeStart: "app:set-optimize-ram-before-start",
+  appGetAsaApiSafeUpdate: "app:get-asa-api-safe-update",
+  appSetAsaApiSafeUpdate: "app:set-asa-api-safe-update",
   appGetOpenNativeConsole: "app:get-open-native-console",
   appSetOpenNativeConsole: "app:set-open-native-console",
   appGetLastSeenChangelogVersion: "app:get-last-seen-changelog-version",
@@ -608,6 +610,8 @@ export interface RendererApi {
   getOpenNativeConsole(): Promise<IpcResult<boolean | null>>;
   getOptimizeRamBeforeStart(): Promise<IpcResult<boolean>>;
   setOptimizeRamBeforeStart(enabled: boolean): Promise<IpcResult<boolean>>;
+  getAsaApiSafeUpdate(): Promise<IpcResult<boolean>>;
+  setAsaApiSafeUpdate(enabled: boolean): Promise<IpcResult<boolean>>;
   setOpenNativeConsole(enabled: boolean): Promise<IpcResult<boolean>>;
   /** `null` when the operator has not dismissed What's new yet. */
   getLastSeenChangelogVersion(): Promise<IpcResult<string | null>>;
