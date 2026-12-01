@@ -39,6 +39,8 @@ function stubSettingsApi(overrides: Record<string, unknown> = {}): void {
     listAppDataFolders: vi.fn().mockResolvedValue({ ok: true, data: [] }),
     getOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOptimizeRamBeforeStart: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
+    getAsaApiSafeUpdate: vi.fn().mockResolvedValue({ ok: true, data: false }),
+    setAsaApiSafeUpdate: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
     openAppDataFolder: vi.fn(),
     pickPath: vi.fn(),
     getDesktopShellPreferences: vi.fn().mockResolvedValue({
