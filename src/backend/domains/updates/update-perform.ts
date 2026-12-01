@@ -292,7 +292,7 @@ export class UpdatePerformer {
       let preUpdateBackups: Awaited<ReturnType<BackupService["createPreUpdateBackupForJob"]>> = [];
       let updateLogPath: string | null = null;
       try {
-        // Stop before snapshotting — live SavedArks writes would tear rollback archives.
+        // Legacy mode stops before backup. Protected mode confirms a fresh SaveWorld before taking its archive.
         if (isCurrentlyRunning && safeApiUpdate) {
           this.setProgress(null, "Saving world…", "Waiting for a fresh world save before backup");
           const before = readPrimaryWorldSaveStamp(server);
@@ -335,7 +335,11 @@ export class UpdatePerformer {
         } else {
           this.checkpointJob(job, "creating-pre-update-backup");
           this.appendSteamCmdConsole("Creating pre-update backup (world) before SteamCMD…");
-          this.setProgress(5, "Creating pre-update backup…", safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails");
+          this.setProgress(
+            5,
+            "Creating pre-update backup…",
+            safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails",
+          );
           preUpdateBackups = await this.backups.createPreUpdateBackupForJob(serverId, {
             ...(safeApiUpdate ? { skipFlush: true } : {}),
             onKindProgress: (kind, index, total) => {
@@ -404,7 +408,12 @@ export class UpdatePerformer {
               () => this.isCancelRequested() || this.isPauseRequested(),
             );
             if (result === "fallback") {
-              this.addJobEvent(job, "update_completed", "warning", `Update completed on "${server.name}" without ASA API (temporary)`);
+              this.addJobEvent(
+                job,
+                "update_completed",
+                "warning",
+                `Update completed on "${server.name}" without ASA API (temporary)`,
+              );
               return;
             }
           } else {
