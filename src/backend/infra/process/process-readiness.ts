@@ -11,7 +11,12 @@ const READY_LOG_PATTERNS: readonly RegExp[] = [
 export const SAFE_UPDATE_STARTUP_TIMEOUT_MS = 30 * 60 * 1000;
 
 export function isStartupAdvertisement(source: string, message: string): boolean {
-  return source === "log" && message.trimEnd().endsWith("Server has completed startup and is now advertising for join.");
+  return (
+    source === "log" &&
+    /^(?:\[[^\]\r\n]*\]\s*)*(?:Log\w+:\s*(?:Display:\s*)?)?Server has completed startup and is now advertising for join\.$/.test(
+      message.trim(),
+    )
+  );
 }
 
 export const DEFAULT_READY_PROBE_MIN_WAIT_MS = 45_000;
