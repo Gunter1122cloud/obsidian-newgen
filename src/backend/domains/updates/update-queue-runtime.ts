@@ -280,6 +280,13 @@ export class UpdateQueueRuntime {
         if (updateJobNeedsSteamCmdExecutable(job) && this.deps.findSteamCmdExecutableCached() === null) {
           const error = this.deps.steamCmdMissingError();
           this.rejectJob(job.id, error);
+          if (job.context.safeApiUpdate === true) {
+            this.deps.addJobEvent(job, "update_failed", "error", error.message);
+            this.removeJob(job.id);
+            this.persist();
+            this.deps.emitProgress(true);
+            continue;
+          }
           const blocked = planSteamCmdMissingQueueBlock(error.message);
           job.status = blocked.status;
           job.operatorRetryAllowed = blocked.operatorRetryAllowed;
@@ -418,6 +425,18 @@ export class UpdateQueueRuntime {
   }
 
   private async handleJobError(job: UpdateCriticalJob, error: unknown): Promise<boolean> {
+    if (job.context.safeApiUpdate === true) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      this.rejectJob(job.id, failure);
+      this.deps.addJobEvent(job, "update_failed", "error", failure.message);
+      this.removeJob(job.id);
+      this.persist();
+      this.deps.setPauseRequested(false);
+      this.deps.setCancelRequested(false);
+      this.deps.endFileSync();
+      this.deps.emitProgress(true);
+      return false;
+    }
     if (this.deps.isPauseRequested() || isOperationPausedError(error)) {
       this.deps.appendSteamCmdConsole(`Job ${job.type} paused`);
       this.rejectJob(job.id, isOperationPausedError(error) ? (error as Error) : new OperationPausedError());
@@ -521,6 +540,11 @@ export class UpdateQueueRuntime {
         const phase = typeof job.phase === "string" ? job.phase : "queued";
         const wasInterrupted = job.status === "running";
         const context = sanitizeUpdateJobContext(job.context);
+        if (context.safeApiUpdate === true && (wasInterrupted || job.status === "failed" || job.status === "blocked")) {
+          // Interrupted protected jobs cannot become a durable operator hold or rollback.
+          this.deps.servers.addEvent(job.serverId, "update_failed", "error", "Interrupted ASA API Safe Update ended");
+          continue;
+        }
         if (
           shouldOmitInterruptedUpdateJobOnLoad({
             wasInterrupted,
