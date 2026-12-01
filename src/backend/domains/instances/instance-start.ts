@@ -36,6 +36,14 @@ export class InstanceStart {
     return controller !== undefined;
   }
 
+  async cancelAndWait(id: string): Promise<boolean> {
+    if (!this.cancelSafeStart(id)) return false;
+    while (this.safeStarts.has(id)) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    }
+    return true;
+  }
+
   /** Launch through the existing YARK start path, with a session-only API fallback. */
   async startForSafeUpdate(
     id: string,
@@ -57,7 +65,7 @@ export class InstanceStart {
           try {
             await this.start(
               id,
-              { ...options, requireStartupAdvertisement: true, withoutAsaApi },
+              { ...options, requireStartupAdvertisement: true, withoutAsaApi, skipReadinessCheck: false },
               controller.signal,
             );
             identity = this.host.processes.getStartupIdentity(id);
@@ -69,7 +77,10 @@ export class InstanceStart {
           if (identity === undefined) return "failed";
           const deadline = Date.now() + SAFE_UPDATE_STARTUP_TIMEOUT_MS + 5_000;
           while (Date.now() < deadline) {
-            if (cancelled() || this.host.processes.getStartupIdentity(id) !== identity) return "cancelled";
+            if (cancelled()) return "cancelled";
+            const current = this.host.processes.getStartupIdentity(id);
+            if (current === undefined) return "failed";
+            if (current !== identity) return "cancelled";
             const state = this.host.processes.getStatus(id);
             if (state.status === "running" && state.processLive && this.host.processes.isStartupAdvertised(id, identity)) {
               return "ready";
