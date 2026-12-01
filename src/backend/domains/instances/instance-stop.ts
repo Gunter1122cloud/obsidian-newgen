@@ -158,12 +158,14 @@ export class InstanceStop {
         );
         await this.dependencies.processes.waitWhileStarting(id);
         if (!this.dependencies.processes.isActive(id)) {
-          if (!skipIniFlush) await flushPendingIniBestEffort(
-            this.dependencies.flushPendingServerIni,
-            this.dependencies.repo,
-            id,
-            profile.name,
-          );
+          if (!skipIniFlush) {
+            await flushPendingIniBestEffort(
+              this.dependencies.flushPendingServerIni,
+              this.dependencies.repo,
+              id,
+              profile.name,
+            );
+          }
           return "absent";
         }
       }
@@ -180,22 +182,26 @@ export class InstanceStop {
       const runtimeProfile = this.dependencies.processes.applyRuntimePorts(profile);
       const preparation = await this.dependencies.processes.beginGracefulStop(runtimeProfile);
       if (preparation.phase === "absent") {
-        if (!skipIniFlush) await flushPendingIniBestEffort(
-          this.dependencies.flushPendingServerIni,
-          this.dependencies.repo,
-          id,
-          profile.name,
-        );
+        if (!skipIniFlush) {
+          await flushPendingIniBestEffort(
+            this.dependencies.flushPendingServerIni,
+            this.dependencies.repo,
+            id,
+            profile.name,
+          );
+        }
         return "absent";
       }
 
       if (preparation.phase === "killed") {
-        if (!skipIniFlush) await flushPendingIniBestEffort(
-          this.dependencies.flushPendingServerIni,
-          this.dependencies.repo,
-          id,
-          profile.name,
-        );
+        if (!skipIniFlush) {
+          await flushPendingIniBestEffort(
+            this.dependencies.flushPendingServerIni,
+            this.dependencies.repo,
+            id,
+            profile.name,
+          );
+        }
         this.dependencies.repo.addEvent(
           id,
           "server_stopped",
@@ -254,12 +260,14 @@ export class InstanceStop {
         }
       }
 
-      if (!skipIniFlush) await flushPendingIniBestEffort(
-        this.dependencies.flushPendingServerIni,
-        this.dependencies.repo,
-        id,
-        profile.name,
-      );
+      if (!skipIniFlush) {
+        await flushPendingIniBestEffort(
+          this.dependencies.flushPendingServerIni,
+          this.dependencies.repo,
+          id,
+          profile.name,
+        );
+      }
 
       this.dependencies.repo.addEvent(
         id,
