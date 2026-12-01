@@ -13,7 +13,13 @@ import { killWinProcessTreeAsync } from "./kill-win-process-tree";
 import { queryWindowsProcessIdentity } from "./windows-process-identity";
 import { windowsProcessHasMainWindow } from "./windows-process-main-window";
 import { spawnAsaProcess } from "./process-spawn";
-import { DEFAULT_READY_PROBE_MIN_WAIT_MS, DEFAULT_READY_SETTLE_MS, type RuntimeLogSource } from "./process-readiness";
+import {
+  DEFAULT_READY_PROBE_MIN_WAIT_MS,
+  DEFAULT_READY_SETTLE_MS,
+  isStartupAdvertisement,
+  SAFE_UPDATE_STARTUP_TIMEOUT_MS,
+  type RuntimeLogSource,
+} from "./process-readiness";
 import { waitUntilReady as waitUntilManagedReady, type ReadyWaitHost } from "./process-ready-wait";
 import { startManagedProcess, type ProcessStartHost, type ProcessStartManaged } from "./process-start";
 import {
@@ -500,7 +506,7 @@ export class ProcessManager extends EventEmitter {
       managed,
       generation,
       {
-        timeoutMs: this.readyTimeoutMs,
+        timeoutMs: managed.requireStartupAdvertisement ? SAFE_UPDATE_STARTUP_TIMEOUT_MS : this.readyTimeoutMs,
         pollMs: this.readyPollMs,
         probeMinWaitMs: this.readyProbeMinWaitMs,
         settleMs: this.readySettleMs,
@@ -688,6 +694,14 @@ export class ProcessManager extends EventEmitter {
 
   /** Append a line to the in-memory Runtime log (also used by temporary INI lock watch). */
   appendRuntimeLog(serverId: string, source: string, message: string): void {
+    const managed = this.processes.get(serverId);
+    if (
+      managed?.status === "starting" &&
+      managed.requireStartupAdvertisement &&
+      isStartupAdvertisement(source, message)
+    ) {
+      managed.startupAdvertised = true;
+    }
     appendProcessRuntimeLog(this.runtimeLogs, this.knownSecrets, serverId, source, message);
   }
 }
