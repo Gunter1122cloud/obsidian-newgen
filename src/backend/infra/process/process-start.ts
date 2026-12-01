@@ -46,6 +46,8 @@ export interface ProcessStartManaged {
    * (UI: “Loading Ark Server API…”).
    */
   asaApiLoading: boolean;
+  requireStartupAdvertisement?: boolean;
+  startupAdvertised?: boolean;
 }
 
 export interface ProcessStartHost {
@@ -203,6 +205,8 @@ export function startManagedProcess(
     adminPassword: profile.adminPassword,
     loaderPid: viaLoader ? (child.pid ?? null) : null,
     asaApiLoading,
+    requireStartupAdvertisement: options?.requireStartupAdvertisement === true,
+    startupAdvertised: false,
   };
   host.registerManaged(profile.id, managed);
   if (child.stdout !== null) {
@@ -238,7 +242,7 @@ export function startManagedProcess(
       void adoptAsaGameChild(host, profile, managed, child);
     }
 
-    if (options?.skipReadinessCheck === true) {
+    if (options?.skipReadinessCheck === true && !managed.requireStartupAdvertisement) {
       managed.status = "running";
       managed.asaApiLoading = false;
       host.appendRuntimeLog(profile.id, "system", "Readiness skipped (skipReadinessCheck); status running");
