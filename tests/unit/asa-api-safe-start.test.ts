@@ -1,7 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
-import { runAsaApiSafeStart, SafeStartCancelledError } from "@backend/domains/instances/asa-api-safe-start";
+import {
+  awaitSafeStartCheck,
+  runAsaApiSafeStart,
+  SafeStartCancelledError,
+} from "@backend/domains/instances/asa-api-safe-start";
 
 describe("ASA API safe startup", () => {
+  it("releases a cancelled read-only preflight even if the underlying check has not returned", async () => {
+    vi.useFakeTimers();
+    try {
+      let cancelled = false;
+      const check = awaitSafeStartCheck(new Promise<void>(() => {}), () => cancelled);
+      const assertion = expect(check).rejects.toBeInstanceOf(SafeStartCancelledError);
+      cancelled = true;
+      await vi.advanceTimersByTimeAsync(100);
+      await assertion;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("uses the original API launch once when it succeeds", async () => {
     const attempt = vi.fn(async () => "ready" as const);
     const discardFailedAttempt = vi.fn(async () => {});

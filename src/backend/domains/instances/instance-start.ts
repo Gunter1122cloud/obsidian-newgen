@@ -4,7 +4,7 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager } from "../../infra/process/process-manager";
 import { assertHostPortsAvailable } from "../../infra/process/host-port-probe";
 import { SAFE_UPDATE_STARTUP_TIMEOUT_MS } from "../../infra/process/process-readiness";
-import { runAsaApiSafeStart, SafeStartCancelledError, type SafeStartResult } from "./asa-api-safe-start";
+import { awaitSafeStartCheck, runAsaApiSafeStart, SafeStartCancelledError, type SafeStartResult } from "./asa-api-safe-start";
 import { ENRICHED_INSTALL_INSPECT } from "./instance-fleet-install";
 import { inspectServerInstallationAsync } from "./server-installation";
 import { findPortConflicts } from "./validation";
@@ -68,7 +68,7 @@ export class InstanceStart {
             await this.start(
               id,
               { ...options, requireStartupAdvertisement: true, withoutAsaApi, skipReadinessCheck: false },
-              controller.signal,
+              cancelled,
             );
             identity = this.host.processes.getStartupIdentity(id);
           } catch (error) {
@@ -121,12 +121,15 @@ export class InstanceStart {
     }
   }
 
-  async start(id: string, options?: StartServerOptions, signal?: AbortSignal): Promise<void> {
+  async start(id: string, options?: StartServerOptions, cancelled?: () => boolean): Promise<void> {
     const profile = this.host.mustGet(id);
     if (!profile.enabled) {
       throw new Error(`Server "${profile.name}" is disabled`);
     }
-    const installation = await inspectServerInstallationAsync(profile.id, profile.installDir, ENRICHED_INSTALL_INSPECT);
+    const installation = await awaitSafeStartCheck(
+      inspectServerInstallationAsync(profile.id, profile.installDir, ENRICHED_INSTALL_INSPECT),
+      cancelled,
+    );
     this.host.recordInstallHealth(installation);
     if (!isInstallationReady(installation)) {
       throw new Error(`Server files are not ready (${installation.health}): ${installation.guidance}`);
@@ -148,14 +151,17 @@ export class InstanceStart {
       );
     }
     const others = this.host.repo.list().filter((p) => p.id !== id);
-    await assertHostPortsAvailable(effective, others, {
-      allowInconclusive: options?.skipPortValidation === true,
-    });
+    await awaitSafeStartCheck(
+      assertHostPortsAvailable(effective, others, {
+        allowInconclusive: options?.skipPortValidation === true,
+      }),
+      cancelled,
+    );
     if (!options?.requireStartupAdvertisement) {
       await this.host.flushPendingIni(id);
       await applyProfileOwnedIni(effective, this.host.syncProfileOwnedKeys);
     }
-    if (signal?.aborted) throw new SafeStartCancelledError();
+    if (cancelled?.()) throw new SafeStartCancelledError();
     const startOptions = withOpenNativeConsolePref(options, this.host.resolveOpenNativeConsole);
     this.host.processes.start(effective, startOptions);
     const sessionNote =

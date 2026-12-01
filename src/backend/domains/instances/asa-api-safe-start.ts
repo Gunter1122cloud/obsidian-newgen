@@ -15,6 +15,26 @@ export class SafeStartCancelledError extends Error {
   }
 }
 
+/** Only for read-only preflight: abandoning a check must never leave a writer behind. */
+export async function awaitSafeStartCheck<T>(work: Promise<T>, cancelled?: () => boolean): Promise<T> {
+  if (cancelled === undefined) return work;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        const check = () => {
+          if (cancelled()) reject(new SafeStartCancelledError());
+        };
+        timer = setInterval(check, 100);
+        check();
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearInterval(timer);
+  }
+}
+
 export async function runAsaApiSafeStart(operations: SafeStartOperations): Promise<SafeStartResult> {
   const first = await operations.attempt(false);
   if (first === "cancelled") throw new SafeStartCancelledError();
