@@ -9,6 +9,10 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Add the optional ASA API Safe Update setting. Use the existing SteamCMD and server lifecycle paths, require a current startup advertisement, and allow one temporary API-free fallback without restoring an older world. Retry the original API launch at the next scheduled restart.
+
 ## [0.30.1] - 2026-11-30
 
 ### Fixed
