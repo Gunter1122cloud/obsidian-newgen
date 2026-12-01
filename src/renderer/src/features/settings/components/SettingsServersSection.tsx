@@ -16,11 +16,20 @@ interface Props {
 
 export function SettingsServersSection(props: Props): ReactElement {
   const [optimizeRam, setOptimizeRam] = useState(false);
+  const [asaApiSafeUpdate, setAsaApiSafeUpdate] = useState(false);
   useEffect(() => {
     void window.api
       ?.getOptimizeRamBeforeStart?.()
       .then((result) => {
         if (result.ok) setOptimizeRam(result.data);
+      })
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    void window.api
+      ?.getAsaApiSafeUpdate?.()
+      .then((result) => {
+        if (result.ok) setAsaApiSafeUpdate(result.data);
       })
       .catch(() => undefined);
   }, []);
@@ -69,6 +78,32 @@ export function SettingsServersSection(props: Props): ReactElement {
                   .setOptimizeRamBeforeStart(event.currentTarget.checked)
                   .then((result) => {
                     if (result.ok) setOptimizeRam(result.data);
+                  })
+                  .catch(() => undefined);
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={classes.settingRow}>
+          <div className={classes.settingCopy}>
+            <Text size="sm" fw={600}>
+              ASA API Safe Update
+            </Text>
+            <Text size="xs" c="dimmed" mt={2}>
+              Temporarily start without ASA API if an updated server fails to start. Try the original API mode again
+              at the next scheduled restart.
+            </Text>
+          </div>
+          <div className={classes.settingControl}>
+            <Switch
+              checked={asaApiSafeUpdate}
+              aria-label="ASA API Safe Update"
+              onChange={(event) => {
+                void window.api
+                  .setAsaApiSafeUpdate(event.currentTarget.checked)
+                  .then((result) => {
+                    if (result.ok) setAsaApiSafeUpdate(result.data);
                   })
                   .catch(() => undefined);
               }}
