@@ -454,6 +454,15 @@ export class UpdateService extends EventEmitter {
     });
   }
 
+  /** Manual lifecycle requests supersede only this map's protected automatic work. */
+  async cancelProtectedUpdateForManualControl(serverId: string): Promise<void> {
+    if (!this.queueRuntime.cancelQueuedProtectedUpdates(serverId)) return;
+    const job = this.queueRuntime.getRunningJob();
+    if (job?.serverId !== serverId || job.context.safeApiUpdate !== true) return;
+    await this.cancelSteamCmd();
+    while (this.queue.some((candidate) => candidate.id === job.id)) await delay(50);
+  }
+
   safeApiUpdateEnabled(): boolean {
     return this.settings.get("asaApiSafeUpdate") === "1";
   }
