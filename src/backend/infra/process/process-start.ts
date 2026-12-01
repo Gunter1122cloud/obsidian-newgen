@@ -12,7 +12,7 @@ import { AsaSavedLogsTailer, captureAsaLogSessionAnchor, type AsaLogSessionAncho
 import { createAdoptedChildHandle } from "./adopted-child";
 import { ensureLaunchLogFlags, type spawnAsaProcess } from "./process-spawn";
 import type { LeftRunningProcessIdentity } from "@shared/settings/left-running";
-import type { RuntimeLogSource } from "./process-readiness";
+import { SAFE_UPDATE_STARTUP_TIMEOUT_MS, type RuntimeLogSource } from "./process-readiness";
 import { findWindowsChildProcessByName } from "./windows-child-process";
 
 const ASA_CHILD_ADOPT_ATTEMPTS = 60;
@@ -48,6 +48,7 @@ export interface ProcessStartManaged {
   asaApiLoading: boolean;
   requireStartupAdvertisement?: boolean;
   startupAdvertised?: boolean;
+  spawnFailed?: boolean;
   asaApiMode?: ReturnType<typeof resolveAsaApiInjectMode>;
   asaApiFallback?: boolean;
 }
@@ -92,12 +93,16 @@ async function adoptAsaGameChild(
   managed.loaderPid = loaderPid;
   host.appendRuntimeLog(profile.id, "system", `AsaApiLoader pid ${loaderPid}; waiting for ArkAscendedServer.exe child`);
 
-  for (let attempt = 0; attempt < ASA_CHILD_ADOPT_ATTEMPTS; attempt += 1) {
+  const attempts = managed.requireStartupAdvertisement
+    ? Math.ceil(SAFE_UPDATE_STARTUP_TIMEOUT_MS / ASA_CHILD_ADOPT_INTERVAL_MS)
+    : ASA_CHILD_ADOPT_ATTEMPTS;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     await sleep(ASA_CHILD_ADOPT_INTERVAL_MS);
-    if (host.getManaged(profile.id) !== managed) return;
+    if (host.getManaged(profile.id) !== managed || managed.status === "error" || managed.status === "stopping") return;
 
     const gamePid = await findWindowsChildProcessByName(loaderPid, "ArkAscendedServer.exe");
     if (gamePid === null) continue;
+    if (host.getManaged(profile.id) !== managed || managed.status === "error" || managed.status === "stopping") return;
 
     const gameBinary = serverBinaryPath(profile.installDir);
     const adopted = createAdoptedChildHandle(gamePid);
@@ -265,6 +270,7 @@ export function startManagedProcess(
     if (host.getManaged(profile.id) !== managed) return;
     host.flushRuntimePartials(profile.id);
     managed.status = "error";
+    managed.spawnFailed = child.pid === undefined;
     managed.lastError = err.message;
     host.appendRuntimeLog(profile.id, "error", `Process error: ${err.message}`);
     host.clearProcessCheckpoint(profile.id);
