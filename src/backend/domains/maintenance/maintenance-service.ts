@@ -22,7 +22,13 @@ export class MaintenanceService {
     instances: InstanceService,
     updates: UpdateService,
   ) {
-    this.restartRuntime = new MaintenanceRestartRuntime(repo, servers, processes, instances);
+    this.restartRuntime = new MaintenanceRestartRuntime(
+      repo,
+      servers,
+      processes,
+      instances,
+      () => updates.safeApiUpdateEnabled?.() === true,
+    );
     this.updateRuntime = new MaintenanceUpdateRuntime(
       repo,
       servers,
