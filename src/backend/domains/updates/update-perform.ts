@@ -30,6 +30,7 @@ import {
   readAsaManifestBuildId,
 } from "./steamcmd-content-cache";
 import type { UpdateCriticalJob } from "./update-critical-jobs";
+import { readPrimaryWorldSaveStamp } from "../../infra/process/shutdown-confirm";
 import type { CommandResult, SteamCmdFilesOperation } from "./steamcmd-run";
 
 export class CriticalJobRecoveryBlockedError extends Error {
@@ -237,11 +238,13 @@ export class UpdatePerformer {
       }
 
       const isCurrentlyRunning = this.processes.isActive(serverId);
+      const safeApiUpdate = job?.context.safeApiUpdate === true;
       // Every production update runs as a durable job. Recheck after acquiring
       // the instance lock because the server may have started while this job
       // waited behind another SteamCMD operation or an app restart. Preserve
       // recovery for pre-policy jobs that already recorded running intent.
       if (
+        !(safeApiUpdate && job?.context.wasRunning === true) &&
         shouldBlockUpdateWhileServerRunning({
           isCurrentlyRunning,
           hasDurableJob: job !== undefined,
@@ -263,7 +266,9 @@ export class UpdatePerformer {
         job.context.rollbackRestoredBackupIds = [];
       }
       this.checkpointJob(job, "validating");
-      const wasRunning = resolveUpdateWasRunning(job?.context.wasRunning, isCurrentlyRunning);
+      const wasRunning = safeApiUpdate
+        ? isCurrentlyRunning && job?.context.wasRunning === true
+        : resolveUpdateWasRunning(job?.context.wasRunning, isCurrentlyRunning);
       if (job !== undefined) {
         captureWasRunningOnJob(job.context, isCurrentlyRunning);
       }
@@ -288,7 +293,28 @@ export class UpdatePerformer {
       let updateLogPath: string | null = null;
       try {
         // Stop before snapshotting — live SavedArks writes would tear rollback archives.
-        if (isCurrentlyRunning) {
+        if (isCurrentlyRunning && safeApiUpdate) {
+          this.setProgress(null, "Saving world…", "Waiting for a fresh world save before backup");
+          const before = readPrimaryWorldSaveStamp(server);
+          if (before === null) throw new Error("Cannot locate the primary world save for safe update");
+          await this.instances.execRcon(serverId, "SaveWorld", { recordEvent: false });
+          const deadline = Date.now() + 10 * 60 * 1000;
+          let lastWrite = 0;
+          let confirmed = false;
+          while (Date.now() < deadline) {
+            if (this.isCancelRequested() || this.isPauseRequested()) throw new OperationCancelledError();
+            if (!this.processes.isActive(serverId)) throw new Error("Server stopped before the backup");
+            const stamp = readPrimaryWorldSaveStamp(server);
+            if (stamp !== null && stamp.mtimeMs > before.mtimeMs && stamp.mtimeMs === lastWrite) {
+              confirmed = true;
+              break;
+            }
+            lastWrite = stamp?.mtimeMs ?? 0;
+            await new Promise<void>((resolve) => setTimeout(resolve, 2_000));
+          }
+          if (!confirmed) throw new Error("SaveWorld did not produce a confirmed fresh world file");
+        }
+        if (isCurrentlyRunning && !safeApiUpdate) {
           this.checkpointJob(job, "stopping-server");
           await this.instances.stop(serverId, { backup: false });
         }
@@ -309,7 +335,7 @@ export class UpdatePerformer {
         } else {
           this.checkpointJob(job, "creating-pre-update-backup");
           this.appendSteamCmdConsole("Creating pre-update backup (world) before SteamCMD…");
-          this.setProgress(5, "Creating pre-update backup…", "A world snapshot protects rollback if SteamCMD fails");
+          this.setProgress(5, "Creating pre-update backup…", safeApiUpdate ? "Creating the world safety archive" : "A world snapshot protects rollback if SteamCMD fails");
           preUpdateBackups = await this.backups.createPreUpdateBackupForJob(serverId, {
             onKindProgress: (kind, index, total) => {
               const label = formatPreUpdateBackupKindLabel(kind);
@@ -327,6 +353,13 @@ export class UpdatePerformer {
           }
         }
         this.checkpointJob(job, "pre-update-backup-complete");
+        if (safeApiUpdate && isCurrentlyRunning) {
+          if (this.isCancelRequested() || this.isPauseRequested()) throw new OperationCancelledError();
+          if (!this.processes.isActive(serverId)) throw new Error("Server stopped while the backup was running");
+          this.checkpointJob(job, "stopping-server");
+          await this.processes.stop(this.processes.applyRuntimePorts(server));
+          if (this.processes.isActive(serverId)) throw new Error("Server did not stop before SteamCMD");
+        }
         this.appendSteamCmdConsole("Pre-update backups ready; starting SteamCMD…");
         this.setProgress(25, "Starting SteamCMD…", "Pre-update backups complete");
 
@@ -363,10 +396,22 @@ export class UpdatePerformer {
 
         if (wasRunning) {
           this.checkpointJob(job, "restarting-server");
-          await this.instances.startForMaintenance(serverId);
-          const healthy = await this.waitForHealthy(serverId, 90_000);
-          if (!healthy) {
-            throw new Error("Server did not reach running state after update");
+          if (safeApiUpdate) {
+            const result = await this.instances.startForSafeUpdate(
+              serverId,
+              undefined,
+              () => this.isCancelRequested() || this.isPauseRequested(),
+            );
+            if (result === "fallback") {
+              this.addJobEvent(job, "update_completed", "warning", `Update completed on "${server.name}" without ASA API (temporary)`);
+              return;
+            }
+          } else {
+            await this.instances.startForMaintenance(serverId);
+            const healthy = await this.waitForHealthy(serverId, 90_000);
+            if (!healthy) {
+              throw new Error("Server did not reach running state after update");
+            }
           }
         }
 
@@ -379,6 +424,11 @@ export class UpdatePerformer {
             : `Update completed on "${server.name}" (left stopped)`,
         );
       } catch (err) {
+        if (safeApiUpdate) {
+          // The queue records the terminal failure and releases the map. Never restore an old world.
+          this.appendSteamCmdConsole(`ASA API Safe Update ended: ${String(err)}`);
+          throw err;
+        }
         if (err instanceof CriticalJobRecoveryBlockedError) throw err;
 
         const phaseAtFailure = job?.phase ?? "";
