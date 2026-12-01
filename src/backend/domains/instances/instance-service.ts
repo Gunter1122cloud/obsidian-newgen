@@ -24,7 +24,7 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { OperatorClosedExit, ProcessManager, UnexpectedManagedExit } from "../../infra/process/process-manager";
 import type { RconSessionManager } from "../../infra/rcon/rcon-session-manager";
 import { mapIdentityStartBlockers } from "@shared/asa/map-identity";
-import { findPortConflicts, validateProfileInput } from "./validation";
+import { validateProfileInput } from "./validation";
 import { checkClusterCompliance } from "../cluster/compliance";
 import type { ListedPlayer } from "../backups/list-players";
 import type { BanListEntry } from "./ban-list";
@@ -39,20 +39,17 @@ import {
 import { ProfileWriteQueue } from "./profile-write-queue";
 import { invalidateInstallInspectCache, inspectServerInstallationAsync } from "./server-installation";
 import { applyProfileOwnedIni } from "./sync-profile-ini";
-import { isInstallationReady } from "@shared/server/installation-health";
-import { assertHostPortsAvailable } from "../../infra/process/host-port-probe";
 import { recordOperatorClosedExit, recordUnexpectedProcessExit } from "./instance-process-exit";
-import { applySessionPortsToProfile, validateSessionPorts } from "./instance-profile";
+import { validateSessionPorts } from "./instance-profile";
 import { InstanceCreate } from "./instance-create";
 import { InstanceRcon } from "./instance-rcon";
 import { InstanceClone, type CloneParams } from "./instance-clone";
 import { InstanceStop, type StopServerOptions } from "./instance-stop";
-import { runAsaApiSafeStart, SafeStartCancelledError, type SafeStartResult } from "./asa-api-safe-start";
-import { SAFE_UPDATE_STARTUP_TIMEOUT_MS } from "../../infra/process/process-readiness";
+import type { SafeStartResult } from "./asa-api-safe-start";
+import { InstanceStart } from "./instance-start";
 import { ENRICHED_INSTALL_INSPECT, InstanceFleetInstall } from "./instance-fleet-install";
 import {
   defaultResolveOpenNativeConsole,
-  withOpenNativeConsolePref,
   type InstanceServiceOptions,
 } from "./instance-start-options";
 export type { StopServerOptions } from "./instance-stop";
@@ -64,7 +61,7 @@ export type { InstanceServiceOptions } from "./instance-start-options";
 export class InstanceService extends EventEmitter {
   /** Serializes profile row writes so Launch/Mods patches cannot clobber (#209). */
   private readonly profileWrites = new ProfileWriteQueue();
-  private readonly safeStarts = new Map<string, AbortController>();
+  private readonly starts: InstanceStart;
   /**
    * Serializes fleet-wide profile creation (create / import / clone) so uniqueness
    * checks for name, ports, and installDir cannot race across concurrent IPC (#254).
@@ -108,6 +105,17 @@ export class InstanceService extends EventEmitter {
       locks,
       emitProgress: (payload) => this.emit("stop-progress", payload),
       flushPendingServerIni: options?.flushPendingServerIni,
+    });
+    this.starts = new InstanceStart({
+      repo,
+      processes,
+      mustGet: (id) => this.mustGet(id),
+      recordInstallHealth: (info) => this.fleetInstall.recordInstallHealth(info),
+      assertValidInput: (profile) => this.creates.assertValidInput(profile),
+      assertMapIdentityReadyForStart: (profile) => this.assertMapIdentityReadyForStart(profile),
+      flushPendingIni: (id) => this.stops.flushPendingIni(id),
+      syncProfileOwnedKeys: this.syncProfileOwnedKeys,
+      resolveOpenNativeConsole: this.resolveOpenNativeConsole,
     });
     this.clones = new InstanceClone({
       repo,
@@ -405,7 +413,7 @@ export class InstanceService extends EventEmitter {
     if (this.isStopInProgress(id)) {
       throw new Error("Server stop and backup are still in progress");
     }
-    await this.locks.withLock(id, "start", () => this.startInternal(id, options));
+    await this.locks.withLock(id, "start", () => this.starts.start(id, options));
   }
 
   /**
@@ -465,123 +473,15 @@ export class InstanceService extends EventEmitter {
 
   /** Start from a job that already owns the per-server operational lock. */
   async startForMaintenance(id: string, options?: StartServerOptions): Promise<void> {
-    await this.startInternal(id, options);
+    await this.starts.start(id, options);
   }
 
-  /** Launch through the existing YARK start path, with a session-only API fallback. */
-  async startForSafeUpdate(
+  startForSafeUpdate(
     id: string,
     options?: StartServerOptions,
     isCancelled?: () => boolean,
   ): Promise<SafeStartResult> {
-    const profile = this.mustGet(id);
-    if (this.safeStarts.has(id)) throw new Error("A safe startup is already running");
-    const controller = new AbortController();
-    this.safeStarts.set(id, controller);
-    const cancelled = () => controller.signal.aborted || isCancelled?.() === true;
-    let identity: object | undefined;
-    try {
-      return await runAsaApiSafeStart({
-        useApi: profile.useAsaApi,
-        attempt: async (withoutAsaApi) => {
-          identity = undefined;
-          if (cancelled() || this.processes.isActive(id)) return "cancelled";
-          try {
-            await this.startInternal(
-              id,
-              { ...options, requireStartupAdvertisement: true, withoutAsaApi },
-              controller.signal,
-            );
-            identity = this.processes.getStartupIdentity(id);
-          } catch (error) {
-            if (cancelled()) return "cancelled";
-            this.processes.appendRuntimeLog(id, "error", String(error));
-            return "failed";
-          }
-          if (identity === undefined) return "failed";
-          const deadline = Date.now() + SAFE_UPDATE_STARTUP_TIMEOUT_MS + 5_000;
-          while (Date.now() < deadline) {
-            if (cancelled() || this.processes.getStartupIdentity(id) !== identity) return "cancelled";
-            const state = this.processes.getStatus(id);
-            if (state.status === "running" && state.processLive && this.processes.isStartupAdvertised(id, identity)) {
-              return "ready";
-            }
-            if (state.status === "stopping" || state.status === "stopped") return "cancelled";
-            if (state.status === "error" || !state.processLive) return "failed";
-            await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
-          }
-          return "failed";
-        },
-        discardFailedAttempt: async () => {
-          if (cancelled()) throw new SafeStartCancelledError();
-          if (identity !== undefined) await this.processes.discardFailedStartup(id, identity);
-          if (this.processes.isActive(id)) throw new Error("Cannot retry over a live server process");
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof SafeStartCancelledError)) this.processes.recordSafeStartupFailure(id, String(error));
-      throw error;
-    } finally {
-      if (this.safeStarts.get(id) === controller) this.safeStarts.delete(id);
-    }
-  }
-
-  private async startInternal(id: string, options?: StartServerOptions, signal?: AbortSignal): Promise<void> {
-    const profile = this.mustGet(id);
-    if (!profile.enabled) {
-      throw new Error(`Server "${profile.name}" is disabled`);
-    }
-    const installation = await inspectServerInstallationAsync(profile.id, profile.installDir, ENRICHED_INSTALL_INSPECT);
-    this.fleetInstall.recordInstallHealth(installation);
-    if (!isInstallationReady(installation)) {
-      throw new Error(`Server files are not ready (${installation.health}): ${installation.guidance}`);
-    }
-    const launchProfile = this.effectiveStartProfile(profile, options);
-    const effective =
-      options?.withoutAsaApi === true ? { ...launchProfile, useAsaApi: false, useAsaApiLoader: false } : launchProfile;
-    this.creates.assertValidInput(effective);
-    this.assertMapIdentityReadyForStart(effective);
-    const running = this.repo
-      .list()
-      .filter((p) => p.id !== id && this.processes.isActive(p.id))
-      .map((p) => this.processes.applyRuntimePorts(p));
-    const conflicts = findPortConflicts(running, { ...effective });
-    if (conflicts.length > 0) {
-      const c = conflicts[0]!;
-      throw new Error(
-        `Port conflict ${c.kind} ${c.port} with active server "${c.serverA === profile.name ? c.serverB : c.serverA}"`,
-      );
-    }
-    const others = this.repo.list().filter((p) => p.id !== id);
-    await assertHostPortsAvailable(effective, others, {
-      allowInconclusive: options?.skipPortValidation === true,
-    });
-    if (!options?.requireStartupAdvertisement) {
-      await this.stops.flushPendingIni(id);
-      await applyProfileOwnedIni(effective, this.syncProfileOwnedKeys);
-    }
-    if (signal?.aborted) throw new SafeStartCancelledError();
-    const startOptions = withOpenNativeConsolePref(options, this.resolveOpenNativeConsole);
-    this.processes.start(effective, startOptions);
-    const sessionNote =
-      startOptions.sessionPorts != null
-        ? ` (session ports game ${effective.gamePort} / query ${effective.queryPort} / RCON ${effective.rconPort}; saved profile unchanged)`
-        : "";
-    this.repo.addEvent(
-      id,
-      "server_started",
-      "info",
-      `Server "${profile.name}" starting (waiting for readiness)${sessionNote}`,
-    );
-  }
-
-  /** Applies session-only port overrides without mutating the saved profile. */
-  private effectiveStartProfile(profile: ServerProfile, options?: StartServerOptions): ServerProfile {
-    const session = options?.sessionPorts;
-    if (session == null) {
-      return profile;
-    }
-    return applySessionPortsToProfile(profile, session);
+    return this.starts.startForSafeUpdate(id, options, isCancelled);
   }
 
   private assertValidSessionPorts(ports: { gamePort: number; queryPort: number; rconPort: number }): void {
@@ -647,9 +547,7 @@ export class InstanceService extends EventEmitter {
   }
 
   stop(id: string, options?: StopServerOptions): Promise<void> {
-    const safeStart = this.safeStarts.get(id);
-    if (safeStart !== undefined) {
-      safeStart.abort();
+    if (this.starts.cancelSafeStart(id)) {
       // A manual stop takes precedence over an automatic startup attempt.
       return this.stops.stop(id, { ...options, backup: false });
     }
@@ -703,7 +601,7 @@ export class InstanceService extends EventEmitter {
   }
 
   async kill(id: string): Promise<void> {
-    this.safeStarts.get(id)?.abort();
+    this.starts.cancelSafeStart(id);
     if (this.isStopInProgress(id)) {
       throw new Error("Force close is disabled while stop or restart backup is in progress");
     }
