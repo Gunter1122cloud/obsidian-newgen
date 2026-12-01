@@ -150,7 +150,7 @@ export async function dispatchDiscordControl(
           mapName: p.name,
           running: state?.status === "running" && state.processLive,
           confirmedStopped: false,
-          status: state?.processLive ? state.status : "unknown",
+          status: state?.processLive || state?.status === "error" ? state.status : "unknown",
           pid,
           uptimeSeconds:
             state?.processLive && state.startedAt
@@ -162,7 +162,8 @@ export async function dispatchDiscordControl(
           freeBytes: disk ? disk.bavail * disk.bsize : null,
           totalBytes: disk ? disk.blocks * disk.bsize : null,
           storeV1: p.extraArgs.some((arg) => /^-usestore$/i.test(arg)),
-          useApi: p.useAsaApi,
+          useApi: state?.asaApiMode !== undefined ? state.asaApiMode !== "off" : p.useAsaApi,
+          asaApiFallback: state?.asaApiFallback === true,
         };
       }),
     );
