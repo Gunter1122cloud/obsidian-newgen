@@ -432,6 +432,8 @@ export const EMPTY_WIPE_STALE_MESSAGE =
   "Install folder is no longer empty. Choose Remove from YARK only or Delete everything explicitly.";
 
 export interface StartServerOptions {
+  /** Internal maintenance launch: require the current ASA advertising log line, not RCON. */
+  requireStartupAdvertisement?: boolean;
   /**
    * When true, skip only **inconclusive** host port probe failures.
    * Busy ports still always block start.
