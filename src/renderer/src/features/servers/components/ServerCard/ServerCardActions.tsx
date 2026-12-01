@@ -27,6 +27,7 @@ interface Props {
   canOfferInstall: boolean;
   updateAvailable: boolean;
   steamCmdBusy: boolean;
+  safeApiUpdateActive?: boolean;
   filesLocked?: boolean;
   verifyFilesLocked?: boolean;
   installFilesLocked?: boolean;
@@ -91,7 +92,8 @@ export function ServerCardActions(props: Props): ReactElement {
   const iconSize = density === "compact" ? 16 : 18;
   // Only model.disabled blocks icons. Do not blanket-disable Cancel/Stop during
   // starting/stopping — Overview needs escape hatches when a transition sticks.
-  const menuDisabled = props.steamCmdBusy || props.stopBusy || props.startBusy === true;
+  const menuDisabled =
+    (!props.safeApiUpdateActive && props.steamCmdBusy) || props.stopBusy || props.startBusy === true;
   const manualCountdown = props.maintenance?.countdown?.kind === "manual" ? props.maintenance.countdown : null;
   const hasManualRestartOptions =
     props.maintenance?.manualRestartWarningsEnabled === true && props.onRestartWithWarning !== undefined;

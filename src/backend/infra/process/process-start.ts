@@ -96,13 +96,15 @@ async function adoptAsaGameChild(
   const attempts = managed.requireStartupAdvertisement
     ? Math.ceil(SAFE_UPDATE_STARTUP_TIMEOUT_MS / ASA_CHILD_ADOPT_INTERVAL_MS)
     : ASA_CHILD_ADOPT_ATTEMPTS;
+  const stillOwned = (): boolean =>
+    host.getManaged(profile.id) === managed && managed.status !== "error" && managed.status !== "stopping";
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     await sleep(ASA_CHILD_ADOPT_INTERVAL_MS);
-    if (host.getManaged(profile.id) !== managed || managed.status === "error" || managed.status === "stopping") return;
+    if (!stillOwned()) return;
 
     const gamePid = await findWindowsChildProcessByName(loaderPid, "ArkAscendedServer.exe");
     if (gamePid === null) continue;
-    if (host.getManaged(profile.id) !== managed || managed.status === "error" || managed.status === "stopping") return;
+    if (!stillOwned()) return;
 
     const gameBinary = serverBinaryPath(profile.installDir);
     const adopted = createAdoptedChildHandle(gamePid);

@@ -296,7 +296,10 @@ export class UpdateService extends EventEmitter {
       // Backup leftovers append after file jobs (they are not reorderable).
       criticalJobs: [
         ...this.queue.map((job) => {
-          const summary = toCriticalJobSummary(job, this.servers.get(job.serverId)?.name ?? null);
+          const summary = {
+            ...toCriticalJobSummary(job, this.servers.get(job.serverId)?.name ?? null),
+            ...(job.context.safeApiUpdate ? { safeApiUpdate: true } : {}),
+          };
           const updateLogFileName = updateLogFileNameForJob(job);
           return updateLogFileName === null ? summary : { ...summary, updateLogFileName };
         }),

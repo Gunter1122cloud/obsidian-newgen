@@ -95,9 +95,11 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
   const density = useUiDensity();
   const compact = density === "compact";
   const status = runtime?.status ?? "stopped";
+  const safeApiUpdateActive = runtime?.safeApiUpdateActive === true;
   const view = deriveServerCardView({
     status,
     lastError: runtime?.lastError ?? null,
+    safeApiUpdateActive,
     installation,
     officialSteamBuild: props.officialSteamBuild,
     officialVersion: props.officialVersion,
@@ -150,7 +152,7 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
     }
   };
 
-  const menuDisabled = steamCmdBusy || steamCmdPaused || stopBusy;
+  const menuDisabled = (!safeApiUpdateActive && (steamCmdBusy || steamCmdPaused)) || stopBusy;
   const menuEntries = buildServerCardMenuActions({
     status,
     isActive: view.isActive,
@@ -271,6 +273,7 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
             canOfferInstall={view.canOfferInstall}
             updateAvailable={view.updateAvailable}
             steamCmdBusy={steamCmdBusy || steamCmdPaused}
+            safeApiUpdateActive={safeApiUpdateActive}
             filesLocked={steamCmdBusy || steamCmdPaused || steamCmdQueued}
             verifyFilesLocked={view.verifyFilesLocked}
             installFilesLocked={view.installFilesLocked}

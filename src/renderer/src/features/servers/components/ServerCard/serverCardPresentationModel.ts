@@ -125,6 +125,7 @@ function resolveVersionMetaTone(input: {
 export function deriveServerCardView(input: {
   status: ServerStatus;
   lastError?: string | null;
+  safeApiUpdateActive?: boolean;
   serverEnabled?: boolean;
   installation: ServerInstallationInfo | null;
   officialSteamBuild: string | null;
@@ -177,9 +178,9 @@ export function deriveServerCardView(input: {
     updateState,
   });
   const runtimeAction = resolveRuntimeAction({
-    steamCmdBusy: input.steamCmdBusy,
-    steamCmdPaused,
-    steamCmdQueued,
+    steamCmdBusy: !input.safeApiUpdateActive && input.steamCmdBusy,
+    steamCmdPaused: !input.safeApiUpdateActive && steamCmdPaused,
+    steamCmdQueued: !input.safeApiUpdateActive && steamCmdQueued,
     steamCmdOperation: input.steamCmdOperation,
     isInstallationReady: ready,
     status: input.status,
@@ -187,7 +188,7 @@ export function deriveServerCardView(input: {
     startBusy,
   });
   const restartAction = resolveRestartAction({
-    steamCmdBusy: filesLocked,
+    steamCmdBusy: !input.safeApiUpdateActive && filesLocked,
     isInstallationReady: ready,
     status: input.status,
     serverEnabled,

@@ -164,7 +164,7 @@ function WorkspaceHeaderActions({
   const { canStart, canEnable, canStop, canRestart } = workspaceHeaderControls({
     status,
     enabled: props.server.enabled,
-    filesJobActive: props.filesJobActive === true,
+    filesJobActive: props.filesJobActive === true && !props.runtime?.safeApiUpdateActive,
     filesReady,
     hasToggleEnabled: props.onToggleEnabled !== undefined,
     startBusy,
@@ -242,7 +242,7 @@ function WorkspaceHeaderPrimaryActions({
         canRestartNow={canRestart}
         canRestartWithWarning={canRestart}
         restartBusy={restartLoading}
-        title={props.filesJobActive === true ? lockTitle : undefined}
+        title={props.filesJobActive === true && !props.runtime?.safeApiUpdateActive ? lockTitle : undefined}
         onRestartNow={props.onRestart}
         onRestartWithWarning={() => props.onRestartWithWarning?.()}
         onCancel={() => props.onCancelRestartWarning?.()}

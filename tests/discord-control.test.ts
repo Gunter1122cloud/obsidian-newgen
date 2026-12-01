@@ -72,6 +72,24 @@ describe("NewGen Discord control", () => {
     expect(authorizeDiscordControl(config, { ...request, userId: service, channelId: status }, now)).toBe(false);
   });
 
+  it("reports actual protected fallback mode rather than the configured API profile", async () => {
+    const { handlers, instances } = fixture();
+    handlers.statuses.mockReturnValue([
+      { serverId: id, status: "running", processLive: true, pid: 10, asaApiMode: "off", asaApiFallback: true },
+    ]);
+    const result = await dispatchDiscordControl(
+      instances,
+      { ...request, userId: service, channelId: status, roleIds: [], kind: "status", action: undefined },
+      "host",
+      () => true,
+      () => true,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      data: { maps: [{ mapId: id, running: true, useApi: false, asaApiFallback: true }] },
+    });
+  });
+
   it("returns a read-only live player count for running maps", async () => {
     const { handlers, instances } = fixture();
     const result = await dispatchDiscordControl(

@@ -197,6 +197,8 @@ export interface ServerRuntimeInfo {
   /** Actual launch mode, independent of the saved profile. */
   asaApiMode?: "off" | "versionDll" | "loader";
   asaApiFallback?: boolean;
+  /** A protected file job is active or queued; manual lifecycle requests supersede it. */
+  safeApiUpdateActive?: boolean;
   /**
    * Present while crash recovery (#563) has a retry scheduled for this server.
    * `null`/missing means no pending restart. Optional on older snapshots.
@@ -380,6 +382,7 @@ export type CriticalJobStatus = "pending" | "running" | "retrying" | "paused" | 
 export type CriticalJobNextAction = "retry" | "dismiss" | "cancel" | "resume";
 
 export interface CriticalJobSummary {
+  safeApiUpdate?: boolean;
   id: string;
   operation: CriticalJobOperation;
   serverId: string;

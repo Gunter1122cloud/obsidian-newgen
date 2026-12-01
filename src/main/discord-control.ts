@@ -164,6 +164,13 @@ export async function dispatchDiscordControl(
           storeV1: p.extraArgs.some((arg) => /^-usestore$/i.test(arg)),
           useApi: state?.asaApiMode !== undefined ? state.asaApiMode !== "off" : p.useAsaApi,
           asaApiFallback: state?.asaApiFallback === true,
+          ...(state?.status === "running" && state.processLive && state.asaApiFallback
+            ? { statusLabel: "🟡 Online – ASA API nélkül (ideiglenes)" }
+            : state?.status === "running" && state.processLive && state.asaApiMode && state.asaApiMode !== "off"
+              ? { statusLabel: "🟢 Online – ASA API" }
+              : state?.status === "error" && !state.processLive
+                ? { statusLabel: "🔴 Offline – Sikertelen indítás" }
+                : {}),
         };
       }),
     );

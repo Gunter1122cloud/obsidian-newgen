@@ -75,7 +75,7 @@ export function AppShell({
   const [overlay, setOverlay] = useState<Overlay>(null);
   const {
     servers,
-    statuses,
+    statuses: rawStatuses,
     installationInfo,
     officialVersion,
     officialNetworkStatus,
@@ -91,6 +91,20 @@ export function AppShell({
     refresh,
     runInstallHealthScan,
   } = useAppFleetRefresh({ route, overlay });
+  const statuses = useMemo(() => {
+    const protectedIds = new Set(
+      (steamCmdStatus?.criticalJobs ?? [])
+        .filter((job) => job.safeApiUpdate && (job.status === "pending" || job.status === "running"))
+        .map((job) => job.serverId),
+    );
+    if (protectedIds.size === 0) return rawStatuses;
+    return new Map(
+      Array.from(rawStatuses, ([id, status]) => [
+        id,
+        protectedIds.has(id) ? { ...status, safeApiUpdateActive: true } : status,
+      ]),
+    );
+  }, [rawStatuses, steamCmdStatus?.criticalJobs]);
   const {
     rconHistoryByServer,
     playerListsByServer,

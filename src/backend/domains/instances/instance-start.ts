@@ -82,10 +82,17 @@ export class InstanceStart {
             if (current === undefined) return "failed";
             if (current !== identity) return "cancelled";
             const state = this.host.processes.getStatus(id);
-            if (state.status === "running" && state.processLive && this.host.processes.isStartupAdvertised(id, identity)) {
+            if (
+              state.status === "running" &&
+              state.processLive &&
+              this.host.processes.isStartupAdvertised(id, identity)
+            ) {
               return "ready";
             }
-            if (state.status === "stopping" || state.status === "stopped") return "cancelled";
+            if (state.status === "stopping" || (state.status === "stopped" && state.lastError === "Closed by user")) {
+              return "cancelled";
+            }
+            if (state.status === "stopped") return "failed";
             if (state.status === "error" || !state.processLive) return "failed";
             await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
           }
