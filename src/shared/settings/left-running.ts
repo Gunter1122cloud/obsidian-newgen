@@ -28,6 +28,8 @@ export interface LeftRunningProcessIdentity {
    * Optional for older leave/checkpoint rows; reattach falls back to the saved profile.
    */
   runtimePorts?: SessionPortSet;
+  asaApiMode?: "off" | "versionDll" | "loader";
+  asaApiFallback?: boolean;
   /** Verified Loader identity, separate from the actual ASA game PID. */
   loaderIdentity?: { pid: number; executablePath: string; osCreationTime: string };
   /**
@@ -230,6 +232,10 @@ function coerceLeaveIdentity(value: unknown): LeftRunningProcessIdentity | null 
     expectedCommandLine: row.expectedCommandLine,
     launchArgs: row.launchArgs as string[],
     ...(runtimePorts !== undefined ? { runtimePorts } : {}),
+    ...(row.asaApiMode === "off" || row.asaApiMode === "versionDll" || row.asaApiMode === "loader"
+      ? { asaApiMode: row.asaApiMode }
+      : {}),
+    ...(row.asaApiFallback === true ? { asaApiFallback: true } : {}),
     ...(loaderIdentity !== undefined ? { loaderIdentity } : {}),
     osCreationTime,
     osExecutablePath,
