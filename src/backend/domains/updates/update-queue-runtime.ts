@@ -120,6 +120,20 @@ export class UpdateQueueRuntime {
     return this.queue.find((job) => job.status === "running");
   }
 
+  cancelQueuedProtectedUpdates(serverId: string): boolean {
+    const matches = this.queue.filter((job) => job.serverId === serverId && job.context.safeApiUpdate === true);
+    for (const job of matches) {
+      if (job.status === "running") continue;
+      this.rejectJob(job.id, new OperationCancelledError());
+      this.removeJob(job.id);
+    }
+    if (matches.length > 0) {
+      this.persist();
+      this.deps.emitProgress(true);
+    }
+    return matches.some((job) => job.status === "running");
+  }
+
   hasPendingWork(): boolean {
     return this.queue.some((job) => job.status === "running" || job.status === "pending" || job.status === "retrying");
   }
