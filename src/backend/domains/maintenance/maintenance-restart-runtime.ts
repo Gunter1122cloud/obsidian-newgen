@@ -103,6 +103,7 @@ export class MaintenanceRestartRuntime {
     private readonly servers: ServerRepository,
     private readonly processes: ProcessManager,
     private readonly instances: InstanceService,
+    private readonly safeApiUpdateEnabled: () => boolean = () => false,
   ) {}
 
   /** Avoid overlapping restart + auto-update windows on the same server. */
@@ -597,7 +598,11 @@ export class MaintenanceRestartRuntime {
           state.scheduledAtMs === null
             ? policy.wipeEnabled
             : this.nextScheduledOccurrence(policy, state.scheduledAtMs - 1)?.wipe === true;
-        await this.instances.restart(serverId);
+        if (state.source === "schedule" && this.safeApiUpdateEnabled()) {
+          await this.instances.restart(serverId, { requireStartupAdvertisement: true });
+        } else {
+          await this.instances.restart(serverId);
+        }
         const atIso = new Date().toISOString();
         this.lastRestart.set(serverId, { atIso, ok: true });
         this.failStreak.delete(serverId);
@@ -721,6 +726,10 @@ export class MaintenanceRestartRuntime {
   }
 
   private recordFail(serverId: string, message: string): void {
+    if (this.safeApiUpdateEnabled()) {
+      this.servers.addEvent(serverId, "error", "error", "Maintenance restart failed", { cause: message });
+      return;
+    }
     const streak = (this.failStreak.get(serverId) ?? 0) + 1;
     this.failStreak.set(serverId, streak);
     this.servers.addEvent(serverId, "error", "error", "Maintenance restart failed", {
