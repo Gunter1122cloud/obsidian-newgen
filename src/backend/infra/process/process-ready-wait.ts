@@ -102,11 +102,7 @@ export async function waitUntilReady(
         host.appendRuntimeLog(profile.id, "error", managed.lastError);
         host.clearProcessCheckpoint(profile.id);
         host.emitStatus(profile.id);
-        try {
-          await host.terminateManaged(profile.id);
-        } catch {
-          // The caller must confirm the failed process has exited before retrying.
-        }
+        // The safe-update coordinator owns cleanup of this exact process before any retry.
         return;
       }
       await delay(pollMs);
