@@ -202,7 +202,42 @@ export class ProcessManager extends EventEmitter {
       startedAt: managed.startedAt,
       lastError: managed.lastError,
       asaApiLoading: managed.asaApiLoading === true,
+      ...(managed.asaApiMode !== undefined ? { asaApiMode: managed.asaApiMode } : {}),
+      ...(managed.asaApiFallback === true ? { asaApiFallback: true } : {}),
     };
+  }
+
+  /** Opaque identity survives Loader child adoption, but never a replacement Start. */
+  getStartupIdentity(serverId: string): object | undefined {
+    return this.processes.get(serverId)?.identity;
+  }
+
+  isSafeStartup(serverId: string): boolean {
+    const managed = this.processes.get(serverId);
+    return managed?.requireStartupAdvertisement === true || managed?.asaApiFallback === true;
+  }
+
+  isStartupAdvertised(serverId: string, identity: object): boolean {
+    const managed = this.processes.get(serverId);
+    return managed?.identity === identity && managed.startupAdvertised === true;
+  }
+
+  /** Reuse the normal tree-termination path, and never retry over a live failed process. */
+  async discardFailedStartup(serverId: string, identity: object): Promise<void> {
+    const managed = this.processes.get(serverId);
+    if (managed === undefined) return;
+    if (managed.identity !== identity) throw new Error("Startup process was replaced");
+    if (this.hasLiveProcess(serverId)) {
+      await this.terminateManaged(serverId, managed);
+      if (this.hasLiveProcess(serverId) && !(await this.waitForExit(managed.child, 10_000))) {
+        throw new Error("Failed startup process is still alive");
+      }
+    }
+    if (this.processes.get(serverId) === managed && !this.hasLiveProcess(serverId)) {
+      this.processes.delete(serverId);
+      this.clearProcessCheckpoint(serverId);
+      this.emitStatus(serverId);
+    }
   }
 
   listStatuses(serverIds: string[]): ServerRuntimeInfo[] {
@@ -559,6 +594,8 @@ export class ProcessManager extends EventEmitter {
         expectedCommandLine: managed.expectedCommandLine,
         launchArgs: [...managed.launchArgs],
         runtimePorts: { ...managed.runtimePorts },
+        ...(managed.asaApiMode !== undefined ? { asaApiMode: managed.asaApiMode } : {}),
+        ...(managed.asaApiFallback === true ? { asaApiFallback: true } : {}),
         ...(loaderIdentity !== undefined ? { loaderIdentity } : {}),
         osCreationTime,
         osExecutablePath: live?.executablePath ?? null,
