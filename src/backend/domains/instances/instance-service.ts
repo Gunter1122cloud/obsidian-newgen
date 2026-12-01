@@ -426,7 +426,7 @@ export class InstanceService extends EventEmitter {
     }
     return this.locks.withLock(id, "restart", async () => {
       const backupFailure = await this.stops.withCriticalJob(id, async () => {
-        const outcome = await this.stops.enqueue(id, false);
+        const outcome = await this.stops.enqueue(id, false, undefined, options?.requireStartupAdvertisement === true);
         if (outcome === "killed") {
           throw new Error("Restart aborted: SaveWorld failed and the process was force-killed");
         }
@@ -445,7 +445,8 @@ export class InstanceService extends EventEmitter {
       if (backupFailure !== null) {
         if (!this.processes.isActive(id)) {
           try {
-            await this.startForMaintenance(id, options);
+            if (options?.requireStartupAdvertisement) await this.startForSafeUpdate(id, options);
+            else await this.startForMaintenance(id, options);
           } catch (startError) {
             const backupMessage = String(backupFailure.error);
             const startMessage = String(startError);
@@ -455,7 +456,8 @@ export class InstanceService extends EventEmitter {
         throw backupFailure.error;
       }
       // App quit waits for the restart lock (see settleForAppQuit) through spawn.
-      await this.startForMaintenance(id, options);
+      if (options?.requireStartupAdvertisement) await this.startForSafeUpdate(id, options);
+      else await this.startForMaintenance(id, options);
     });
   }
 
@@ -518,6 +520,9 @@ export class InstanceService extends EventEmitter {
           if (this.processes.isActive(id)) throw new Error("Cannot retry over a live server process");
         },
       });
+    } catch (error) {
+      if (!(error instanceof SafeStartCancelledError)) this.processes.recordSafeStartupFailure(id, String(error));
+      throw error;
     } finally {
       if (this.safeStarts.get(id) === controller) this.safeStarts.delete(id);
     }
