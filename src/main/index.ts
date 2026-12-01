@@ -484,6 +484,9 @@ if (isPrimaryInstance) {
       join(userData, "steamcmd"),
     );
     const maintenanceService = new MaintenanceService(maintenanceRepo, repo, processManager, instances, updateService);
+    instances.setManualLifecycleTakeover(async (serverId) => {
+      await updateService.cancelProtectedUpdateForManualControl(serverId);
+    });
     const maintenanceScheduler = new MaintenanceScheduler(maintenanceService);
     const crashRecoveryService = new CrashRecoveryService(crashRecoveryRepo, repo, processManager, instances, locks);
     crashRecoveryService.setMaintenanceActiveCheck((serverId) => maintenanceService.isMaintenanceActive(serverId));
