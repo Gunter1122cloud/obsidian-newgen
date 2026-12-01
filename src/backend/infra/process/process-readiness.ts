@@ -7,6 +7,13 @@ const READY_LOG_PATTERNS: readonly RegExp[] = [
   /lognet:.*listen/i,
 ];
 
+/** Extra time for the native ASA API cache download and large worlds. */
+export const SAFE_UPDATE_STARTUP_TIMEOUT_MS = 30 * 60 * 1000;
+
+export function isStartupAdvertisement(source: string, message: string): boolean {
+  return source === "log" && message.trimEnd().endsWith("Server has completed startup and is now advertising for join.");
+}
+
 export const DEFAULT_READY_PROBE_MIN_WAIT_MS = 45_000;
 export const DEFAULT_READY_SETTLE_MS = 15_000;
 export const RCON_PROBE_TIMEOUT_MS = 2500;
