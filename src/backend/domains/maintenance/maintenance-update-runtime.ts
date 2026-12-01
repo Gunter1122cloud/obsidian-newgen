@@ -492,7 +492,7 @@ export class MaintenanceUpdateRuntime {
           return;
         }
         try {
-          await this.instances.stop(serverId, { backup: false });
+          if (!this.updates.safeApiUpdateEnabled?.()) await this.instances.stop(serverId, { backup: false });
         } catch (error) {
           const detail = error instanceof Error ? error.message : String(error);
           throw new Error(
@@ -555,6 +555,10 @@ export class MaintenanceUpdateRuntime {
   private recordFail(serverId: string, message: string, error?: unknown): void {
     if (error !== undefined) {
       console.error(`Maintenance auto-update failed for ${serverId}`, error);
+    }
+    if (this.updates.safeApiUpdateEnabled?.()) {
+      this.servers.addEvent(serverId, "error", "error", "Maintenance auto-update failed", { cause: message });
+      return;
     }
     const streak = (this.failStreak.get(serverId) ?? 0) + 1;
     this.failStreak.set(serverId, streak);
