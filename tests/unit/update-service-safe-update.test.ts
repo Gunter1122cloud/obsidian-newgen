@@ -1201,11 +1201,7 @@ describe("UpdateService safe update orchestration", () => {
       });
       const originalWait = internal.waitForHealthy.bind(h.service);
       Object.assign(h.service, {
-        waitForHealthy: (
-          serverId: string,
-          timeoutMs: number,
-          options?: { ignoreCancellation?: boolean },
-        ) => {
+        waitForHealthy: (serverId: string, timeoutMs: number, options?: { ignoreCancellation?: boolean }) => {
           signalWaitStarted();
           return originalWait(serverId, timeoutMs, options);
         },
