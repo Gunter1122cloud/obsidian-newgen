@@ -1218,7 +1218,7 @@ describe("UpdateService safe update orchestration", () => {
     });
     expect(timedOutJob.lastError).toMatch(/startup was not confirmed/i);
     expect(internal.queue.map((job) => job.id)).toEqual([timedOutJob.id]);
-    expect(h.waitForHealthy).toHaveBeenCalledWith(h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS);
+    expect(h.waitForHealthy).toHaveBeenCalledWith(h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
     expect(h.instances.stop).not.toHaveBeenCalled();
     expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
     expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(1);
@@ -1257,7 +1257,7 @@ describe("UpdateService safe update orchestration", () => {
 
     await expect(internal.performUpdateServer(h.profile.id, job)).rejects.toBeInstanceOf(UpdateStartupUnconfirmedError);
 
-    expect(h.waitForHealthy).toHaveBeenNthCalledWith(1, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS);
+    expect(h.waitForHealthy).toHaveBeenNthCalledWith(1, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
     expect(h.waitForHealthy).toHaveBeenNthCalledWith(2, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, {
       ignoreCancellation: true,
     });

@@ -172,7 +172,7 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
     const runSteamUpdate = vi.fn();
     Object.assign(service as object, {
       runSteamUpdate,
-      waitForHealthy: vi.fn(async () => true),
+      waitForHealthy: vi.fn(async () => ({ outcome: "running", status: "running", processLive: true })),
     });
     const withLock = vi.spyOn(locks, "withLock");
 
