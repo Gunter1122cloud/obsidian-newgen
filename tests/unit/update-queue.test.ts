@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UpdateCriticalJob } from "@backend/domains/updates/update-critical-jobs";
+import { UpdateStartupUnconfirmedError } from "@backend/domains/updates/update-server-jobs";
 import {
   findNextRunnableQueueJob,
   isAmbiguousRollbackFailure,
@@ -66,7 +67,31 @@ describe("queue flow helpers", () => {
     );
   });
 
-  it("clears idle progress only when nothing is active", () => {
+  it("treats an unconfirmed update startup as a terminal warning, not an ambiguous rollback hold", () => {
+    const result = planQueueJobFailureDisposition({
+      job: job({
+        id: "startup-unconfirmed",
+        type: "update",
+        status: "running",
+        phase: "rollback-restarting-server",
+        attempts: 1,
+      }),
+      error: new UpdateStartupUnconfirmedError(
+        "Rollback restart was not confirmed; the process remains under monitoring.",
+      ),
+      isRecoveryBlocked: false,
+    });
+
+    expect(result).toMatchObject({
+      action: "failed",
+      status: "failed",
+      operatorRetryAllowed: true,
+      emitFailedEvent: true,
+      failedEventSeverity: "warning",
+    });
+  });
+
+  it("clears idle progress only when nothing is active", () =>
     expect(
       shouldClearQueueIdleProgress({
         queueLength: 0,

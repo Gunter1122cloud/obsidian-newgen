@@ -1,10 +1,11 @@
 import { mkdirSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import type { AppEventDetails } from "../../../shared/types";
 import { CRITICAL_BACKUP_KINDS, type BackupService } from "../backups/backup-service";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { InstanceService } from "../instances/instance-service";
 import type { ProcessManager } from "../../infra/process/process-manager";
+import { DEFAULT_ASA_READY_TIMEOUT_MS } from "../../infra/process/process-ready-wait";
 import type { InstanceLockManager } from "../../orchestration/instance-lock-manager";
 import {
   captureWasRunningOnJob,
@@ -21,6 +22,8 @@ import {
   shouldRestartServerAfterPreSteamCmdAbort,
   shouldResumeFromPreUpdateBackup,
   updateInstallMayHaveChanged,
+  UpdateStartupUnconfirmedError,
+  type UpdateStartupWaitResult,
 } from "./update-server-jobs";
 import {
   isOperationCancelledError,
@@ -31,6 +34,8 @@ import {
 } from "./steamcmd-content-cache";
 import type { UpdateCriticalJob } from "./update-critical-jobs";
 import type { CommandResult, SteamCmdFilesOperation } from "./steamcmd-run";
+
+const UPDATE_SERVER_STARTUP_TIMEOUT_MS = DEFAULT_ASA_READY_TIMEOUT_MS;
 
 export class CriticalJobRecoveryBlockedError extends Error {
   constructor(message: string) {
@@ -65,7 +70,11 @@ export interface UpdatePerformerDependencies {
   setPausedProgress: () => void;
   isPauseRequested: () => boolean;
   isCancelRequested: () => boolean;
-  waitForHealthy: (serverId: string, timeoutMs: number, options?: { ignoreCancellation?: boolean }) => Promise<boolean>;
+  waitForHealthy: (
+    serverId: string,
+    timeoutMs: number,
+    options?: { ignoreCancellation?: boolean },
+  ) => Promise<UpdateStartupWaitResult>;
 }
 
 export class UpdatePerformer {
@@ -115,6 +124,17 @@ export class UpdatePerformer {
   }
   private isCancelRequested(): boolean {
     return this.deps.isCancelRequested();
+  }
+
+  private async appendUpdateLogSection(logPath: string | null, title: string, fields: readonly string[]): Promise<void> {
+    this.appendSteamCmdConsole(`${title}: ${fields.join("; ")}`);
+    if (logPath === null) return;
+    try {
+      await appendFile(logPath, `\n--- ${title} ---\n${fields.join("\n")}\n`, "utf8");
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.appendSteamCmdConsole(`Could not append ${title.toLowerCase()} to update log: ${detail}`);
+    }
   }
 
   private dropUnwrittenUpdateLog(job?: CriticalJob): void {
@@ -352,8 +372,14 @@ export class UpdatePerformer {
         );
 
         if (cmd.code !== 0) {
+          await this.appendUpdateLogSection(updateLogPath, "SteamCMD result", [
+            "outcome=failed",
+            `exitCode=${cmd.code}`,
+          ]);
           throw new Error(`SteamCMD exited with code ${cmd.code}. Check log: ${updateLogPath}`);
         }
+
+        await this.appendUpdateLogSection(updateLogPath, "SteamCMD result", ["outcome=success", "exitCode=0"]);
 
         if (job !== undefined) {
           job.context.steamCmdExitCode = cmd.code;
@@ -363,11 +389,30 @@ export class UpdatePerformer {
 
         if (wasRunning) {
           this.checkpointJob(job, "restarting-server");
-          await this.instances.startForMaintenance(serverId);
-          const healthy = await this.waitForHealthy(serverId, 90_000);
-          if (!healthy) {
-            throw new Error("Server did not reach running state after update");
+          await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+          const startup = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS);
+          const startupFields = [
+            `outcome=${startup.outcome}`,
+            `status=${startup.status}`,
+            `processLive=${startup.processLive === null ? "unknown" : String(startup.processLive)}`,
+          ];
+          if (startup.outcome === "timeout") startupFields.push(`timeoutMs=${UPDATE_SERVER_STARTUP_TIMEOUT_MS}`);
+          await this.appendUpdateLogSection(updateLogPath, "Server startup result", startupFields);
+          if (startup.outcome === "timeout") {
+            throw new UpdateStartupUnconfirmedError(
+              `SteamCMD completed successfully (exitCode=0), but server startup was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${startup.status}, processLive=${startup.processLive === null ? "unknown" : String(startup.processLive)}). The process was left running for normal monitoring; no Stop, SaveWorld, kill, or pre-update backup restore was attempted.`,
+            );
           }
+          if (startup.outcome === "failed") {
+            throw new Error(
+              `Server process stopped or failed during startup after update (status=${startup.status}, processLive=${startup.processLive === null ? "unknown" : String(startup.processLive)})`,
+            );
+          }
+        } else {
+          await this.appendUpdateLogSection(updateLogPath, "Server startup result", [
+            "outcome=not-requested",
+            "reason=server was stopped before update",
+          ]);
         }
 
         this.addJobEvent(
@@ -380,6 +425,20 @@ export class UpdatePerformer {
         );
       } catch (err) {
         if (err instanceof CriticalJobRecoveryBlockedError) throw err;
+        if (err instanceof UpdateStartupUnconfirmedError) {
+          this.checkpointJob(job, "failed");
+          await this.appendUpdateLogSection(updateLogPath, "Update result", [
+            "outcome=incomplete",
+            "steamCmd=success",
+            "preUpdateBackupRestore=not-performed",
+          ]);
+          this.setProgress(
+            null,
+            "Startup not confirmed",
+            "SteamCMD succeeded; the live server remains under normal readiness monitoring",
+          );
+          throw err;
+        }
 
         const phaseAtFailure = job?.phase ?? "";
         const paused = this.isPauseRequested() || isOperationPausedError(err);
@@ -419,7 +478,7 @@ export class UpdatePerformer {
             const healthy = await this.waitForHealthy(serverId, 90_000, {
               ignoreCancellation: true,
             });
-            if (!healthy) {
+            if (healthy.outcome !== "running") {
               throw new Error("Update was paused before SteamCMD, but the server did not return to running");
             }
           }
@@ -443,7 +502,7 @@ export class UpdatePerformer {
             const healthy = await this.waitForHealthy(serverId, 90_000, {
               ignoreCancellation: true,
             });
-            if (!healthy) {
+            if (healthy.outcome !== "running") {
               throw new Error("Update was cancelled before SteamCMD, but the server did not return to running");
             }
           }
@@ -469,7 +528,7 @@ export class UpdatePerformer {
             cause: err instanceof Error ? err.message : String(err),
             location: server.installDir,
             suggestion:
-              "Open the Updates tab for the SteamCMD log. A rollback may follow automatically if pre-update backups were taken.",
+              "Open the Updates tab for the SteamCMD log. Any automatic restore applies only to pre-update data/config backups; SteamCMD server binaries are not rolled back.",
             context: {
               operation: "update",
               installDir: server.installDir,
@@ -501,32 +560,61 @@ export class UpdatePerformer {
           }
         }
 
-        if (wasRunning) {
-          this.checkpointJob(job, "rollback-restarting-server");
-          await this.instances.startForMaintenance(serverId);
-          const rollbackHealthy = await this.waitForHealthy(serverId, 90_000, { ignoreCancellation: true });
-          if (!rollbackHealthy) {
-            throw new Error("Rollback ran but the server did not return to running");
-          }
-        }
-
         const backupIds = preUpdateBackups.map((b) => b.id).join(", ");
+        await this.appendUpdateLogSection(updateLogPath, "Pre-update backup restore result", [
+          "outcome=completed",
+          `backupIds=${backupIds}`,
+        ]);
         this.addJobEvent(
           job,
           "update_rolled_back",
           "warning",
-          `Update automatically rolled back using backups ${backupIds}`,
+          `Pre-update backups restored after update failure on "${server.name}" (${backupIds})`,
           {
-            what: "The failed update was rolled back using pre-update backups.",
+            what: "Pre-update world/player/INI backups were restored. SteamCMD server binaries/build files were not rolled back.",
             cause: wasRunning
-              ? "Update failed; manager restored the pre-update archives and restarted the server."
-              : "Update failed; manager restored the pre-update archives and left the server stopped.",
-            suggestion: "Confirm world/players look correct, inspect the update log, then retry the update when ready.",
+              ? "The manager restored the pre-update archives; the rollback restart is checked separately."
+              : "The manager restored the pre-update archives and left the server stopped.",
+            suggestion: "Confirm world/players look correct and inspect the separate SteamCMD and server-startup results in the update log.",
             context: {
               backupIds,
             },
           },
         );
+
+        if (wasRunning) {
+          this.checkpointJob(job, "rollback-restarting-server");
+          await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+          const rollbackHealthy = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS, {
+            ignoreCancellation: true,
+          });
+          const rollbackStartupFields = [
+            `outcome=${rollbackHealthy.outcome}`,
+            `status=${rollbackHealthy.status}`,
+            `processLive=${rollbackHealthy.processLive === null ? "unknown" : String(rollbackHealthy.processLive)}`,
+          ];
+          if (rollbackHealthy.outcome === "timeout") {
+            rollbackStartupFields.push(`timeoutMs=${UPDATE_SERVER_STARTUP_TIMEOUT_MS}`);
+          }
+          await this.appendUpdateLogSection(updateLogPath, "Rollback server startup result", rollbackStartupFields);
+          if (rollbackHealthy.outcome === "timeout") {
+            this.checkpointJob(job, "rollback-complete");
+            throw new UpdateStartupUnconfirmedError(
+              `Pre-update backups were restored after the failed update, but the rollback restart was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${rollbackHealthy.status}, processLive=${rollbackHealthy.processLive === null ? "unknown" : String(rollbackHealthy.processLive)}). The process was left running for normal monitoring; no second rollback or additional stop was attempted.`,
+            );
+          }
+          if (rollbackHealthy.outcome === "failed") {
+            throw new Error(
+              `Pre-update backups were restored, but the server process stopped or failed during rollback restart (status=${rollbackHealthy.status}, processLive=${rollbackHealthy.processLive === null ? "unknown" : String(rollbackHealthy.processLive)})`,
+            );
+          }
+        } else {
+          await this.appendUpdateLogSection(updateLogPath, "Rollback server startup result", [
+            "outcome=not-requested",
+            "reason=server was stopped before update",
+          ]);
+        }
+
         this.checkpointJob(job, "rollback-complete");
 
         // Rollback is recovery, not success — surface failure to the job queue / UI.
@@ -597,7 +685,7 @@ export class UpdatePerformer {
           this.checkpointJob(job, "restarting-server");
           await this.instances.startForMaintenance(serverId);
           const healthy = await this.waitForHealthy(serverId, 90_000);
-          if (!healthy) {
+          if (healthy.outcome !== "running") {
             throw new Error("Verification OK but the server did not return to running");
           }
         }

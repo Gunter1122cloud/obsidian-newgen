@@ -14,6 +14,9 @@ import {
 
 const RCON_HOST = "127.0.0.1";
 
+/** Shared ASA readiness window used by ProcessManager and update startup checks. */
+export const DEFAULT_ASA_READY_TIMEOUT_MS = 10 * 60 * 1000;
+
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -70,7 +73,7 @@ export async function waitUntilReady(
   managed: ReadyWaitManaged,
   generation: number,
   timing: ReadyWaitTiming,
-  options?: { terminateOnTimeout?: boolean },
+  options?: { terminateOnTimeout?: boolean; timeoutMessage?: string },
 ): Promise<void> {
   const { timeoutMs, pollMs, probeMinWaitMs, settleMs } = timing;
   const deadline = Date.now() + timeoutMs;
@@ -165,7 +168,7 @@ export async function waitUntilReady(
       if (!terminateOnTimeout) {
         if (!loggedReattachWait) {
           loggedReattachWait = true;
-          host.appendRuntimeLog(profile.id, "warning", formatReattachReadyWaitMessage());
+          host.appendRuntimeLog(profile.id, "warning", options?.timeoutMessage ?? formatReattachReadyWaitMessage());
         }
         await delay(pollMs);
         continue;

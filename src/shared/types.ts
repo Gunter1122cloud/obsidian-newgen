@@ -449,6 +449,11 @@ export interface StartServerOptions {
    */
   skipReadinessCheck?: boolean;
   /**
+   * Internal maintenance-start option: keep a live process under readiness monitoring
+   * after the normal readiness window; the owning update job has its own bounded wait.
+   */
+  keepProcessOnReadinessTimeout?: boolean;
+  /**
    * Opens the native Windows console of the ArkAscendedServer process
    * (live dedicated output). Electron cannot redirect that console
    * and capture pipes at the same time; the app Runtime logs

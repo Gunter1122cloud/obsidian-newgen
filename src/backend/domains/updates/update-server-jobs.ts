@@ -4,6 +4,23 @@ import type { CriticalJobStatus } from "@shared/types";
 import type { BackupKind } from "@shared/types";
 import type { UpdateCriticalJobContext, UpdateCriticalJobType } from "./update-critical-jobs";
 
+export type UpdateStartupWaitResult =
+  | { outcome: "running"; status: string; processLive: boolean | null }
+  | { outcome: "failed"; status: string; processLive: boolean | null }
+  | { outcome: "timeout"; status: string; processLive: boolean | null };
+
+/** A bounded update-start wait expired without proving that the process exited. */
+export class UpdateStartupUnconfirmedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UpdateStartupUnconfirmedError";
+  }
+}
+
+export function isUpdateStartupUnconfirmedError(error: unknown): error is UpdateStartupUnconfirmedError {
+  return error instanceof UpdateStartupUnconfirmedError;
+}
+
 const PRE_UPDATE_BACKUP_PROGRESS_BASE_PERCENT = 5;
 const PRE_UPDATE_BACKUP_PROGRESS_SPAN_PERCENT = 20;
 

@@ -22,7 +22,7 @@ import type { InstanceLockManager } from "../../orchestration/instance-lock-mana
 import type { AppSettingsRepository } from "../../infra/db/app-settings-repository";
 import { toCriticalJobSummary } from "../../orchestration/critical-job-recovery";
 import { updateLogFileNameForJob, type UpdateCriticalJob, type UpdateCriticalJobContext } from "./update-critical-jobs";
-import { isPreUpdateBackupEvidenceComplete } from "./update-server-jobs";
+import { isPreUpdateBackupEvidenceComplete, type UpdateStartupWaitResult } from "./update-server-jobs";
 import {
   deriveSteamCmdStatusOperation,
   deriveSteamCmdStatusServerId,
@@ -569,17 +569,36 @@ export class UpdateService extends EventEmitter {
     serverId: string,
     timeoutMs: number,
     options?: { ignoreCancellation?: boolean },
-  ): Promise<boolean> {
+  ): Promise<UpdateStartupWaitResult> {
     const started = Date.now();
-    while (Date.now() - started < timeoutMs) {
+    for (;;) {
       if (options?.ignoreCancellation !== true) this.assertNotCancelled();
-      const status = this.processes.getStatus(serverId).status;
-      if (status === "running") return true;
-      if (status === "error" || status === "stopped") return false;
-      await delay(1000);
+      const current = this.processes.getStatus(serverId);
+      const processLive = typeof current.processLive === "boolean" ? current.processLive : null;
+      if (processLive === false || current.status === "error" || current.status === "stopped") {
+        return { outcome: "failed", status: current.status, processLive };
+      }
+      if (current.status === "running") {
+        return { outcome: "running", status: current.status, processLive };
+      }
+
+      const remainingMs = timeoutMs - (Date.now() - started);
+      if (remainingMs <= 0) {
+        if (options?.ignoreCancellation !== true) this.assertNotCancelled();
+        const finalStatus = this.processes.getStatus(serverId);
+        const finalProcessLive =
+          typeof finalStatus.processLive === "boolean" ? finalStatus.processLive : null;
+        if (finalProcessLive === false || finalStatus.status === "error" || finalStatus.status === "stopped") {
+          return { outcome: "failed", status: finalStatus.status, processLive: finalProcessLive };
+        }
+        if (finalStatus.status === "running") {
+          return { outcome: "running", status: finalStatus.status, processLive: finalProcessLive };
+        }
+        return { outcome: "timeout", status: finalStatus.status, processLive: finalProcessLive };
+      }
+
+      await delay(Math.min(1000, remainingMs));
     }
-    if (options?.ignoreCancellation !== true) this.assertNotCancelled();
-    return false;
   }
 
   private clearSteamCmdConsole(): void {
@@ -658,7 +677,7 @@ export class UpdateService extends EventEmitter {
       this.checkpointJob(job, "restarting-server");
       await this.instances.startForMaintenance(job.serverId);
       const healthy = await this.waitForHealthy(job.serverId, 90_000);
-      if (!healthy) {
+      if (healthy.outcome !== "running") {
         throw new Error("Server did not reach running state while completing recovered work");
       }
     }
@@ -706,7 +725,7 @@ export class UpdateService extends EventEmitter {
       this.checkpointJob(job, "rollback-restarting-server");
       await this.instances.startForMaintenance(job.serverId);
       const healthy = await this.waitForHealthy(job.serverId, 90_000, { ignoreCancellation: true });
-      if (!healthy) {
+      if (healthy.outcome !== "running") {
         throw new Error("Rollback completed but the server did not return to running");
       }
     }
