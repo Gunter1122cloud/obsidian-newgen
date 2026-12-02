@@ -1191,49 +1191,120 @@ describe("UpdateService safe update orchestration", () => {
   });
 
   it("leaves a still-starting process untouched at the deadline and advances the next map", async () => {
-    const h = createHarness({ wasRunning: false });
-    dirs.push(h.logDir);
-    Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
-    const nextProfile = makeProfile("srv-update-2");
-    nextProfile.installDir = join(h.logDir, "second-install");
-    h.servers.get.mockImplementation((id: string) =>
-      id === h.profile.id ? h.profile : id === nextProfile.id ? nextProfile : null,
-    );
-    h.servers.list.mockReturnValue([h.profile, nextProfile]);
-    h.waitForHealthy.mockResolvedValue({ outcome: "timeout", status: "starting", processLive: true });
-    const timedOutJob = makeUpdateJob("startup-timeout", h.profile.id, true);
-    const nextMapJob = makeUpdateJob("next-map", nextProfile.id, false);
-    const internal = h.service as unknown as {
-      queue: UpdateCriticalJob[];
-      processQueue: () => Promise<void>;
-    };
-    internal.queue = [timedOutJob, nextMapJob];
+    vi.useFakeTimers();
+    try {
+      const h = createHarness({ wasRunning: false, stubWaitForHealthy: false });
+      dirs.push(h.logDir);
+      Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
+      const nextProfile = makeProfile("srv-update-2");
+      nextProfile.installDir = join(h.logDir, "second-install");
+      h.servers.get.mockImplementation((id: string) =>
+        id === h.profile.id ? h.profile : id === nextProfile.id ? nextProfile : null,
+      );
+      h.servers.list.mockReturnValue([h.profile, nextProfile]);
+      const timedOutJob = makeUpdateJob("startup-timeout", h.profile.id, true);
+      const nextMapJob = makeUpdateJob("next-map", nextProfile.id, false);
+      const internal = h.service as unknown as {
+        queue: UpdateCriticalJob[];
+        processQueue: () => Promise<void>;
+        waitForHealthy: (
+          serverId: string,
+          timeoutMs: number,
+          options?: { ignoreCancellation?: boolean },
+        ) => Promise<UpdateStartupWaitResult>;
+      };
+      let signalWaitStarted!: () => void;
+      const waitStarted = new Promise<void>((resolve) => {
+        signalWaitStarted = resolve;
+      });
+      const originalWait = internal.waitForHealthy.bind(h.service);
+      const waitSpy = vi.spyOn(internal, "waitForHealthy").mockImplementation((serverId, timeoutMs, options) => {
+        if (serverId === h.profile.id) signalWaitStarted();
+        return originalWait(serverId, timeoutMs, options);
+      });
+      internal.queue = [timedOutJob, nextMapJob];
 
-    await internal.processQueue();
+      const processing = internal.processQueue();
+      await waitStarted;
+      await vi.advanceTimersByTimeAsync(DEFAULT_ASA_READY_TIMEOUT_MS);
+      await processing;
 
-    expect(timedOutJob).toMatchObject({
-      status: "failed",
-      phase: "failed",
-      operatorRetryAllowed: true,
-    });
-    expect(timedOutJob.lastError).toMatch(/startup was not confirmed/i);
-    expect(internal.queue.map((job) => job.id)).toEqual([timedOutJob.id]);
-    expect(h.waitForHealthy).toHaveBeenCalledWith(h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
-    expect(h.instances.stop).not.toHaveBeenCalled();
-    expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
-    expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(1);
-    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
-      keepProcessOnReadinessTimeout: true,
-    });
-    expect(h.processes.isActive(h.profile.id)).toBe(true);
-    expect(h.runSteamUpdate).toHaveBeenCalledTimes(2);
+      expect(timedOutJob).toMatchObject({
+        status: "failed",
+        phase: "failed",
+        operatorRetryAllowed: true,
+      });
+      expect(timedOutJob.lastError).toMatch(/startup was not confirmed/i);
+      expect(internal.queue.map((job) => job.id)).toEqual([timedOutJob.id]);
+      expect(waitSpy).toHaveBeenCalledWith(h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
+      expect(h.instances.stop).not.toHaveBeenCalled();
+      expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
+      expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(1);
+      expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
+        keepProcessOnReadinessTimeout: true,
+      });
+      expect(h.processes.isActive(h.profile.id)).toBe(true);
+      expect(h.runSteamUpdate).toHaveBeenCalledTimes(2);
 
-    const updateLog = readFileSync(timedOutJob.context.updateLogPath!, "utf8");
-    expect(updateLog).toContain("--- SteamCMD result ---");
-    expect(updateLog).toContain("outcome=success");
-    expect(updateLog).toContain("--- Server startup result ---");
-    expect(updateLog).toContain("outcome=timeout");
-    expect(updateLog).toContain("preUpdateBackupRestore=not-performed");
+      const updateLog = readFileSync(timedOutJob.context.updateLogPath!, "utf8");
+      expect(updateLog).toContain("--- SteamCMD result ---");
+      expect(updateLog).toContain("outcome=success");
+      expect(updateLog).toContain("--- Server startup result ---");
+      expect(updateLog).toContain("outcome=timeout");
+      expect(updateLog).toContain("preUpdateBackupRestore=not-performed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not start a second rollback when the rollback restart itself times out", async () => {
+    vi.useFakeTimers();
+    try {
+      const h = createHarness({ wasRunning: false, stubWaitForHealthy: false });
+      dirs.push(h.logDir);
+      const job = makeUpdateJob("rollback-start-timeout", h.profile.id, true);
+      const internal = h.service as unknown as {
+        performUpdateServer: (serverId: string, job: UpdateCriticalJob) => Promise<void>;
+        waitForHealthy: (
+          serverId: string,
+          timeoutMs: number,
+          options?: { ignoreCancellation?: boolean },
+        ) => Promise<UpdateStartupWaitResult>;
+      };
+      const originalWait = internal.waitForHealthy.bind(h.service);
+      let signalRollbackWaitStarted!: () => void;
+      const rollbackWaitStarted = new Promise<void>((resolve) => {
+        signalRollbackWaitStarted = resolve;
+      });
+      const waitSpy = vi
+        .spyOn(internal, "waitForHealthy")
+        .mockImplementationOnce(async () => {
+          h.runtime.status = "error";
+          h.runtime.processLive = false;
+          return { outcome: "failed", status: "error", processLive: false };
+        })
+        .mockImplementation((serverId, timeoutMs, options) => {
+          if (options?.ignoreCancellation === true) signalRollbackWaitStarted();
+          return originalWait(serverId, timeoutMs, options);
+        });
+
+      const operation = internal.performUpdateServer(h.profile.id, job);
+      await rollbackWaitStarted;
+      await vi.advanceTimersByTimeAsync(DEFAULT_ASA_READY_TIMEOUT_MS);
+      await expect(operation).rejects.toBeInstanceOf(UpdateStartupUnconfirmedError);
+
+      expect(waitSpy).toHaveBeenNthCalledWith(1, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
+      expect(waitSpy).toHaveBeenNthCalledWith(2, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, {
+        ignoreCancellation: true,
+      });
+      expect(h.backups.restoreBackupForJob).toHaveBeenCalledTimes(1);
+      expect(h.instances.stop).not.toHaveBeenCalled();
+      expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(2);
+      expect(job.phase).toBe("rollback-complete");
+      expect(h.processes.isActive(h.profile.id)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("does not start a second rollback when the rollback restart itself times out", async () => {
