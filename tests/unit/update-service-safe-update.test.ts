@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UpdateService } from "@backend/domains/updates/update-service";
+import type { UpdateCriticalJob } from "@backend/domains/updates/update-critical-jobs";
 import { DEFAULT_ASA_READY_TIMEOUT_MS } from "@backend/infra/process/process-ready-wait";
 import { UpdateStartupUnconfirmedError, type UpdateStartupWaitResult } from "@backend/domains/updates/update-server-jobs";
 import type { BackupService } from "@backend/domains/backups/backup-service";
@@ -258,7 +259,7 @@ function createHarness(options?: {
   };
 }
 
-function makeUpdateJob(id: string, serverId: string, wasRunning: boolean) {
+function makeUpdateJob(id: string, serverId: string, wasRunning: boolean): UpdateCriticalJob {
   const now = new Date().toISOString();
   return {
     id,
@@ -1103,7 +1104,7 @@ describe("UpdateService safe update orchestration", () => {
       dirs.push(h.logDir);
       const job = makeUpdateJob("slow-start-112s", h.profile.id, true);
       const internal = h.service as unknown as {
-        performUpdateServer: (serverId: string, job: typeof job) => Promise<void>;
+        performUpdateServer: (serverId: string, job: UpdateCriticalJob) => Promise<void>;
         waitForHealthy: (
           serverId: string,
           timeoutMs: number,
@@ -1186,7 +1187,7 @@ describe("UpdateService safe update orchestration", () => {
       const timedOutJob = makeUpdateJob("startup-timeout", h.profile.id, true);
       const nextMapJob = makeUpdateJob("next-map", nextProfile.id, false);
       const internal = h.service as unknown as {
-        queue: Array<typeof timedOutJob>;
+        queue: UpdateCriticalJob[];
         processQueue: () => Promise<void>;
         waitForHealthy: (
           serverId: string,
@@ -1259,7 +1260,7 @@ describe("UpdateService safe update orchestration", () => {
       });
     const job = makeUpdateJob("rollback-start-timeout", h.profile.id, true);
     const internal = h.service as unknown as {
-      performUpdateServer: (serverId: string, job: typeof job) => Promise<void>;
+      performUpdateServer: (serverId: string, job: UpdateCriticalJob) => Promise<void>;
     };
 
     await expect(internal.performUpdateServer(h.profile.id, job)).rejects.toBeInstanceOf(
