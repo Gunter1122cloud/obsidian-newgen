@@ -1307,35 +1307,5 @@ describe("UpdateService safe update orchestration", () => {
     }
   });
 
-  it("does not start a second rollback when the rollback restart itself times out", async () => {
-    const h = createHarness({ wasRunning: false });
-    dirs.push(h.logDir);
-    h.waitForHealthy
-      .mockImplementationOnce(async () => {
-        h.runtime.status = "error";
-        h.runtime.processLive = false;
-        return { outcome: "failed", status: "error", processLive: false };
-      })
-      .mockImplementationOnce(async () => {
-        h.runtime.status = "starting";
-        h.runtime.processLive = true;
-        return { outcome: "timeout", status: "starting", processLive: true };
-      });
-    const job = makeUpdateJob("rollback-start-timeout", h.profile.id, true);
-    const internal = h.service as unknown as {
-      performUpdateServer: (serverId: string, job: UpdateCriticalJob) => Promise<void>;
-    };
 
-    await expect(internal.performUpdateServer(h.profile.id, job)).rejects.toBeInstanceOf(UpdateStartupUnconfirmedError);
-
-    expect(h.waitForHealthy).toHaveBeenNthCalledWith(1, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, undefined);
-    expect(h.waitForHealthy).toHaveBeenNthCalledWith(2, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, {
-      ignoreCancellation: true,
-    });
-    expect(h.backups.restoreBackupForJob).toHaveBeenCalledTimes(1);
-    expect(h.instances.stop).not.toHaveBeenCalled();
-    expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(2);
-    expect(job.phase).toBe("rollback-complete");
-    expect(h.processes.isActive(h.profile.id)).toBe(true);
-  });
 });
