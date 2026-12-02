@@ -1306,6 +1306,4 @@ describe("UpdateService safe update orchestration", () => {
       vi.useRealTimers();
     }
   });
-
-
 });
