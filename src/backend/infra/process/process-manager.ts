@@ -471,7 +471,8 @@ export class ProcessManager extends EventEmitter {
       captureRuntimeChunk: (serverId, source, chunk) => this.captureRuntimeChunk(serverId, source, chunk),
       emitStatus: (serverId) => this.emitStatus(serverId),
       writeProcessCheckpoint: (serverId, managed) => this.writeProcessCheckpoint(serverId, managed),
-      waitUntilReady: (profile, managed, generation, options) => this.waitUntilReady(profile, managed, generation, options),
+      waitUntilReady: (profile, managed, generation, options) =>
+        this.waitUntilReady(profile, managed, generation, options),
       flushRuntimePartials: (serverId) => this.flushRuntimePartials(serverId),
       clearProcessCheckpoint: (serverId) => this.clearProcessCheckpoint(serverId),
       onManagedExit: (serverId, managed, code) => this.onManagedExit(serverId, managed, code),

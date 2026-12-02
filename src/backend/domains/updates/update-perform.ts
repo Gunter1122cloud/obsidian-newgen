@@ -126,7 +126,11 @@ export class UpdatePerformer {
     return this.deps.isCancelRequested();
   }
 
-  private async appendUpdateLogSection(logPath: string | null, title: string, fields: readonly string[]): Promise<void> {
+  private async appendUpdateLogSection(
+    logPath: string | null,
+    title: string,
+    fields: readonly string[],
+  ): Promise<void> {
     this.appendSteamCmdConsole(`${title}: ${fields.join("; ")}`);
     if (logPath === null) return;
     try {
@@ -575,7 +579,8 @@ export class UpdatePerformer {
             cause: wasRunning
               ? "The manager restored the pre-update archives; the rollback restart is checked separately."
               : "The manager restored the pre-update archives and left the server stopped.",
-            suggestion: "Confirm world/players look correct and inspect the separate SteamCMD and server-startup results in the update log.",
+            suggestion:
+              "Confirm world/players look correct and inspect the separate SteamCMD and server-startup results in the update log.",
             context: {
               backupIds,
             },

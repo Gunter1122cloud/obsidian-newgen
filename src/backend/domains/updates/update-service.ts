@@ -586,8 +586,7 @@ export class UpdateService extends EventEmitter {
       if (remainingMs <= 0) {
         if (options?.ignoreCancellation !== true) this.assertNotCancelled();
         const finalStatus = this.processes.getStatus(serverId);
-        const finalProcessLive =
-          typeof finalStatus.processLive === "boolean" ? finalStatus.processLive : null;
+        const finalProcessLive = typeof finalStatus.processLive === "boolean" ? finalStatus.processLive : null;
         if (finalProcessLive === false || finalStatus.status === "error" || finalStatus.status === "stopped") {
           return { outcome: "failed", status: finalStatus.status, processLive: finalProcessLive };
         }

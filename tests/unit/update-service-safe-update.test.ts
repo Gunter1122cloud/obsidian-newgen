@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { UpdateService } from "@backend/domains/updates/update-service";
 import type { UpdateCriticalJob } from "@backend/domains/updates/update-critical-jobs";
 import { DEFAULT_ASA_READY_TIMEOUT_MS } from "@backend/infra/process/process-ready-wait";
-import { UpdateStartupUnconfirmedError, type UpdateStartupWaitResult } from "@backend/domains/updates/update-server-jobs";
+import {
+  UpdateStartupUnconfirmedError,
+  type UpdateStartupWaitResult,
+} from "@backend/domains/updates/update-server-jobs";
 import type { BackupService } from "@backend/domains/backups/backup-service";
 import type { InstanceService } from "@backend/domains/instances/instance-service";
 import type { ProcessManager } from "@backend/infra/process/process-manager";
@@ -1117,11 +1120,7 @@ describe("UpdateService safe update orchestration", () => {
       });
       const originalWait = internal.waitForHealthy.bind(h.service);
       Object.assign(h.service, {
-        waitForHealthy: (
-          serverId: string,
-          timeoutMs: number,
-          options?: { ignoreCancellation?: boolean },
-        ) => {
+        waitForHealthy: (serverId: string, timeoutMs: number, options?: { ignoreCancellation?: boolean }) => {
           signalWaitStarted();
           return originalWait(serverId, timeoutMs, options);
         },
@@ -1263,9 +1262,7 @@ describe("UpdateService safe update orchestration", () => {
       performUpdateServer: (serverId: string, job: UpdateCriticalJob) => Promise<void>;
     };
 
-    await expect(internal.performUpdateServer(h.profile.id, job)).rejects.toBeInstanceOf(
-      UpdateStartupUnconfirmedError,
-    );
+    await expect(internal.performUpdateServer(h.profile.id, job)).rejects.toBeInstanceOf(UpdateStartupUnconfirmedError);
 
     expect(h.waitForHealthy).toHaveBeenNthCalledWith(1, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS);
     expect(h.waitForHealthy).toHaveBeenNthCalledWith(2, h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS, {
@@ -1277,5 +1274,4 @@ describe("UpdateService safe update orchestration", () => {
     expect(job.phase).toBe("rollback-complete");
     expect(h.processes.isActive(h.profile.id)).toBe(true);
   });
-
 });
