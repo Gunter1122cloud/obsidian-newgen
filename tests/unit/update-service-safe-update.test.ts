@@ -1177,6 +1177,7 @@ describe("UpdateService safe update orchestration", () => {
     try {
       const h = createHarness({ wasRunning: false, stubWaitForHealthy: false });
       dirs.push(h.logDir);
+      Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
       const nextProfile = makeProfile("srv-update-2");
       nextProfile.installDir = join(h.logDir, "second-install");
       h.servers.get.mockImplementation((id: string) =>
