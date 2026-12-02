@@ -400,7 +400,7 @@ export class UpdatePerformer {
           await this.appendUpdateLogSection(updateLogPath, "Server startup result", startupFields);
           if (startup.outcome === "timeout") {
             throw new UpdateStartupUnconfirmedError(
-              `SteamCMD completed successfully (exitCode=0), but server startup was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${startup.status}, processLive=${startup.processLive === null ? "unknown" : String(startup.processLive)}). The process was left running for normal monitoring; no Stop, SaveWorld, kill, or pre-update backup restore was attempted.`,
+              `SteamCMD completed successfully (exitCode=0), but server startup was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${startup.status}, processLive=${startup.processLive === null ? "unknown" : String(startup.processLive)}). The process was not stopped, killed, or restored by this job; existing process monitoring continues.`,
             );
           }
           if (startup.outcome === "failed") {
@@ -435,7 +435,7 @@ export class UpdatePerformer {
           this.setProgress(
             null,
             "Startup not confirmed",
-            "SteamCMD succeeded; the live server remains under normal readiness monitoring",
+            "SteamCMD succeeded; the process remains under normal readiness monitoring",
           );
           throw err;
         }
@@ -600,7 +600,7 @@ export class UpdatePerformer {
           if (rollbackHealthy.outcome === "timeout") {
             this.checkpointJob(job, "rollback-complete");
             throw new UpdateStartupUnconfirmedError(
-              `Pre-update backups were restored after the failed update, but the rollback restart was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${rollbackHealthy.status}, processLive=${rollbackHealthy.processLive === null ? "unknown" : String(rollbackHealthy.processLive)}). The process was left running for normal monitoring; no second rollback or additional stop was attempted.`,
+              `Pre-update backups were restored after the failed update, but the rollback restart was not confirmed within ${Math.round(UPDATE_SERVER_STARTUP_TIMEOUT_MS / 60_000)} minutes (status=${rollbackHealthy.status}, processLive=${rollbackHealthy.processLive === null ? "unknown" : String(rollbackHealthy.processLive)}). The process was not stopped or killed by this job; existing process monitoring continues. No second rollback was attempted.`,
             );
           }
           if (rollbackHealthy.outcome === "failed") {

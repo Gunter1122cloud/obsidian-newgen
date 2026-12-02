@@ -91,7 +91,7 @@ describe("queue flow helpers", () => {
     });
   });
 
-  it("clears idle progress only when nothing is active", () =>
+  it("clears idle progress only when nothing is active", () => {
     expect(
       shouldClearQueueIdleProgress({
         queueLength: 0,
