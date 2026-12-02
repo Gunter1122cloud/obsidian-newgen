@@ -1127,7 +1127,17 @@ describe("UpdateService safe update orchestration", () => {
       });
 
       const operation = internal.performUpdateServer(h.profile.id, job);
-      await waitStarted;
+      await Promise.race([
+        waitStarted,
+        operation.then(
+          () => {
+            throw new Error("Update completed before entering the server startup wait");
+          },
+          (error: unknown) => {
+            throw error;
+          },
+        ),
+      ]);
       await vi.advanceTimersByTimeAsync(90_000);
       expect(h.runtime).toEqual({ status: "starting", processLive: true });
       await vi.advanceTimersByTimeAsync(21_000);
@@ -1167,77 +1177,63 @@ describe("UpdateService safe update orchestration", () => {
       h.runtime.processLive = false;
       await vi.advanceTimersByTimeAsync(1_000);
       await expect(wait).resolves.toEqual({ outcome: "failed", status: "error", processLive: false });
+      h.processes.getStatus.mockImplementation(() => ({ status: "starting", processLive: null }));
+      const unknownWait = internal.waitForHealthy(h.profile.id, 1_000);
+      await vi.advanceTimersByTimeAsync(1_000);
+      await expect(unknownWait).resolves.toEqual({
+        outcome: "timeout",
+        status: "starting",
+        processLive: null,
+      });
     } finally {
       vi.useRealTimers();
     }
   });
 
   it("leaves a still-starting process untouched at the deadline and advances the next map", async () => {
-    vi.useFakeTimers();
-    try {
-      const h = createHarness({ wasRunning: false, stubWaitForHealthy: false });
-      dirs.push(h.logDir);
-      Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
-      const nextProfile = makeProfile("srv-update-2");
-      nextProfile.installDir = join(h.logDir, "second-install");
-      h.servers.get.mockImplementation((id: string) =>
-        id === h.profile.id ? h.profile : id === nextProfile.id ? nextProfile : null,
-      );
-      h.servers.list.mockReturnValue([h.profile, nextProfile]);
-      const timedOutJob = makeUpdateJob("startup-timeout", h.profile.id, true);
-      const nextMapJob = makeUpdateJob("next-map", nextProfile.id, false);
-      const internal = h.service as unknown as {
-        queue: UpdateCriticalJob[];
-        processQueue: () => Promise<void>;
-        waitForHealthy: (
-          serverId: string,
-          timeoutMs: number,
-          options?: { ignoreCancellation?: boolean },
-        ) => Promise<UpdateStartupWaitResult>;
-      };
-      internal.queue = [timedOutJob, nextMapJob];
-      let signalWaitStarted!: () => void;
-      const waitStarted = new Promise<void>((resolve) => {
-        signalWaitStarted = resolve;
-      });
-      const originalWait = internal.waitForHealthy.bind(h.service);
-      Object.assign(h.service, {
-        waitForHealthy: (serverId: string, timeoutMs: number, options?: { ignoreCancellation?: boolean }) => {
-          signalWaitStarted();
-          return originalWait(serverId, timeoutMs, options);
-        },
-      });
+    const h = createHarness({ wasRunning: false });
+    dirs.push(h.logDir);
+    Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
+    const nextProfile = makeProfile("srv-update-2");
+    nextProfile.installDir = join(h.logDir, "second-install");
+    h.servers.get.mockImplementation((id: string) =>
+      id === h.profile.id ? h.profile : id === nextProfile.id ? nextProfile : null,
+    );
+    h.servers.list.mockReturnValue([h.profile, nextProfile]);
+    h.waitForHealthy.mockResolvedValue({ outcome: "timeout", status: "starting", processLive: true });
+    const timedOutJob = makeUpdateJob("startup-timeout", h.profile.id, true);
+    const nextMapJob = makeUpdateJob("next-map", nextProfile.id, false);
+    const internal = h.service as unknown as {
+      queue: UpdateCriticalJob[];
+      processQueue: () => Promise<void>;
+    };
+    internal.queue = [timedOutJob, nextMapJob];
 
-      const queueRun = internal.processQueue();
-      await waitStarted;
-      await vi.advanceTimersByTimeAsync(DEFAULT_ASA_READY_TIMEOUT_MS);
-      await queueRun;
+    await internal.processQueue();
 
-      expect(timedOutJob).toMatchObject({
-        status: "failed",
-        phase: "failed",
-        operatorRetryAllowed: true,
-      });
-      expect(timedOutJob.lastError).toMatch(/startup was not confirmed/i);
-      expect(internal.queue.map((job) => job.id)).toEqual([timedOutJob.id]);
-      expect(h.instances.stop).not.toHaveBeenCalled();
-      expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
-      expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(1);
-      expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
-        keepProcessOnReadinessTimeout: true,
-      });
-      expect(h.processes.isActive(h.profile.id)).toBe(true);
-      expect(h.runSteamUpdate).toHaveBeenCalledTimes(2);
+    expect(timedOutJob).toMatchObject({
+      status: "failed",
+      phase: "failed",
+      operatorRetryAllowed: true,
+    });
+    expect(timedOutJob.lastError).toMatch(/startup was not confirmed/i);
+    expect(internal.queue.map((job) => job.id)).toEqual([timedOutJob.id]);
+    expect(h.waitForHealthy).toHaveBeenCalledWith(h.profile.id, DEFAULT_ASA_READY_TIMEOUT_MS);
+    expect(h.instances.stop).not.toHaveBeenCalled();
+    expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
+    expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(1);
+    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
+      keepProcessOnReadinessTimeout: true,
+    });
+    expect(h.processes.isActive(h.profile.id)).toBe(true);
+    expect(h.runSteamUpdate).toHaveBeenCalledTimes(2);
 
-      const updateLog = readFileSync(timedOutJob.context.updateLogPath!, "utf8");
-      expect(updateLog).toContain("--- SteamCMD result ---");
-      expect(updateLog).toContain("outcome=success");
-      expect(updateLog).toContain("--- Server startup result ---");
-      expect(updateLog).toContain("outcome=timeout");
-      expect(updateLog).toContain("preUpdateBackupRestore=not-performed");
-    } finally {
-      vi.useRealTimers();
-    }
+    const updateLog = readFileSync(timedOutJob.context.updateLogPath!, "utf8");
+    expect(updateLog).toContain("--- SteamCMD result ---");
+    expect(updateLog).toContain("outcome=success");
+    expect(updateLog).toContain("--- Server startup result ---");
+    expect(updateLog).toContain("outcome=timeout");
+    expect(updateLog).toContain("preUpdateBackupRestore=not-performed");
   });
 
   it("does not start a second rollback when the rollback restart itself times out", async () => {
