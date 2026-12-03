@@ -76,17 +76,6 @@ function runtimeActionIcon(kind: ServerCardRuntimeAction["kind"], iconSize: numb
   }
 }
 
-function filesActionClick(
-  kind: ServerCardUpdateAction["kind"],
-  props: Pick<Props, "onInstallFiles" | "onUpdateNow">,
-): void {
-  if (kind === "install") {
-    props.onInstallFiles();
-    return;
-  }
-  props.onUpdateNow();
-}
-
 // Keep the existing action model and accessible names. Overview renders labeled native buttons;
 // compact row consumers retain their original icon-only representation.
 type CardControlProps = Pick<ActionIconProps, "variant" | "color" | "loading" | "size" | "disabled" | "className"> &
@@ -330,7 +319,7 @@ export function ServerCardActions(props: Props): ReactElement {
               shortLabel={tr(updateAction.kind === "install" ? "Install" : "Update")}
               aria-label={tr(updateAction.label)}
               disabled={updateAction.disabled}
-              onClick={() => filesActionClick(updateAction.kind, props)}
+              onClick={updateAction.kind === "install" ? props.onInstallFiles : props.onUpdateNow}
               className={classes.iconAction}
               data-update-action
               data-files-action={updateAction.kind}
