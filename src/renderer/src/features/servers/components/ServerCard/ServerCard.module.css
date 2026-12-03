@@ -1291,7 +1291,9 @@
 
 :global([data-mantine-color-scheme="dark"])
   .commandActions
-  :global(.mantine-Button-root:not(:disabled):not([data-disabled]):not([data-monolith-open]):not([data-monolith-danger])) {
+  :global(
+    .mantine-Button-root:not(:disabled):not([data-disabled]):not([data-monolith-open]):not([data-monolith-danger])
+  ) {
   background: linear-gradient(150deg, #41474c, #2c3035);
   border-color: #747e8566;
 }
