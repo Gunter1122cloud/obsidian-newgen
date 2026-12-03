@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Loader, Progress, Stack, Text } from "@mantine/core";
 import classes from "./AppBusyOverlay.module.css";
@@ -15,7 +16,8 @@ interface Props {
 
 /** Full-shell blocking overlay — eats pointer events so chrome stays inert. */
 export function AppBusyOverlay({ content }: Props): ReactElement {
-  const label = content.message.trim() || content.title;
+  const tr = useNewGenLabel();
+  const label = tr(content.message.trim() || content.title);
   const visual = useNewGenVisualPreferences();
   return (
     <div
@@ -37,7 +39,7 @@ export function AppBusyOverlay({ content }: Props): ReactElement {
             <Loader size={34} color="#c7a45c" />
           </div>
           <Text id="app-busy-overlay-title" size="sm" fw={700} ta="center">
-            {content.title}
+            {tr(content.title)}
           </Text>
           <Text id="app-busy-overlay-message" size="sm" c="dimmed" ta="center">
             {label}
@@ -45,7 +47,7 @@ export function AppBusyOverlay({ content }: Props): ReactElement {
           <Progress
             className={classes.progress}
             value={content.percent ?? 12}
-            animated={content.percent == null}
+            animated={visual.motion && content.percent == null}
             striped={content.percent == null}
             color="#c7a45c"
             size="sm"

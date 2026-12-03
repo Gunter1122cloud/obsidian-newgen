@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { Button, Modal, Text } from "@mantine/core";
 import classes from "./AppPanelConfirmModal.module.css";
@@ -28,6 +29,7 @@ export interface AppPanelConfirmModalProps {
  * the panel-style product modals.
  */
 export function AppPanelConfirmModal(props: AppPanelConfirmModalProps): ReactElement {
+  const tr = useNewGenLabel();
   const cancelLabel = props.cancelLabel ?? "Cancel";
   const confirmColor = props.confirmColor ?? "red";
 
@@ -50,25 +52,25 @@ export function AppPanelConfirmModal(props: AppPanelConfirmModalProps): ReactEle
         <Modal.Header>
           <div className={classes.headerTop}>
             <div>
-              <Modal.Title {...props.titleProps}>{props.title}</Modal.Title>
+              <Modal.Title {...props.titleProps}>{tr(props.title)}</Modal.Title>
               {props.meta !== undefined && props.meta.length > 0 ? (
                 <Text size="xs" className={classes.meta}>
-                  {props.meta}
+                  {tr(props.meta)}
                 </Text>
               ) : null}
             </div>
-            <Modal.CloseButton aria-label="Close" />
+            <Modal.CloseButton aria-label={tr("Close")} />
           </div>
         </Modal.Header>
 
         <Modal.Body>
           <div className={classes.copy}>
-            {typeof props.children === "string" ? <Text size="sm">{props.children}</Text> : props.children}
+            {typeof props.children === "string" ? <Text size="sm">{tr(props.children)}</Text> : props.children}
           </div>
 
           <div className={classes.footer}>
             <Button variant="subtle" onClick={props.onClose} disabled={props.confirmLoading === true}>
-              {cancelLabel}
+              {tr(cancelLabel)}
             </Button>
             <Button
               color={confirmColor}
@@ -76,7 +78,7 @@ export function AppPanelConfirmModal(props: AppPanelConfirmModalProps): ReactEle
               onClick={props.onConfirm}
               {...props.confirmProps}
             >
-              {props.confirmLabel}
+              {tr(props.confirmLabel)}
             </Button>
           </div>
         </Modal.Body>

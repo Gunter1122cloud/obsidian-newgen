@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { Stack, Text, Title } from "@mantine/core";
 import type { ReactNode, ReactElement } from "react";
 import classes from "./EmptyState.module.css";
@@ -28,6 +29,7 @@ export function EmptyState({
   className,
   children,
 }: Props): ReactElement {
+  const tr = useNewGenLabel();
   return (
     <div
       className={[classes.root, className].filter(Boolean).join(" ")}
@@ -40,11 +42,11 @@ export function EmptyState({
       <Stack gap="xxs" className={classes.copy}>
         {titleOrder === "h3" ? (
           <Title order={3} className={`${classes.title} ${classes.titlePage}`}>
-            {title}
+            {tr(title)}
           </Title>
         ) : (
           <Text fw={600} className={classes.title}>
-            {title}
+            {tr(title)}
           </Text>
         )}
         {description !== undefined &&
@@ -52,7 +54,7 @@ export function EmptyState({
           description !== "" &&
           (typeof description === "string" ? (
             <Text c="dimmed" size="sm">
-              {description}
+              {tr(description)}
             </Text>
           ) : (
             description

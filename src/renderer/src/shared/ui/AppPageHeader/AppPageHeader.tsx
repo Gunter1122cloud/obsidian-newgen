@@ -31,7 +31,7 @@ export function AppPageHeader(props: Props): ReactElement {
     >
       <div>
         <h1 className={classes.title}>{newGenLabel(props.title, language)}</h1>
-        {props.subtitle !== undefined && <p className={classes.subtitle}>{props.subtitle}</p>}
+        {props.subtitle !== undefined && <p className={classes.subtitle}>{newGenLabel(props.subtitle, language)}</p>}
       </div>
       {props.actions !== undefined && <Group gap="sm">{props.actions}</Group>}
     </Group>

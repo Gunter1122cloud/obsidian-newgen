@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { Group, Text, Title } from "@mantine/core";
 import classes from "./WorkspaceSectionHeader.module.css";
@@ -17,6 +18,7 @@ interface Props {
 
 /** Pinned band shared by workspace tabs: optional title, one help line, actions. */
 export function WorkspaceSectionHeader(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   return (
     <header
       className={[classes.header, props.className].filter(Boolean).join(" ")}
@@ -27,11 +29,11 @@ export function WorkspaceSectionHeader(props: Props): ReactElement {
         <div className={classes.copy}>
           {props.title !== undefined && (
             <Title order={4} mb={0} className={classes.title}>
-              {props.title}
+              {tr(props.title)}
             </Title>
           )}
           <Text c="dimmed" fz="xs">
-            {props.subtitle}
+            {tr(props.subtitle)}
           </Text>
         </div>
         {props.actions != null && (

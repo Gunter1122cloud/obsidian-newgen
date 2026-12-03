@@ -1,3 +1,5 @@
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Loader } from "@mantine/core";
 import classes from "./LoadingState.module.css";
@@ -19,6 +21,8 @@ interface Props {
  * Do not render a bare `<Text c="dimmed">Loading …</Text>` in a feature.
  */
 export function LoadingState(props: Props): ReactElement {
+  const { language } = useNewGenVisualPreferences();
+  const tr = useNewGenLabel();
   return (
     <div
       className={[classes.root, props.variant === "block" ? classes.block : null, props.className]
@@ -28,7 +32,7 @@ export function LoadingState(props: Props): ReactElement {
       aria-live="polite"
     >
       {props.variant === "block" && <Loader size="sm" />}
-      <span>Loading {props.label}…</span>
+      <span>{language === "hu" ? `${tr(props.label)} betöltése…` : `Loading ${props.label}…`}</span>
     </div>
   );
 }
