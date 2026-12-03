@@ -170,13 +170,13 @@ export function AppProviders({
                 }}
                 labels={{ confirm: "Confirm", cancel: "Cancel" }}
               >
-                <RowActionMenuProvider>
-                  <NewGenVisualPreferences>
+                <NewGenVisualPreferences>
+                  <RowActionMenuProvider>
                     <NewGenAudio />
                     <Notifications position="bottom-right" autoClose={notificationsAutoClose} />
                     {children}
-                  </NewGenVisualPreferences>
-                </RowActionMenuProvider>
+                  </RowActionMenuProvider>
+                </NewGenVisualPreferences>
               </ModalsProvider>
             </DatesProvider>
           </MantineProvider>

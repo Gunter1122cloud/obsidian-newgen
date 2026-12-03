@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import {
   ArrowsClockwise,
@@ -87,6 +88,7 @@ function filesActionClick(
 export function ServerCardActions(props: Props): ReactElement {
   const { runtimeAction, restartAction, updateAction } = props;
   const density = useUiDensity();
+  const tr = useNewGenLabel();
   const actionSize = density === "compact" ? "md" : "lg";
   const iconSize = density === "compact" ? 16 : 18;
   // Only model.disabled blocks icons. Do not blanket-disable Cancel/Stop during
@@ -97,7 +99,9 @@ export function ServerCardActions(props: Props): ReactElement {
     props.maintenance?.manualRestartWarningsEnabled === true && props.onRestartWithWarning !== undefined;
   const countdownRemaining = useCountdownRemaining(manualCountdown?.targetAtMs ?? null);
   const cancelRestartLabel =
-    countdownRemaining === null ? "Cancel restart" : `Cancel restart · ${formatRestartCountdown(countdownRemaining)}`;
+    countdownRemaining === null
+      ? tr("Cancel restart")
+      : `${tr("Cancel restart")} · ${formatRestartCountdown(countdownRemaining)}`;
   const stopBlockedByManualRestart = manualCountdown !== null;
   const runtimeActionDisabled = runtimeAction.disabled || (stopBlockedByManualRestart && runtimeAction.kind === "stop");
   const runtimeActionHint =
@@ -140,13 +144,13 @@ export function ServerCardActions(props: Props): ReactElement {
   return (
     <Group gap="xs" wrap="nowrap" className={classes.rowActions} data-row-actions>
       {runtimeAction.visible ? (
-        <Tooltip label={runtimeActionHint} withArrow>
+        <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
             <ActionIcon
               size={actionSize}
               variant={runtimeAction.variant}
               color={runtimeAction.color}
-              aria-label={runtimeAction.label}
+              aria-label={tr(runtimeAction.label)}
               disabled={runtimeActionDisabled}
               loading={runtimeAction.kind === "starting" || runtimeAction.kind === "stopping"}
               onClick={props.onRuntimeAction}
@@ -196,8 +200,8 @@ export function ServerCardActions(props: Props): ReactElement {
               <ActionIcon
                 size={actionSize}
                 variant={restartAction.variant}
-                aria-label="Restart options"
-                title="Restart options"
+                aria-label={tr("Restart options")}
+                title={tr("Restart options")}
                 disabled={restartAction.disabled}
                 loading={restartAction.label === "Restarting…"}
                 className={classes.iconAction}
@@ -209,24 +213,24 @@ export function ServerCardActions(props: Props): ReactElement {
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Item leftSection={<ArrowsClockwise size={16} weight="bold" />} onClick={props.onRestart}>
-                Restart now
+                {tr("Restart now")}
               </Menu.Item>
               <Menu.Item
                 leftSection={<Warning size={16} />}
                 onClick={() => props.onRestartWithWarning?.()}
                 data-restart-with-warning
               >
-                Restart with player warning
+                {tr("Restart with player warning")}
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
         ) : (
-          <Tooltip label={restartAction.label} withArrow>
+          <Tooltip label={tr(restartAction.label)} withArrow>
             <span className={classes.tooltipTarget}>
               <ActionIcon
                 size={actionSize}
                 variant={restartAction.variant}
-                aria-label={restartAction.label}
+                aria-label={tr(restartAction.label)}
                 disabled={restartAction.disabled}
                 loading={restartAction.label === "Restarting…"}
                 onClick={props.onRestart}
@@ -255,11 +259,11 @@ export function ServerCardActions(props: Props): ReactElement {
 
       {updateAction.visible ? (
         <Tooltip
-          label={
+          label={tr(
             updateAction.kind === "update" && props.isActive
               ? "Stop the server before updating files"
-              : updateAction.label
-          }
+              : updateAction.label,
+          )}
           withArrow
         >
           <span className={classes.tooltipTarget}>
@@ -267,7 +271,7 @@ export function ServerCardActions(props: Props): ReactElement {
               size={actionSize}
               variant={updateAction.variant}
               color={updateAction.color}
-              aria-label={updateAction.label}
+              aria-label={tr(updateAction.label)}
               disabled={updateAction.disabled}
               onClick={() => filesActionClick(updateAction.kind, props)}
               className={classes.iconAction}
@@ -297,10 +301,10 @@ export function ServerCardActions(props: Props): ReactElement {
       )}
 
       <Menu shadow="md" withinPortal position="bottom-end">
-        <Tooltip label="More options" withArrow>
+        <Tooltip label={tr("More options")} withArrow>
           <span className={classes.tooltipTarget}>
             <Menu.Target>
-              <ActionIcon variant="default" size={actionSize} aria-label="More options" disabled={menuDisabled}>
+              <ActionIcon variant="default" size={actionSize} aria-label={tr("More options")} disabled={menuDisabled}>
                 <DotsThreeVertical size={iconSize} />
               </ActionIcon>
             </Menu.Target>

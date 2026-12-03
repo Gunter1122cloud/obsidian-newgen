@@ -1,3 +1,4 @@
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Checkbox, Group, Stack, Text } from "@mantine/core";
 import type { ProcessMetricsUpdatedPush } from "@shared/ipc";
@@ -76,6 +77,7 @@ interface Props {
 }
 
 export function ServerGrid(props: Props): ReactElement {
+  const { language, text } = useNewGenVisualPreferences();
   const [showDisabled, setShowDisabled] = useState(false);
   const [fleetFilter, setFleetFilter] = useState<OverviewFleetFilter>("all");
   const { sort, setSort, view, setView } = useServerListPreferences("overview");
@@ -136,12 +138,12 @@ export function ServerGrid(props: Props): ReactElement {
     [props.filteredServers, fleetFilter, fleetStats, props.statuses],
   );
 
-  const enabledLabel = enabledServerCount === 1 ? "1 enabled server" : `${enabledServerCount} enabled servers`;
+  const enabledLabel = language === "hu" ? `${enabledServerCount} engedélyezett szerver` : enabledServerCount === 1 ? "1 enabled server" : `${enabledServerCount} enabled servers`;
   const disabledLabel =
-    props.disabledServers.length === 1 ? "1 disabled server" : `${props.disabledServers.length} disabled servers`;
+    language === "hu" ? `${props.disabledServers.length} letiltott szerver` : props.disabledServers.length === 1 ? "1 disabled server" : `${props.disabledServers.length} disabled servers`;
   const filteredLabel =
     fleetFilteredServers.length !== enabledServerCount
-      ? ` · ${fleetFilteredServers.length} ${fleetFilteredServers.length === 1 ? "result" : "results"}`
+      ? ` · ${fleetFilteredServers.length} ${language === "hu" ? "találat" : fleetFilteredServers.length === 1 ? "result" : "results"}`
       : "";
 
   const sortedEnabled = useMemo(() => sortServers(fleetFilteredServers, sort), [fleetFilteredServers, sort]);
@@ -176,7 +178,7 @@ export function ServerGrid(props: Props): ReactElement {
   );
 
   return (
-    <section className={classes.serverSection} aria-label="Server list" data-server-list>
+    <section className={classes.serverSection} aria-label={text("Server list", "Szerverlista")} data-server-list>
       {showFleetMetrics ? (
         <div className={classes.fleetMetrics}>
           <OverviewFleetMetrics
@@ -201,7 +203,7 @@ export function ServerGrid(props: Props): ReactElement {
               </Badge>
               <Checkbox
                 size="xs"
-                label="Show disabled"
+                label={text("Show disabled", "Letiltottak megjelenítése")}
                 checked={showDisabled}
                 onChange={(event) => setShowDisabled(event.currentTarget.checked)}
               />
@@ -216,8 +218,8 @@ export function ServerGrid(props: Props): ReactElement {
               <SearchField
                 value={props.search}
                 onChange={props.onSearchChange}
-                label="Search servers"
-                placeholder="Search by name, map, or cluster"
+                label={text("Search servers", "Szerverek keresése")}
+                placeholder={text("Search by name, map, or cluster", "Keresés név, pálya vagy klaszter alapján")}
               />
             </div>
           </div>

@@ -1,4 +1,58 @@
+import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
+
 const HU: Readonly<Record<string, string>> = {
+  "Start server": "Szerver indítása",
+  "Stop server": "Szerver leállítása",
+  "Restart server": "Szerver újraindítása",
+  "Enable server": "Szerver engedélyezése",
+  "Disable server": "Szerver letiltása",
+  "Install server files": "Szerverfájlok telepítése",
+  "Update server": "Szerver frissítése",
+  "Server is up to date": "A szerver naprakész",
+  "Restart options": "Újraindítási lehetőségek",
+  "More options": "További lehetőségek",
+  "Cancel the queued restart first": "Előbb vond vissza az ütemezett újraindítást",
+  "Stop the server before updating files": "A fájlok frissítése előtt állítsd le a szervert",
+  "Open settings": "Beállítások megnyitása",
+  "Stop safely": "Biztonságos leállítás",
+  "Open folder": "Mappa megnyitása",
+  "Warn players on manual restart…": "Játékosok figyelmeztetése kézi újraindításkor…",
+  "Check server updates": "Szerverfrissítések keresése",
+  "Update (couldn't check version)": "Frissítés (a verzió nem ellenőrizhető)",
+  "Verify integrity": "Fájlok ellenőrzése",
+  "Install files": "Fájlok telepítése",
+  "Clone": "Másolat készítése",
+  "Copy configuration…": "Konfiguráció másolása…",
+  "Danger": "Veszélyes műveletek",
+  "Force close": "Kényszerített leállítás",
+  "Delete (stop the server first)": "Törlés (előbb állítsd le a szervert)",
+  "Another server operation is in progress": "Másik szerverművelet van folyamatban",
+  "Stop the server first": "Előbb állítsd le a szervert",
+  "A Downloads job is already queued for this server": "Ehhez a szerverhez már van sorban álló letöltési feladat",
+  "Server list": "Szerverlista",
+  "Show disabled": "Letiltottak megjelenítése",
+  "Search servers": "Szerverek keresése",
+  "Search by name, map, or cluster": "Keresés név, pálya vagy klaszter alapján",
+  "All servers": "Összes szerver",
+  "By cluster": "Klaszterenként",
+  "Sort servers": "Szerverek rendezése",
+  "Order": "Sorrend",
+  "Order added": "Hozzáadás sorrendje",
+  "Alphabetical (A–Z)": "Ábécésorrend (A–Z)",
+  "First profile you added in NewGen appears first.": "Az elsőként hozzáadott NewGen-profil kerül előre.",
+  "By server name.": "Szervernév alapján.",
+  "Server list layout": "Szerverlista elrendezése",
+  "Disabled servers": "Letiltott szerverek",
+  "Disabled": "Letiltva",
+  "Import install": "Telepítés importálása",
+  "More add-server options": "További szerverhozzáadási lehetőségek",
+  "Loading": "Betöltés",
+  "Operation in progress": "Művelet folyamatban",
+  "Please wait": "Kérjük, várj",
+  "Join the Untamed Kingdom Discord": "Csatlakozz az Untamed Kingdom Discordhoz",
+  "Get help, share ARK server tips, and stay up to date.": "Kérj segítséget, ossz meg ARK-szervertippeket és kövesd az újdonságokat.",
+  "Open Discord": "Discord megnyitása",
+  "Dismiss Discord invite": "Discord-meghívó bezárása",
   Servers: "Szerverek",
   Server: "Szerver",
   Clusters: "Klaszterek",
@@ -68,4 +122,10 @@ const HU: Readonly<Record<string, string>> = {
 /** Translate known UI labels only. Never translate server names, raw logs or commands. */
 export function newGenLabel(label: string, language: "en" | "hu"): string {
   return language === "hu" && Object.hasOwn(HU, label) ? (HU[label] ?? label) : label;
+}
+
+/** Presentation-only translation; unknown server data and raw diagnostics are unchanged. */
+export function useNewGenLabel(): (label: string) => string {
+  const { language } = useNewGenVisualPreferences();
+  return (label) => newGenLabel(label, language);
 }

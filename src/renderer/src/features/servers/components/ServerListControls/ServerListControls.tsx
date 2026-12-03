@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { CaretDown, Check, List, ListNumbers, SortAscending, TreeStructure } from "@phosphor-icons/react";
 import { Button, Menu, SegmentedControl, Text } from "@mantine/core";
@@ -18,18 +19,18 @@ interface Props {
   onViewChange: (view: ServerListViewMode) => void;
 }
 
-const viewData = [
-  {
-    value: "ungrouped",
-    label: compactIconSegmentLabel("All servers", "All servers", <List size={14} aria-hidden="true" />),
-  },
-  {
-    value: "grouped",
-    label: compactIconSegmentLabel("By cluster", "By cluster", <TreeStructure size={14} aria-hidden="true" />),
-  },
-];
-
 export function ServerListControls(props: Props): ReactElement {
+  const tr = useNewGenLabel();
+  const viewData = [
+    {
+      value: "ungrouped",
+      label: compactIconSegmentLabel(tr("All servers"), tr("All servers"), <List size={14} aria-hidden="true" />),
+    },
+    {
+      value: "grouped",
+      label: compactIconSegmentLabel(tr("By cluster"), tr("By cluster"), <TreeStructure size={14} aria-hidden="true" />),
+    },
+  ];
   const density = useUiDensity();
   const compact = density === "compact";
   const controlSize = compact ? "xs" : "sm";
@@ -49,12 +50,12 @@ export function ServerListControls(props: Props): ReactElement {
           <Button
             variant="default"
             size={controlSize}
-            aria-label="Sort servers"
+            aria-label={tr("Sort servers")}
             data-server-list-sort={props.sort}
             leftSection={sortIcon}
             rightSection={<CaretDown size={14} aria-hidden="true" />}
           >
-            {sortControlLabel(props.sort)}
+            {tr(sortControlLabel(props.sort))}
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
@@ -68,10 +69,10 @@ export function ServerListControls(props: Props): ReactElement {
           >
             <span className={classes.menuItemBody}>
               <Text size="sm" fw={600}>
-                {sortMenuOptionLabel("created")}
+                {tr(sortMenuOptionLabel("created"))}
               </Text>
               <Text size="xs" className={classes.menuItemHint}>
-                First profile you added in YARK appears first.
+                {tr("First profile you added in NewGen appears first.")}
               </Text>
             </span>
           </Menu.Item>
@@ -85,10 +86,10 @@ export function ServerListControls(props: Props): ReactElement {
           >
             <span className={classes.menuItemBody}>
               <Text size="sm" fw={600}>
-                {sortMenuOptionLabel("name")}
+                {tr(sortMenuOptionLabel("name"))}
               </Text>
               <Text size="xs" className={classes.menuItemHint}>
-                By server name.
+                {tr("By server name.")}
               </Text>
             </span>
           </Menu.Item>
@@ -98,7 +99,7 @@ export function ServerListControls(props: Props): ReactElement {
       <SegmentedControl
         size="xs"
         value={props.view}
-        aria-label="Server list layout"
+        aria-label={tr("Server list layout")}
         data-server-list-view={props.view}
         className={compactSegmentedRootClass}
         data={viewData}
