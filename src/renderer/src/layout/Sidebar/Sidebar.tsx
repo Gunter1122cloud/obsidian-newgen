@@ -440,7 +440,12 @@ export function Sidebar(props: Props): ReactElement {
                 iconMode ? (
                   icon
                 ) : (
-                  <Tooltip label={itemTooltip} position={props.horizontal ? "bottom" : "right"} withArrow openDelay={200}>
+                  <Tooltip
+                    label={itemTooltip}
+                    position={props.horizontal ? "bottom" : "right"}
+                    withArrow
+                    openDelay={200}
+                  >
                     {icon}
                   </Tooltip>
                 )
