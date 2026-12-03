@@ -300,3 +300,25 @@
   background: #192632;
   color: #e5bb86;
 }
+
+/* A provider-owned scene survives shell remounts on page changes. */
+.shell[data-monolith-scene] {
+  z-index: 1;
+  background: transparent;
+}
+
+.shell[data-monolith-scene]::before,
+.shell[data-monolith-scene] .main::before {
+  display: none;
+}
+
+.shell[data-monolith-scene] .main {
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  .shell[data-monolith-scene],
+  .shell[data-monolith-scene] .main {
+    background: Canvas !important;
+  }
+}

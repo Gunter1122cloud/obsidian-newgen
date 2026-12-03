@@ -1,18 +1,18 @@
 /* Native interactive elements: common hierarchy and feedback. */
 .button,
 .icon {
-  --command-primary-bg: #73dbd5;
-  --command-primary-hover: #9af0e8;
-  --command-primary-edge: #8de8df;
-  --command-primary-ink: #0e262b;
-  --command-secondary-bg: #263345;
-  --command-secondary-hover: #35475b;
-  --command-secondary-edge: #42556a;
+  --command-primary-bg: #b58b5e;
+  --command-primary-hover: #d3ac7d;
+  --command-primary-edge: #e2bd91;
+  --command-primary-ink: #171d23;
+  --command-secondary-bg: #263443;
+  --command-secondary-hover: #35495b;
+  --command-secondary-edge: #536479;
   --command-secondary-ink: #edf4fa;
-  --command-danger-bg: #422b3b;
-  --command-danger-hover: #61394b;
-  --command-danger-edge: #ad637a;
-  --command-danger-ink: #ffd3dc;
+  --command-danger-bg: #442b2d;
+  --command-danger-hover: #65363a;
+  --command-danger-edge: #b66c6c;
+  --command-danger-ink: #ffcece;
   --command-quiet-bg: transparent;
   --command-quiet-hover: #29394c;
   --command-quiet-edge: transparent;

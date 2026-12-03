@@ -17,6 +17,7 @@ import { RowActionMenuProvider } from "@ui/RowActionMenu/RowActionMenuProvider";
 import { isRendererTest } from "@renderer/shared/isRendererTest";
 import { NewGenVisualPreferences, useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 import { NewGenAudio } from "./NewGenAudio";
+import { NewGenAtmosphere } from "./NewGenAtmosphere";
 
 const UiDensityContext = createContext<UiDensity>("compact");
 const ShellSceneContext = createContext(false);
@@ -25,7 +26,7 @@ export function useUiDensity(): UiDensity {
   return useContext(UiDensityContext);
 }
 
-/** True when the resolved theme still paints the photo, hex grid, or veil. */
+/** True when the shared window scene is enabled. */
 export function useShellScene(): boolean {
   return useContext(ShellSceneContext);
 }
@@ -64,7 +65,7 @@ export function AppProviders({
     return sceneBackground ? selected : withoutSceneBackground(selected);
   }, [themeFamily, themeScheme, sceneBackground]);
   const panels = useMemo(() => resolveWorkspacePanelsOption(workspacePanels), [workspacePanels]);
-  const shellScene = appearance.materials.shellScene !== "none" || appearance.materials.shellSceneGrid !== "none";
+  const shellScene = sceneBackground;
   const theme = useMemo(() => {
     const base = createAppThemeForAppearance(appearance, density);
     if (!isRendererTest()) {
@@ -166,6 +167,7 @@ export function AppProviders({
               <NewGenVisualPreferences>
                 <LocalizedModals>
                   <RowActionMenuProvider>
+                    <NewGenAtmosphere enabled={shellScene} />
                     <NewGenAudio />
                     <Notifications position="bottom-right" autoClose={notificationsAutoClose} />
                     {children}

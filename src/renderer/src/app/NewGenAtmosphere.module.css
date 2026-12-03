@@ -4,35 +4,52 @@
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  background-color: #1b2c3d;
+  background-image: linear-gradient(180deg, #10213320, #101c2b24 55%, #09121c33), url("../assets/newgen/monolith-winter-scene.svg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
-.smoke,
-.particles {
-  display: none;
-}
-
-.sweep {
+/* Static landscape; only this low-opacity, compositor-friendly fog sheet moves. */
+.fog {
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(ellipse at 70% 0%, #4fb4c61c, transparent 56%);
-  animation: arrive 700ms ease-out both;
+  inset: -10%;
+  background: radial-gradient(ellipse at 30% 67%, #cbdce52b, transparent 38%),
+    radial-gradient(ellipse at 72% 54%, #c0d7e325, transparent 33%);
+  opacity: 0.6;
+  animation: monolith-fog 52s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-@keyframes arrive {
+@keyframes monolith-fog {
+  from {
+    transform: translate3d(-3%, 0, 0);
+  }
+
   to {
-    opacity: 1;
+    transform: translate3d(3%, 1%, 0);
   }
 }
 
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+.atmosphere[data-paused] .fog {
+  animation-play-state: paused;
+}
+
+:global([data-newgen-motion="off"]) .fog {
+  animation: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@media (forced-colors: active) {
   .atmosphere {
     display: none;
   }
-}
-
-:global([data-newgen-background="off"]) .atmosphere,
-:global([data-mantine-color-scheme="light"]) .atmosphere,
-:global([data-newgen-motion="off"]) .atmosphere {
-  display: none;
 }

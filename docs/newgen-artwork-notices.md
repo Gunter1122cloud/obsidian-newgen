@@ -17,3 +17,8 @@
 - Cards, workspace panes, Settings, Backups, Logs, dialogs and notifications: owner-supplied `rusty_iron_02.webp` (bundled `rusty-iron-02.webp`).
 - Map-card covers: existing bundled NewGen map cover assets from the supplied Assets archive; existing fallback map art is retained. The HUD palette is adapted from its `HUD-UI/design-tokens.css`. Confirm image provenance before external redistribution.
 - Atmospheric accents: the existing Kenney smoke and particle conversions above. Existing interaction audio remains opt-in. The other supplied Kenney packs were reviewed, but not imported wholesale.
+
+## MONOLITH V3 scene
+
+- `monolith-winter-scene.svg`: original procedural landscape illustration created for this draft. It contains no game screenshots, game logos, UI or externally sourced imagery. This is a separate provisional scene asset inspired by the approved reference composition, not the approved photographic background itself; visual approval remains required.
+- Motion: one CSS fog layer, paused while the renderer document is hidden; reduced motion leaves the scene static.

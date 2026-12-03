@@ -193,12 +193,12 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
             <div className={classes.settingRow}>
               <div className={classes.settingCopy}>
                 <Text size="sm" fw={600}>
-                  {visual.text("Window depth", "Ablak vizuális mélysége")}
+                  {visual.text("Window background", "Ablak háttere")}
                 </Text>
                 <Text size="xs" c="dimmed" mt={2}>
                   {visual.text(
-                    "Add a subtle light gradient to the window. Off uses a solid canvas; controls and panels remain identical.",
-                    "Finom fényátmenet az ablakban. Kikapcsolva egyszínű háttér; a vezérlők és a panelek változatlanok.",
+                    "The shared winter scene. Reduced motion keeps the same scene static.",
+                    "Közös téli táj. Csökkentett mozgásnál ugyanaz a táj állóképként látszik.",
                   )}
                 </Text>
               </div>

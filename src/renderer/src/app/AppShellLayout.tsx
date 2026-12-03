@@ -11,7 +11,6 @@ import type { OfficialNetworkStatus } from "@shared/types";
 import type { HostedResourcesHealth } from "@features/hosted-resources/model/hostedResourcesHealth";
 import type { PropsWithChildren, ReactElement, ReactNode } from "react";
 import classes from "./AppShellLayout.module.css";
-import { NewGenAtmosphere } from "./NewGenAtmosphere";
 
 interface Props extends PropsWithChildren {
   route: Route;
@@ -53,19 +52,12 @@ export function AppShellLayout({ children, ...props }: Props): ReactElement {
       header={{ height: 94 }}
       padding={0}
       className={classes.shell}
+      data-monolith-scene={shellScene || undefined}
       classNames={{
         header: classes.topHeader,
         main: classes.main,
       }}
     >
-      {shellScene ? (
-        <div className={classes.scene} data-shell-scene="">
-          <div className={classes.sceneBlur} aria-hidden="true" />
-          <div className={classes.sceneGrid} aria-hidden="true" />
-          <div className={classes.sceneVeil} aria-hidden="true" />
-        </div>
-      ) : null}
-      <NewGenAtmosphere enabled={true} />
       <AppShell.Header>
         <Sidebar
           {...shellProps}
