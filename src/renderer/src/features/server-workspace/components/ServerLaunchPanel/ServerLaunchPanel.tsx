@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
 import { Button, Stack, Text, Textarea } from "@mantine/core";
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export function ServerLaunchPanel(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const density = useUiDensity();
   const inputSize: "xs" | "sm" = density === "compact" ? "xs" : "sm";
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -90,7 +92,7 @@ export function ServerLaunchPanel(props: Props): ReactElement {
         subtitle="Hover a flag for its description. NewGen manages map, port, and cluster. Platform defaults to ALL unless set here."
         actions={
           <Button size={inputSize} variant="default" onClick={() => setCatalogOpen(true)}>
-            Browse ASA catalog
+            {tr("Browse ASA catalog")}
           </Button>
         }
       />
@@ -99,13 +101,13 @@ export function ServerLaunchPanel(props: Props): ReactElement {
           <SearchField
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Filter flags by name, description, or group"
-            label="Filter launch flags"
+            placeholder={tr("Filter flags by name, description, or group")}
+            label={tr("Filter launch flags")}
             size={inputSize}
           />
 
           {mapIdentityWarnings.length > 0 ? (
-            <AppAlert color="attention" title="Custom map mod inconsistent">
+            <AppAlert color="attention" title={tr("Custom map mod inconsistent")}>
               <Stack gap={4}>
                 {mapIdentityWarnings.map((issue) => (
                   <Text key={`${issue.field}:${issue.message}`} size="sm">
@@ -113,7 +115,7 @@ export function ServerLaunchPanel(props: Props): ReactElement {
                   </Text>
                 ))}
                 <Text size="xs" c="dimmed">
-                  Fix Map / Mods before Start. NewGen blocks launch until the map mod is linked and enabled.
+                  {tr("Fix Map / Mods before Start. NewGen blocks launch until the map mod is linked and enabled.")}
                 </Text>
               </Stack>
             </AppAlert>
@@ -138,7 +140,7 @@ export function ServerLaunchPanel(props: Props): ReactElement {
               return (
                 <section key={groupId} className={classes.groupSection}>
                   <div className={classes.groupHeader}>
-                    <span className={classes.groupTitle}>{structuredLaunchGroupLabel(groupId)}</span>
+                    <span className={classes.groupTitle}>{tr(structuredLaunchGroupLabel(groupId))}</span>
                     <Text size="xs" c="dimmed">
                       {onCount}/{allInGroup.length}
                     </Text>
@@ -183,7 +185,7 @@ export function ServerLaunchPanel(props: Props): ReactElement {
         <AppSurfaceCard tone="flat" radius={0}>
           <Stack gap="xs">
             <Textarea
-              label="Extra arguments"
+              label={tr("Extra arguments")}
               description='Example: -CustomNotificationURL="http://example.com/notice.html"'
               value={rawText}
               onChange={(e) => setRawText(e.currentTarget.value)}
@@ -196,7 +198,7 @@ export function ServerLaunchPanel(props: Props): ReactElement {
               size={inputSize}
             />
             {conflicts.length > 0 ? (
-              <AppAlert color="red" title="Conflicts">
+              <AppAlert color="red" title={tr("Conflicts")}>
                 <Stack gap={4}>
                   {conflicts.map((c) => (
                     <Text key={c.message} size="sm">

@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { SimpleGrid, TextInput } from "@mantine/core";
 import type { KnownClusterOption } from "@features/clusters/knownClusterOptions";
@@ -70,6 +71,7 @@ export interface ServerFormProfileFieldsProps {
 
 /** Identity | Reachability | Cluster | Startup grid (#292). */
 export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): ReactElement {
+  const tr = useNewGenLabel();
   const embedded = props.embedded === true;
   const cardPadding = embedded ? "sm" : "md";
   const mapMod = props.mapModId === null ? null : (props.mapMods.find((mod) => mod.id === props.mapModId) ?? null);
@@ -88,23 +90,23 @@ export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): Re
           compact={embedded}
         />
         <TextInput
-          label="Name"
+          label={tr("Name")}
           size={props.inputSize}
           value={props.name}
           onChange={(e) => props.onNameChange(e.currentTarget.value)}
           required
           error={props.nameFolderError ?? undefined}
           description={
-            props.isCreate ? 'Manager profile and install subfolder. Do not use < > : " / \\ | ? *' : "Profile name"
+            props.isCreate ? 'Manager profile and install subfolder. Do not use < > : " / \\ | ? *' : tr("Profile name")
           }
         />
         <TextInput
-          label="Session name"
+          label={tr("Session name")}
           size={props.inputSize}
           value={props.sessionName}
           onChange={(e) => props.onSessionNameChange(e.currentTarget.value)}
           required
-          description="Name survivors see in the server browser"
+          description={tr("Name survivors see in the server browser")}
         />
         <ServerFormMapField
           key={props.mapFieldKey}
@@ -176,7 +178,7 @@ export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): Re
       </ServerFormSection>
 
       {props.showStartup === true && (
-        <ServerFormSection title="Startup" padding={cardPadding} span2>
+        <ServerFormSection title={tr("Startup")} padding={cardPadding} span2>
           <ServerFormStartupFields
             autoStart={props.autoStart === true}
             showInactiveWarning={props.showInactiveWarning === true}

@@ -8,6 +8,11 @@ describe("NewGen visual presentation", () => {
     expect(newGenLabel("Running", "en")).toBe("Running");
     expect(newGenLabel("Untamed Kingdom", "hu")).toBe("Untamed Kingdom");
     expect(newGenLabel("constructor", "hu")).toBe("constructor");
+    expect(newGenLabel("Uptime", "hu")).toBe("Üzemidő");
+    expect(newGenLabel("Start server", "hu")).toBe("Szerver indítása");
+    expect(newGenLabel("Search servers", "hu")).toBe("Szerverek keresése");
+    expect(newGenLabel("Launch options", "hu")).toBe("Indítási beállítások");
+    expect(newGenLabel("Loading map catalog…", "hu")).toBe("Pályakatalógus betöltése…");
   });
 
   it("resolves bundled covers for the fleet and keeps custom-map fallback", () => {
