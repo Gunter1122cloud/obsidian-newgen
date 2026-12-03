@@ -26,7 +26,10 @@ describe("App empty installation snapshot", () => {
     render(<App />);
 
     expect(await screen.findByText("Create your first server")).toBeInTheDocument();
-    expect(screen.getByText("358.12")).toBeInTheDocument();
+    const status = screen.getByRole("button", { name: "System status and app controls" });
+    await user.click(status);
+    expect(await screen.findByText("358.12")).toBeVisible();
+    await user.click(status);
 
     const api = window.api;
     expect(api.getInstallationInfo).toHaveBeenCalledWith(false, true);
