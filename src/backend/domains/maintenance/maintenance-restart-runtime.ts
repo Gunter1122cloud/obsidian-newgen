@@ -35,7 +35,7 @@ import type { InstanceService } from "../instances/instance-service";
 import type { ProcessManager } from "../../infra/process/process-manager";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { MaintenanceRepository } from "../../infra/db/maintenance-repository";
-import { RconCommandNotSentError } from "../../infra/rcon/rcon-session-manager";
+import { ensureRconForWipe, execWipeCommand } from "./maintenance-wipe-rcon";
 
 interface ActiveCountdown {
   serverId: string;
@@ -71,11 +71,6 @@ interface LastWipeMemory {
   atIso: string;
   ok: boolean;
 }
-
-// Per-command RCON response budgets; other callers retain the client's default.
-const WIPE_RCON_READY_TIMEOUT_MS = 60_000;
-const WIPE_SAVE_WORLD_TIMEOUT_MS = 120_000;
-const WIPE_DESTROY_DINOS_TIMEOUT_MS = 180_000;
 
 const MANUAL_RESTART_CANCELED_CHAT = "Server restart canceled. The server will remain online.";
 
@@ -661,20 +656,20 @@ export class MaintenanceRestartRuntime {
   private async runPostRestartWipe(serverId: string, policy: MaintenancePolicy): Promise<void> {
     await this.waitUntilRunningForWipe(serverId);
     const readyProcess = this.processes.getStatus(serverId);
-    await this.ensureRconForWipe(serverId);
+    await ensureRconForWipe(this.instances, this.servers, serverId, () => this.isIntentionalStop(serverId));
     await delay(MAINTENANCE_WIPE_POST_READY_MS);
     this.assertWipeProcess(serverId, readyProcess);
-    await this.ensureRconForWipe(serverId);
+    await ensureRconForWipe(this.instances, this.servers, serverId, () => this.isIntentionalStop(serverId));
     this.assertWipeProcess(serverId, readyProcess);
     if (policy.wipeSaveWorldFirst) {
       try {
-        await this.execWipeCommand(serverId, "SaveWorld", WIPE_SAVE_WORLD_TIMEOUT_MS);
+        await execWipeCommand(this.instances, this.servers, serverId, "SaveWorld");
       } catch {
         throw new Error("SaveWorld failed or unconfirmed; DestroyWildDinos not sent");
       }
     }
     this.assertWipeProcess(serverId, readyProcess);
-    await this.execWipeCommand(serverId, "DestroyWildDinos", WIPE_DESTROY_DINOS_TIMEOUT_MS);
+    await execWipeCommand(this.instances, this.servers, serverId, "DestroyWildDinos");
   }
 
   private assertWipeProcess(serverId: string, readyProcess: ServerRuntimeInfo): void {
@@ -688,50 +683,6 @@ export class MaintenanceRestartRuntime {
       currentProcess.startedAt !== readyProcess.startedAt
     ) {
       throw new Error("Server process changed or stop in progress; DestroyWildDinos not sent");
-    }
-  }
-
-  private logWipeRconResult(
-    serverId: string,
-    command: string,
-    outcome: string,
-    startedAt: number,
-    timeoutMs: number,
-    ok: boolean,
-  ): void {
-    const server = this.servers.get(serverId);
-    const map = server?.name ?? serverId;
-    this.servers.addEvent(
-      serverId,
-      "rcon_command",
-      ok ? "info" : "warning",
-      `Maintenance wild wipe [${map}] ${command}: ${outcome}; elapsedMs=${Date.now() - startedAt}; timeoutMs=${timeoutMs}`,
-    );
-  }
-
-  private async execWipeCommand(
-    serverId: string,
-    command: "SaveWorld" | "DestroyWildDinos",
-    timeoutMs: number,
-  ): Promise<void> {
-    const startedAt = Date.now();
-    try {
-      // The persistent client owns the response timer. Never race or retry a mutation.
-      const response = await this.instances.execRcon(serverId, command, { recordEvent: false, timeoutMs });
-      if (
-        /^(?:error\b|failed\b|unknown command\b|unrecognized command\b|not authorized\b|permission denied\b)/i.test(
-          response.trim(),
-        )
-      ) {
-        throw new Error("RCON command rejected");
-      }
-      this.logWipeRconResult(serverId, command, "response received", startedAt, timeoutMs, true);
-    } catch (error) {
-      const outcome = error instanceof RconCommandNotSentError ? "not sent" : "execution unconfirmed";
-      const reason =
-        error instanceof Error && error.message === "Timeout waiting for RCON response" ? " (response timeout)" : "";
-      this.logWipeRconResult(serverId, command, outcome + reason, startedAt, timeoutMs, false);
-      throw new Error(`${command}: ${outcome}${reason}`);
     }
   }
 
@@ -749,48 +700,6 @@ export class MaintenanceRestartRuntime {
       await delay(500);
     }
     throw new Error("Timed out waiting for server ready after restart (wipe)");
-  }
-
-  private async ensureRconForWipe(serverId: string): Promise<void> {
-    const startedAt = Date.now();
-    const deadline = startedAt + WIPE_RCON_READY_TIMEOUT_MS;
-    // execRcon reconnects the existing persistent session if disconnected. Only
-    // the read-only probe may be retried; never queue SaveWorld/wipe on failure.
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      const ready = await Promise.race([
-        (async () => {
-          while (Date.now() < deadline && !this.isIntentionalStop(serverId)) {
-            try {
-              await this.instances.execRcon(serverId, "ListPlayers", { recordEvent: false });
-              return Date.now() < deadline && !this.isIntentionalStop(serverId);
-            } catch {
-              if (Date.now() < deadline) await delay(Math.min(1_000, deadline - Date.now()));
-            }
-          }
-          return false;
-        })(),
-        new Promise<boolean>((resolve) => {
-          timer = setTimeout(() => resolve(false), WIPE_RCON_READY_TIMEOUT_MS);
-          timer.unref();
-        }),
-      ]);
-      if (ready) {
-        this.logWipeRconResult(serverId, "RCON/ListPlayers", "ready", startedAt, WIPE_RCON_READY_TIMEOUT_MS, true);
-        return;
-      }
-    } finally {
-      clearTimeout(timer);
-    }
-    this.logWipeRconResult(
-      serverId,
-      "RCON/ListPlayers",
-      "unavailable; SaveWorld and DestroyWildDinos not sent",
-      startedAt,
-      WIPE_RCON_READY_TIMEOUT_MS,
-      false,
-    );
-    throw new Error("RCON not ready for wipe; SaveWorld and DestroyWildDinos not sent");
   }
 
   private recordFail(serverId: string, message: string): void {
