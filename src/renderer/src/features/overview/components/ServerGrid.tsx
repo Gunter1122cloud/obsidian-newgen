@@ -138,9 +138,18 @@ export function ServerGrid(props: Props): ReactElement {
     [props.filteredServers, fleetFilter, fleetStats, props.statuses],
   );
 
-  const enabledLabel = language === "hu" ? `${enabledServerCount} engedélyezett szerver` : enabledServerCount === 1 ? "1 enabled server" : `${enabledServerCount} enabled servers`;
+  const enabledLabel =
+    language === "hu"
+      ? `${enabledServerCount} engedélyezett szerver`
+      : enabledServerCount === 1
+        ? "1 enabled server"
+        : `${enabledServerCount} enabled servers`;
   const disabledLabel =
-    language === "hu" ? `${props.disabledServers.length} letiltott szerver` : props.disabledServers.length === 1 ? "1 disabled server" : `${props.disabledServers.length} disabled servers`;
+    language === "hu"
+      ? `${props.disabledServers.length} letiltott szerver`
+      : props.disabledServers.length === 1
+        ? "1 disabled server"
+        : `${props.disabledServers.length} disabled servers`;
   const filteredLabel =
     fleetFilteredServers.length !== enabledServerCount
       ? ` · ${fleetFilteredServers.length} ${language === "hu" ? "találat" : fleetFilteredServers.length === 1 ? "result" : "results"}`

@@ -1195,7 +1195,10 @@ async function run() {
 
       // Exercise the real language selector in the isolated Electron profile.
       await goNav(page, "Settings");
-      await page.getByRole("navigation", { name: "Settings categories" }).getByRole("button", { name: "Appearance" }).click();
+      await page
+        .getByRole("navigation", { name: "Settings categories" })
+        .getByRole("button", { name: "Appearance" })
+        .click();
       await page.getByText("Magyar", { exact: true }).click();
       await page.locator('html[lang="hu"]').waitFor({ state: "attached" });
       await goNav(page, "Szerverek");
@@ -1203,7 +1206,10 @@ async function run() {
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "overview-hu.png"));
       await goNav(page, "Beállítások");
-      await page.getByRole("navigation", { name: "Beállítási kategóriák" }).getByRole("button", { name: "Megjelenés" }).click();
+      await page
+        .getByRole("navigation", { name: "Beállítási kategóriák" })
+        .getByRole("button", { name: "Megjelenés" })
+        .click();
       await page.getByText("English", { exact: true }).click();
       await page.locator('html[lang="en"]').waitFor({ state: "attached" });
     } finally {

@@ -28,7 +28,11 @@ export function ServerListControls(props: Props): ReactElement {
     },
     {
       value: "grouped",
-      label: compactIconSegmentLabel(tr("By cluster"), tr("By cluster"), <TreeStructure size={14} aria-hidden="true" />),
+      label: compactIconSegmentLabel(
+        tr("By cluster"),
+        tr("By cluster"),
+        <TreeStructure size={14} aria-hidden="true" />,
+      ),
     },
   ];
   const density = useUiDensity();
