@@ -551,3 +551,12 @@ body {
     --newgen-metal-gold: CanvasText;
   }
 }
+
+:root[data-mantine-color-scheme="dark"][data-newgen-background="off"] {
+  --newgen-metal-panel: #181b1c;
+  --newgen-metal-header: #1b1e20;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Alert-root {
+  background: var(--newgen-metal-panel);
+}

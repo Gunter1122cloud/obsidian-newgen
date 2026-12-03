@@ -10,3 +10,10 @@
 - Tactical illustrations: original procedural SVG art for NewGen; not game screenshots or exact representations of map geography.
 
 - Rajdhani and Exo 2 fonts: upstream Google Fonts repository, SIL Open Font License 1.1; full licenses bundled next to the fonts.
+
+## Command deck renderer usage
+
+- Window and navigation: owner-supplied `rusty_iron.webp` (bundled `rusty-iron.webp`).
+- Cards, workspace panes, Settings, Backups, Logs, dialogs and notifications: owner-supplied `rusty_iron_02.webp` (bundled `rusty-iron-02.webp`).
+- Map-card covers: existing bundled NewGen map cover assets from the supplied Assets archive; existing fallback map art is retained. The HUD palette is adapted from its `HUD-UI/design-tokens.css`. Confirm image provenance before external redistribution.
+- Atmospheric accents: the existing Kenney smoke and particle conversions above. Existing interaction audio remains opt-in. The other supplied Kenney packs were reviewed, but not imported wholesale.

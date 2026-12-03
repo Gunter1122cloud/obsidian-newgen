@@ -64,7 +64,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                 { label: "English", value: "en" },
                 { label: "Magyar", value: "hu" },
               ]}
-              aria-label="Interface language"
+              aria-label={visual.text("Interface language", "Felület nyelve")}
             />
           </div>
         </div>
@@ -78,7 +78,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
             <Switch
               checked={visual.motion}
               onChange={(event) => visual.setMotion(event.currentTarget.checked)}
-              aria-label="Interface animations"
+              aria-label={visual.text("Interface animations", "Felületi animációk")}
             />
           </div>
         </div>
@@ -124,7 +124,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                 { label: visual.text("Comfortable", "Kényelmes"), value: "comfortable" },
                 { label: visual.text("Compact", "Kompakt"), value: "compact" },
               ]}
-              aria-label="Display size"
+              aria-label={visual.text("Display size", "Megjelenítési méret")}
             />
           </div>
         </div>
@@ -148,7 +148,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                 }
               }}
               data={THEME_FAMILY_LIST.map((family) => ({ label: family.label, value: family.id }))}
-              aria-label="Theme family"
+              aria-label={visual.text("Theme family", "Témacsalád")}
             />
           </div>
         </div>
@@ -172,7 +172,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                 }
               }}
               data={themeVariantsForFamily(props.family).map((theme) => ({ label: theme.label, value: theme.scheme }))}
-              aria-label="Color scheme"
+              aria-label={visual.text("Color scheme", "Színséma")}
             />
           </div>
         </div>
@@ -193,7 +193,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
             <Switch
               checked={props.backgroundImage}
               onChange={(event) => props.onBackgroundImageChange(event.currentTarget.checked)}
-              aria-label="Background image"
+              aria-label={visual.text("Background image", "Háttérkép")}
             />
           </div>
         </div>
@@ -217,7 +217,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                 }
               }}
               data={WORKSPACE_PANELS_OPTION_LIST.map((option) => ({ label: option.label, value: option.id }))}
-              aria-label="Server panels"
+              aria-label={visual.text("Server panels", "Szerverpanelek")}
             />
           </div>
         </div>

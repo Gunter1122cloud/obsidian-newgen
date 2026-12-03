@@ -1037,6 +1037,14 @@ async function run() {
             el.click();
           });
           await page.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
+          // Capture the real pending catalog UI if the read-only request is still in flight.
+          // A fast or cached response must not be presented as a loading screenshot.
+          const catalogLoading = page.locator("[data-newgen-catalog-loading]");
+          if (await catalogLoading.isVisible()) {
+            await page.screenshot({ path: path.join(outDir, "newgen-loading.png"), fullPage: false });
+          } else {
+            console.log("NEWGEN_LOADING_NOT_OBSERVED: catalog response already settled");
+          }
           // Gallery screenshots must show a settled state. The live CurseForge catalog can be
           // unavailable on a CI runner; record that actual UI state instead of a transient loader.
           const useMap = page.getByRole("button", { name: "Use map" }).first();
@@ -1184,6 +1192,20 @@ async function run() {
       await settle(page, 800);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "backups.png"));
+
+      // Exercise the real language selector in the isolated Electron profile.
+      await goNav(page, "Settings");
+      await page.getByRole("navigation", { name: "Settings categories" }).getByRole("button", { name: "Appearance" }).click();
+      await page.getByText("Magyar", { exact: true }).click();
+      await page.locator('html[lang="hu"]').waitFor({ state: "attached" });
+      await goNav(page, "Szerverek");
+      await page.locator("[data-overview-page]").waitFor({ state: "visible" });
+      await dismissNotifications(page);
+      await shot(page, path.join(outDir, "overview-hu.png"));
+      await goNav(page, "Beállítások");
+      await page.getByRole("navigation", { name: "Beállítási kategóriák" }).getByRole("button", { name: "Megjelenés" }).click();
+      await page.getByText("English", { exact: true }).click();
+      await page.locator('html[lang="en"]').waitFor({ state: "attached" });
     } finally {
       await quitApp(app);
     }

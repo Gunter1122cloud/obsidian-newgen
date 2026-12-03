@@ -184,3 +184,11 @@
     display: none;
   }
 }
+
+:global([data-newgen-motion="off"]) .radar::before {
+  animation: none !important;
+}
+
+:global([data-newgen-background="off"]) .root {
+  background: rgba(9, 11, 13, 0.88);
+}

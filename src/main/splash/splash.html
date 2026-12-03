@@ -9,10 +9,10 @@
     <title>Obsidian Command NewGen</title>
     <style>
       :root {
-        --bg: #17130e;
+        --bg: #090b0d;
         --cyan: #e5c37d;
         --ink: #f4f7fb;
-        --muted: #b4c2d8;
+        --muted: #ddd4c4;
       }
 
       * {
@@ -49,6 +49,8 @@
         align-items: center;
         width: min(100%, 460px);
         padding: 20px 24px 18px;
+        border: 1px solid rgba(229, 195, 125, 0.35);
+        box-shadow: inset 0 0 60px rgba(180, 133, 55, 0.08);
       }
 
       .mark {
@@ -199,7 +201,7 @@
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
+      /* The startup window cannot yet read renderer-local motion preferences.\n         Keep its tactical plate static rather than animate against that preference. */\n      @media (prefers-reduced-motion: reduce), (prefers-reduced-motion: no-preference) {
         .stage::before,
         .mark,
         .loading-track::after {
