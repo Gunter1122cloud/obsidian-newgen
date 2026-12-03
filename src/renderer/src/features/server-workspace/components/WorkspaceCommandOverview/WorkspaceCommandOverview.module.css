@@ -1,0 +1,162 @@
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 2px 8px;
+}
+
+.panel,
+.metrics {
+  border: 1px solid var(--newgen-metal-edge, var(--app-color-border));
+  border-radius: 9px;
+  background: var(--newgen-metal-panel, var(--app-color-surface-panel));
+  box-shadow: 0 5px 16px #09111b38;
+}
+
+.panel {
+  padding: 13px 15px;
+  min-width: 0;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--newgen-metal-gold, var(--app-color-accent-text));
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 9px;
+  gap: 6px;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  min-width: 0;
+  border-radius: 5px;
+  background: var(--newgen-metal-recess, var(--app-color-surface-control));
+}
+
+.metric > svg {
+  color: var(--newgen-metal-gold, var(--app-color-accent-text));
+  flex-shrink: 0;
+}
+
+.metric > div {
+  min-width: 0;
+}
+
+.metricValue {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack > section {
+  flex: 1;
+}
+
+.scheduleRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--app-color-border-subtle);
+  font-size: 13px;
+}
+
+.scheduleRow:last-of-type {
+  margin-bottom: 10px;
+}
+
+.nextAt {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.operation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--app-color-border);
+  border-radius: 6px;
+  background: var(--newgen-metal-recess, var(--app-color-surface-control));
+}
+
+.operation[data-active] {
+  border-color: var(--newgen-metal-gold, var(--app-color-accent));
+}
+
+.indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--app-color-muted);
+}
+
+.operation[data-active] .indicator {
+  border: 2px solid var(--newgen-metal-gold, var(--app-color-accent));
+  border-inline-end-color: transparent;
+  background: none;
+  animation: command-rotation 1.6s linear infinite;
+}
+
+@keyframes command-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.log {
+  background: var(--newgen-metal-recess, var(--app-color-surface-control));
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: 5px;
+  padding: 10px;
+  overflow: auto;
+}
+
+.logLine {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 10px;
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1450px) {
+  .metrics {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

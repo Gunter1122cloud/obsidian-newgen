@@ -15,6 +15,7 @@ import { useWorkspaceJoinInfo } from "./useWorkspaceJoinInfo";
 import { WorkspaceSplitBody } from "./components/WorkspaceSplitBody/WorkspaceSplitBody";
 import { WorkspaceTabs } from "./components/WorkspaceTabs/WorkspaceTabs";
 import { WorkspaceHeader } from "./components/WorkspaceHeader/WorkspaceHeader";
+import { WorkspaceCommandOverview } from "./components/WorkspaceCommandOverview/WorkspaceCommandOverview";
 import { StopProgressAlert, stopProgressForServer } from "./components/StopProgressAlert";
 import type { WorkspaceTab } from "./serverWorkspaceTypes";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -77,7 +78,7 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     },
     [assistantDirtyRef],
   );
-  useWorkspaceStatusPanelVisible(compactWorkspace, serverActionsOpen, props.onStatusPanelVisibleChange);
+  useWorkspaceStatusPanelVisible(compactWorkspace && workspaceTab !== "overview", serverActionsOpen, props.onStatusPanelVisibleChange);
   useEffect(() => {
     if (props.onboarding === true) {
       setShowOnboarding(true);
@@ -228,6 +229,25 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
       ) : (
         <WorkspaceTabs
           value={workspaceTab}
+          overview={
+            workspaceTab === "overview" ? (
+              <WorkspaceCommandOverview
+                key={selectedServer.id}
+                server={selectedServer}
+                runtime={runtime}
+                installation={installation}
+                playerList={props.playerListKnown === false ? null : props.playerList}
+                processMetrics={props.processMetrics ?? null}
+                events={props.events}
+                stopProgress={stopProgress}
+                startBusy={props.startBusy === true}
+                filesJobActive={filesJobActive}
+                filesJobLabel={props.filesJobLabel ?? null}
+                onOpenSchedules={() => setWorkspaceTab("maintenance")}
+                onOpenLogs={() => setWorkspaceTab("logs")}
+              />
+            ) : null
+          }
           server={selectedServer}
           servers={props.servers}
           runtime={runtime}

@@ -3,7 +3,7 @@ import { newGenLabel } from "@app/newGenLabels";
 import { Tabs } from "@mantine/core";
 import { importChoiceIdentity } from "@shared/ini/ini-import-adopt";
 import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@shared/types";
-import { lazy, Suspense, useEffect, useState, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ServerBackupPanel } from "@features/backups/ServerBackupPanel";
 import type { ServerLogsFocus } from "@features/logs/ServerLogsPanel";
 import { RconPanel } from "../RconPanel/RconPanel";
@@ -45,6 +45,7 @@ function WorkspacePanelLoading(): ReactElement {
 
 interface Props {
   value: WorkspaceTab;
+  overview?: ReactNode;
   initialRconFocus?: "admins";
   server: ServerProfile;
   /** Fleet profiles — port-conflict preview on edit and Move dest nesting (#294). */
@@ -122,6 +123,7 @@ export function WorkspaceTabs(props: Props): ReactElement {
         <div className={classes.tabPanel}>
           <WorkspacePanelErrorBoundary resetKey={`${props.value}:${props.server.id}:${props.server.installDir}`}>
             <Suspense fallback={<WorkspacePanelLoading />}>
+              {props.value === "overview" && props.overview}
               {props.value === "server" && (
                 <ServerForm
                   // Remount when install path changes (Move) without remounting on every

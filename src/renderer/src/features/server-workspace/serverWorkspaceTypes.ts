@@ -1,5 +1,5 @@
 export type WorkspaceTab =
-  "server" | "mods" | "launch" | "iniFiles" | "backups" | "logs" | "rcon" | "maintenance" | "asaApi";
+  "overview" | "server" | "mods" | "launch" | "iniFiles" | "backups" | "logs" | "rcon" | "maintenance" | "asaApi";
 
 export interface RconHistoryEntry {
   id: string;

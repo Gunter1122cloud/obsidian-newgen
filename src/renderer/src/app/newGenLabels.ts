@@ -10,6 +10,7 @@ const HU: Readonly<Record<string, string>> = {
   "Identity and installation": "Azonosítás és telepítés",
   "Network and access": "Hálózat és hozzáférés",
   "Cluster transfer": "Klaszterátvitel",
+  Overview: "Áttekintés",
   Configure: "Beállítás",
   Operate: "Üzemeltetés",
   Recover: "Helyreállítás",

@@ -159,7 +159,7 @@ export function AppRouterPages(props: AppRouterPagesProps): ReactElement {
                       initialTab: "logs" as const,
                       logsFocus: { section: "updates" as const },
                     }
-                  : {}),
+                  : { initialTab: "overview" as const }),
               });
             }}
             onOpenLogs={(serverId) => actions.openServerLogs(serverId, { section: "events" })}

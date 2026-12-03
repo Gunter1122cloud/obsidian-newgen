@@ -1,5 +1,6 @@
 import {
   Clock,
+  SquaresFour,
   Database,
   FileText,
   GearSix,
@@ -17,6 +18,7 @@ import { WORKSPACE_TAB_GROUPS } from "../../model/workspaceTabGroups";
 import classes from "../../ServerWorkspacePage.module.css";
 
 const TAB_ICONS = {
+  overview: SquaresFour,
   server: HardDrives,
   mods: PuzzlePiece,
   launch: RocketLaunch,
