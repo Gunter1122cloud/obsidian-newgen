@@ -274,3 +274,32 @@
     background: Canvas;
   }
 }
+
+.header[data-command-overview] .identity > div:last-child {
+  flex: 1;
+}
+
+.header[data-command-overview] .identity :global(h3) {
+  font-size: 40px !important;
+}
+
+.header[data-command-overview] .mapDetails {
+  font-size: 15px;
+  color: var(--app-color-text);
+}
+
+.header[data-command-overview] .details {
+  margin-top: 5px;
+  gap: 12px;
+}
+
+.header[data-command-overview] .detailValue {
+  max-width: 100%;
+  font-size: 13px;
+}
+
+@media (max-width: 1150px) {
+  .header[data-command-overview] .identity :global(h3) {
+    font-size: 30px !important;
+  }
+}

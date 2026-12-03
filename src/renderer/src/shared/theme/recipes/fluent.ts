@@ -487,7 +487,7 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
       ...compactControlDefaults.ActionIcon,
       ...(dark ? { classNames: { root: command.icon } } : {}),
       vars: (_mantineTheme: unknown, props: { variant?: string | undefined; color?: string | undefined }) => {
-        const plate = dark ? commandVars("ai", props, "subtle") : null;
+        const plate = dark && theme.family === "fluent" ? commandVars("ai", props, "subtle") : null;
         if (plate !== null) return { root: plate };
         if (isAccentFilled(props, "subtle")) return { root: accentFilledVars("ai") };
         const variant = props.variant;

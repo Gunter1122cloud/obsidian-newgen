@@ -1,5 +1,5 @@
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
-import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Checkbox, Group, Stack, Text } from "@mantine/core";
 import type { ProcessMetricsUpdatedPush } from "@shared/ipc";
 import type { PlayerListState } from "@features/server-workspace/components/RconPanel/PlayerListSection";
@@ -25,6 +25,7 @@ import classes from "../OverviewPage.module.css";
 export type { SteamCmdCardJobRef } from "./serverGridTypes";
 
 interface Props {
+  header?: ReactNode;
   search: string;
   onSearchChange: (value: string) => void;
   loading: boolean;
@@ -199,6 +200,7 @@ export function ServerGrid(props: Props): ReactElement {
         </div>
       ) : null}
 
+      {props.header}
       <div className={classes.serverSectionHeader}>
         <Group gap="sm" align="center" wrap="wrap" className={classes.serverSummaryRow}>
           <Text c="dimmed" size="sm" data-server-summary>
