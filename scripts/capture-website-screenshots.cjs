@@ -1026,7 +1026,10 @@ async function run() {
       const background = page.getByRole("switch", { name: "Background image" });
       const backgroundWasOn = await background.isChecked();
       if (backgroundWasOn) {
-        await background.click();
+        await background.evaluate((el) => {
+          el.scrollIntoView({ block: "center" });
+          el.click();
+        });
         await page.locator('html[data-newgen-background="off"]').waitFor({ state: "attached" });
       }
       await goNav(page, "Servers");
@@ -1034,7 +1037,10 @@ async function run() {
       await goNav(page, "Settings");
       await settingsNav.getByRole("button", { name: "Appearance" }).click();
       if (backgroundWasOn) {
-        await background.click();
+        await background.evaluate((el) => {
+          el.scrollIntoView({ block: "center" });
+          el.click();
+        });
         await page.locator('html[data-newgen-background="on"]').waitFor({ state: "attached" });
       }
 
