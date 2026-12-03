@@ -9,6 +9,10 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Recheck RCON after the post-restart settle period and use command-specific response timeouts for SaveWorld and DestroyWildDinos. Report unconfirmed commands without automatically resending them.
+
 ## [0.30.1] - 2026-11-30
 
 ### Fixed

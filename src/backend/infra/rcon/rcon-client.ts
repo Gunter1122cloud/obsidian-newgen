@@ -82,7 +82,7 @@ export class RconClient {
   }
 
   /** Sends a command and returns the server response (serialized). */
-  async send(command: string): Promise<string> {
+  async send(command: string, timeoutMs = this.timeoutMs): Promise<string> {
     if (this.socket === null) {
       throw new Error("RCON not connected");
     }
@@ -104,7 +104,7 @@ export class RconClient {
       }
       this.log(`[RconClient] Sending command: "${command}"`);
       const id = this.nextId++;
-      const body = await this.sendPacket(id, EXEC_COMMAND, command);
+      const body = await this.sendPacket(id, EXEC_COMMAND, command, timeoutMs);
       const result = body ?? "";
       this.log(
         `[RconClient] Received response (${result.length} bytes): "${result.substring(0, 100)}${result.length > 100 ? "..." : ""}"`,
@@ -133,7 +133,12 @@ export class RconClient {
     this.failAll(new Error("RCON client closed"));
   }
 
-  private sendPacket(id: number, type: number, body: string): Promise<string | null> {
+  private sendPacket(
+    id: number,
+    type: number,
+    body: string,
+    timeoutMs = this.timeoutMs,
+  ): Promise<string | null> {
     return new Promise((resolve, reject) => {
       if (this.socket === null) {
         reject(new Error("RCON not connected"));
@@ -147,7 +152,7 @@ export class RconClient {
         this.socket = null;
         socket?.destroy();
         reject(new Error("Timeout waiting for RCON response"));
-      }, this.timeoutMs);
+      }, timeoutMs);
 
       this.pending.set(id, {
         resolve: (value) => {

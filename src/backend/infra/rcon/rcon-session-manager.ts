@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
 import { RconClient } from "./rcon-client";
 
+export class RconCommandNotSentError extends Error {}
+
 export type RconConnectionStatus = "disconnected" | "connecting" | "connected" | "error";
 
 interface RconSession {
@@ -170,10 +172,10 @@ export class RconSessionManager extends EventEmitter {
    * Throws if the session is not connected.
    * The command is sent exactly as trimmed — no rewrite.
    */
-  async send(serverId: string, command: string): Promise<string> {
+  async send(serverId: string, command: string, timeoutMs?: number): Promise<string> {
     const session = this.sessions.get(serverId);
     if (!session || !session.client || session.status !== "connected") {
-      throw new Error(`RCON not connected for server ${serverId}`);
+      throw new RconCommandNotSentError(`RCON not connected for server ${serverId}`);
     }
 
     const client = session.client;
@@ -181,10 +183,10 @@ export class RconSessionManager extends EventEmitter {
 
     const run = async (): Promise<string> => {
       if (session.client !== client || session.status !== "connected") {
-        throw new Error(`RCON not connected for server ${serverId}`);
+        throw new RconCommandNotSentError(`RCON not connected for server ${serverId}`);
       }
       try {
-        const response = await client.send(trimmed);
+        const response = await (timeoutMs === undefined ? client.send(trimmed) : client.send(trimmed, timeoutMs));
         if (response.trim() === NO_CONTENT_RESPONSE) {
           return "";
         }
