@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { HardDrives, MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { Button, Group, Skeleton, VisuallyHidden } from "@mantine/core";
@@ -22,10 +23,11 @@ interface Props {
 }
 
 export function ServerGridEmptyStates(props: Props): ReactElement | null {
+  const tr = useNewGenLabel();
   if (props.loading) {
     return (
       <div className={classes.serverSkeletons} role="status" aria-live="polite" data-server-skeletons>
-        <VisuallyHidden>Loading servers</VisuallyHidden>
+        <VisuallyHidden>{tr("Loading servers")}</VisuallyHidden>
         {[0, 1].map((item) => (
           <div className={classes.serverSkeleton} key={item} aria-hidden="true">
             <Skeleton circle width={52} height={52} />
@@ -53,7 +55,7 @@ export function ServerGridEmptyStates(props: Props): ReactElement | null {
         title="Create your first server"
         description={
           steamCmdSetup
-            ? "Add a profile on this PC, then install dedicated server files. SteamCMD is not set up yet – YARK uses it to download those files."
+            ? "Add a profile on this PC, then install dedicated server files. SteamCMD is not set up yet – NewGen uses it to download those files."
             : "Add a profile on this PC, then install dedicated server files."
         }
         titleOrder="h3"
@@ -61,22 +63,22 @@ export function ServerGridEmptyStates(props: Props): ReactElement | null {
         action={
           <Group gap="xs" justify="center">
             <Button leftSection={<Plus size={16} />} onClick={props.onCreateServer} data-cta-prominence="primary">
-              New server
+              {tr("New server")}
             </Button>
             <Button variant="default" onClick={props.onImportServer} data-cta-prominence="secondary">
-              Import existing install
+              {tr("Import existing install")}
             </Button>
             {steamCmdSetup ? (
               <Button variant="default" onClick={props.onOpenSteamCmdSettings} data-cta-prominence="secondary">
-                Set up SteamCMD
+                {tr("Set up SteamCMD")}
               </Button>
             ) : null}
           </Group>
         }
       >
         {steamCmdSetup ? (
-          <AppAlert color="attention" variant="light" title="SteamCMD needs setup">
-            Open Settings to install or point at SteamCMD, or run the setup assistant again from Settings.
+          <AppAlert color="attention" variant="light" title={tr("SteamCMD needs setup")}>
+            {tr("Open Settings to install or point at SteamCMD, or run the setup assistant again from Settings.")}
           </AppAlert>
         ) : null}
       </EmptyState>
@@ -114,7 +116,7 @@ export function ServerGridEmptyStates(props: Props): ReactElement | null {
                 }
               }}
             >
-              {props.fleetFilter !== "all" ? "Clear filter" : "Clear search"}
+              {tr(props.fleetFilter !== "all" ? "Clear filter" : "Clear search")}
             </Button>
           ) : undefined
         }

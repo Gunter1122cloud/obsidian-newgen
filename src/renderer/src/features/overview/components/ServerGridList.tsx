@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { Stack, Text } from "@mantine/core";
 import type { ServerProfile } from "@shared/types";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function ServerGridList(props: Props): ReactElement | null {
+  const tr = useNewGenLabel();
   const hasEnabled = props.sortedEnabled.length > 0;
   const hasDisabled = props.showDisabled && props.sortedDisabled.length > 0;
   if (!hasEnabled && !hasDisabled) {
@@ -41,9 +43,9 @@ export function ServerGridList(props: Props): ReactElement | null {
     <>
       {hasEnabled ? enabledList : null}
       {hasDisabled ? (
-        <section aria-label="Disabled servers">
+        <section aria-label={tr("Disabled servers")}>
           <div className={classes.clusterGroupHead}>
-            <Text component="span">Disabled</Text>
+            <Text component="span">{tr("Disabled")}</Text>
           </div>
           <div className={classes.serverGrid}>
             {props.sortedDisabled.map((server) => props.renderServerCard(server))}

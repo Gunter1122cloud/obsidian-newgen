@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { CaretDown, Plus } from "@phosphor-icons/react";
 import { Button, Menu } from "@mantine/core";
@@ -23,6 +24,7 @@ interface Props {
  * GitHub-style split control: primary create + chevron for Import install (#254).
  */
 export function AddServerSplitButton(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const size = props.size ?? "sm";
   const menuAriaLabel = props.menuAriaLabel ?? "More add-server options";
   const demoted = props.demoted === true;
@@ -38,7 +40,7 @@ export function AddServerSplitButton(props: Props): ReactElement {
         style={props.fullWidth ? { flex: 1 } : undefined}
         data-cta-prominence={demoted ? "secondary" : "primary"}
       >
-        {props.primaryLabel}
+        {tr(props.primaryLabel)}
       </Button>
       <Menu shadow="md" withinPortal position="bottom-end">
         <Menu.Target>
@@ -46,14 +48,14 @@ export function AddServerSplitButton(props: Props): ReactElement {
             size={size}
             variant={variant}
             px="xs"
-            aria-label={menuAriaLabel}
+            aria-label={tr(menuAriaLabel)}
             style={props.fullWidth ? { flex: "0 0 auto" } : undefined}
           >
             <CaretDown size={14} />
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item onClick={props.onImport}>Import install</Menu.Item>
+          <Menu.Item onClick={props.onImport}>{tr("Import install")}</Menu.Item>
         </Menu.Dropdown>
       </Menu>
     </Button.Group>
