@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { useEffect, useState, type ReactElement } from "react";
 import { FolderOpen } from "@phosphor-icons/react";
 import { Button, Switch, Text, Title } from "@mantine/core";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function SettingsServersSection(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const [optimizeRam, setOptimizeRam] = useState(false);
   useEffect(() => {
     void window.api
@@ -27,25 +29,24 @@ export function SettingsServersSection(props: Props): ReactElement {
   return (
     <section className={classes.section} aria-labelledby="settings-servers">
       <Title order={3} size="h4" id="settings-servers">
-        Profiles
+        {tr("Profiles")}
       </Title>
 
       <div className={classes.settingStack}>
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Show server console on start
+              {tr("Show server console on start")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Opens the ARK dedicated-server console window when a server starts, including Start, Restart, and
-              Auto-start with YARK.
+              {tr("Opens the ARK dedicated-server console window on manual, restart, and automatic starts.")}
             </Text>
           </div>
           <div className={classes.settingControl}>
             <Switch
               checked={props.openNativeTerminalOnStart}
               onChange={(event) => props.onOpenNativeTerminalOnStartChange(event.currentTarget.checked)}
-              aria-label="Show native console when a server starts"
+              aria-label={tr("Show native console when a server starts")}
             />
           </div>
         </div>
@@ -53,17 +54,16 @@ export function SettingsServersSection(props: Props): ReactElement {
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Optimize system RAM before starting a server
+              {tr("Optimize system RAM before starting a server")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Flushes unused memory from background processes before each server launch to free up physical RAM. May
-              cause a brief pause.
+              {tr("Flushes unused memory from background processes before server launch. May cause a brief pause.")}
             </Text>
           </div>
           <div className={classes.settingControl}>
             <Switch
               checked={optimizeRam}
-              aria-label="Optimize system RAM before starting a server"
+              aria-label={tr("Optimize system RAM before starting a server")}
               onChange={(event) => {
                 void window.api
                   .setOptimizeRamBeforeStart(event.currentTarget.checked)
@@ -79,10 +79,10 @@ export function SettingsServersSection(props: Props): ReactElement {
         <div className={classes.settingBlock}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Default base folder
+              {tr("Default base folder")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              New servers are created here, each in its own named subfolder.
+              {tr("New servers are created here, each in its own named subfolder.")}
             </Text>
           </div>
           <AppPathRow
@@ -95,7 +95,7 @@ export function SettingsServersSection(props: Props): ReactElement {
                   leftSection={<FolderOpen size={14} />}
                   onClick={props.onPickDefaultBaseFolder}
                 >
-                  Choose…
+                  {tr("Choose…")}
                 </Button>
                 <Button
                   size="xs"
@@ -103,14 +103,14 @@ export function SettingsServersSection(props: Props): ReactElement {
                   disabled={props.defaultBaseFolder === null}
                   onClick={() => props.onDefaultBaseFolderChange(null)}
                 >
-                  Clear
+                  {tr("Clear")}
                 </Button>
               </>
             }
           >
             <ReadonlyPath
               value={props.defaultBaseFolder}
-              emptyLabel="Not set - choose a folder when creating a server"
+              emptyLabel={tr("Not set - choose a folder when creating a server")}
             />
           </AppPathRow>
         </div>

@@ -31,3 +31,25 @@
 .root :global(.mantine-datatable-empty-state) {
   min-height: 160px;
 }
+
+/* Structured data stays in a distinct, readable surface at every density. */
+.root :global(.mantine-datatable) {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.root :global(.mantine-datatable-header th) {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.root :global(.mantine-datatable-table td) {
+  vertical-align: middle;
+}
+
+.root :global(.mantine-datatable-table tr:focus-within) {
+  outline: 1px solid var(--app-color-focus-ring);
+  outline-offset: -1px;
+}

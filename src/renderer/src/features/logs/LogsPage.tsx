@@ -132,7 +132,7 @@ export function LogsPage(props: Props): ReactElement {
           <div className={withAppSurface(appContentPaneClass, classes.fillPanel)}>
             <Stack gap="sm" className={classes.panelStack}>
               <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
-                <Title order={3}>Activity across servers</Title>
+                <Title order={3}>{tr("Activity across servers")}</Title>
                 <Group gap="sm" wrap="wrap">
                   <Select
                     aria-label={tr("Severity filter")}
