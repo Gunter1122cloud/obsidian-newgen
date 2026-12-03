@@ -2,7 +2,7 @@ import { HardDrives } from "@phosphor-icons/react";
 import { useMediaQuery } from "@mantine/hooks";
 import { Button } from "@mantine/core";
 import type { ServerRuntimeInfo } from "@shared/types";
-import type { ComponentProps, ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWorkspacePanels } from "@app/AppProviders";
 import { drawersMediaQuery } from "@shared/workspace/workspacePanels";
@@ -24,6 +24,7 @@ import { WorkspaceCompactDrawers } from "./components/WorkspaceCompactDrawers/Wo
 import { useWorkspaceLeaveGuard } from "./useWorkspaceLeaveGuard";
 import { useWorkspaceStatusPanelVisible } from "./useWorkspaceStatusPanelVisible";
 import type { ServerWorkspacePageProps } from "./serverWorkspacePageProps";
+import { buildWorkspaceHeaderProps } from "./buildWorkspaceHeaderProps";
 import classes from "./ServerWorkspacePage.module.css";
 import { notifyHostedResourcesDiagnosticsUpdated } from "@features/hosted-resources/hooks/useHostedResourcesHealth";
 export type { RconHistoryEntry, WorkspaceTab } from "./serverWorkspaceTypes";
@@ -167,21 +168,9 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
   );
 
   const overviewVisible = workspaceTab === "overview" && !assistantOpen && !showOnboarding;
-  const headerProps: ComponentProps<typeof WorkspaceHeader> = {
-    server: selectedServer,
-    runtime,
-    installation,
+  const headerProps = buildWorkspaceHeaderProps(props, selectedServer, runtime, installation, {
     filesJobActive: filesJobActive || stopJobActive,
     filesJobReason: stopJobActive ? stopLockReason : filesLockReason,
-    startBusy: props.startBusy === true,
-    onStart: () => props.onStartServer(selectedServer.id),
-    onStop: () => props.onStopServer(selectedServer.id),
-    onRestart: () => props.onRestartServer(selectedServer.id),
-    onRestartWithWarning:
-      props.onRestartWithWarning === undefined ? undefined : () => props.onRestartWithWarning?.(selectedServer.id),
-    onCancelRestartWarning:
-      props.onCancelRestartWarning === undefined ? undefined : () => props.onCancelRestartWarning?.(selectedServer.id),
-    onToggleEnabled: () => props.onToggleServerEnabled?.(selectedServer.id, !selectedServer.enabled),
     onOpenServerSwitcher: compactWorkspace ? () => setServerSwitcherOpen(true) : undefined,
     onOpenServerActions: compactWorkspace || overviewVisible ? () => setServerActionsOpen(true) : undefined,
     onOpenJoinInfo: () => setJoinInfoOpen(true),
@@ -189,19 +178,7 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     onCopyJoinCommand: () => copyJoinCommandFor(selectedServer.gamePort),
     onCopySessionName: () => copySessionName(selectedServer.sessionName),
     commandOverview: overviewVisible,
-    onSaveWorld: () => {
-      void props.onSendRcon(selectedServer.id, "SaveWorld");
-    },
-    onWildWipe: () => {
-      if (
-        runtime?.status !== "running" ||
-        props.rconHistory.some((entry) => entry.status === "pending" && entry.command === "DestroyWildDinos")
-      ) {
-        return;
-      }
-      void props.onSendRcon(selectedServer.id, "DestroyWildDinos");
-    },
-  };
+  });
 
   const mainSection = (
     <section className={classes.main} data-workspace-scroll>

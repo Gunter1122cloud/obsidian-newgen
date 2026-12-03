@@ -73,7 +73,7 @@ const VIEWPORT = {
   width: envInt("WEBSITE_VIEWPORT_WIDTH", 1440),
   height: envInt("WEBSITE_VIEWPORT_HEIGHT", 900),
 };
-const DEMO_SERVER = envOr("WEBSITE_DEMO_SERVER", "The Island");
+const DEMO_SERVER = envOr("WEBSITE_DEMO_SERVER", "Astraeos");
 const DEMO_INSTALL_ROOT = envOr("WEBSITE_DEMO_INSTALL_ROOT", defaultArkRoot);
 const DEMO_MOD_IDS = envOr("WEBSITE_DEMO_MOD_IDS", "947033,928793,940975")
   .split(",")
@@ -86,10 +86,10 @@ const DEMO_CLUSTER_DIR = envOr("WEBSITE_DEMO_CLUSTER_DIR", path.join(DEMO_INSTAL
 const DEMO_FLEET = [
   {
     name: DEMO_SERVER,
-    mapLabel: "The Island",
-    mapId: "TheIsland_WP",
-    session: "Untamed Kingdom | The Island",
-    folder: "TheIsland",
+    mapLabel: "Astraeos",
+    mapId: "Astraeos_WP",
+    session: `Gallery demo | ${DEMO_SERVER}`,
+    folder: "Astraeos",
   },
   {
     name: "Scorched Earth",
@@ -104,6 +104,27 @@ const DEMO_FLEET = [
     mapId: "Ragnarok_WP",
     session: "Untamed Kingdom | Ragnarok",
     folder: "Ragnarok",
+  },
+  {
+    name: DEMO_SERVER === "The Island" ? "The Island (demo)" : "The Island",
+    mapLabel: "The Island",
+    mapId: "TheIsland_WP",
+    session: "Gallery demo | The Island",
+    folder: "TheIsland",
+  },
+  {
+    name: "Valguero",
+    mapLabel: "Valguero",
+    mapId: "Valguero_WP",
+    session: "Gallery demo | Valguero",
+    folder: "Valguero",
+  },
+  {
+    name: "Aberration",
+    mapLabel: "Aberration",
+    mapId: "Aberration_WP",
+    session: "Gallery demo | Aberration",
+    folder: "Aberration",
   },
 ];
 
@@ -496,14 +517,14 @@ function seedGalleryActivityEvents(db, servers) {
 
   /** @type {Array<[string | undefined, string, string, string, number, string | null]>} */
   const rows = [
-    [islandId, "server_started", "info", "The Island started", 0.4, null],
+    [islandId, "server_started", "info", `${DEMO_SERVER} started`, 0.4, null],
     [islandId, "backup_created", "info", "World backup completed (scheduled)", 0.6, null],
-    [islandId, "server_updated", "info", "Enabled Cybers Structures QoL+ on The Island", 1.2, null],
+    [islandId, "server_updated", "info", `Enabled Cybers Structures QoL+ on ${DEMO_SERVER}`, 1.2, null],
     [scorchedId, "server_stopped", "info", "Scorched Earth stopped (manual)", 2.5, null],
     [ragnarokId, "update_completed", "info", "Ragnarok verified — files OK", 3.1, null],
     [islandId, "installation_health_degraded", "warning", "RCON password unchanged since first create", 4.0, null],
     [scorchedId, "update_failed", "error", "Verify interrupted — SteamCMD busy", 5.5, null],
-    [islandId, "server_stopped", "info", "The Island stopped", 8.0, null],
+    [islandId, "server_stopped", "info", `${DEMO_SERVER} stopped`, 8.0, null],
     [ragnarokId, "backup_created", "info", "INI backup completed (manual)", 10.0, null],
   ];
   for (const [serverId, type, severity, message, hoursAgo, details] of rows) {
@@ -1067,7 +1088,25 @@ async function run() {
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "logs.png"));
 
+      // The product's normal map overview, using only the isolated gallery profiles.
+      const scene = await page.locator("[data-shell-scene]").elementHandle();
+      assert.ok(scene, "Shared winter scene missing");
       await openWorkspaceByName(page, featured);
+      await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
+      assert.equal(
+        await scene.evaluate((element) => element === document.querySelector("[data-shell-scene]")),
+        true,
+        "Background must not remount on route change",
+      );
+      await shot(page, path.join(outDir, "monolith-astraeos.png"));
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await shot(page, path.join(outDir, "monolith-astraeos-narrow.png"));
+      await page.setViewportSize(VIEWPORT);
+      await page.getByRole("button", { name: "Share connection details" }).click();
+      await page.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
+      await shot(page, path.join(outDir, "monolith-popup.png"));
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 10000 });
       await page.getByRole("tab", { name: "Mods" }).click();
       await settle(page, 400);
       const hasAnyModId = (await page.getByText(/^\d{5,}$/).count()) > 0;
@@ -1282,6 +1321,10 @@ async function run() {
       await page.locator("[data-overview-page]").waitFor({ state: "visible" });
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "overview-hu.png"));
+      const huCard = page.locator("[data-command-card]").filter({ hasText: featured }).first();
+      await huCard.locator("[data-open-settings]").click();
+      await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
+      await shot(page, path.join(outDir, "monolith-astraeos-hu.png"));
       await goNav(page, "Beállítások");
       await page
         .getByRole("navigation", { name: "Beállítási kategóriák" })
