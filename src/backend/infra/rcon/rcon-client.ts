@@ -133,12 +133,7 @@ export class RconClient {
     this.failAll(new Error("RCON client closed"));
   }
 
-  private sendPacket(
-    id: number,
-    type: number,
-    body: string,
-    timeoutMs = this.timeoutMs,
-  ): Promise<string | null> {
+  private sendPacket(id: number, type: number, body: string, timeoutMs = this.timeoutMs): Promise<string | null> {
     return new Promise((resolve, reject) => {
       if (this.socket === null) {
         reject(new Error("RCON not connected"));

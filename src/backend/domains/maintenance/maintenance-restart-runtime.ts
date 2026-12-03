@@ -709,18 +709,27 @@ export class MaintenanceRestartRuntime {
     );
   }
 
-  private async execWipeCommand(serverId: string, command: "SaveWorld" | "DestroyWildDinos", timeoutMs: number): Promise<void> {
+  private async execWipeCommand(
+    serverId: string,
+    command: "SaveWorld" | "DestroyWildDinos",
+    timeoutMs: number,
+  ): Promise<void> {
     const startedAt = Date.now();
     try {
       // The persistent client owns the response timer. Never race or retry a mutation.
       const response = await this.instances.execRcon(serverId, command, { recordEvent: false, timeoutMs });
-      if (/^(?:error\b|failed\b|unknown command\b|unrecognized command\b|not authorized\b|permission denied\b)/i.test(response.trim())) {
+      if (
+        /^(?:error\b|failed\b|unknown command\b|unrecognized command\b|not authorized\b|permission denied\b)/i.test(
+          response.trim(),
+        )
+      ) {
         throw new Error("RCON command rejected");
       }
       this.logWipeRconResult(serverId, command, "response received", startedAt, timeoutMs, true);
     } catch (error) {
       const outcome = error instanceof RconCommandNotSentError ? "not sent" : "execution unconfirmed";
-      const reason = error instanceof Error && error.message === "Timeout waiting for RCON response" ? " (response timeout)" : "";
+      const reason =
+        error instanceof Error && error.message === "Timeout waiting for RCON response" ? " (response timeout)" : "";
       this.logWipeRconResult(serverId, command, outcome + reason, startedAt, timeoutMs, false);
       throw new Error(`${command}: ${outcome}${reason}`);
     }

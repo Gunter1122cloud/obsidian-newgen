@@ -30,7 +30,7 @@ function makeRuntime(policy: MaintenancePolicy) {
     })),
   };
   const instances = {
-    execRcon: vi.fn(async () => "ok"),
+    execRcon: vi.fn(async (_id: string, _command: string, _options?: { recordEvent?: boolean; timeoutMs?: number }) => "ok"),
     restart: vi.fn(async () => undefined),
     retryRconConnection: vi.fn(async () => undefined),
     isStopInProgress: vi.fn(() => false),
@@ -262,7 +262,7 @@ describe("MaintenanceRestartRuntime", () => {
       // Wait for restart and verify no wipe before the ten-minute settle period.
       await vi.advanceTimersByTimeAsync(12_000);
       await vi.advanceTimersByTimeAsync(590_000);
-      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", { recordEvent: false });
+      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", expect.anything());
       await vi.advanceTimersByTimeAsync(10_000);
 
       expect(instances.restart).toHaveBeenCalled();
@@ -273,6 +273,86 @@ describe("MaintenanceRestartRuntime", () => {
       expect(status.lastRestartOk).toBe(true);
       expect(status.lastWipeOk).toBe(true);
       expect(status.countdownPhase).toBe("idle");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    { mode: "reconnect", saveFirst: true, expected: ["SaveWorld", "DestroyWildDinos"], ok: true },
+    { mode: "unavailable", saveFirst: true, expected: [], ok: false },
+    { mode: "slow-save", saveFirst: true, expected: ["SaveWorld", "DestroyWildDinos"], ok: true },
+    { mode: "save-timeout", saveFirst: true, expected: ["SaveWorld"], ok: false },
+    { mode: "wipe-timeout", saveFirst: true, expected: ["SaveWorld", "DestroyWildDinos"], ok: false },
+    { mode: "no-save", saveFirst: false, expected: ["DestroyWildDinos"], ok: true },
+  ])("post-restart wipe: $mode", async ({ mode, saveFirst, expected, ok }) => {
+    vi.useFakeTimers();
+    try {
+      const policy = {
+        ...defaultMaintenancePolicy("s1", "t"),
+        restartEnabled: true,
+        wipeEnabled: true,
+        wipeSaveWorldFirst: saveFirst,
+      };
+      const { runtime, instances, servers } = makeRuntime(policy);
+      let probes = 0;
+      const mutationCommands = () =>
+        instances.execRcon.mock.calls.map((call) => call[1]).filter((cmd) => cmd === "SaveWorld" || cmd === "DestroyWildDinos");
+      instances.execRcon.mockImplementation(async (_id, command, options) => {
+        if (command === "ListPlayers") {
+          probes++;
+          if (probes > 1 && (mode === "unavailable" || (mode === "reconnect" && probes === 2))) {
+            throw new Error("RCON not connected");
+          }
+        }
+        if (command === "SaveWorld" && mode === "slow-save") {
+          expect(options?.timeoutMs).toBe(120_000);
+          await new Promise((resolve) => setTimeout(resolve, 6_000));
+        }
+        if (
+          (command === "SaveWorld" && mode === "save-timeout") ||
+          (command === "DestroyWildDinos" && mode === "wipe-timeout")
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, options?.timeoutMs));
+          throw new Error("Timeout waiting for RCON response");
+        }
+        return "ok";
+      });
+
+      await runtime.runRestartNow("s1");
+      await vi.advanceTimersByTimeAsync(12_000);
+      expect(probes).toBe(1);
+      expect(mutationCommands()).toEqual([]);
+      await vi.advanceTimersByTimeAsync(590_000);
+      expect(mutationCommands()).toEqual([]);
+      await vi.advanceTimersByTimeAsync(10_000);
+      if (mode === "slow-save") expect(mutationCommands()).toEqual(["SaveWorld"]);
+      await vi.advanceTimersByTimeAsync(240_000);
+
+      expect(mutationCommands()).toEqual(expected);
+      expect(probes).toBeGreaterThanOrEqual(2);
+      expect(runtime.enrichStatus(policy)).toMatchObject({
+        lastRestartOk: true,
+        lastWipeOk: ok,
+        countdownPhase: "idle",
+        schedulePaused: false,
+      });
+      expect(instances.restart).toHaveBeenCalledTimes(1);
+      expect(runtime.isSchedulePaused("s1")).toBe(false);
+      const logs = JSON.stringify(servers.addEvent.mock.calls);
+      if (mode === "unavailable") expect(logs).toContain("DestroyWildDinos not sent");
+      if (mode === "save-timeout") {
+        expect(logs).toContain("SaveWorld: execution unconfirmed (response timeout)");
+        expect(logs).toContain("DestroyWildDinos not sent");
+      }
+      if (mode === "wipe-timeout") expect(logs).toContain("DestroyWildDinos: execution unconfirmed (response timeout)");
+      if (mode === "reconnect") expect(probes).toBe(3);
+      if (expected.includes("DestroyWildDinos")) {
+        expect(instances.execRcon).toHaveBeenCalledWith("s1", "DestroyWildDinos", {
+          recordEvent: false,
+          timeoutMs: 180_000,
+        });
+      }
     } finally {
       vi.useRealTimers();
     }
@@ -322,7 +402,7 @@ describe("MaintenanceRestartRuntime", () => {
       await runtime.runScheduledCycle();
       await vi.advanceTimersByTimeAsync(31_000);
       expect(instances.restart).toHaveBeenCalledTimes(1);
-      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", { recordEvent: false });
+      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", expect.anything());
       expect(runtime.enrichStatus(policy).countdownPhase).toBe("idle");
     } finally {
       vi.useRealTimers();
@@ -348,7 +428,7 @@ describe("MaintenanceRestartRuntime", () => {
       await runtime.runScheduledCycle();
       await vi.advanceTimersByTimeAsync(610_000);
       expect(instances.restart).toHaveBeenCalledTimes(1);
-      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", { recordEvent: false });
+      expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", expect.anything());
       expect(runtime.enrichStatus(policy).lastRestartOk).toBe(true);
     } finally {
       vi.useRealTimers();
