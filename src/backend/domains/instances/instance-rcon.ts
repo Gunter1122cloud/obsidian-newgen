@@ -22,6 +22,11 @@ const RCON_HOST = "127.0.0.1";
 const RCON_AUTO_CONNECT_TIMEOUT_MS = 15_000;
 const RCON_AUTO_CONNECT_RETRY_DELAY_MS = 1_000;
 
+export interface RconExecOptions {
+  recordEvent?: boolean;
+  timeoutMs?: number;
+}
+
 export class InstanceRcon {
   private sessions = new RconSessionManager();
   private readonly e2eMock = process.env["YARK_E2E_RCON_MOCK"] === "1";
@@ -61,7 +66,7 @@ export class InstanceRcon {
     return this.exec(id, command, { recordEvent: true });
   }
 
-  async exec(id: string, command: string, options?: { recordEvent?: boolean; timeoutMs?: number }): Promise<string> {
+  async exec(id: string, command: string, options?: RconExecOptions): Promise<string> {
     if (this.e2eMock) {
       return this.execE2eMock(id, command, options);
     }
