@@ -17,7 +17,7 @@
   align-items: stretch;
   background: var(--app-color-panel);
   border-bottom: 1px solid var(--app-color-border);
-  padding: var(--app-space-md) var(--app-space-lg) var(--app-space-sm);
+  padding: 20px 24px 16px;
 }
 
 .headerTop {
@@ -28,8 +28,8 @@
 }
 
 .title {
-  font-size: var(--mantine-font-size-md);
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--app-color-text);
 }
@@ -71,7 +71,7 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--app-space-sm);
-  padding: var(--app-space-sm) var(--app-space-lg) var(--app-space-md);
+  padding: 16px 24px;
   border-top: 1px solid var(--app-color-border-subtle);
 }
 
@@ -81,9 +81,9 @@
 
 :global([data-mantine-color-scheme="dark"]) .content {
   border-color: var(--newgen-metal-edge);
-  border-radius: 6px;
+  border-radius: 16px;
   background: var(--newgen-metal-panel);
-  box-shadow: 0 20px 64px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 72px #060b16b8;
 }
 
 :global([data-mantine-color-scheme="dark"]) .header {
@@ -92,5 +92,5 @@
 }
 
 :global([data-mantine-color-scheme="dark"]) .body {
-  background: transparent;
+  background: var(--newgen-metal-panel);
 }

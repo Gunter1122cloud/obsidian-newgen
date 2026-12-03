@@ -69,13 +69,18 @@
     inset 3px 0 0 color-mix(in srgb, var(--app-color-ok) 70%, transparent);
 }
 
-/* Shared panel material for Server, Mods, Launch, INI, Backups, Logs and Settings. */
-:global([data-mantine-color-scheme="dark"]) .root,
-:global([data-mantine-color-scheme="dark"]) .root[data-tone="chrome"],
-:global([data-mantine-color-scheme="dark"]) .root[data-tone="flat"],
-:global([data-mantine-color-scheme="dark"]) .root[data-tone="coolEmphasis"] {
+:global([data-mantine-color-scheme="dark"]) .root {
   background: var(--newgen-metal-panel);
   border-color: var(--newgen-metal-edge);
+  border-radius: 12px;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root[data-tone="chrome"] {
+  background: #121b28;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root[data-panel-radius] {
+  border-radius: 12px !important;
 }
