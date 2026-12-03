@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Button, CloseButton, Group, Text } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
@@ -14,6 +15,7 @@ import classes from "./DiscordInviteCard.module.css";
  * operator actions; this is a dismissible promo that persists across launches.
  */
 export function DiscordInviteCard(): ReactElement | null {
+  const tr = useNewGenLabel();
   const [dismissed, setDismissed] = useLocalStorage({
     key: DISCORD_INVITE_DISMISSED_STORAGE_KEY,
     defaultValue: false,
@@ -30,10 +32,10 @@ export function DiscordInviteCard(): ReactElement | null {
             </AccentIconTile>
             <div className={classes.copy}>
               <Text id="discord-invite-title" size="sm" fw={600} truncate>
-                Join the Untamed Kingdom Discord
+                {tr("Join the Untamed Kingdom Discord")}
               </Text>
               <Text size="xs" c="dimmed">
-                Get help, share ARK server tips, and stay up to date.
+                {tr("Get help, share ARK server tips, and stay up to date.")}
               </Text>
             </div>
           </Group>
@@ -47,11 +49,11 @@ export function DiscordInviteCard(): ReactElement | null {
               onClick={() => setDismissed(true)}
               data-discord-invite-join
             >
-              Open Discord
+              {tr("Open Discord")}
             </Button>
             <CloseButton
               size="sm"
-              aria-label="Dismiss Discord invite"
+              aria-label={tr("Dismiss Discord invite")}
               onClick={() => setDismissed(true)}
               data-discord-invite-dismiss
             />

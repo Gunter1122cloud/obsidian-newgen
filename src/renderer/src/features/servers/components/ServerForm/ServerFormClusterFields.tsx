@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { TextInput } from "@mantine/core";
 import type { KnownClusterOption } from "@features/clusters/knownClusterOptions";
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function ServerFormClusterFields(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   if (props.isCreate) {
     return (
       <ServerFormCreateClusterFields
@@ -34,20 +36,22 @@ export function ServerFormClusterFields(props: Props): ReactElement {
   return (
     <>
       <TextInput
-        label="Cluster ID"
+        label={tr("Cluster ID")}
         size={props.inputSize}
         value={props.clusterId}
         onChange={(e) => props.onClusterIdChange(e.currentTarget.value)}
-        description="ARK uses this ID so servers can transfer survivors, items, and creatures between maps. Same ID on every map that should transfer together."
+        description={tr(
+          "ARK uses this ID so servers can transfer survivors, items, and creatures between maps. Same ID on every map that should transfer together.",
+        )}
       />
       <PathField
-        label="Shared cluster directory"
+        label={tr("Shared cluster directory")}
         value={props.clusterDir}
         placeholder="C:\\ark_servers\\cluster"
         busy={props.browsingClusterDir}
         size={props.inputSize}
         clearable
-        description="Folder used for Cross-ARK transfers. Must match on every server that shares this Cluster ID."
+        description={tr("Folder used for Cross-ARK transfers. Must match on every server that shares this Cluster ID.")}
         onChange={props.onClusterDirChange}
         onBrowse={props.onBrowseClusterDir}
       />

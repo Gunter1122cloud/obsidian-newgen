@@ -1,13 +1,13 @@
-import theIsland from "@renderer/assets/maps/TheIsland_WP.webp";
-import scorchedEarth from "@renderer/assets/maps/ScorchedEarth_WP.webp";
-import theCenter from "@renderer/assets/maps/TheCenter_WP.webp";
-import aberration from "@renderer/assets/maps/Aberration_WP.webp";
-import extinction from "@renderer/assets/maps/Extinction_WP.webp";
-import ragnarok from "@renderer/assets/maps/Ragnarok_WP.webp";
-import astraeos from "@renderer/assets/maps/Astraeos_WP.webp";
+import theIsland from "@renderer/assets/monolith/TheIsland_WP.webp";
+import scorchedEarth from "@renderer/assets/monolith/ScorchedEarth_WP.webp";
+import theCenter from "@renderer/assets/monolith/TheCenter_WP.webp";
+import aberration from "@renderer/assets/monolith/Aberration_WP.webp";
+import extinction from "@renderer/assets/monolith/Extinction_WP.webp";
+import ragnarok from "@renderer/assets/monolith/Ragnarok_WP.webp";
+import astraeos from "@renderer/assets/monolith/Astraeos_WP.webp";
 import genesis from "@renderer/assets/maps/Genesis_WP.webp";
 import lostColony from "@renderer/assets/maps/LostColony_WP.webp";
-import valguero from "@renderer/assets/maps/Valguero_WP.webp";
+import valguero from "@renderer/assets/monolith/Valguero_WP.webp";
 import type { KNOWN_MAPS } from "@shared/types";
 
 type KnownMapId = (typeof KNOWN_MAPS)[number];

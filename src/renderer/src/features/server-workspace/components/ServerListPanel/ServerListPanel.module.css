@@ -268,3 +268,117 @@
 :global([data-mantine-color-scheme="dark"]) .item:hover:not([data-selected]) {
   border-color: rgba(190, 158, 96, 0.2);
 }
+
+:global([data-mantine-color-scheme="dark"]) .panel {
+  background: #172530ef;
+  border-right: 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  background: linear-gradient(145deg, #2a3945, #192632);
+  border-bottom-color: var(--newgen-metal-edge);
+}
+
+:global([data-mantine-color-scheme="dark"]) .item {
+  margin-bottom: 4px;
+  background-color: #202e3a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] {
+  border-color: #d3a76f;
+  background: linear-gradient(120deg, #554735, #252b2e);
+}
+
+/* Landscape thumbnails and compact selected row. */
+.panel:not([data-icon-mode]) .thumb {
+  width: 72px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+.panel:not([data-icon-mode]) .item {
+  gap: 9px;
+  min-height: 51px;
+  padding: 4px 6px;
+}
+
+.panel:not([data-icon-mode]) .itemName {
+  font-size: 15px;
+}
+
+.panel:not([data-icon-mode]) .itemMeta {
+  font-size: 12px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] {
+  background-image: linear-gradient(90deg, #1b2532a0, #3c332890), var(--monolith-button-hover);
+  background-size: 100% 100%;
+  border-color: #d3a76f;
+}
+
+/* Distinguish selected row from actual runtime status; keep the landscape intact. */
+:global([data-mantine-color-scheme="dark"]) .panel {
+  background: linear-gradient(150deg, #292f35f5, #171e26e8);
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  background: #252d35;
+  border-bottom-color: #a4acb34d;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item {
+  background: linear-gradient(120deg, #30363c, #252b31);
+  border-color: #d6dbe511;
+  border-radius: 8px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] {
+  background: linear-gradient(120deg, #64503b, #36312d);
+  border-color: #d9ad7a;
+  box-shadow: inset 0 1px 0 #f8d3a633;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected]::before {
+  display: none;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] .thumb {
+  border-color: #d9ad7a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-status-tone="info"] .statusDot,
+:global([data-mantine-color-scheme="dark"]) .item[data-status-tone="info"] .statusDotInline {
+  background: #d9a65c;
+}
+
+.panel:not([data-icon-mode]) .thumb {
+  width: 82px;
+  height: 44px;
+  border-radius: 6px;
+}
+
+.panel:not([data-icon-mode]) .item {
+  min-height: 57px;
+  padding: 5px 7px;
+  gap: 10px;
+}
+
+.panel:not([data-icon-mode]) .itemName {
+  font-size: 16px;
+}
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .panel {
+    background: transparent;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .header {
+    background: linear-gradient(160deg, #36495799, #1b283466);
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .item:not([data-selected]) {
+    background: linear-gradient(120deg, #26343dbf, #15212b9e);
+    border-color: #8fa3b133;
+    box-shadow: inset 0 1px 0 #c9d8e20c;
+  }
+}

@@ -109,7 +109,7 @@ describe("AppShellLayout", () => {
     expect(screen.getByRole("button", { name: "Expand navigation" })).toBeInTheDocument();
   });
 
-  it("skips the scene layers unless the theme paints one", () => {
+  it("keeps a single shared scene across shell routes and honors the existing background preference", () => {
     const { container, rerender } = render(
       <AppProviders density="compact">
         <AppShellLayout
@@ -125,7 +125,8 @@ describe("AppShellLayout", () => {
         </AppShellLayout>
       </AppProviders>,
     );
-    expect(container.querySelector("[data-shell-scene]")).toBeNull();
+    const scene = container.querySelector("[data-shell-scene]");
+    expect(scene).not.toBeNull();
 
     rerender(
       <AppProviders density="compact" themeSelection={{ family: "glassy", scheme: "dark" }} sceneBackground>
@@ -142,7 +143,8 @@ describe("AppShellLayout", () => {
         </AppShellLayout>
       </AppProviders>,
     );
-    expect(container.querySelector("[data-shell-scene]")).not.toBeNull();
+    expect(container.querySelector("[data-shell-scene]")).toBe(scene);
+    expect(container.querySelectorAll("[data-shell-scene]")).toHaveLength(1);
 
     rerender(
       <AppProviders density="compact" themeSelection={{ family: "glassy", scheme: "dark" }} sceneBackground={false}>

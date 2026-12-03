@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { Button, Stack, Text } from "@mantine/core";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
 import { Component, type ErrorInfo, type ReactNode } from "react";
@@ -38,20 +39,27 @@ export class WorkspacePanelErrorBoundary extends Component<Props, State> {
 
   override render(): ReactNode {
     if (this.state.error !== null) {
-      return (
-        <AppAlert color="red" variant="light" title="This panel hit an error">
-          <Stack gap="sm">
-            <Text size="sm">The rest of YARK is still running. Retry this panel, or switch tabs and come back.</Text>
-            <Text size="xs" c="dimmed" style={{ wordBreak: "break-word" }}>
-              {this.state.error.message || "Unknown error"}
-            </Text>
-            <Button size="xs" variant="default" onClick={this.handleRetry} w="fit-content">
-              Retry panel
-            </Button>
-          </Stack>
-        </AppAlert>
-      );
+      return <PanelError error={this.state.error} onRetry={this.handleRetry} />;
     }
     return this.props.children;
   }
+}
+
+function PanelError({ error, onRetry }: { error: Error; onRetry: () => void }): ReactNode {
+  const tr = useNewGenLabel();
+  return (
+    <AppAlert color="red" variant="light" title={tr("This panel hit an error")}>
+      <Stack gap="md">
+        <Text size="sm">
+          {tr("The rest of NewGen is still running. Retry this panel, or switch tabs and come back.")}
+        </Text>
+        <Text size="xs" c="dimmed" style={{ wordBreak: "break-word" }}>
+          {error.message || tr("Unknown error")}
+        </Text>
+        <Button size="sm" variant="default" onClick={onRetry} w="fit-content">
+          {tr("Retry panel")}
+        </Button>
+      </Stack>
+    </AppAlert>
+  );
 }

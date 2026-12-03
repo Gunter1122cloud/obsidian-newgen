@@ -1,12 +1,14 @@
-import type { ReactElement } from "react";
+import { ArrowsClockwise, ShieldCheck } from "@phosphor-icons/react";
+import type { ReactElement, ReactNode } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { Button, Group, Text, VisuallyHidden } from "@mantine/core";
-import { AppPageHeader } from "@ui/AppPageHeader/AppPageHeader";
 import { AddServerSplitButton } from "@features/servers/components/AddServerSplitButton/AddServerSplitButton";
 import { formatCpuPercent, formatWorkingSet } from "@features/servers/model/serverCardProcessMeta";
 import classes from "../OverviewPage.module.css";
 
 interface Props {
+  summary?: ReactNode;
+  toolbar?: ReactNode;
   onCreateServer: () => void;
   onImportServer: () => void;
   onCheckUpdates: () => void;
@@ -33,6 +35,8 @@ interface Props {
 }
 
 export function OverviewHeader({
+  summary,
+  toolbar,
   onCreateServer,
   onImportServer,
   onCheckUpdates,
@@ -59,11 +63,14 @@ export function OverviewHeader({
   const cpuLabel = fleetCpuPercent == null ? "CPU –" : `CPU ${formatCpuPercent(fleetCpuPercent)}`;
 
   return (
-    <AppPageHeader
-      title={text("Servers", "Szerverek")}
-      className={classes.header}
-      actions={
-        <Group gap="md" wrap="wrap" justify="flex-end">
+    <header className={classes.gridHeading} data-monolith-grid-heading>
+      <div className={classes.gridHeadingIdentity}>
+        <h1>{text("Servers", "Szerverek")}</h1>
+        {summary}
+      </div>
+      <div className={classes.gridHeadingTools}>
+        {toolbar}
+        <Group gap="sm" wrap="wrap" justify="flex-end">
           {showProcessFleetMetrics ? (
             <Group gap="sm" wrap="wrap" className={classes.fleetReadouts}>
               <Text
@@ -79,7 +86,10 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-ram={fleetRamBytes == null ? undefined : fleetRamBytes}
-                title="Sum of dedicated-process working set on starting/running servers"
+                title={text(
+                  "Sum of dedicated-process working set on starting/running servers",
+                  "A futó és induló szerverfolyamatok összes memóriahasználata",
+                )}
               >
                 {ramLabel}
               </Text>
@@ -88,19 +98,23 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-cpu={fleetCpuPercent == null ? undefined : fleetCpuPercent}
-                title="Sum of dedicated-process CPU % (each % of one logical processor)"
+                title={text(
+                  "Sum of dedicated-process CPU % (each % of one logical processor)",
+                  "A szerverfolyamatok összes CPU-terhelése (logikai processzoronkénti százalék)",
+                )}
               >
                 {cpuLabel}
               </Text>
             </Group>
           ) : null}
           <Button
-            variant="transparent"
+            variant="default"
             color="gray"
             classNames={{
               root: classes.headerActionButton,
               label: classes.headerActionButtonLabel,
             }}
+            leftSection={<ShieldCheck size={16} />}
             onClick={onCheckInstalls}
             loading={checkingInstalls}
             data-install-health-scan={checkingInstalls || undefined}
@@ -112,16 +126,17 @@ export function OverviewHeader({
           </Button>
           {checkingInstalls ? (
             <VisuallyHidden component="span" role="status" aria-live="polite">
-              Checking servers health…
+              {text("Checking servers health…", "Szerverek ellenőrzése…")}
             </VisuallyHidden>
           ) : null}
           <Button
-            variant="transparent"
+            variant="default"
             color="gray"
             classNames={{
               root: classes.headerActionButton,
               label: classes.headerActionButtonLabel,
             }}
+            leftSection={<ArrowsClockwise size={16} />}
             onClick={onCheckUpdates}
             loading={checkingUpdates}
           >
@@ -129,7 +144,7 @@ export function OverviewHeader({
           </Button>
           {onUpdateAllOutdated !== undefined && canUpdateAllOutdated ? (
             <Button
-              variant="transparent"
+              variant="default"
               color="gray"
               classNames={{
                 root: classes.headerActionButton,
@@ -151,7 +166,7 @@ export function OverviewHeader({
             />
           ) : null}
         </Group>
-      }
-    />
+      </div>
+    </header>
   );
 }

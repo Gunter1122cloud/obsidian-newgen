@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import { useNewGenLabel } from "@app/newGenLabels";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import {
   ArrowsClockwise,
   CloudArrowDown,
@@ -9,7 +10,7 @@ import {
   Warning,
   XCircle,
 } from "@phosphor-icons/react";
-import { ActionIcon, Group, Menu, Tooltip } from "@mantine/core";
+import { ActionIcon, Button, Group, Menu, Tooltip, type ActionIconProps } from "@mantine/core";
 import { useUiDensity } from "@app/AppProviders";
 import type { ServerMaintenanceRuntime, ServerStatus } from "@shared/types";
 import { RowActionMenuItems } from "@ui/RowActionMenu/RowActionMenuItems";
@@ -18,8 +19,10 @@ import type { ServerCardRestartAction, ServerCardRuntimeAction, ServerCardUpdate
 import { actionGlyphColor } from "./serverCardModel";
 import { buildServerCardMenuActions } from "./serverCardMenuActions";
 import classes from "./ServerCard.module.css";
+import { ServerCardOpenAction } from "./ServerCardOpenAction";
 
 interface Props {
+  overview?: boolean;
   status: ServerStatus;
   isActive: boolean;
   isInstallationReady: boolean;
@@ -73,20 +76,36 @@ function runtimeActionIcon(kind: ServerCardRuntimeAction["kind"], iconSize: numb
   }
 }
 
-function filesActionClick(
-  kind: ServerCardUpdateAction["kind"],
-  props: Pick<Props, "onInstallFiles" | "onUpdateNow">,
-): void {
-  if (kind === "install") {
-    props.onInstallFiles();
-    return;
+// Keep the existing action model and accessible names. Overview renders labeled native buttons;
+// compact row consumers retain their original icon-only representation.
+type CardControlProps = Pick<ActionIconProps, "variant" | "color" | "loading" | "size" | "disabled" | "className"> &
+  Omit<ComponentPropsWithoutRef<"button">, "color" | "size"> & {
+    overview?: boolean;
+    shortLabel?: ReactNode;
+  };
+
+const CardControl = forwardRef<HTMLButtonElement, CardControlProps>(function CardControl(
+  { overview, shortLabel, children, size, ...props },
+  ref,
+) {
+  if (!overview) {
+    return (
+      <ActionIcon {...props} ref={ref} size={size}>
+        {children}
+      </ActionIcon>
+    );
   }
-  props.onUpdateNow();
-}
+  return (
+    <Button {...props} ref={ref} size="sm" fullWidth leftSection={children}>
+      {shortLabel}
+    </Button>
+  );
+});
 
 export function ServerCardActions(props: Props): ReactElement {
   const { runtimeAction, restartAction, updateAction } = props;
   const density = useUiDensity();
+  const tr = useNewGenLabel();
   const actionSize = density === "compact" ? "md" : "lg";
   const iconSize = density === "compact" ? 16 : 18;
   // Only model.disabled blocks icons. Do not blanket-disable Cancel/Stop during
@@ -97,7 +116,9 @@ export function ServerCardActions(props: Props): ReactElement {
     props.maintenance?.manualRestartWarningsEnabled === true && props.onRestartWithWarning !== undefined;
   const countdownRemaining = useCountdownRemaining(manualCountdown?.targetAtMs ?? null);
   const cancelRestartLabel =
-    countdownRemaining === null ? "Cancel restart" : `Cancel restart · ${formatRestartCountdown(countdownRemaining)}`;
+    countdownRemaining === null
+      ? tr("Cancel restart")
+      : `${tr("Cancel restart")} · ${formatRestartCountdown(countdownRemaining)}`;
   const stopBlockedByManualRestart = manualCountdown !== null;
   const runtimeActionDisabled = runtimeAction.disabled || (stopBlockedByManualRestart && runtimeAction.kind === "stop");
   const runtimeActionHint =
@@ -138,37 +159,56 @@ export function ServerCardActions(props: Props): ReactElement {
   });
 
   return (
-    <Group gap="xs" wrap="nowrap" className={classes.rowActions} data-row-actions>
+    <Group
+      gap="xs"
+      wrap="nowrap"
+      className={props.overview ? classes.commandActions : classes.rowActions}
+      data-row-actions
+    >
+      {props.overview && <ServerCardOpenAction onOpen={props.onOpenWorkspace} />}
       {runtimeAction.visible ? (
-        <Tooltip label={runtimeActionHint} withArrow>
+        <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
-            <ActionIcon
+            <CardControl
+              overview={props.overview}
               size={actionSize}
-              variant={runtimeAction.variant}
-              color={runtimeAction.color}
-              aria-label={runtimeAction.label}
+              variant={props.overview && runtimeAction.kind === "start" ? "filled" : runtimeAction.variant}
+              color={props.overview && runtimeAction.kind === "stop" ? "red" : runtimeAction.color}
+              shortLabel={tr(
+                runtimeAction.kind === "start"
+                  ? "Start"
+                  : runtimeAction.kind === "stop"
+                    ? "Stop"
+                    : runtimeAction.kind === "enable"
+                      ? "Enable"
+                      : runtimeAction.label,
+              )}
+              aria-label={tr(runtimeAction.label)}
               disabled={runtimeActionDisabled}
               loading={runtimeAction.kind === "starting" || runtimeAction.kind === "stopping"}
               onClick={props.onRuntimeAction}
               className={classes.iconAction}
               data-primary-action
+              data-monolith-danger={runtimeAction.kind === "stop" || undefined}
             >
               {runtimeActionIcon(runtimeAction.kind, iconSize)}
-            </ActionIcon>
+            </CardControl>
           </span>
         </Tooltip>
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
-          <ActionIcon
+          <CardControl
+            overview={props.overview}
             size={actionSize}
             variant="filled"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}
             tabIndex={-1}
+            shortLabel={tr("Start")}
             data-primary-action
             data-reserved
           >
             <Play size={iconSize} weight="fill" />
-          </ActionIcon>
+          </CardControl>
         </span>
       )}
 
@@ -176,10 +216,12 @@ export function ServerCardActions(props: Props): ReactElement {
         manualCountdown !== null ? (
           <Tooltip label={cancelRestartLabel} withArrow>
             <span className={classes.tooltipTarget}>
-              <ActionIcon
+              <CardControl
+                overview={props.overview}
                 size={actionSize}
                 variant="default"
                 color="red"
+                shortLabel={tr("Cancel")}
                 aria-label={cancelRestartLabel}
                 onClick={props.onCancelRestartWarning}
                 className={classes.iconAction}
@@ -187,17 +229,19 @@ export function ServerCardActions(props: Props): ReactElement {
                 data-restart-warning-cancel
               >
                 <XCircle size={iconSize} weight="bold" color={actionGlyphColor("red")} />
-              </ActionIcon>
+              </CardControl>
             </span>
           </Tooltip>
         ) : hasManualRestartOptions ? (
           <Menu shadow="md" withinPortal position="bottom-end">
             <Menu.Target>
-              <ActionIcon
+              <CardControl
+                overview={props.overview}
                 size={actionSize}
-                variant={restartAction.variant}
-                aria-label="Restart options"
-                title="Restart options"
+                variant={props.overview ? "default" : restartAction.variant}
+                shortLabel={tr("Restart")}
+                aria-label={tr("Restart options")}
+                title={tr("Restart options")}
                 disabled={restartAction.disabled}
                 loading={restartAction.label === "Restarting…"}
                 className={classes.iconAction}
@@ -205,28 +249,30 @@ export function ServerCardActions(props: Props): ReactElement {
                 data-restart-options
               >
                 <ArrowsClockwise size={iconSize} weight="bold" />
-              </ActionIcon>
+              </CardControl>
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Item leftSection={<ArrowsClockwise size={16} weight="bold" />} onClick={props.onRestart}>
-                Restart now
+                {tr("Restart now")}
               </Menu.Item>
               <Menu.Item
                 leftSection={<Warning size={16} />}
                 onClick={() => props.onRestartWithWarning?.()}
                 data-restart-with-warning
               >
-                Restart with player warning
+                {tr("Restart with player warning")}
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
         ) : (
-          <Tooltip label={restartAction.label} withArrow>
+          <Tooltip label={tr(restartAction.label)} withArrow>
             <span className={classes.tooltipTarget}>
-              <ActionIcon
+              <CardControl
+                overview={props.overview}
                 size={actionSize}
-                variant={restartAction.variant}
-                aria-label={restartAction.label}
+                variant={props.overview ? "default" : restartAction.variant}
+                shortLabel={tr("Restart")}
+                aria-label={tr(restartAction.label)}
                 disabled={restartAction.disabled}
                 loading={restartAction.label === "Restarting…"}
                 onClick={props.onRestart}
@@ -234,42 +280,46 @@ export function ServerCardActions(props: Props): ReactElement {
                 data-restart-action
               >
                 <ArrowsClockwise size={iconSize} weight="bold" />
-              </ActionIcon>
+              </CardControl>
             </span>
           </Tooltip>
         )
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
-          <ActionIcon
+          <CardControl
+            overview={props.overview}
             size={actionSize}
             variant="default"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}
             tabIndex={-1}
+            shortLabel={tr("Restart")}
             data-restart-action
             data-reserved
           >
             <ArrowsClockwise size={iconSize} />
-          </ActionIcon>
+          </CardControl>
         </span>
       )}
 
       {updateAction.visible ? (
         <Tooltip
-          label={
+          label={tr(
             updateAction.kind === "update" && props.isActive
               ? "Stop the server before updating files"
-              : updateAction.label
-          }
+              : updateAction.label,
+          )}
           withArrow
         >
           <span className={classes.tooltipTarget}>
-            <ActionIcon
+            <CardControl
+              overview={props.overview}
               size={actionSize}
               variant={updateAction.variant}
               color={updateAction.color}
-              aria-label={updateAction.label}
+              shortLabel={tr(updateAction.kind === "install" ? "Install" : "Update")}
+              aria-label={tr(updateAction.label)}
               disabled={updateAction.disabled}
-              onClick={() => filesActionClick(updateAction.kind, props)}
+              onClick={updateAction.kind === "install" ? props.onInstallFiles : props.onUpdateNow}
               className={classes.iconAction}
               data-update-action
               data-files-action={updateAction.kind}
@@ -278,29 +328,31 @@ export function ServerCardActions(props: Props): ReactElement {
                 size={iconSize}
                 color={updateAction.disabled ? undefined : actionGlyphColor(updateAction.color)}
               />
-            </ActionIcon>
+            </CardControl>
           </span>
         </Tooltip>
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
-          <ActionIcon
+          <CardControl
+            overview={props.overview}
             size={actionSize}
             variant="default"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}
             tabIndex={-1}
+            shortLabel={tr("Update")}
             data-update-action
             data-reserved
           >
             <CloudArrowDown size={iconSize} />
-          </ActionIcon>
+          </CardControl>
         </span>
       )}
 
       <Menu shadow="md" withinPortal position="bottom-end">
-        <Tooltip label="More options" withArrow>
+        <Tooltip label={tr("More options")} withArrow>
           <span className={classes.tooltipTarget}>
             <Menu.Target>
-              <ActionIcon variant="default" size={actionSize} aria-label="More options" disabled={menuDisabled}>
+              <ActionIcon variant="default" size={actionSize} aria-label={tr("More options")} disabled={menuDisabled}>
                 <DotsThreeVertical size={iconSize} />
               </ActionIcon>
             </Menu.Target>

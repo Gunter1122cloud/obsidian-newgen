@@ -233,123 +233,122 @@
   overflow: auto;
 }
 
-/* NewGen tactical scene: shared local artwork, never a remote runtime dependency. */
-:global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .shell::before {
-  background-image:
-    url("../assets/brand/tactical-grid.svg"),
-    linear-gradient(110deg, rgba(8, 10, 11, 0.96), rgba(8, 10, 11, 0.76) 55%, rgba(8, 10, 11, 0.9)),
-    url("../assets/newgen/Astraeos_WP.svg");
-  background-size: cover;
+:global([data-mantine-color-scheme="dark"]) .shell {
+  background: #0e141e;
+}
+
+:global([data-mantine-color-scheme="dark"]) .main {
+  background: #111925;
 }
 
 :global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .main {
-  background-color: transparent;
-  background-image: radial-gradient(ellipse at 92% 0%, rgba(181, 157, 109, 0.13), transparent 55%);
+  background: radial-gradient(ellipse at 80% 0%, #1a2c3b 0%, #111925 54%);
+}
+
+:global([data-mantine-color-scheme="dark"]) .sceneBlur,
+:global([data-mantine-color-scheme="dark"]) .sceneGrid,
+:global([data-mantine-color-scheme="dark"]) .sceneVeil,
+:global([data-mantine-color-scheme="dark"]) .shell::before,
+:global([data-mantine-color-scheme="dark"]) .main::before {
+  display: none;
 }
 
 :global([data-mantine-color-scheme="dark"]) .navbar {
-  background: linear-gradient(160deg, rgba(15, 17, 18, 0.98), rgba(15, 17, 18, 0.82));
-  border-right-color: rgba(181, 157, 109, 0.32);
+  background: #0d1521;
+  border-right: 1px solid #293849;
 }
 
-:global([data-newgen-background="off"]) .shell::before {
-  background-image: none;
+@media (forced-colors: active) {
+  .shell,
+  .shell::before,
+  .main,
+  .navbar {
+    background: Canvas !important;
+  }
 }
 
-:global([data-mantine-color-scheme="dark"]) .navbar {
-  background-image:
-    linear-gradient(155deg, rgba(12, 15, 16, 0.94), rgba(12, 15, 16, 0.86)), url("../assets/newgen/metal.webp");
-  background-repeat: no-repeat, repeat;
+/* MONOLITH: global navigation above the workspace. */
+.topHeader {
+  z-index: 3;
+  background: #101923;
+  border-bottom: 1px solid #927453;
+  box-shadow: 0 4px 18px #09111b80;
 }
 
-/* Final visual direction: the two user-supplied rusted-iron textures are the actual shell artwork. */
-:global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .shell::before {
-  background-image:
-    linear-gradient(112deg, rgba(8, 9, 10, 0.56), rgba(8, 10, 11, 0.42) 48%, rgba(8, 9, 10, 0.62)),
-    url("../assets/newgen/rusty-iron.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  filter: saturate(0.72) contrast(1.08);
-  transform: scale(1.035);
-  animation: newgenRustSceneDrift 54s ease-in-out infinite alternate;
-}
-
-:global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .shell::after {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  content: "";
-  background-image:
-    linear-gradient(118deg, transparent 28%, rgba(205, 169, 99, 0.035) 49%, transparent 70%),
-    url("../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat;
-  opacity: 0.34;
-  mix-blend-mode: soft-light;
-  animation: newgenRustSecondPass 42s ease-in-out infinite alternate;
-}
-
+:global([data-mantine-color-scheme="dark"]) .main,
 :global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .main {
-  background-color: transparent;
-  background-image:
-    radial-gradient(ellipse at 92% 0%, rgba(181, 157, 109, 0.18), transparent 48%),
-    linear-gradient(rgba(190, 158, 96, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190, 158, 96, 0.028) 1px, transparent 1px),
-    linear-gradient(155deg, rgba(10, 12, 13, 0.12), rgba(10, 12, 13, 0.3));
-  background-size:
-    auto,
-    52px 52px,
-    52px 52px,
-    auto;
+  background: transparent;
 }
 
-:global([data-mantine-color-scheme="dark"]) .navbar {
-  background:
-    linear-gradient(160deg, rgba(12, 14, 15, 0.72), rgba(12, 14, 15, 0.62)),
-    url("../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
-  background-blend-mode: normal, soft-light;
-  border-right-color: rgba(190, 158, 96, 0.42);
-  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-@keyframes newgenRustSceneDrift {
-  from {
-    transform: scale(1.035) translate3d(-0.25%, 0, 0);
-  }
-  to {
-    transform: scale(1.075) translate3d(0.25%, -0.35%, 0);
+@media (forced-colors: active) {
+  .topHeader {
+    background: Canvas;
+    border-color: CanvasText;
   }
 }
 
-@keyframes newgenRustSecondPass {
-  from {
-    opacity: 0.13;
-    background-position:
-      center,
-      48% 50%;
-  }
-  to {
-    opacity: 0.25;
-    background-position:
-      center,
-      52% 50%;
+.topNavToggle {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 4px;
+  z-index: 4;
+}
+
+.topNavToggle > button {
+  border: 1px solid #8d755c;
+  border-radius: 4px;
+  background: #192632;
+  color: #e5bb86;
+}
+
+/* A provider-owned scene survives shell remounts on page changes. */
+.shell[data-monolith-scene] {
+  z-index: 1;
+  background: transparent;
+}
+
+.shell[data-monolith-scene]::before,
+.shell[data-monolith-scene] .main::before {
+  display: none;
+}
+
+.shell[data-monolith-scene] .main {
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  .shell[data-monolith-scene],
+  .shell[data-monolith-scene] .main {
+    background: Canvas !important;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .shell::before,
-  :global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .shell::after {
-    animation: none;
-    transform: none;
+/* Let the landscape show around the cut-off canopy, without a second header strip. */
+.topHeader {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.topNavToggle {
+  inset-block-start: 24px;
+  inset-inline-end: calc(14% + 48px);
+}
+
+@media (max-width: 1500px) {
+  .topNavToggle {
+    inset-inline-end: 104px;
   }
 }
 
-:global([data-newgen-motion="off"]) .shell::before,
-:global([data-newgen-motion="off"]) .shell::after {
-  animation: none !important;
-  transform: none !important;
+@media (max-width: 1200px) {
+  .topNavToggle {
+    inset-inline-end: 54px;
+  }
+}
+
+@media (forced-colors: active) {
+  .topHeader {
+    background: Canvas;
+  }
 }

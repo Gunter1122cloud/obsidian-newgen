@@ -44,6 +44,8 @@ const { DatabaseSync } = require("node:sqlite");
 const { _electron: electron } = require("playwright");
 const { leaveWorkspaceToServers } = require("./e2e-leave-workspace.cjs");
 const { openWorkspaceTab } = require("./e2e-launch.cjs");
+const { captureMonolithMotion } = require("./capture-monolith-motion.cjs");
+const { captureMonolithStates } = require("./capture-monolith-states.cjs");
 
 delete process.env.ELECTRON_RUN_AS_NODE;
 
@@ -73,7 +75,7 @@ const VIEWPORT = {
   width: envInt("WEBSITE_VIEWPORT_WIDTH", 1440),
   height: envInt("WEBSITE_VIEWPORT_HEIGHT", 900),
 };
-const DEMO_SERVER = envOr("WEBSITE_DEMO_SERVER", "The Island");
+const DEMO_SERVER = envOr("WEBSITE_DEMO_SERVER", "Astraeos");
 const DEMO_INSTALL_ROOT = envOr("WEBSITE_DEMO_INSTALL_ROOT", defaultArkRoot);
 const DEMO_MOD_IDS = envOr("WEBSITE_DEMO_MOD_IDS", "947033,928793,940975")
   .split(",")
@@ -86,10 +88,10 @@ const DEMO_CLUSTER_DIR = envOr("WEBSITE_DEMO_CLUSTER_DIR", path.join(DEMO_INSTAL
 const DEMO_FLEET = [
   {
     name: DEMO_SERVER,
-    mapLabel: "The Island",
-    mapId: "TheIsland_WP",
-    session: "Untamed Kingdom | The Island",
-    folder: "TheIsland",
+    mapLabel: "Astraeos",
+    mapId: "Astraeos_WP",
+    session: `Gallery demo | ${DEMO_SERVER}`,
+    folder: "Astraeos",
   },
   {
     name: "Scorched Earth",
@@ -104,6 +106,27 @@ const DEMO_FLEET = [
     mapId: "Ragnarok_WP",
     session: "Untamed Kingdom | Ragnarok",
     folder: "Ragnarok",
+  },
+  {
+    name: DEMO_SERVER === "The Island" ? "The Island (demo)" : "The Island",
+    mapLabel: "The Island",
+    mapId: "TheIsland_WP",
+    session: "Gallery demo | The Island",
+    folder: "TheIsland",
+  },
+  {
+    name: "Valguero",
+    mapLabel: "Valguero",
+    mapId: "Valguero_WP",
+    session: "Gallery demo | Valguero",
+    folder: "Valguero",
+  },
+  {
+    name: "Aberration",
+    mapLabel: "Aberration",
+    mapId: "Aberration_WP",
+    session: "Gallery demo | Aberration",
+    folder: "Aberration",
   },
 ];
 
@@ -120,6 +143,62 @@ async function shot(page, outPath) {
   await settle(page, 400);
   await page.screenshot({ path: outPath, fullPage: false });
   console.log(`WROTE ${outPath}`);
+}
+
+/** Verify the normal renderer layout, in either language, without resizing or starting any ASA server. */
+async function assertTopNavigationFits(page) {
+  const issues = await page.locator("[data-monolith-nav]").evaluate((nav) => {
+    const bounds = nav.getBoundingClientRect();
+    const buttons = Array.from(nav.querySelectorAll("button"));
+    const errors = [];
+    if (buttons.length !== 7) errors.push(`Expected seven existing routes, got ${buttons.length}`);
+    if (nav.scrollWidth > nav.clientWidth + 1) errors.push("Navigation scrolls horizontally");
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      const label = button.querySelector(".mantine-NavLink-label");
+      if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1) {
+        errors.push(button.getAttribute("aria-label") + " outside navigation");
+      }
+      if (label && label.scrollWidth > label.clientWidth + 1) {
+        errors.push(button.getAttribute("aria-label") + " label overflows");
+      }
+    }
+    return errors;
+  });
+  assert.deepEqual(issues, [], "Top navigation must fit without overlapping or scrolling");
+}
+
+/** Native-window evidence only. Playwright page screenshots do not include Windows caption buttons. */
+async function captureNativeCaption(app, page, outDir) {
+  try {
+    const handle = await app.browserWindow(page);
+    const geometry = await handle.evaluate((win) => ({
+      bounds: win.getBounds(),
+      contentBounds: win.getContentBounds(),
+      sourceId: win.getMediaSourceId(),
+    }));
+    const encoded = await app.evaluate(async ({ desktopCapturer }, geometry) => {
+      const sources = await desktopCapturer.getSources({
+        types: ["window"],
+        thumbnailSize: { width: geometry.bounds.width, height: geometry.bounds.height },
+        fetchWindowIcons: false,
+      });
+      const source = sources.find((item) => item.id === geometry.sourceId);
+      return source && !source.thumbnail.isEmpty() ? source.thumbnail.toPNG().toString("base64") : null;
+    }, geometry);
+    fs.writeFileSync(
+      path.join(outDir, "monolith-native-window-geometry.json"),
+      JSON.stringify({ ...geometry, captureAvailable: encoded !== null }, null, 2),
+    );
+    if (encoded) {
+      fs.writeFileSync(path.join(outDir, "monolith-native-window.png"), Buffer.from(encoded, "base64"));
+    } else {
+      console.warn("WARN: CI desktop capture did not return the native window; renderer screenshots remain available.");
+    }
+  } catch (error) {
+    fs.writeFileSync(path.join(outDir, "monolith-native-capture-unavailable.txt"), String(error));
+    console.warn("WARN: native caption capture unavailable:", error);
+  }
 }
 
 /** Isolated E2E profiles skip auto-open; reopen from Settings (empty fleet = first-run). */
@@ -496,14 +575,14 @@ function seedGalleryActivityEvents(db, servers) {
 
   /** @type {Array<[string | undefined, string, string, string, number, string | null]>} */
   const rows = [
-    [islandId, "server_started", "info", "The Island started", 0.4, null],
+    [islandId, "server_started", "info", `${DEMO_SERVER} started`, 0.4, null],
     [islandId, "backup_created", "info", "World backup completed (scheduled)", 0.6, null],
-    [islandId, "server_updated", "info", "Enabled Cybers Structures QoL+ on The Island", 1.2, null],
+    [islandId, "server_updated", "info", `Enabled Cybers Structures QoL+ on ${DEMO_SERVER}`, 1.2, null],
     [scorchedId, "server_stopped", "info", "Scorched Earth stopped (manual)", 2.5, null],
     [ragnarokId, "update_completed", "info", "Ragnarok verified — files OK", 3.1, null],
     [islandId, "installation_health_degraded", "warning", "RCON password unchanged since first create", 4.0, null],
     [scorchedId, "update_failed", "error", "Verify interrupted — SteamCMD busy", 5.5, null],
-    [islandId, "server_stopped", "info", "The Island stopped", 8.0, null],
+    [islandId, "server_stopped", "info", `${DEMO_SERVER} stopped`, 8.0, null],
     [ragnarokId, "backup_created", "info", "INI backup completed (manual)", 10.0, null],
   ];
   for (const [serverId, type, severity, message, hoursAgo, details] of rows) {
@@ -952,6 +1031,38 @@ async function run() {
       await settle(page, 700);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "overview.png"));
+      const firstCommandCard = page.locator("[data-command-card]").first();
+      await firstCommandCard.waitFor({ state: "visible" });
+      await firstCommandCard.screenshot({ path: path.join(outDir, "command-card.png") });
+      await firstCommandCard
+        .locator("[data-row-actions]")
+        .screenshot({ path: path.join(outDir, "command-buttons.png") });
+
+      async function assertCommandRailFits() {
+        const overflow = await page.locator("[data-command-card]").evaluateAll((cards) =>
+          cards.flatMap((card) => {
+            const rail = card.querySelector("[data-row-actions]");
+            if (!rail) return ["Missing command rail"];
+            const bounds = rail.getBoundingClientRect();
+            return Array.from(rail.querySelectorAll("button"))
+              .filter((button) => {
+                if (button.hasAttribute("data-reserved")) return false;
+                const rect = button.getBoundingClientRect();
+                return rect.right > bounds.right + 1 || rect.left < bounds.left - 1;
+              })
+              .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+          }),
+        );
+        assert.deepEqual(overflow, [], "Command buttons must remain within their card");
+      }
+
+      await assertCommandRailFits();
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertCommandRailFits();
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "overview-narrow.png"));
+      await page.setViewportSize(VIEWPORT);
 
       await goNav(page, "Clusters");
       await page.getByRole("heading", { name: "Clusters", level: 1 }).waitFor({
@@ -989,6 +1100,30 @@ async function run() {
       });
       await settle(page, 500);
       const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
+      await settingsNav.getByRole("button", { name: "Appearance" }).click();
+      await settle(page, 400);
+      await shot(page, path.join(outDir, "settings-appearance.png"));
+      const background = page.getByRole("switch", { name: "Background image" });
+      const backgroundWasOn = await background.isChecked();
+      if (backgroundWasOn) {
+        await background.evaluate((el) => {
+          el.scrollIntoView({ block: "center" });
+          el.click();
+        });
+        await page.locator('html[data-newgen-background="off"]').waitFor({ state: "attached" });
+      }
+      await goNav(page, "Servers");
+      await shot(page, path.join(outDir, "overview-no-texture.png"));
+      await goNav(page, "Settings");
+      await settingsNav.getByRole("button", { name: "Appearance" }).click();
+      if (backgroundWasOn) {
+        await background.evaluate((el) => {
+          el.scrollIntoView({ block: "center" });
+          el.click();
+        });
+        await page.locator('html[data-newgen-background="on"]').waitFor({ state: "attached" });
+      }
+
       if ((await settingsNav.count()) > 0) {
         await settingsNav.getByRole("button", { name: "About" }).click();
         await settle(page, 400);
@@ -1012,7 +1147,26 @@ async function run() {
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "logs.png"));
 
+      // The product's normal map overview, using only the isolated gallery profiles.
+      const scene = await page.locator("[data-shell-scene]").elementHandle();
+      assert.ok(scene, "Shared winter scene missing");
       await openWorkspaceByName(page, featured);
+      await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
+      assert.equal(
+        await scene.evaluate((element) => element === document.querySelector("[data-shell-scene]")),
+        true,
+        "Background must not remount on route change",
+      );
+      await shot(page, path.join(outDir, "monolith-astraeos.png"));
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "monolith-astraeos-narrow.png"));
+      await page.setViewportSize(VIEWPORT);
+      await page.getByRole("button", { name: "Share connection details" }).click();
+      await page.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
+      await shot(page, path.join(outDir, "monolith-popup.png"));
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 10000 });
       await page.getByRole("tab", { name: "Mods" }).click();
       await settle(page, 400);
       const hasAnyModId = (await page.getByText(/^\d{5,}$/).count()) > 0;
@@ -1025,6 +1179,11 @@ async function run() {
       await settle(page, 500);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "workspace-server.png"));
+      await openWorkspaceTab(page, "RCON");
+      await page.locator("[data-rcon-panel]").waitFor({ state: "visible" });
+      await shot(page, path.join(outDir, "workspace-rcon.png"));
+      await page.getByRole("tab", { name: "Server", exact: true }).click();
+      await settle(page, 400);
 
       const mapPicker = page.getByRole("combobox", { name: "Map" });
       if ((await mapPicker.count()) > 0) {
@@ -1032,11 +1191,36 @@ async function run() {
         const searchMaps = page.getByRole("button", { name: /Search Maps/i });
         if ((await searchMaps.count()) > 0) {
           // The map menu can place this item outside Playwright's viewport hit box.
+          // Test-only one-shot latency on the actual read-only catalog handler.
+          // Keep the real result and restore the handler immediately; no live ASA operation.
+          const delayedCatalog = await app.evaluate(({ ipcMain }) => {
+            const channel = "mods:list-categories";
+            const original = ipcMain._invokeHandlers?.get(channel);
+            if (typeof original !== "function") return false;
+            ipcMain.removeHandler(channel);
+            ipcMain.handle(channel, async (...args) => {
+              ipcMain.removeHandler(channel);
+              ipcMain.handle(channel, original);
+              await new Promise((resolve) => setTimeout(resolve, 2500));
+              return original(...args);
+            });
+            return true;
+          });
+          console.log(`NEWGEN_CATALOG_TEST_LATENCY=${delayedCatalog}`);
           await searchMaps.first().evaluate((el) => {
             el.scrollIntoView({ block: "nearest" });
             el.click();
           });
           await page.getByRole("dialog").waitFor({ state: "visible", timeout: 10000 });
+          // Capture the real pending catalog UI if the read-only request is still in flight.
+          // A fast or cached response must not be presented as a loading screenshot.
+          const catalogLoading = page.locator("[data-newgen-catalog-loading]");
+          await catalogLoading.waitFor({ state: "visible", timeout: 3000 }).catch(() => undefined);
+          if (await catalogLoading.isVisible()) {
+            await page.screenshot({ path: path.join(outDir, "newgen-loading.png"), fullPage: false });
+          } else {
+            console.log("NEWGEN_LOADING_NOT_OBSERVED: catalog response already settled");
+          }
           // Gallery screenshots must show a settled state. The live CurseForge catalog can be
           // unavailable on a CI runner; record that actual UI state instead of a transient loader.
           const useMap = page.getByRole("button", { name: "Use map" }).first();
@@ -1184,6 +1368,46 @@ async function run() {
       await settle(page, 800);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "backups.png"));
+
+      // Exercise the real language selector in the isolated Electron profile.
+      await goNav(page, "Settings");
+      await page
+        .getByRole("navigation", { name: "Settings categories" })
+        .getByRole("button", { name: "Appearance" })
+        .click();
+      await page.getByText("Magyar", { exact: true }).click();
+      await page.locator('html[lang="hu"]').waitFor({ state: "attached" });
+      await goNav(page, "Szerverek");
+      await page.locator("[data-overview-page]").waitFor({ state: "visible" });
+      await dismissNotifications(page);
+      await page.mouse.move(0, 100);
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "overview-hu.png"));
+      await captureNativeCaption(app, page, outDir);
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "overview-narrow-hu.png"));
+      await page.setViewportSize(VIEWPORT);
+      await captureMonolithMotion(page, outDir);
+      const huCard = page.locator("[data-command-card]").filter({ hasText: featured }).first();
+      await huCard.locator("[data-open-settings]").click();
+      await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
+      await page.mouse.move(0, 100);
+      await shot(page, path.join(outDir, "monolith-astraeos-hu.png"));
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "monolith-astraeos-narrow-hu.png"));
+      await page.setViewportSize(VIEWPORT);
+      await captureMonolithStates(app, page, outDir, featured);
+      await goNav(page, "Beállítások");
+      await page
+        .getByRole("navigation", { name: "Beállítási kategóriák" })
+        .getByRole("button", { name: "Megjelenés" })
+        .click();
+      await page.getByText("English", { exact: true }).click();
+      await page.locator('html[lang="en"]').waitFor({ state: "attached" });
     } finally {
       await quitApp(app);
     }

@@ -270,3 +270,21 @@
 .detailFooter :global(.mantine-Button-section) {
   align-items: center;
 }
+
+.catalogLoading {
+  min-height: 180px;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: 12px;
+  background: var(--app-color-surface-chrome);
+}
+
+.catalogRadar {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: var(--app-color-accent-subtle);
+}

@@ -32,8 +32,8 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: var(--app-space-sm) var(--app-space-md) var(--app-space-md);
+  gap: 12px;
+  padding: 14px 18px 18px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -53,7 +53,7 @@
   flex-direction: column;
   /* The panel's top edge is the divider. A list rule on top of that edge reads as a double line. */
   --tabs-list-border-width: 0;
-  --tabs-list-gap: 1px;
+  --tabs-list-gap: 12px;
 }
 
 .tabs .tabList::before {
@@ -77,7 +77,7 @@
 /* The shell under the tab rule meets it with a square top. Nested cards keep their own radius. */
 .tabPanel > [data-panel-radius][data-fill],
 .tabPanel > * > [data-panel-radius][data-fill] {
-  border-radius: var(--app-tab-attached-radius) !important;
+  border-radius: 12px !important;
 }
 
 .panelLoading {
@@ -101,6 +101,9 @@
   width: 100%;
   overflow-x: auto;
   background: transparent;
+  gap: 12px;
+  padding: 0 0 12px;
+  align-items: flex-start;
 }
 
 /* Inactive tabs keep their own plate. The strip behind them stays clear. */
@@ -117,7 +120,7 @@
 .tabList :global(.mantine-Tabs-tab[data-active]) {
   background: var(--app-tab-active-bg);
   color: var(--app-color-text);
-  box-shadow: inset 0 -1px 0 var(--app-color-accent);
+  box-shadow: none;
 }
 
 .tabList :global(.mantine-Tabs-tab[data-active]:hover) {
@@ -185,38 +188,186 @@
   }
 }
 
+.tabGroup {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  border-right: 1px solid var(--app-color-border-subtle);
+  padding-right: 12px;
+}
+
+.tabGroup:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.tabGroupLabel {
+  color: var(--app-color-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+  padding-left: 8px;
+}
+
+.tabGroupItems {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tabGroupItems :global(.mantine-Tabs-tab) {
+  border: 0;
+  border-radius: 8px;
+  min-height: 34px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
 :global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab[data-active]) {
-  color: var(--app-color-accent-text);
-  box-shadow: inset 0 -2px 0 var(--app-color-accent);
+  background: #294453;
+  color: #b6f3eb;
+  box-shadow: none;
 }
 
 :global([data-mantine-color-scheme="dark"]) .tabPanel {
-  background-color: rgba(14, 17, 18, 0.75);
-  border: 1px solid rgba(181, 157, 109, 0.2);
+  background: var(--newgen-metal-panel);
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 12px;
 }
 
-/* Tactical workstation plate: the same supplied iron texture follows every tab. */
-:global([data-mantine-color-scheme="dark"]) .tabPanel {
-  background-color: rgba(10, 12, 13, 0.78);
-  background-image:
-    linear-gradient(145deg, rgba(12, 14, 15, 0.64), rgba(8, 10, 11, 0.78)),
-    linear-gradient(rgba(190, 158, 96, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190, 158, 96, 0.03) 1px, transparent 1px), url("../../assets/newgen/rusty-iron.webp");
-  background-size:
-    cover,
-    44px 44px,
-    44px 44px,
-    cover;
-  background-position: center, center, center, center;
-  background-repeat: no-repeat, repeat, repeat, no-repeat;
-  background-blend-mode: normal, normal, normal, soft-light;
-  border-color: rgba(190, 158, 96, 0.32);
-  box-shadow: inset 0 1px rgba(245, 221, 174, 0.045);
+:global([data-mantine-color-scheme="dark"]) .root {
+  width: min(100%, 1640px);
+  margin-inline: auto;
+}
+
+:global([data-mantine-color-scheme="dark"]) .body {
+  border-top: 0;
 }
 
 :global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab[data-active]) {
-  background-image: linear-gradient(180deg, rgba(190, 158, 96, 0.18), rgba(190, 158, 96, 0.045));
-  border-color: rgba(190, 158, 96, 0.3);
-  color: #f1e5cc;
-  box-shadow: inset 0 -2px 0 rgba(205, 169, 99, 0.95);
+  background: #423b32;
+  color: #f5dfc2;
+  box-shadow: inset 0 -2px 0 #c59c6e;
+}
+
+:global([data-mantine-color-scheme="dark"]) .main {
+  padding: 8px 0 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabPanel:has([data-monolith-map-overview]) {
+  background: transparent;
+  border: 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabList {
+  gap: 6px;
+  padding-bottom: 7px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab:not([data-active])) {
+  color: #e2ebf2;
+  background: #14212de8;
+  border: 1px solid #62748370;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab[data-active]) {
+  color: #ffe5be;
+  background-image: var(--monolith-button-hover);
+  background-size: 100% 100%;
+}
+
+.tabGroupLabel {
+  text-shadow: 0 1px 3px #07111b;
+  color: #e2ebf2;
+}
+
+/* One connected map masthead and telemetry block, before the existing workspace navigation. */
+.commandMasthead {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.commandMasthead > header {
+  border-bottom-width: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.commandMasthead > section {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* Dashboard only: one bordered masthead and independent command cards. */
+:global([data-mantine-color-scheme="dark"]) .root:has(.commandMasthead) {
+  width: min(100%, 1540px);
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandMasthead {
+  border: 1px solid #9faab18a;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #30363dfa, #192129f5 78%);
+  box-shadow: 0 7px 20px #07111b66;
+  overflow: hidden;
+}
+
+.root:has(.commandMasthead) .tabList {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px 10px;
+  padding: 2px 0 8px;
+}
+
+.root:has(.commandMasthead) .tabGroup {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.root:has(.commandMasthead) .tabGroupItems {
+  flex-wrap: wrap;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .root:has(.commandMasthead)
+  .tabList
+  :global(.mantine-Tabs-tab:not([data-active])) {
+  background: #252d35f5;
+  border-color: #a3aeb04d;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .root:has(.commandMasthead)
+  .tabList
+  :global(.mantine-Tabs-tab[data-active]) {
+  background: linear-gradient(145deg, #7a5e43, #3b342e);
+  border: 1px solid #bb9468;
+  color: #ffe5be;
+  box-shadow: inset 0 -2px 0 #d9af7a;
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .commandMasthead {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .commandMasthead {
+    border-color: #879fae80;
+    border-top-color: #c4deedb0;
+    border-bottom-color: #0c151e;
+    background:
+      linear-gradient(90deg, transparent, #c0dcf0c4 46%, #8eb3d27a 72%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(ellipse at 22% 0%, #809ebc4d, transparent 72%),
+      linear-gradient(145deg, #314653ee, #1d2b37f5 60%, #15202bed);
+    box-shadow:
+      0 7px 20px #07111b88,
+      inset 0 2px 8px #bfd8ef16;
+  }
 }

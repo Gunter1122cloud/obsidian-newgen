@@ -14,7 +14,11 @@ import { JoinInfoModal } from "./components/JoinInfoModal/JoinInfoModal";
 import { useWorkspaceJoinInfo } from "./useWorkspaceJoinInfo";
 import { WorkspaceSplitBody } from "./components/WorkspaceSplitBody/WorkspaceSplitBody";
 import { WorkspaceTabs } from "./components/WorkspaceTabs/WorkspaceTabs";
-import { WorkspaceHeader } from "./components/WorkspaceHeader/WorkspaceHeader";
+import { WorkspaceHeader, WorkspaceHeaderActionPanel } from "./components/WorkspaceHeader/WorkspaceHeader";
+import {
+  WorkspaceCommandOverview,
+  WorkspaceCommandTelemetry,
+} from "./components/WorkspaceCommandOverview/WorkspaceCommandOverview";
 import { StopProgressAlert, stopProgressForServer } from "./components/StopProgressAlert";
 import type { WorkspaceTab } from "./serverWorkspaceTypes";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -23,6 +27,7 @@ import { WorkspaceCompactDrawers } from "./components/WorkspaceCompactDrawers/Wo
 import { useWorkspaceLeaveGuard } from "./useWorkspaceLeaveGuard";
 import { useWorkspaceStatusPanelVisible } from "./useWorkspaceStatusPanelVisible";
 import type { ServerWorkspacePageProps } from "./serverWorkspacePageProps";
+import { buildWorkspaceHeaderProps } from "./buildWorkspaceHeaderProps";
 import classes from "./ServerWorkspacePage.module.css";
 import { notifyHostedResourcesDiagnosticsUpdated } from "@features/hosted-resources/hooks/useHostedResourcesHealth";
 export type { RconHistoryEntry, WorkspaceTab } from "./serverWorkspaceTypes";
@@ -77,7 +82,11 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     },
     [assistantDirtyRef],
   );
-  useWorkspaceStatusPanelVisible(compactWorkspace, serverActionsOpen, props.onStatusPanelVisibleChange);
+  useWorkspaceStatusPanelVisible(
+    compactWorkspace && workspaceTab !== "overview",
+    serverActionsOpen,
+    props.onStatusPanelVisibleChange,
+  );
   useEffect(() => {
     if (props.onboarding === true) {
       setShowOnboarding(true);
@@ -165,6 +174,19 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     />
   );
 
+  const overviewVisible = workspaceTab === "overview" && !assistantOpen && !showOnboarding;
+  const headerProps = buildWorkspaceHeaderProps(props, selectedServer, runtime, installation, {
+    filesJobActive: filesJobActive || stopJobActive,
+    filesJobReason: stopJobActive ? stopLockReason : filesLockReason,
+    onOpenServerSwitcher: compactWorkspace ? () => setServerSwitcherOpen(true) : undefined,
+    onOpenServerActions: compactWorkspace || overviewVisible ? () => setServerActionsOpen(true) : undefined,
+    onOpenJoinInfo: () => setJoinInfoOpen(true),
+    joinCommand: joinCommandFor(selectedServer.gamePort),
+    onCopyJoinCommand: () => copyJoinCommandFor(selectedServer.gamePort),
+    onCopySessionName: () => copySessionName(selectedServer.sessionName),
+    commandOverview: overviewVisible,
+  });
+
   const mainSection = (
     <section className={classes.main} data-workspace-scroll>
       {hostedResourceIssueCount > 0 && !hostedResourceAlertDismissed && (
@@ -228,6 +250,23 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
       ) : (
         <WorkspaceTabs
           value={workspaceTab}
+          overview={
+            workspaceTab === "overview" ? (
+              <WorkspaceCommandOverview
+                key={selectedServer.id}
+                server={selectedServer}
+                runtime={runtime}
+                events={props.events}
+                stopProgress={stopProgress}
+                startBusy={props.startBusy === true}
+                filesJobActive={filesJobActive}
+                filesJobLabel={props.filesJobLabel ?? null}
+                onOpenSchedules={() => setWorkspaceTab("maintenance")}
+                onOpenLogs={() => setWorkspaceTab("logs")}
+                quickActions={<WorkspaceHeaderActionPanel {...headerProps} />}
+              />
+            ) : null
+          }
           server={selectedServer}
           servers={props.servers}
           runtime={runtime}
@@ -284,44 +323,33 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
 
   return (
     <div className={classes.root}>
-      <WorkspaceHeader
-        server={selectedServer}
-        runtime={runtime}
-        installation={installation}
-        filesJobActive={filesJobActive || stopJobActive}
-        filesJobReason={stopJobActive ? stopLockReason : filesLockReason}
-        startBusy={props.startBusy === true}
-        onStart={() => props.onStartServer(selectedServer.id)}
-        onStop={() => props.onStopServer(selectedServer.id)}
-        onRestart={() => props.onRestartServer(selectedServer.id)}
-        onRestartWithWarning={
-          props.onRestartWithWarning === undefined ? undefined : () => props.onRestartWithWarning?.(selectedServer.id)
-        }
-        onCancelRestartWarning={
-          props.onCancelRestartWarning === undefined
-            ? undefined
-            : () => props.onCancelRestartWarning?.(selectedServer.id)
-        }
-        onToggleEnabled={() => props.onToggleServerEnabled?.(selectedServer.id, !selectedServer.enabled)}
-        onOpenServerSwitcher={compactWorkspace ? () => setServerSwitcherOpen(true) : undefined}
-        onOpenServerActions={compactWorkspace ? () => setServerActionsOpen(true) : undefined}
-        onOpenJoinInfo={() => setJoinInfoOpen(true)}
-        joinCommand={joinCommandFor(selectedServer.gamePort)}
-        onCopyJoinCommand={() => copyJoinCommandFor(selectedServer.gamePort)}
-        onCopySessionName={() => copySessionName(selectedServer.sessionName)}
-      />
-
       <div className={classes.body} data-compact={compactWorkspace || undefined}>
         {/* Keep main mounted across compact ↔ wide so Backups kind tabs survive resize (#271). */}
         <WorkspaceSplitBody
           compact={compactWorkspace}
           renderList={renderServerList}
+          header={
+            overviewVisible ? (
+              <div className={classes.commandMasthead}>
+                <WorkspaceHeader {...headerProps} />
+                <WorkspaceCommandTelemetry
+                  server={selectedServer}
+                  runtime={runtime}
+                  installation={installation}
+                  playerList={props.playerListKnown === false ? null : props.playerList}
+                  processMetrics={props.processMetrics ?? null}
+                />
+              </div>
+            ) : (
+              <WorkspaceHeader {...headerProps} />
+            )
+          }
           main={mainSection}
-          side={sidePanel}
+          side={overviewVisible ? null : sidePanel}
         />
       </div>
 
-      {compactWorkspace && (
+      {(compactWorkspace || overviewVisible) && (
         <WorkspaceCompactDrawers
           serverSwitcherOpen={serverSwitcherOpen}
           serverActionsOpen={serverActionsOpen}

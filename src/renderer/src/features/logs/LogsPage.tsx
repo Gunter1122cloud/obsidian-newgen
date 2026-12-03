@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { runWithFinally } from "@renderer/shared/async/runWithFinally";
 import type { ReactElement } from "react";
 import { ClockCounterClockwise, HardDrives } from "@phosphor-icons/react";
@@ -34,6 +35,7 @@ function focusForEvent(event: AppEvent): ServerLogsFocus {
 }
 
 export function LogsPage(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const [fleetEvents, setFleetEvents] = useState<AppEvent[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export function LogsPage(props: Props): ReactElement {
           title="Logs"
           actions={
             <Button variant="default" onClick={() => void loadFleet()} disabled={loading}>
-              Reload
+              {tr("Reload")}
             </Button>
           }
         />
@@ -130,39 +132,39 @@ export function LogsPage(props: Props): ReactElement {
           <div className={withAppSurface(appContentPaneClass, classes.fillPanel)}>
             <Stack gap="sm" className={classes.panelStack}>
               <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
-                <Title order={3}>Activity across servers</Title>
+                <Title order={3}>{tr("Activity across servers")}</Title>
                 <Group gap="sm" wrap="wrap">
                   <Select
-                    aria-label="Severity filter"
+                    aria-label={tr("Severity filter")}
                     value={severityFilter}
                     allowDeselect={false}
                     onChange={(value) => setSeverityFilter((value as SeverityFilter) ?? "all")}
                     data={[
-                      { value: "all", label: "All severity" },
-                      { value: "problems", label: "Problems" },
-                      { value: "error", label: "Errors" },
-                      { value: "warning", label: "Warnings" },
-                      { value: "info", label: "Info" },
+                      { value: "all", label: tr("All severity") },
+                      { value: "problems", label: tr("Problems") },
+                      { value: "error", label: tr("Errors") },
+                      { value: "warning", label: tr("Warnings") },
+                      { value: "info", label: tr("Info") },
                     ]}
                     w={160}
                   />
                   <Select
-                    aria-label="Time filter"
+                    aria-label={tr("Time filter")}
                     value={timeFilter}
                     allowDeselect={false}
                     onChange={(value) => setTimeFilter((value as TimeFilter) ?? "24h")}
                     data={[
-                      { value: "24h", label: "Last 24h" },
-                      { value: "7d", label: "Last 7 days" },
-                      { value: "all", label: "All time" },
+                      { value: "24h", label: tr("Last 24h") },
+                      { value: "7d", label: tr("Last 7 days") },
+                      { value: "all", label: tr("All time") },
                     ]}
                     w={150}
                   />
                   <SearchField
                     value={search}
                     onChange={setSearch}
-                    label="Search events across servers"
-                    placeholder="Search servers, types, or messages."
+                    label={tr("Search events across servers")}
+                    placeholder={tr("Search servers, types, or messages.")}
                     className={classes.fleetSearch}
                   />
                 </Group>
@@ -172,16 +174,16 @@ export function LogsPage(props: Props): ReactElement {
                 <EmptyState
                   layout="stacked"
                   icon={<HardDrives size={24} />}
-                  title="No servers configured yet"
-                  description="Create a server first to see fleet activity here."
+                  title={tr("No servers configured yet")}
+                  description={tr("Create a server first to see fleet activity here.")}
                 />
               ) : loading ? (
-                <LoadingState label="events" />
+                <LoadingState label={tr("events")} />
               ) : filteredFleetEvents.length === 0 ? (
                 <EmptyState
                   layout="stacked"
                   icon={<ClockCounterClockwise size={24} />}
-                  title={severityFilter === "problems" ? "No problems in this window" : "No matching activity"}
+                  title={tr(severityFilter === "problems" ? "No problems in this window" : "No matching activity")}
                   description={
                     severityFilter === "problems"
                       ? "No errors or warnings matched the current filters. Switch to “All severity” to see routine activity."
@@ -236,7 +238,7 @@ export function LogsPage(props: Props): ReactElement {
                                 </Text>
                                 {server?.enabled === false && (
                                   <Badge color="gray" variant="light">
-                                    Inactive
+                                    {tr("Inactive")}
                                   </Badge>
                                 )}
                               </Group>
@@ -254,7 +256,7 @@ export function LogsPage(props: Props): ReactElement {
                                   variant="default"
                                   onClick={() => props.onOpenServerLogs(event.serverId!, focusForEvent(event))}
                                 >
-                                  Open in server
+                                  {tr("Open in server")}
                                 </Button>
                               </Group>
                             )}

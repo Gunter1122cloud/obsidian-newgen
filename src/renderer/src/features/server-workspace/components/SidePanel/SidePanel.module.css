@@ -53,3 +53,9 @@
 :global([data-mantine-color-scheme="dark"]) .widgetTitle {
   color: #d8bd83;
 }
+
+:global([data-mantine-color-scheme="dark"]) .panel,
+:global([data-mantine-color-scheme="dark"]) .card:global(.mantine-Card-root) {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+}

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { useMemo } from "react";
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@mantine/core";
 import { PageScaffold } from "@layout/PageScaffold/PageScaffold";
@@ -79,6 +80,7 @@ interface Props {
 }
 
 export function OverviewPage(props: Props): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   const search = props.search;
   const { enabled, disabled } = useMemo(() => partitionOverviewServers(props.servers), [props.servers]);
   const filteredServers = useMemo(() => filterOverviewServers(enabled, search), [enabled, search]);
@@ -130,23 +132,6 @@ export function OverviewPage(props: Props): ReactElement {
   return (
     <PageScaffold title="Servers" fillViewport edgeToEdge showHeader={false}>
       <div className={classes.pageShell} data-overview-page>
-        <OverviewHeader
-          onCreateServer={props.onCreateServer}
-          onImportServer={props.onImportServer}
-          onCheckUpdates={() => void checkForUpdates()}
-          onCheckInstalls={props.onCheckInstalls}
-          onUpdateAllOutdated={() => void openUpdateAllOutdated()}
-          canUpdateAllOutdated={canUpdateAllOutdated}
-          openingUpdateAllOutdated={updateAllOutdatedLoading}
-          checkingUpdates={checkingUpdates}
-          checkingInstalls={props.checkingInstalls}
-          emptyFleet={props.servers.length === 0}
-          survivorsOnlineTotal={survivorsOnlineTotal}
-          showProcessFleetMetrics={showProcessFleetMetrics}
-          fleetRamBytes={fleetRamBytes}
-          fleetCpuPercent={fleetCpuPercent}
-        />
-
         <UpdateAllOutdatedModal
           opened={updateAllOutdatedOpen}
           loading={updateAllOutdatedLoading}
@@ -158,6 +143,26 @@ export function OverviewPage(props: Props): ReactElement {
 
         <div className={classes.content} data-overview-content>
           <ServerGrid
+            header={(summary, toolbar) => (
+              <OverviewHeader
+                summary={summary}
+                toolbar={toolbar}
+                onCreateServer={props.onCreateServer}
+                onImportServer={props.onImportServer}
+                onCheckUpdates={() => void checkForUpdates()}
+                onCheckInstalls={props.onCheckInstalls}
+                onUpdateAllOutdated={() => void openUpdateAllOutdated()}
+                canUpdateAllOutdated={canUpdateAllOutdated}
+                openingUpdateAllOutdated={updateAllOutdatedLoading}
+                checkingUpdates={checkingUpdates}
+                checkingInstalls={props.checkingInstalls}
+                emptyFleet={props.servers.length === 0}
+                survivorsOnlineTotal={survivorsOnlineTotal}
+                showProcessFleetMetrics={showProcessFleetMetrics}
+                fleetRamBytes={fleetRamBytes}
+                fleetCpuPercent={fleetCpuPercent}
+              />
+            )}
             search={search}
             onSearchChange={props.onSearchChange}
             loading={props.loading ?? false}
@@ -213,7 +218,7 @@ export function OverviewPage(props: Props): ReactElement {
             <>
               <div className={classes.narrowLogsLink}>
                 <Button variant="subtle" rightSection={<ArrowRight size={14} />} onClick={props.onViewAllActivity}>
-                  View logs
+                  {text("View logs", "Naplók megnyitása")}
                 </Button>
               </div>
 

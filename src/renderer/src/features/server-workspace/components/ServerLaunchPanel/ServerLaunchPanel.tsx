@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
 import { Button, Stack, Text, Textarea } from "@mantine/core";
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export function ServerLaunchPanel(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const density = useUiDensity();
   const inputSize: "xs" | "sm" = density === "compact" ? "xs" : "sm";
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -90,138 +92,140 @@ export function ServerLaunchPanel(props: Props): ReactElement {
         subtitle="Hover a flag for its description. NewGen manages map, port, and cluster. Platform defaults to ALL unless set here."
         actions={
           <Button size={inputSize} variant="default" onClick={() => setCatalogOpen(true)}>
-            Browse ASA catalog
+            {tr("Browse ASA catalog")}
           </Button>
         }
       />
-      <div className={classes.scroll}>
-        <Stack gap="sm">
-          <SearchField
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Filter flags by name, description, or group"
-            label="Filter launch flags"
-            size={inputSize}
-          />
-
-          {mapIdentityWarnings.length > 0 ? (
-            <AppAlert color="attention" title="Custom map mod inconsistent">
-              <Stack gap={4}>
-                {mapIdentityWarnings.map((issue) => (
-                  <Text key={`${issue.field}:${issue.message}`} size="sm">
-                    {issue.message}
-                  </Text>
-                ))}
-                <Text size="xs" c="dimmed">
-                  Fix Map / Mods before Start. NewGen blocks launch until the map mod is linked and enabled.
-                </Text>
-              </Stack>
-            </AppAlert>
-          ) : null}
-
-          <div className={classes.groups}>
-            {hasSearchQuery && !hasSearchMatches ? (
-              <EmptyState
-                layout="stacked"
-                icon={<MagnifyingGlass size={20} />}
-                title="No flags match your search"
-                description="Try another token or group name, or clear the filter to see every curated option."
-              />
-            ) : null}
-            {STRUCTURED_LAUNCH_GROUP_ORDER.map((groupId) => {
-              const options = filteredGrouped.get(groupId) ?? [];
-              if (options.length === 0) return null;
-              const allInGroup = grouped.get(groupId) ?? [];
-              const onCount = allInGroup.filter((o) =>
-                isStructuredOptionEffectivelyEnabled(o.curation.id, structured),
-              ).length;
-              return (
-                <section key={groupId} className={classes.groupSection}>
-                  <div className={classes.groupHeader}>
-                    <span className={classes.groupTitle}>{structuredLaunchGroupLabel(groupId)}</span>
-                    <Text size="xs" c="dimmed">
-                      {onCount}/{allInGroup.length}
-                    </Text>
-                  </div>
-                  <div className={classes.optionGrid}>
-                    {options.map((option) => {
-                      const dependencyMet = isStructuredDependencyMet(option.curation.id, structured);
-                      return (
-                        <ServerLaunchOptionRow
-                          key={option.curation.id}
-                          option={option}
-                          selection={structured[option.curation.id]}
-                          inputSize={inputSize}
-                          dependencyMet={dependencyMet}
-                          onEnabledChange={(enabled) =>
-                            void setEnabled(option.curation.id, enabled, option.curation.defaultValue)
-                          }
-                          onValueChange={(value) => setValue(option.curation.id, value)}
-                        />
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </Stack>
-      </div>
-
-      {/*
-       * Extra arguments and the effective command sit outside the scroller: they are what the
-       * operator checks *while* toggling flags, so they stay on screen and only the option
-       * grid scrolls.
-       */}
-      <Stack gap="sm" className={classes.footer}>
-        {/*
-         * Persist failures belong next to the controls that caused them: the option grid
-         * above is the scroller, so an error rendered up there would scroll out of sight
-         * and a failed toggle would look like a silent snap-back.
-         */}
-        {error !== null ? <AppAlert color="red">{error}</AppAlert> : null}
-        <AppSurfaceCard tone="flat" radius={0}>
-          <Stack gap="xs">
-            <Textarea
-              label="Extra arguments"
-              description='Example: -CustomNotificationURL="http://example.com/notice.html"'
-              value={rawText}
-              onChange={(e) => setRawText(e.currentTarget.value)}
-              onBlur={() => {
-                void persistExtraArgsFromRaw();
-              }}
-              minRows={3}
-              maxRows={6}
-              autosize
+      <div className={classes.launchWorkspace}>
+        <div className={classes.scroll}>
+          <Stack gap="sm">
+            <SearchField
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder={tr("Filter flags by name, description, or group")}
+              label={tr("Filter launch flags")}
               size={inputSize}
             />
-            {conflicts.length > 0 ? (
-              <AppAlert color="red" title="Conflicts">
+
+            {mapIdentityWarnings.length > 0 ? (
+              <AppAlert color="attention" title={tr("Custom map mod inconsistent")}>
                 <Stack gap={4}>
-                  {conflicts.map((c) => (
-                    <Text key={c.message} size="sm">
-                      {c.message}
+                  {mapIdentityWarnings.map((issue) => (
+                    <Text key={`${issue.field}:${issue.message}`} size="sm">
+                      {issue.message}
                     </Text>
                   ))}
+                  <Text size="xs" c="dimmed">
+                    {tr("Fix Map / Mods before Start. NewGen blocks launch until the map mod is linked and enabled.")}
+                  </Text>
                 </Stack>
               </AppAlert>
             ) : null}
-          </Stack>
-        </AppSurfaceCard>
 
-        <ServerLaunchPreview
-          installDir={props.server.installDir}
-          useAsaApi={props.server.useAsaApi === true}
-          useAsaApiLoader={props.server.useAsaApiLoader === true}
-          inputSize={inputSize}
-          open={previewOpen}
-          onToggle={() => setPreviewOpen((v) => !v)}
-          yark={preview.yark}
-          structured={preview.structured}
-          raw={preview.raw}
-          cautionTokens={cautionTokens}
-        />
-      </Stack>
+            <div className={classes.groups}>
+              {hasSearchQuery && !hasSearchMatches ? (
+                <EmptyState
+                  layout="stacked"
+                  icon={<MagnifyingGlass size={20} />}
+                  title="No flags match your search"
+                  description="Try another token or group name, or clear the filter to see every curated option."
+                />
+              ) : null}
+              {STRUCTURED_LAUNCH_GROUP_ORDER.map((groupId) => {
+                const options = filteredGrouped.get(groupId) ?? [];
+                if (options.length === 0) return null;
+                const allInGroup = grouped.get(groupId) ?? [];
+                const onCount = allInGroup.filter((o) =>
+                  isStructuredOptionEffectivelyEnabled(o.curation.id, structured),
+                ).length;
+                return (
+                  <section key={groupId} className={classes.groupSection}>
+                    <div className={classes.groupHeader}>
+                      <span className={classes.groupTitle}>{tr(structuredLaunchGroupLabel(groupId))}</span>
+                      <Text size="xs" c="dimmed">
+                        {onCount}/{allInGroup.length}
+                      </Text>
+                    </div>
+                    <div className={classes.optionGrid}>
+                      {options.map((option) => {
+                        const dependencyMet = isStructuredDependencyMet(option.curation.id, structured);
+                        return (
+                          <ServerLaunchOptionRow
+                            key={option.curation.id}
+                            option={option}
+                            selection={structured[option.curation.id]}
+                            inputSize={inputSize}
+                            dependencyMet={dependencyMet}
+                            onEnabledChange={(enabled) =>
+                              void setEnabled(option.curation.id, enabled, option.curation.defaultValue)
+                            }
+                            onValueChange={(value) => setValue(option.curation.id, value)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </Stack>
+        </div>
+
+        {/*
+         * Extra arguments and the effective command sit outside the scroller: they are what the
+         * operator checks *while* toggling flags, so they stay on screen and only the option
+         * grid scrolls.
+         */}
+        <Stack gap="sm" className={classes.footer}>
+          {/*
+           * Persist failures belong next to the controls that caused them: the option grid
+           * above is the scroller, so an error rendered up there would scroll out of sight
+           * and a failed toggle would look like a silent snap-back.
+           */}
+          {error !== null ? <AppAlert color="red">{error}</AppAlert> : null}
+          <AppSurfaceCard tone="flat" radius={0}>
+            <Stack gap="xs">
+              <Textarea
+                label={tr("Extra arguments")}
+                description='Example: -CustomNotificationURL="http://example.com/notice.html"'
+                value={rawText}
+                onChange={(e) => setRawText(e.currentTarget.value)}
+                onBlur={() => {
+                  void persistExtraArgsFromRaw();
+                }}
+                minRows={3}
+                maxRows={6}
+                autosize
+                size={inputSize}
+              />
+              {conflicts.length > 0 ? (
+                <AppAlert color="red" title={tr("Conflicts")}>
+                  <Stack gap={4}>
+                    {conflicts.map((c) => (
+                      <Text key={c.message} size="sm">
+                        {c.message}
+                      </Text>
+                    ))}
+                  </Stack>
+                </AppAlert>
+              ) : null}
+            </Stack>
+          </AppSurfaceCard>
+
+          <ServerLaunchPreview
+            installDir={props.server.installDir}
+            useAsaApi={props.server.useAsaApi === true}
+            useAsaApiLoader={props.server.useAsaApiLoader === true}
+            inputSize={inputSize}
+            open={previewOpen}
+            onToggle={() => setPreviewOpen((v) => !v)}
+            yark={preview.yark}
+            structured={preview.structured}
+            raw={preview.raw}
+            cautionTokens={cautionTokens}
+          />
+        </Stack>
+      </div>
 
       <LaunchOptionsCatalogModal opened={catalogOpen} onClose={() => setCatalogOpen(false)} />
     </AppSurfaceCard>

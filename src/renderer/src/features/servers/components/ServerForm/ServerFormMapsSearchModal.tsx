@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { ActionIcon, Button, Group, Loader, Pagination, Stack, Text } from "@mantine/core";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -40,6 +41,7 @@ function modalTitle(step: Step, detail: ModMetadata | null, picked: MapsSearchRo
 }
 
 export function ServerFormMapsSearchModal(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const [categories, setCategories] = useState<ModCategory[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   /** False until the first categories fetch for this open completes (avoids transient unavailable error). */
@@ -219,12 +221,12 @@ export function ServerFormMapsSearchModal(props: Props): ReactElement {
       title={
         <Group gap="xs" wrap="nowrap" className={classes.modalTitleRow}>
           {step !== "search" ? (
-            <ActionIcon variant="subtle" size="lg" aria-label="Back" onClick={backFromNestedStep}>
+            <ActionIcon variant="subtle" size="lg" aria-label={tr("Back")} onClick={backFromNestedStep}>
               <ArrowLeft size={18} weight="bold" />
             </ActionIcon>
           ) : null}
           <Text component="h2" className={classes.modalTitle} lineClamp={1}>
-            {modalTitle(step, detail, picked)}
+            {step === "search" ? tr("Search CurseForge Maps") : modalTitle(step, detail, picked)}
           </Text>
         </Group>
       }
@@ -235,10 +237,10 @@ export function ServerFormMapsSearchModal(props: Props): ReactElement {
         <div className={classes.modalStep}>
           <Stack gap="md">
             <SearchField
-              label="Search Maps"
+              label={tr("Search Maps")}
               value={query}
               onChange={setQuery}
-              placeholder="Search by map name or author…"
+              placeholder={tr("Search by map name or author…")}
               onSubmit={() => {
                 setPage(1);
                 setCommittedQuery(query.trim());
@@ -253,13 +255,22 @@ export function ServerFormMapsSearchModal(props: Props): ReactElement {
           </Stack>
           <div className={classes.modalStepScroll}>
             {categoriesLoading || !categoriesResolved || (searching && rows.length === 0 && mapsCategoryReady) ? (
-              <Group justify="center" py="lg">
-                <Loader size="sm" />
+              <Group
+                justify="center"
+                py="lg"
+                role="status"
+                className={classes.catalogLoading}
+                data-newgen-catalog-loading
+              >
+                <span className={classes.catalogRadar}>
+                  <Loader size="sm" />
+                </span>
+                <Text size="sm">{tr("Loading map catalog…")}</Text>
               </Group>
             ) : !mapsCategoryReady ? (
               <div className={classes.emptySearch}>{MAPS_CATEGORY_UNAVAILABLE_COPY}</div>
             ) : rows.length === 0 ? (
-              <div className={classes.emptySearch}>No map mods match that query.</div>
+              <div className={classes.emptySearch}>{tr("No map mods match that query.")}</div>
             ) : (
               <div className={classes.grid}>
                 {rows.map((row) => (
@@ -280,7 +291,7 @@ export function ServerFormMapsSearchModal(props: Props): ReactElement {
           ) : null}
           <div className={classes.footer}>
             <Button variant="default" onClick={props.onClose}>
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </div>

@@ -1,79 +1,186 @@
 .strip {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-collection-gap);
-  border: var(--app-collection-fuse) solid var(--app-color-border);
-  background: var(--app-collection-strip-fill);
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 12px;
   min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--newgen-metal-edge, var(--app-color-border));
+  border-radius: 7px;
+  background: linear-gradient(135deg, #263542, #121d27);
+  box-shadow: 0 4px 12px #07111b66;
 }
 
-@media (min-width: 36em) {
-  .strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 2px 12px 2px 2px;
+  border-inline-end: 1px solid #aa8b64;
+}
+
+.fleetEmblem {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+}
+
+.identityCopy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+  color: #f0f3f5;
+}
+
+.identityCopy strong {
+  font-size: 21px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identityCopy span {
+  font-size: 12px;
+  color: #d3dce4;
+}
+
+.instruments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
 }
 
 .cell {
   position: relative;
   min-width: 0;
-  border-right: var(--app-collection-fuse) solid var(--app-color-border-subtle);
 }
 
-.cell:last-child {
-  border-right: none;
-}
-
-@media (max-width: 35.99em) {
-  .cell:nth-child(2n) {
-    border-right: none;
-  }
-
-  .cell:nth-child(-n + 2) {
-    border-bottom: var(--app-collection-fuse) solid var(--app-color-border-subtle);
-  }
-}
-
-/* Segmented strip: drop Card chrome; keep tone fill + inset selected border. */
 .cell :global([data-clickable]) {
-  border: var(--app-collection-item-border) !important;
-  border-radius: var(--app-collection-radius) !important;
-  box-shadow: var(--app-collection-item-shadow) !important;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  border: 0 !important;
+  border-radius: 4px !important;
+  min-height: 62px;
   height: 100%;
+  padding: 5px 12px !important;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.cell :global([data-clickable] > p) {
+  display: contents;
+  font-size: 13px;
+  white-space: normal;
+  letter-spacing: 0;
+}
+
+.cell :global([data-clickable] > p > svg) {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: #dce5ed;
+}
+
+.cell :global([data-clickable] > p > span) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.cell :global([data-clickable] > div) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.cell :global([data-clickable] > div > p) {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.cell + .cell::before {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -19px;
+  width: 38px;
+  height: 2px;
+  background: var(--monolith-separator) center / 100% 100% no-repeat;
+  transform: rotate(90deg);
+  content: "";
+  pointer-events: none;
 }
 
 .cell :global([data-clickable][data-active]) {
+  background-image: var(--monolith-button-hover) !important;
+  background-size: 100% 100% !important;
   box-shadow: inset 0 0 0 1px var(--app-color-accent) !important;
 }
 
 .cell :global([data-clickable][data-active][data-tone="warning"]) {
-  box-shadow: inset 0 0 0 1px var(--app-color-attention) !important;
+  box-shadow: inset 0 -3px 0 var(--app-color-attention) !important;
 }
 
 .cell :global([data-clickable][data-active][data-tone="danger"]) {
-  box-shadow: inset 0 0 0 1px var(--app-color-bad) !important;
+  box-shadow: inset 0 -3px 0 var(--app-color-bad) !important;
 }
 
 .attentionInfo {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0;
+  right: 0;
   z-index: 1;
 }
 
-:global([data-mantine-color-scheme="dark"]) .strip {
-  gap: 8px;
-  padding: 6px;
-  border: 1px solid rgba(190, 158, 96, 0.34);
-  border-radius: 8px;
-  background-image:
-    linear-gradient(145deg, rgba(14, 16, 17, 0.72), rgba(8, 10, 11, 0.82)),
-    url("../../../../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center;
-  background-blend-mode: normal, soft-light;
-  box-shadow: inset 0 1px rgba(245, 221, 174, 0.05);
+@media (max-width: 1200px) {
+  .strip {
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+    gap: 6px;
+  }
+
+  .identity {
+    gap: 6px;
+    padding-inline-end: 6px;
+  }
+
+  .identityCopy strong {
+    font-size: 17px;
+  }
+
+  .cell :global([data-clickable]) {
+    padding-inline: 5px !important;
+  }
 }
 
-:global([data-mantine-color-scheme="dark"]) .cell {
-  border-right-color: rgba(190, 158, 96, 0.22);
+@media (max-width: 760px) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .identity {
+    border-inline-end: 0;
+  }
+
+  .instruments {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .strip {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .identityCopy,
+  .identityCopy span {
+    color: CanvasText;
+  }
 }

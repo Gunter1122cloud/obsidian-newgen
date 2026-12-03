@@ -44,7 +44,7 @@ export function PageScaffold({
         <header className={classes.header}>
           <div className={classes.heading}>
             <h1>{localizedTitle}</h1>
-            {subtitle !== undefined && <p>{subtitle}</p>}
+            {subtitle !== undefined && <p>{newGenLabel(subtitle, language)}</p>}
           </div>
           {actions !== undefined && <div className={classes.actions}>{actions}</div>}
         </header>

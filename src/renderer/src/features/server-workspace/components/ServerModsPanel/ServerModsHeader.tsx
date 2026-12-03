@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { Group, Stack, Text } from "@mantine/core";
 import { WorkspaceSectionHeader } from "@ui/WorkspaceSectionHeader/WorkspaceSectionHeader";
@@ -12,11 +13,12 @@ interface Props {
 }
 
 export function ServerModsHeader(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const selectedCount = props.selectedCount ?? 0;
   const statusLine =
     props.disabledCount > 0
-      ? `${props.activeCount} active · ${props.disabledCount} disabled`
-      : `${props.activeCount} active`;
+      ? `${props.activeCount} ${tr("active")} · ${props.disabledCount} ${tr("disabled")}`
+      : `${props.activeCount} ${tr("active")}`;
 
   return (
     <WorkspaceSectionHeader
@@ -29,7 +31,7 @@ export function ServerModsHeader(props: Props): ReactElement {
             {selectedCount > 0 && (
               <>
                 <Text size="sm" fw={600} lh={1.2} data-mods-selection-count>
-                  {selectedCount} selected
+                  {selectedCount} {tr("selected")}
                 </Text>
                 <Text size="sm" c="dimmed" lh={1.2} aria-hidden>
                   ·

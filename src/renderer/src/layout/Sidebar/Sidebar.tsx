@@ -7,6 +7,7 @@ import {
   FileText,
   GearSix,
   HardDrives,
+  Info,
   ShareNetwork,
   SignOut,
   SquaresFour,
@@ -18,6 +19,7 @@ import {
   Divider,
   Group,
   NavLink,
+  Popover,
   Stack as MantineStack,
   Text,
   Tooltip,
@@ -27,9 +29,9 @@ import { useUiDensity } from "@app/AppProviders";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import type { OfficialNetworkStatus } from "@shared/types";
 import type { HostedResourcesHealth } from "@features/hosted-resources/model/hostedResourcesHealth";
-import { navSelectedClassName } from "@ui/NavSelected/navSelectedClassName";
 import { Fragment } from "react";
 import obsidianLogo from "../../assets/brand/obsidian-logo.svg";
+import monolithMark from "../../assets/brand/monolith-mark.svg";
 import classes from "./Sidebar.module.css";
 
 export type Route = "overview" | "downloads" | "clusters" | "backups" | "logs" | "hostedResources" | "settings";
@@ -76,6 +78,7 @@ interface Props {
   onYarkUpdateClick?: () => void;
   /** Icon-only chrome rail (#107 recipe). */
   iconMode?: boolean;
+  horizontal?: boolean;
   downloadCount?: number;
   hostedResourcesHealth?: HostedResourcesHealth;
 }
@@ -93,21 +96,10 @@ function officialVersionTooltip(version: string | null, networkStatus: OfficialN
   return "ARK Official Server Network";
 }
 
-export function Sidebar(props: Props): ReactElement {
-  const density = useUiDensity();
+function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmdLabel: string }): ReactElement {
   const { text } = useNewGenVisualPreferences();
-  const labels: Record<Route, string> = {
-    overview: "Szerverek",
-    clusters: "Klaszterek",
-    downloads: "Letöltések",
-    backups: "Mentések",
-    logs: "Naplók",
-    hostedResources: "Erőforrások",
-    settings: "Beállítások",
-  };
-  const compact = density === "compact";
+  const compact = useUiDensity() === "compact";
   const iconMode = props.iconMode === true;
-  const navIconSize = compact ? 16 : 18;
   // Keep secondary sidebar copy readable in Compact without enlarging Comfortable.
   const metadataTextSize = compact ? "sm" : "xs";
   const versionTextSize = compact ? "md" : "sm";
@@ -120,31 +112,11 @@ export function Sidebar(props: Props): ReactElement {
       : classes.versionValue;
   const statusDotClass = deploying ? classes.deployingDot : offline ? classes.badDot : classes.okDot;
 
-  const steamCmdLabel = !props.steamCmdDetected
-    ? "SteamCMD missing"
-    : props.steamCmdRunning
-      ? "SteamCMD busy"
-      : "SteamCMD ready";
   /** Hardcoded lg/md → compact md|sm, else lg|md (#233). */
   const steamCmdIconSize = compact ? "md" : "lg";
   const steamCmdButtonSize = compact ? "sm" : "md";
 
   const versionTooltip = officialVersionTooltip(props.officialVersion, props.officialNetworkStatus);
-  const hostedResourcesHealth = props.hostedResourcesHealth ?? "neutral";
-  // Label only: the icon colour comes from `hostedResourcesIconColor` below, so keeping a
-  // second colour map here would just invite the two to drift apart.
-  const hostedResourcesHealthLabel = {
-    neutral: "Hosted Resources health not checked",
-    healthy: "Hosted Resources healthy",
-    warning: "Hosted Resources need attention",
-    error: "Hosted Resources unavailable",
-  }[hostedResourcesHealth];
-  const hostedResourcesIconColor = {
-    neutral: undefined,
-    healthy: "var(--app-color-ok)",
-    warning: "var(--app-color-attention)",
-    error: "var(--app-color-danger-bright)",
-  }[hostedResourcesHealth];
   const updateAvailable = props.yarkUpdateAvailableVersion != null && props.yarkUpdateAvailableVersion !== "";
   const versionLabel = (
     <Text
@@ -158,81 +130,7 @@ export function Sidebar(props: Props): ReactElement {
   );
 
   return (
-    <MantineStack
-      gap={compact ? "sm" : "md"}
-      align={iconMode ? "center" : undefined}
-      className={classes.sidebar}
-      data-icon-mode={iconMode || undefined}
-    >
-      <div className={classes.brandRow}>
-        <Tooltip label="Quick jump · Ctrl+K" position="right" withArrow openDelay={200}>
-          <div className={classes.brand}>
-            <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
-          </div>
-        </Tooltip>
-      </div>
-
-      <MantineStack gap={compact ? "xxs" : "xs"} align={iconMode ? "center" : undefined} className={classes.nav}>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = item.id === props.route;
-          const downloads = item.id === "downloads" ? (props.downloadCount ?? 0) : 0;
-          /* Icon-only mode has no room for a right section: the Experimental badge pushed
-           * the icon off-centre, and the tooltip already carries the label. */
-          const rightSection = iconMode ? undefined : downloads > 0 ? (
-            <Text component="span" size="xs" fw={600} c="blue" aria-label={`${downloads} downloads`}>
-              {downloads}
-            </Text>
-          ) : item.experimental === true ? (
-            <Badge variant="light" color="gray" radius="sm">
-              Experimental
-            </Badge>
-          ) : undefined;
-          const itemTooltip =
-            item.id === "hostedResources" ? hostedResourcesHealthLabel : text(item.label, labels[item.id]);
-          const icon = (
-            <Icon
-              size={navIconSize}
-              weight={active ? "fill" : "regular"}
-              color={item.id === "hostedResources" ? hostedResourcesIconColor : undefined}
-            />
-          );
-          const link = (
-            <NavLink
-              component="button"
-              type="button"
-              active={active}
-              label={iconMode ? undefined : text(item.label, labels[item.id])}
-              aria-label={text(item.label, labels[item.id])}
-              leftSection={
-                // Icon rail wraps the whole link in a tooltip below; nesting another here
-                // would stack two tooltips on the same hover.
-                iconMode ? (
-                  icon
-                ) : (
-                  <Tooltip label={itemTooltip} position="right" withArrow openDelay={200}>
-                    {icon}
-                  </Tooltip>
-                )
-              }
-              rightSection={rightSection}
-              className={navSelectedClassName(classes.navLink)}
-              onClick={() => props.onNavigate(item.id)}
-            />
-          );
-          if (!iconMode) {
-            return <Fragment key={item.id}>{link}</Fragment>;
-          }
-          return (
-            <Tooltip key={item.id} label={itemTooltip} position="right" withArrow openDelay={200}>
-              {link}
-            </Tooltip>
-          );
-        })}
-      </MantineStack>
-
-      <Divider className={classes.rule} />
-
+    <>
       {iconMode ? (
         <Tooltip label={steamCmdLabel} position="right" withArrow>
           <ActionIcon
@@ -270,9 +168,9 @@ export function Sidebar(props: Props): ReactElement {
 
       {!iconMode && (
         <div className={classes.versionChip}>
-          <Tooltip label="ARK Official Server Network" position="right">
+          <Tooltip label={text("ARK Official Server Network", "Hivatalos ARK szerverhálózat")} position="right">
             <Text size={metadataTextSize} fw={600} ta="center" className={classes.versionLabel}>
-              ARK official version
+              {text("ARK official version", "Hivatalos ARK-verzió")}
             </Text>
           </Tooltip>
           <div className={classes.versionRow}>
@@ -390,7 +288,7 @@ export function Sidebar(props: Props): ReactElement {
               <ActionIcon
                 variant="subtle"
                 size={steamCmdIconSize}
-                aria-label="Quit Obsidian"
+                aria-label={text("Quit Obsidian", "Kilépés a NewGenből")}
                 className={classes.quitIcon}
                 data-yark-quit
                 onClick={() => {
@@ -412,12 +310,194 @@ export function Sidebar(props: Props): ReactElement {
                   void window.api.quitApp();
                 }}
               >
-                Quit Obsidian
+                {text("Quit Obsidian", "Kilépés a NewGenből")}
               </Button>
             )}
           </Tooltip>
         </div>
       </div>
+    </>
+  );
+}
+
+export function Sidebar(props: Props): ReactElement {
+  const density = useUiDensity();
+  const { text } = useNewGenVisualPreferences();
+  const labels: Record<Route, string> = {
+    overview: "Szerverek",
+    clusters: "Klaszterek",
+    downloads: "Letöltések",
+    backups: "Mentések",
+    logs: "Naplók",
+    hostedResources: "Erőforrások",
+    settings: "Beállítások",
+  };
+  const compact = density === "compact";
+  const iconMode = props.iconMode === true;
+  const navIconSize = props.horizontal ? 30 : compact ? 19 : 21;
+  const steamCmdLabel = !props.steamCmdDetected
+    ? text("SteamCMD missing", "SteamCMD hiányzik")
+    : props.steamCmdRunning
+      ? text("SteamCMD busy", "SteamCMD foglalt")
+      : text("SteamCMD ready", "SteamCMD kész");
+  const hostedResourcesHealth = props.hostedResourcesHealth ?? "neutral";
+  // Label only: the icon colour comes from `hostedResourcesIconColor` below, so keeping a
+  // second colour map here would just invite the two to drift apart.
+  const hostedResourcesHealthLabel = {
+    neutral: "Hosted Resources health not checked",
+    healthy: "Hosted Resources healthy",
+    warning: "Hosted Resources need attention",
+    error: "Hosted Resources unavailable",
+  }[hostedResourcesHealth];
+  const hostedResourcesIconColor = {
+    neutral: undefined,
+    healthy: "var(--app-color-ok)",
+    warning: "var(--app-color-attention)",
+    error: "var(--app-color-danger-bright)",
+  }[hostedResourcesHealth];
+
+  return (
+    <MantineStack
+      gap={compact ? "sm" : "md"}
+      align={iconMode ? "center" : undefined}
+      className={classes.sidebar}
+      data-icon-mode={iconMode || undefined}
+      data-monolith-topnav={props.horizontal || undefined}
+    >
+      <div className={classes.brandRow}>
+        <Tooltip
+          label={text("Quick jump · Ctrl+K", "Gyors navigáció · Ctrl+K")}
+          position="right"
+          withArrow
+          openDelay={200}
+        >
+          <div className={classes.brand}>
+            <img
+              src={props.horizontal ? monolithMark : obsidianLogo}
+              alt="Obsidian Command NewGen"
+              className={classes.brandLockup}
+              draggable={false}
+            />
+            {!iconMode && (
+              <div className={classes.brandCopy}>
+                <strong>{props.horizontal ? "OBSIDIAN" : "NewGen"}</strong>
+                <span>{props.horizontal ? "NEWGEN" : text("Server management", "Szerverkezelés")}</span>
+              </div>
+            )}
+            {props.horizontal && !iconMode && <span className={classes.edition}>MONOLITH V3</span>}
+          </div>
+        </Tooltip>
+      </div>
+
+      <MantineStack
+        gap={compact ? "xxs" : "xs"}
+        align={iconMode ? "center" : undefined}
+        className={classes.nav}
+        data-monolith-nav={props.horizontal || undefined}
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = item.id === props.route;
+          const downloads = item.id === "downloads" ? (props.downloadCount ?? 0) : 0;
+          /* Icon-only mode has no room for a right section: the Experimental badge pushed
+           * the icon off-centre, and the tooltip already carries the label. */
+          const rightSection = iconMode ? undefined : downloads > 0 ? (
+            <Text component="span" size="xs" fw={600} c="blue" aria-label={`${downloads} downloads`}>
+              {downloads}
+            </Text>
+          ) : item.experimental === true && !props.horizontal ? (
+            <Badge variant="light" color="gray" radius="sm" title={text("Experimental", "Kísérleti")}>
+              {text("Experimental", "Kísérleti")}
+            </Badge>
+          ) : undefined;
+          const itemTooltip =
+            item.id === "hostedResources"
+              ? props.horizontal
+                ? `${text("Experimental", "Kísérleti")} · ${hostedResourcesHealthLabel}`
+                : hostedResourcesHealthLabel
+              : text(item.label, labels[item.id]);
+          const label =
+            props.horizontal && item.id === "hostedResources"
+              ? text("Resources", "Erőforrások")
+              : text(item.label, labels[item.id]);
+          const icon = (
+            <Icon
+              size={navIconSize}
+              weight={active ? "duotone" : "regular"}
+              color={item.id === "hostedResources" ? hostedResourcesIconColor : undefined}
+            />
+          );
+          const link = (
+            <NavLink
+              component="button"
+              type="button"
+              active={active}
+              label={iconMode ? undefined : label}
+              aria-label={text(item.label, labels[item.id])}
+              leftSection={
+                // Icon rail wraps the whole link in a tooltip below; nesting another here
+                // would stack two tooltips on the same hover.
+                iconMode ? (
+                  icon
+                ) : (
+                  <Tooltip
+                    label={itemTooltip}
+                    position={props.horizontal ? "bottom" : "right"}
+                    withArrow
+                    openDelay={200}
+                  >
+                    {icon}
+                  </Tooltip>
+                )
+              }
+              rightSection={rightSection}
+              className={classes.navLink}
+              onClick={() => props.onNavigate(item.id)}
+            />
+          );
+          if (!iconMode) {
+            return (
+              <Fragment key={item.id}>
+                {item.id === "overview" && <div className={classes.navGroupLabel}>{text("Manage", "Kezelés")}</div>}
+                {item.id === "downloads" && (
+                  <div className={classes.navGroupLabel}>{text("Operations", "Műveletek")}</div>
+                )}
+                {item.id === "settings" && <div className={classes.navGroupLabel}>{text("System", "Rendszer")}</div>}
+                {link}
+              </Fragment>
+            );
+          }
+          return (
+            <Tooltip key={item.id} label={itemTooltip} position="right" withArrow openDelay={200}>
+              {link}
+            </Tooltip>
+          );
+        })}
+      </MantineStack>
+
+      <Divider className={classes.rule} />
+
+      {props.horizontal ? (
+        <Popover position="bottom-end" shadow="lg" width={286} withinPortal>
+          <Popover.Target>
+            <ActionIcon
+              className={classes.statusTrigger}
+              variant="subtle"
+              size="lg"
+              aria-label={text("System status and app controls", "Rendszerállapot és alkalmazásvezérlés")}
+              title={steamCmdLabel}
+            >
+              <Info size={23} />
+              <span className={props.steamCmdDetected ? classes.okDot : classes.badDot}>●</span>
+            </ActionIcon>
+          </Popover.Target>
+          <Popover.Dropdown className={classes.statusPopover}>
+            <SidebarStatusContent props={props} steamCmdLabel={steamCmdLabel} />
+          </Popover.Dropdown>
+        </Popover>
+      ) : (
+        <SidebarStatusContent props={props} steamCmdLabel={steamCmdLabel} />
+      )}
     </MantineStack>
   );
 }

@@ -73,6 +73,7 @@ export function AppWorkspaceOverlay(props: AppWorkspaceOverlayProps): ReactEleme
             loading: false,
           }
         }
+        playerListKnown={playerListsByServer.has(overlay.serverId)}
         processMetrics={processMetricsByServer.get(overlay.serverId) ?? null}
         onboarding={overlay.onboarding === true}
         initialTab={overlay.initialTab}

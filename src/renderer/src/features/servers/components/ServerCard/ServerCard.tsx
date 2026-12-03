@@ -42,6 +42,8 @@ type ServerCardSharedProps = {
   playerList?: PlayerListState | null;
   /** When set, Overview shows dedicated-process RAM / CPU (#302). */
   processMetrics?: ProcessMetricsUpdatedPush | null;
+  /** Overview presentation only: split the process readouts and include uptime. */
+  overview?: boolean;
 };
 
 /** Overview: stable `handlers` bag. Tests/other callers: explicit zero-arg callbacks. */
@@ -207,16 +209,93 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
   const onCardClick = (event: MouseEvent<HTMLDivElement>): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    if (target.closest("button, a, input, select, textarea, [role='menuitem'], [data-row-actions]")) return;
+    if (target.closest("button, a, input, select, textarea, details, [role='menuitem'], [data-row-actions]")) return;
     onOpenWorkspace();
   };
+
+  const identity = (
+    <ServerCardIdentity
+      server={server}
+      compact={compact}
+      overview={props.overview}
+      openLabel={workspaceOpenLabel}
+      onOpenWorkspace={onOpenWorkspace}
+    />
+  );
+  const statusBadges = (
+    <ServerCardStatusBadges
+      status={status}
+      startBusy={startBusy}
+      stopBusy={stopBusy}
+      serverEnabled={server.enabled}
+      compact={compact}
+      asaApiLoading={
+        runtime?.asaApiLoading === true ||
+        (startBusy && server.useAsaApi === true && (status === "stopped" || status === "error"))
+      }
+    />
+  );
+  const metadata = (
+    <ServerCardMetaGrid
+      server={server}
+      status={status}
+      localVersion={view.localVersion}
+      versionMetaTone={view.versionMetaTone}
+      versionRefreshHint={view.versionRefreshHint}
+      playerList={playerList}
+      processMetrics={processMetrics}
+      overview={props.overview}
+      startedAt={runtime?.startedAt ?? null}
+    />
+  );
+  const actions = (
+    <ServerCardActions
+      overview={props.overview}
+      status={status}
+      isActive={view.isActive}
+      isInstallationReady={view.isInstallationReady}
+      canOfferInstall={view.canOfferInstall}
+      updateAvailable={view.updateAvailable}
+      steamCmdBusy={steamCmdBusy || steamCmdPaused}
+      filesLocked={steamCmdBusy || steamCmdPaused || steamCmdQueued}
+      verifyFilesLocked={view.verifyFilesLocked}
+      installFilesLocked={view.installFilesLocked}
+      stopBusy={stopBusy}
+      startBusy={startBusy}
+      checkingUpdates={checkingUpdates}
+      runtimeAction={view.runtimeAction}
+      restartAction={view.restartAction}
+      updateAction={view.updateAction}
+      maintenance={runtime?.maintenance ?? null}
+      onRuntimeAction={runRuntimeAction}
+      onOpenWorkspace={onOpenWorkspace}
+      onStop={onStop}
+      onRestart={onRestart}
+      onRestartWithWarning={onRestartWithWarning}
+      onCancelRestartWarning={onCancelRestartWarning}
+      onConfigureRestartWarnings={onConfigureRestartWarnings}
+      onOpenFolder={onOpenFolder}
+      onOpenLogs={onOpenLogs}
+      onCheckUpdates={onCheckUpdates}
+      onUpdateNow={onUpdateNow}
+      onVerifyFiles={onVerifyFiles}
+      onInstallFiles={onInstallFiles}
+      onClone={onClone}
+      onCopyConfiguration={onCopyConfiguration}
+      onKill={onKill}
+      onDelete={onDelete}
+      serverEnabled={server.enabled}
+      onToggleEnabled={onToggleEnabled}
+    />
+  );
 
   return (
     <Card
       withBorder
       className={classes.card}
-      padding={compact ? "sm" : "md"}
+      padding={props.overview ? 0 : compact ? "sm" : "md"}
       radius={0}
+      data-command-card={props.overview || undefined}
       data-tone={view.rowTone}
       data-disabled={!server.enabled}
       data-queued={steamCmdQueued || undefined}
@@ -229,79 +308,31 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
       {...menuTriggerProps}
       aria-label={`Server ${server.name}`}
     >
-      <Stack gap={compact ? "xs" : "sm"}>
-        <div className={classes.mainRow}>
-          <div className={classes.cardHit}>
-            <div className={classes.identityRow}>
-              <ServerCardIdentity
-                server={server}
-                compact={compact}
-                openLabel={workspaceOpenLabel}
-                onOpenWorkspace={onOpenWorkspace}
-              />
-
-              <ServerCardStatusBadges
-                status={status}
-                startBusy={startBusy}
-                stopBusy={stopBusy}
-                serverEnabled={server.enabled}
-                compact={compact}
-                asaApiLoading={
-                  runtime?.asaApiLoading === true ||
-                  (startBusy && server.useAsaApi === true && (status === "stopped" || status === "error"))
-                }
-              />
+      <Stack
+        gap={props.overview ? 0 : compact ? "xs" : "sm"}
+        className={props.overview ? classes.commandBody : undefined}
+      >
+        {props.overview ? (
+          <>
+            <div className={classes.commandHeader}>
+              {identity}
+              {statusBadges}
             </div>
-
-            <ServerCardMetaGrid
-              server={server}
-              status={status}
-              localVersion={view.localVersion}
-              versionMetaTone={view.versionMetaTone}
-              versionRefreshHint={view.versionRefreshHint}
-              playerList={playerList}
-              processMetrics={processMetrics}
-            />
+            {metadata}
+            {actions}
+          </>
+        ) : (
+          <div className={classes.mainRow}>
+            <div className={classes.cardHit}>
+              <div className={classes.identityRow}>
+                {identity}
+                {statusBadges}
+              </div>
+              {metadata}
+            </div>
+            {actions}
           </div>
-
-          <ServerCardActions
-            status={status}
-            isActive={view.isActive}
-            isInstallationReady={view.isInstallationReady}
-            canOfferInstall={view.canOfferInstall}
-            updateAvailable={view.updateAvailable}
-            steamCmdBusy={steamCmdBusy || steamCmdPaused}
-            filesLocked={steamCmdBusy || steamCmdPaused || steamCmdQueued}
-            verifyFilesLocked={view.verifyFilesLocked}
-            installFilesLocked={view.installFilesLocked}
-            stopBusy={stopBusy}
-            startBusy={startBusy}
-            checkingUpdates={checkingUpdates}
-            runtimeAction={view.runtimeAction}
-            restartAction={view.restartAction}
-            updateAction={view.updateAction}
-            maintenance={runtime?.maintenance ?? null}
-            onRuntimeAction={runRuntimeAction}
-            onOpenWorkspace={onOpenWorkspace}
-            onStop={onStop}
-            onRestart={onRestart}
-            onRestartWithWarning={onRestartWithWarning}
-            onCancelRestartWarning={onCancelRestartWarning}
-            onConfigureRestartWarnings={onConfigureRestartWarnings}
-            onOpenFolder={onOpenFolder}
-            onOpenLogs={onOpenLogs}
-            onCheckUpdates={onCheckUpdates}
-            onUpdateNow={onUpdateNow}
-            onVerifyFiles={onVerifyFiles}
-            onInstallFiles={onInstallFiles}
-            onClone={onClone}
-            onCopyConfiguration={onCopyConfiguration}
-            onKill={onKill}
-            onDelete={onDelete}
-            serverEnabled={server.enabled}
-            onToggleEnabled={onToggleEnabled}
-          />
-        </div>
+        )}
 
         {showProgress && (
           <ServerCardProgress

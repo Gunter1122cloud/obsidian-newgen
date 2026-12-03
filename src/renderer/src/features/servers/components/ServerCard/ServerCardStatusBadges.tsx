@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Text } from "@mantine/core";
 import type { ServerStatus } from "@shared/types";
@@ -16,6 +17,7 @@ interface Props {
 
 /** Label + CSS-swapped status dot for narrow card containers (#302). */
 export function ServerCardStatusBadges(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const displayStatus =
     props.startBusy && (props.status === "stopped" || props.status === "error") ? "starting" : props.status;
   const asaApiLoading = props.asaApiLoading === true && (displayStatus === "starting" || props.status === "starting");
@@ -41,7 +43,7 @@ export function ServerCardStatusBadges(props: Props): ReactElement {
       </span>
       {!props.serverEnabled && (
         <Text size={props.compact ? "xs" : "sm"} fw={600} className={classes.inactiveLabel}>
-          Inactive
+          {tr("Inactive")}
         </Text>
       )}
     </div>

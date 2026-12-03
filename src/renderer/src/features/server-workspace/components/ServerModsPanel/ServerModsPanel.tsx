@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { SegmentedControl, Stack } from "@mantine/core";
 import { isMetadataServiceNotConfiguredMessage } from "@shared/mods/curseforge-proxy-url";
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export function ServerModsPanel(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const [view, setView] = useState<"server" | "discover">("server");
   /** Keep Discover mounted after first visit so its view state survives Server ↔ Discover (#639). */
   const [discoverVisited, setDiscoverVisited] = useState(false);
@@ -244,8 +246,8 @@ export function ServerModsPanel(props: Props): ReactElement {
             value={view}
             onChange={(value) => (value === "discover" ? openDiscover() : setView("server"))}
             data={[
-              { value: "server", label: `Server mods (${configuredIds.length})` },
-              { value: "discover", label: "Discover mods" },
+              { value: "server", label: `${tr("Server mods")} (${configuredIds.length})` },
+              { value: "discover", label: tr("Discover mods") },
             ]}
             className={classes.viewSelector}
           />

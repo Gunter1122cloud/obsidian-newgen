@@ -5,7 +5,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: var(--app-space-lg) var(--app-space-md) var(--app-space-md);
+  padding: 24px 24px 20px;
   overflow: auto;
 }
 
@@ -15,9 +15,8 @@
   justify-content: space-between;
   gap: var(--app-space-md);
   flex-wrap: wrap;
-  margin-bottom: var(--app-space-md);
-  padding-bottom: var(--app-space-sm);
-  border-bottom: 1px solid var(--app-color-border-subtle);
+  margin-bottom: 20px;
+  padding: 0;
 }
 
 .fleetReadouts {
@@ -30,14 +29,9 @@
 }
 
 .headerActionButton {
-  padding-inline: 0;
-  background: transparent;
-  min-height: 24px;
+  padding-inline: 12px;
+  min-height: 34px;
   font-size: 12px;
-}
-
-.headerActionButton:hover:not(:disabled):not([data-disabled]) {
-  background: transparent;
 }
 
 .headerActionButtonLabel {
@@ -59,15 +53,14 @@
 
 .serverSection {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: var(--app-space-sm);
   min-width: 0;
   min-height: 0;
-  padding: var(--app-overview-stage-pad);
-  border: 1px solid var(--app-color-border-subtle);
-  border-radius: var(--app-collection-radius);
-  background: var(--app-overview-stage-bg);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .fleetMetrics {
@@ -215,8 +208,8 @@
 @media (min-width: 1600px) {
   .content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: stretch;
     gap: var(--app-space-xl);
   }
@@ -228,8 +221,7 @@
   .recentSection {
     display: flex;
     align-self: start;
-    position: sticky;
-    top: var(--app-space-lg);
+    position: relative;
     padding: var(--app-space-md) var(--app-space-md) var(--app-space-sm);
     border: 1px solid var(--app-color-border-subtle);
     border-radius: var(--app-collection-radius);
@@ -241,7 +233,7 @@
 
 @media (min-width: 2200px) {
   .content {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
 }
@@ -293,56 +285,362 @@
   }
 }
 
-/* Tactical command deck: cards wrap with the available content width. */
-.serverGrid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+/* Cards form an actual responsive fleet grid, not a fused list row. */
+.serverGrid,
+.serverSkeletons {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
   gap: 16px;
+  align-items: stretch;
 }
 
 .serverGrid > :global([data-server-card]) + :global([data-server-card]) {
   border-top-width: 1px;
 }
 
-:global([data-mantine-color-scheme="dark"]) .serverSection {
+.serverSkeleton,
+:global([data-ui-density="compact"]) .serverSkeleton {
+  grid-template-columns: 1fr;
+  min-height: 225px;
   padding: 14px;
-  border: 1px solid rgba(181, 157, 109, 0.22);
-  border-radius: 8px;
-  background: rgba(12, 14, 15, 0.46);
 }
 
 :global([data-mantine-color-scheme="dark"]) .recentSection {
-  border-color: rgba(181, 157, 109, 0.3);
-  border-radius: 6px;
-  background: linear-gradient(150deg, rgba(34, 35, 33, 0.93), rgba(15, 17, 18, 0.93));
+  border-color: var(--newgen-metal-edge);
+  border-radius: 12px;
+  background: var(--newgen-metal-panel);
 }
 
-/* The overview deck uses the same rusted-iron artwork as the application shell. */
+@media (max-width: 900px) {
+  .pageShell {
+    padding: 16px;
+  }
+}
+
+/* Center a broad working deck, leave room for the common scene. */
+.pageShell {
+  width: min(100%, 1640px);
+  margin-inline: auto;
+  padding: 32px clamp(16px, 3vw, 52px) 28px;
+}
+
 :global([data-mantine-color-scheme="dark"]) .serverSection {
-  border-color: rgba(181, 157, 109, 0.34);
-  background-image:
-    linear-gradient(145deg, rgba(11, 13, 14, 0.56), rgba(10, 12, 13, 0.68)),
-    linear-gradient(rgba(190, 158, 96, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190, 158, 96, 0.035) 1px, transparent 1px),
-    url("../../assets/newgen/rusty-iron-02.webp");
+  padding: 16px;
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 9px;
+  background: linear-gradient(155deg, #1d2b3be8, #101923ec);
+  box-shadow: 0 8px 26px #070d184d;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 8px;
+  background: var(--newgen-metal-panel);
+}
+
+.serverGrid,
+.serverSkeletons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+@media (max-width: 1200px) {
+  .serverGrid,
+  .serverSkeletons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .serverGrid,
+  .serverSkeletons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pageShell {
+    padding: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .serverSection,
+  :global([data-mantine-color-scheme="dark"]) .header {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
+
+/* Compact V3 working deck, with the winter scene visible around it. */
+.pageShell {
+  width: min(100%, 1660px);
+  padding: clamp(24px, 7.5vh, 92px) 28px 24px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  margin-bottom: 12px;
+  min-height: 66px;
+  padding: 8px 18px;
+  border-radius: 7px;
+  background-image: linear-gradient(90deg, #16232f 20%, #16232fe8 56%, #16232fbb), var(--monolith-cluster);
+  background-repeat: no-repeat;
+  background-position:
+    center,
+    right center;
   background-size:
     cover,
-    44px 44px,
-    44px 44px,
+    55% auto;
+}
+
+.header :global(h1) {
+  font-size: 23px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.header :global(p) {
+  font-size: 12px;
+  margin-block: 4px 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .serverSection {
+  padding: 12px 16px 16px;
+  gap: 10px;
+  border-radius: 7px;
+  background-image: var(--monolith-corner), linear-gradient(155deg, #253746f2, #101923ee);
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    center;
+  background-size:
+    34px 34px,
     cover;
-  background-position: center, center, center, center;
-  background-repeat: no-repeat, repeat, repeat, no-repeat;
-  background-blend-mode: normal, normal, normal, soft-light;
   box-shadow:
-    inset 0 1px rgba(245, 221, 174, 0.05),
-    0 12px 32px rgba(0, 0, 0, 0.16);
+    0 8px 26px #070d184d,
+    inset 0 0 0 2px #c39b6830;
+}
+
+.fleetMetrics {
+  margin-bottom: 0;
+}
+
+.serverSectionHeader {
+  min-height: 38px;
+  border-bottom: 1px solid var(--newgen-metal-edge, var(--app-color-border));
+  padding-bottom: 6px;
+}
+
+.serverSummaryRow :global([data-server-summary]) {
+  font-weight: 650;
+  font-size: 17px;
+  color: var(--app-color-text);
+}
+
+.serverGrid,
+.serverSkeletons {
+  gap: 14px;
+}
+
+@media (max-width: 1200px) {
+  .pageShell {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pageShell {
+    padding: 12px;
+  }
+}
+
+/* Keep the fleet instruments and cards dominant, with the log preview accessible below. */
+:global([data-mantine-color-scheme="dark"]) .header {
+  min-height: 44px;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  background: #15212ce8;
+}
+
+.header :global(h1) {
+  font-size: 19px;
+}
+
+.header :global(p) {
+  font-size: 11px;
+}
+
+.content {
+  gap: 12px;
+}
+
+.recentTimeline {
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.recentTitle {
+  font-size: 14px;
 }
 
 :global([data-mantine-color-scheme="dark"]) .recentSection {
-  border-color: rgba(181, 157, 109, 0.34);
-  background-image:
-    linear-gradient(145deg, rgba(16, 18, 18, 0.7), rgba(9, 11, 12, 0.8)), url("../../assets/newgen/rusty-iron.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat;
-  background-blend-mode: normal, soft-light;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+
+/* Fleet strip comes first; existing actions sit in the grid header rather than a separate masthead. */
+:global([data-mantine-color-scheme="dark"]) .serverSection .header {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.pageShell {
+  width: min(100%, 1600px);
+}
+
+@media (min-width: 1500px) {
+  .pageShell {
+    padding-top: 98px;
+  }
+}
+
+/* Independent fleet strip, server tools, cards and compact activity preview. */
+:global([data-mantine-color-scheme="dark"]) .serverSection {
+  padding: 0;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:global([data-mantine-color-scheme="dark"]) .serverSection .header,
+:global([data-mantine-color-scheme="dark"]) .serverSectionHeader {
+  padding: 8px 14px;
+  border: 1px solid #9ca6ad70;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #303940f5, #1d252de8);
+  box-shadow: 0 4px 12px #07111b44;
+}
+
+.serverGrid,
+.serverSkeletons {
+  gap: 18px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .recentSection {
+  padding: 8px 14px;
+  border-color: #9ca6ad70;
+  background: linear-gradient(150deg, #30363ce8, #1c252def);
+  box-shadow: 0 4px 12px #07111b44;
+}
+
+.recentTimeline {
+  max-height: 54px;
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .serverSection .header,
+  :global([data-mantine-color-scheme="dark"]) .serverSectionHeader,
+  :global([data-mantine-color-scheme="dark"]) .recentSection {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
+
+/* One working header, not two stacked plates. All existing controls remain in the DOM. */
+.gridHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--app-color-border);
+  border-radius: 9px;
+  background: var(--app-color-surface-panel);
+}
+
+.gridHeadingIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.gridHeadingIdentity h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.gridHeadingIdentity :global([data-server-summary]) {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.gridHeadingTools {
+  display: flex;
+  flex: 1 1 760px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px 12px;
+}
+
+.gridHeadingTools .serverToolbar {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.gridHeadingTools .serverSearch {
+  flex: 1 1 200px;
+  min-width: min(100%, 150px);
+  max-width: 260px;
+}
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .gridHeading {
+    border-color: #8398aa66;
+    border-top-color: #c5d9ea99;
+    border-bottom-color: #0c151e;
+    background:
+      linear-gradient(90deg, transparent, #b5d8ed80 38%, #a1c6e55c 68%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(ellipse at 38% 0%, #7a9bb53b, transparent 70%),
+      linear-gradient(155deg, #253749ef, #15222eeb 76%);
+    box-shadow: 0 5px 15px #09131d80;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .recentSection {
+    border-color: #7e94a366;
+    border-top-color: #b6cadd88;
+    background:
+      linear-gradient(90deg, transparent, #bed6e780, transparent) top / 100% 1px no-repeat,
+      linear-gradient(155deg, #283641eb, #18212ae8);
+    box-shadow: 0 5px 14px #08111b77;
+  }
+}
+
+@media (max-width: 1200px) {
+  .gridHeading {
+    gap: 9px;
+    padding: 10px 12px;
+  }
+
+  .gridHeadingTools {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .gridHeadingTools .serverToolbar {
+    justify-content: flex-start;
+  }
 }

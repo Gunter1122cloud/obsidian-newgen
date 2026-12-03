@@ -13,6 +13,7 @@ interface Props {
   compact?: boolean;
   renderList: (options: WorkspaceListRenderOptions) => ReactNode;
   main: ReactNode;
+  header?: ReactNode;
   side: ReactNode;
 }
 
@@ -47,14 +48,19 @@ export function WorkspaceSplitBody(props: Props): ReactElement {
             onToggleRail: listRail.toggleRail,
           })}
       </div>
-      <div className={classes.mainPane}>{props.main}</div>
-      <div
-        className={classes.side}
-        data-hidden={compact || undefined}
-        aria-hidden={compact || undefined}
-        style={compact ? undefined : { width: SIDE_PANEL_PX, flex: `0 0 ${SIDE_PANEL_PX}px` }}
-      >
-        {!compact && props.side}
+      <div className={classes.rightDeck}>
+        {props.header}
+        <div className={classes.deckBody}>
+          <div className={classes.mainPane}>{props.main}</div>
+          <div
+            className={classes.side}
+            data-hidden={compact || props.side == null || undefined}
+            aria-hidden={compact || props.side == null || undefined}
+            style={compact ? undefined : { width: SIDE_PANEL_PX, flex: `0 0 ${SIDE_PANEL_PX}px` }}
+          >
+            {!compact && props.side}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -3,12 +3,14 @@ import { Group, Text, UnstyledButton } from "@mantine/core";
 import { CaretRight } from "@phosphor-icons/react";
 import type { ServerProfile } from "@shared/types";
 import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
+import { MapEmblem } from "@ui/MapEmblem/MapEmblem";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
 import classes from "./ServerCard.module.css";
 
 interface Props {
   server: ServerProfile;
   compact: boolean;
+  overview?: boolean;
   openLabel: string;
   onOpenWorkspace: () => void;
 }
@@ -16,6 +18,32 @@ interface Props {
 export function ServerCardIdentity(props: Props): ReactElement {
   const { server, compact, openLabel, onOpenWorkspace } = props;
   const cover = resolveNewGenCover(server.map);
+
+  if (props.overview) {
+    return (
+      <UnstyledButton
+        className={classes.commandHero}
+        onClick={onOpenWorkspace}
+        aria-label={openLabel}
+        data-open-settings
+        data-newgen-cover={cover !== null || undefined}
+      >
+        {cover !== null && <img className={classes.commandCover} src={cover} alt="" draggable={false} />}
+        <MapEmblem mapId={server.map} className={classes.commandEmblem} />
+        <div className={classes.commandIdentity}>
+          <div className={classes.identityText}>
+            <Text className={classes.commandName} lineClamp={1}>
+              {server.name}
+            </Text>
+            <Text className={classes.commandSession} lineClamp={1}>
+              {server.sessionName}
+            </Text>
+          </div>
+          <CaretRight className={classes.commandChevron} size={16} weight="bold" aria-hidden />
+        </div>
+      </UnstyledButton>
+    );
+  }
 
   return (
     <UnstyledButton

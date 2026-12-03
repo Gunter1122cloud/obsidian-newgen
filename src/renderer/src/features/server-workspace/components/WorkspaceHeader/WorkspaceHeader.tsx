@@ -1,12 +1,13 @@
 import type { CSSProperties, ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
-import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
-import { Copy, Eye, HardDrives, Play, ShareNetwork, Stop, Wrench } from "@phosphor-icons/react";
+import { resolveNewGenHeaderCover } from "@ui/MapArtThumb/newGenCover";
+import { Copy, Eye, FloppyDisk, Play, Stop, Trash } from "@phosphor-icons/react";
 import { ActionIcon, Badge, Button, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { isInstallationReady } from "@shared/server/installation-health";
 import { resolveDisplayedServerVersion } from "@shared/server/server-version-display";
 import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
+import { MapEmblem } from "@ui/MapEmblem/MapEmblem";
 import { RestartSplitButton } from "@ui/RestartSplitButton/RestartSplitButton";
 import { formatMapDisplayName } from "@shared/asa/map-identity";
 import { ServerRuntimeStatusBadge } from "@ui/ServerRuntimeStatusBadge/ServerRuntimeStatusBadge";
@@ -14,6 +15,7 @@ import { CrashRecoveryHeaderBadge } from "@features/crash-recovery/components/Cr
 import { RconStatusIcon } from "../RconStatusIcon/RconStatusIcon";
 import { workspaceHeaderControls } from "./workspaceHeaderControls";
 import classes from "./WorkspaceHeader.module.css";
+import { WorkspaceHeaderTools } from "./WorkspaceHeaderTools";
 
 interface Props {
   server: ServerProfile;
@@ -42,23 +44,32 @@ interface Props {
   joinCommand?: string | null;
   onCopyJoinCommand?: () => void;
   onCopySessionName?: () => void;
+  commandOverview?: boolean;
+  onSaveWorld?: () => void;
+  onWildWipe?: () => void;
 }
 
 export function WorkspaceHeader(props: Props): ReactElement {
   const status = props.runtime?.status ?? "stopped";
-  const cover = resolveNewGenCover(props.server.map);
+  const cover = resolveNewGenHeaderCover(props.server.map);
   const version = resolveDisplayedServerVersion(props.installation) ?? "–";
   const displayStatus = props.startBusy === true && (status === "stopped" || status === "error") ? "starting" : status;
 
   return (
     <header
       className={classes.header}
+      data-command-overview={props.commandOverview || undefined}
+      data-monolith-cover={cover !== null || undefined}
       style={cover ? ({ "--newgen-cover": `url("${cover}")` } as CSSProperties) : undefined}
     >
       <WorkspaceHeaderIdentity props={props} status={status} displayStatus={displayStatus} version={version} />
-      <WorkspaceHeaderActions props={props} status={status} />
+      {!props.commandOverview && <WorkspaceHeaderActions props={props} status={status} />}
     </header>
   );
+}
+
+export function WorkspaceHeaderActionPanel(props: Props): ReactElement {
+  return <WorkspaceHeaderActions props={props} status={props.runtime?.status ?? "stopped"} />;
 }
 
 function WorkspaceHeaderIdentity({
@@ -82,9 +93,10 @@ function WorkspaceHeaderIdentity({
           props.server.mapModId ? props.server.modMetadataCache?.[props.server.mapModId]?.thumbnailUrl : null
         }
         size="lg"
+        className={classes.mapThumb}
       />
-      <Stack gap={2} style={{ minWidth: 0 }}>
-        <Group gap="xs" wrap="nowrap">
+      <Stack gap={2} style={{ minWidth: 0 }} className={classes.identityCopy}>
+        <Group gap="xs" wrap="wrap">
           <Title order={3} fz="lg" lineClamp={1}>
             {props.server.name}
           </Title>
@@ -98,7 +110,8 @@ function WorkspaceHeaderIdentity({
           )}
         </Group>
         <Text size="xs" c="dimmed" lineClamp={1} title={props.server.map} className={classes.mapDetails}>
-          {formatMapDisplayName(props.server.map)} · port {props.server.gamePort} · version {version}
+          {formatMapDisplayName(props.server.map)} · {text("port", "port")} {props.server.gamePort} ·{" "}
+          {text("version", "verzió")} {version}
         </Text>
         <Group gap="sm" wrap="wrap" align="center" className={classes.details}>
           <Group gap="xs" wrap="nowrap" align="center" className={classes.detailItem}>
@@ -147,6 +160,7 @@ function WorkspaceHeaderIdentity({
           )}
         </Group>
       </Stack>
+      {props.commandOverview && <MapEmblem mapId={props.server.map} header className={classes.headerEmblem} />}
     </Group>
   );
 }
@@ -158,6 +172,7 @@ function WorkspaceHeaderActions({
   props: Props;
   status: ServerRuntimeInfo["status"];
 }): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   const isServerDisabled = !props.server.enabled;
   const filesReady = isInstallationReady(props.installation);
   const startBusy = props.startBusy === true;
@@ -176,21 +191,52 @@ function WorkspaceHeaderActions({
   const manualRestartPending = props.runtime?.maintenance?.countdown?.kind === "manual";
 
   return (
-    <Stack gap={7} align="flex-end" className={classes.controls}>
-      <WorkspaceHeaderPrimaryActions
-        props={props}
-        isServerDisabled={isServerDisabled}
-        filesReady={filesReady}
-        canStart={canStart}
-        canEnable={canEnable}
-        canStop={canStop}
-        canRestart={canRestart}
-        startLoading={startLoading}
-        restartLoading={restartLoading}
-        manualRestartPending={manualRestartPending}
-        lockTitle={lockTitle}
-        installBlockedTitle={installBlockedTitle}
-      />
+    <Stack
+      gap={7}
+      align={props.commandOverview ? "flex-start" : "flex-end"}
+      className={classes.controls}
+      data-command-actions={props.commandOverview || undefined}
+    >
+      <Group gap="xs" wrap="wrap">
+        <WorkspaceHeaderPrimaryActions
+          props={props}
+          isServerDisabled={isServerDisabled}
+          filesReady={filesReady}
+          canStart={canStart}
+          canEnable={canEnable}
+          canStop={canStop}
+          canRestart={canRestart}
+          startLoading={startLoading}
+          restartLoading={restartLoading}
+          manualRestartPending={manualRestartPending}
+          lockTitle={lockTitle}
+          installBlockedTitle={installBlockedTitle}
+        />
+        {props.commandOverview && props.onSaveWorld && (
+          <Button
+            size="sm"
+            variant="default"
+            leftSection={<FloppyDisk size={16} />}
+            disabled={status !== "running"}
+            onClick={props.onSaveWorld}
+          >
+            {text("Save world", "Világmentés")}
+          </Button>
+        )}
+        {props.commandOverview && props.onWildWipe && (
+          <Button
+            size="sm"
+            color="red"
+            variant="light"
+            data-monolith-danger
+            leftSection={<Trash size={16} />}
+            disabled={status !== "running"}
+            onClick={props.onWildWipe}
+          >
+            {text("Wild wipe", "Vad dinók törlése")}
+          </Button>
+        )}
+      </Group>
       <WorkspaceHeaderTools props={props} />
     </Stack>
   );
@@ -236,6 +282,18 @@ function WorkspaceHeaderPrimaryActions({
         lockTitle={lockTitle}
         installBlockedTitle={installBlockedTitle}
       />
+      <Button
+        size="sm"
+        color="red"
+        variant="filled"
+        data-monolith-danger
+        leftSection={<Stop size={14} weight="fill" />}
+        onClick={props.onStop}
+        disabled={!canStop || manualRestartPending}
+        title={manualRestartPending ? "Cancel the queued restart first" : undefined}
+      >
+        {text("Stop", "Leállítás")}
+      </Button>
       <RestartSplitButton
         countdown={props.runtime?.maintenance?.countdown ?? null}
         manualRestartWarningsEnabled={props.runtime?.maintenance?.manualRestartWarningsEnabled ?? false}
@@ -247,17 +305,6 @@ function WorkspaceHeaderPrimaryActions({
         onRestartWithWarning={() => props.onRestartWithWarning?.()}
         onCancel={() => props.onCancelRestartWarning?.()}
       />
-      <Button
-        size="sm"
-        color="red"
-        variant="filled"
-        leftSection={<Stop size={14} weight="fill" />}
-        onClick={props.onStop}
-        disabled={!canStop || manualRestartPending}
-        title={manualRestartPending ? "Cancel the queued restart first" : undefined}
-      >
-        {text("Stop", "Leállítás")}
-      </Button>
     </Group>
   );
 }
@@ -301,6 +348,7 @@ function WorkspaceHeaderStartAction({
     <Button
       size="sm"
       variant="filled"
+      data-monolith-start
       leftSection={startLoading ? undefined : <Play size={14} weight="fill" />}
       onClick={props.onStart}
       disabled={!canStart}
@@ -309,35 +357,5 @@ function WorkspaceHeaderStartAction({
     >
       {startLoading ? text("Starting…", "Indítás…") : text("Start", "Indítás")}
     </Button>
-  );
-}
-
-function WorkspaceHeaderTools({ props }: { props: Props }): ReactElement | null {
-  const hasServerTools = props.onOpenServerSwitcher !== undefined && props.onOpenServerActions !== undefined;
-  if (props.onOpenJoinInfo === undefined && !hasServerTools) return null;
-
-  return (
-    <Group gap={6} wrap="nowrap" className={classes.compactTools}>
-      {props.onOpenJoinInfo !== undefined && (
-        <Button
-          variant="default"
-          leftSection={<ShareNetwork size={14} />}
-          onClick={props.onOpenJoinInfo}
-          title="Share the IP, join command, ports, and password"
-        >
-          Share connection details
-        </Button>
-      )}
-      {hasServerTools && props.onOpenServerSwitcher && props.onOpenServerActions && (
-        <>
-          <Button variant="default" leftSection={<HardDrives size={14} />} onClick={props.onOpenServerSwitcher}>
-            Switch server
-          </Button>
-          <Button variant="default" leftSection={<Wrench size={14} />} onClick={props.onOpenServerActions}>
-            Status and actions
-          </Button>
-        </>
-      )}
-    </Group>
   );
 }

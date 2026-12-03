@@ -581,210 +581,761 @@
   }
 }
 
-/* Overview-only visual layer. Existing actions, status model and IPC are unchanged. */
-:global([data-overview-page]) .card {
-  border-radius: 6px !important;
+/* Compact fleet tile: identity, live instruments, metadata and command dock. */
+.cover,
+.coverVeil {
+  display: none;
+}
+
+.card[data-command-card] {
+  display: flex;
+  padding: 0;
+  border-radius: 14px !important;
+  border: 1px solid var(--app-color-border);
+  overflow: clip;
+}
+
+.card[data-command-card]::before {
+  width: 0;
+}
+
+.card[data-command-card]:hover {
+  border-color: var(--app-color-accent);
+}
+
+.commandBody {
+  flex: 1;
   min-width: 0;
+  padding: 14px;
 }
 
-:global([data-overview-page]) .card .mainRow {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
-:global([data-overview-page]) .card .cardHit {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  overflow: visible;
-}
-
-:global([data-overview-page]) .card .identityRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
-:global([data-overview-page]) .card .identity {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-:global([data-overview-page]) .card .thumb {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 116px;
-  border-radius: 3px;
-}
-
-:global([data-overview-page]) .card .metaGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.commandHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+  padding-bottom: 12px;
 }
 
-:global([data-overview-page]) .card .rowActions {
+.commandHero {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
   width: 100%;
-  justify-content: flex-end;
-  border-top: 1px solid var(--app-color-border);
-  padding-top: 10px;
+  min-width: 0;
+  text-align: left;
 }
 
-:global([data-overview-page]) .card .statusLabelSlot {
+.commandCover,
+.commandFallback {
+  width: 76px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.commandIdentity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-color-text);
+}
+
+.commandChevron {
+  color: var(--app-color-muted);
+  flex-shrink: 0;
+}
+
+.commandName {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.commandSession {
+  font-size: 11px;
+  color: var(--app-color-muted);
+  margin-top: 4px;
+}
+
+.commandHeader .statusBadges {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.commandHeader .statusLabelSlot {
   display: inline-flex;
 }
 
-:global([data-overview-page]) .card .statusDotSlot {
+.commandHeader .statusDotSlot {
   display: none;
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card {
-  background-color: #191b1c;
-  background-image: linear-gradient(145deg, #292b2a, #151718 70%);
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32);
+.card[data-command-card] .metaGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :global([data-overview-page]) .card {
-    transition:
-      transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1),
-      border-color 240ms ease,
-      box-shadow 240ms ease;
-  }
-
-  :global([data-overview-page]) .card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(199, 164, 92, 0.76);
-    box-shadow:
-      0 12px 30px rgba(0, 0, 0, 0.5),
-      inset 0 1px rgba(245, 221, 174, 0.08);
-  }
+.telemetryRail,
+.commandDetails {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
 }
 
-.cover {
-  display: none;
+.telemetryRail {
+  gap: 4px;
+  padding: 11px 6px;
+  border-radius: 10px;
+  background: var(--app-color-surface-chrome);
 }
 
-:global([data-overview-page]) .card .identityOpen[data-newgen-cover] {
-  position: relative;
-  display: block;
+.telemetryRail .metaItem {
+  padding-inline: 5px;
+}
+
+.telemetryLabel {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px !important;
+  white-space: nowrap;
+}
+
+.telemetryLabel > span {
+  display: inline-flex;
+  color: var(--app-color-muted);
+}
+
+.telemetryRail .metaValue {
+  margin-top: 5px;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.commandDetails {
+  gap: 7px;
+  padding: 0 2px 10px;
+}
+
+.commandActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 34px;
+  gap: 5px;
+  align-items: stretch;
+  min-width: 0;
+  padding-top: 11px;
+  margin-top: auto;
+  border-top: 1px solid var(--app-color-border-subtle);
+}
+
+.commandActions > * {
+  min-width: 0;
+}
+
+.commandActions .tooltipTarget {
   width: 100%;
-  min-height: 160px;
+}
+
+.commandActions .iconAction {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding-inline: 5px;
+  font-size: 11px;
+}
+
+.commandActions :global(.mantine-Button-section) {
+  margin-inline-end: 4px;
+}
+
+.commandActions :global(.mantine-Button-label) {
   overflow: hidden;
-  border: 1px solid rgba(181, 157, 109, 0.42);
-  border-radius: 4px;
-  background: #171717;
-  isolation: isolate;
+  text-overflow: ellipsis;
 }
 
-:global([data-overview-page]) .card .cover {
+.commandActions > .tooltipTarget:last-child > button {
+  width: 34px;
+  height: 34px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+  box-shadow: 0 3px 12px #070d1826;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="running"] {
+  border-top: 2px solid #58c89a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="error"] {
+  border-top: 2px solid #de6a6a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .telemetryRail {
+  background: #111a27;
+}
+
+.card[data-command-card] .progressHint,
+.card[data-command-card] .progressBlock,
+.card[data-command-card] .runtimeError {
+  padding-inline: 0;
+  margin-top: 8px;
+}
+
+@container (max-width: 365px) {
+  .commandActions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .commandActions > .tooltipTarget:last-child {
+    justify-content: flex-end;
+  }
+}
+
+@container (max-width: 310px) {
+  .telemetryRail,
+  .commandDetails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+
+/* Narrow static map banner, readable status and compact instruments. */
+.card[data-command-card] {
+  border-radius: 7px !important;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  border: 1px solid #9a7a56;
+  background: linear-gradient(150deg, #263747, #131c26 76%);
+  box-shadow: 0 5px 14px #070d1855;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="running"] {
+  border-top: 1px solid #9a7a56;
+}
+
+.commandBody {
+  padding: 0 10px 10px;
+}
+
+.commandHeader {
+  position: relative;
+  padding: 0 0 8px;
+  gap: 5px;
+}
+
+.commandHero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 69px;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 10px 12px;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.commandCover {
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: 76%;
   height: 100%;
   object-fit: cover;
-  border: 0;
+  object-position: center;
   border-radius: 0;
-  margin: 0;
-  opacity: 0.9;
-  transition: transform 720ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-:global([data-overview-page]) .card .coverVeil {
+.commandHero[data-newgen-cover]::after {
   position: absolute;
+  z-index: -1;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(8, 9, 10, 0.02) 0%, rgba(8, 9, 10, 0.08) 32%, rgba(8, 9, 10, 0.9) 100%),
-    linear-gradient(90deg, rgba(8, 9, 10, 0.25), transparent 62%);
+  content: "";
+  background: linear-gradient(90deg, #111b25 2%, #111b25dc 35%, #111b2540 100%);
 }
 
-:global([data-overview-page]) .card .identityOpen[data-newgen-cover]:hover .cover {
-  transform: scale(1.045);
+.commandFallback {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-right: 10px;
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .identity {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  min-height: 160px;
-  padding: 88px 12px 10px;
+.commandIdentity {
+  flex: 1;
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .title {
-  color: #f4eee4;
-  font-size: 1rem;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+.commandHero[data-newgen-cover] .commandName {
+  color: #f2f5f8;
+  text-shadow: 0 2px 4px #07111b;
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .subtitle {
-  color: rgba(241, 234, 221, 0.78);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+.commandHero[data-newgen-cover] .commandSession {
+  color: #d0dbe5;
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .openChevron {
-  color: #e2c27f;
-  margin-bottom: 3px;
+.telemetryRail {
+  gap: 1px;
+  padding: 6px 2px;
+  border-block: 1px solid var(--app-color-border-subtle);
+  border-radius: 3px;
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .thumb {
-  width: 40px;
-  height: 40px;
+.telemetryRail .metaItem + .metaItem {
+  border-inline-start: 1px solid var(--app-color-border-subtle);
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card {
-  background-image:
-    linear-gradient(145deg, rgba(25, 27, 27, 0.68), rgba(10, 12, 13, 0.8)),
-    url("../../../../assets/newgen/rusty-iron.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat;
-  background-blend-mode: normal, soft-light;
+.telemetryRail .metaValue {
+  font-size: 0.95rem !important;
+  margin-top: 3px;
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card:hover {
-  background-image:
-    linear-gradient(145deg, rgba(25, 27, 27, 0.62), rgba(10, 12, 13, 0.78)),
-    url("../../../../assets/newgen/rusty-iron.webp");
-  background-size: cover, cover;
-  background-position: center, center;
+.commandDetails {
+  padding-bottom: 5px;
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card .metaGrid {
-  padding: 10px 12px 8px;
-  border-top: 1px solid rgba(190, 158, 96, 0.24);
-  background-image: linear-gradient(100deg, rgba(190, 158, 96, 0.075), rgba(8, 10, 11, 0.12));
+.commandActions {
+  padding-top: 7px;
 }
 
-/* The card's metal is visible as material, not as a bright wallpaper. */
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card {
-  border-color: rgba(181, 157, 109, 0.3);
+.commandActions .iconAction {
+  border-radius: 5px;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-restart-action]:not(:disabled):not([data-disabled]):not([data-restart-warning-cancel])) {
+  color: #f5dfc2;
+  border: 1px solid #9a7a56;
+  background: linear-gradient(180deg, #504638, #2c2d2e);
+}
+
+@media (forced-colors: active) {
+  .commandCover,
+  .commandHero::after {
+    display: none;
+  }
+}
+
+/* V3 landscape title, single compact live instrument row, native command dock. */
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  border-radius: 7px !important;
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.4),
-    inset 0 1px rgba(245, 221, 174, 0.045);
+    0 5px 14px #070d1855,
+    inset 0 0 0 2px #c29a6b26;
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card::before {
-  width: 3px;
-  box-shadow: 1px 0 10px rgba(199, 164, 92, 0.12);
+.commandBody {
+  padding: 0 10px 8px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :global([data-overview-page]) .card,
-  :global([data-overview-page]) .card:hover {
-    transform: none;
-    transition: none;
+.commandHeader {
+  padding-bottom: 0;
+  gap: 0;
+  min-height: 78px;
+}
+
+.commandHero {
+  min-height: 82px;
+  align-items: flex-start;
+  padding: 10px 15px 25px;
+}
+
+.commandCover {
+  width: 100%;
+  object-position: center 45%;
+}
+
+.commandHero[data-newgen-cover]::after {
+  background: linear-gradient(90deg, #111b25f5 4%, #111b25d8 36%, #111b2566 69%, #111b2514 100%);
+}
+
+.commandName {
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.commandSession {
+  font-size: 10px;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+.commandHeader .statusBadges {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 7px;
+  max-width: calc(100% - 10px);
+  pointer-events: none;
+}
+
+.commandHeader .statusBadges :global([data-runtime-status]) {
+  padding: 0;
+  font-size: 13px;
+  background: none;
+  text-shadow: 0 1px 3px #08121a;
+}
+
+.card[data-command-card] .metaGrid {
+  gap: 3px;
+  padding: 0;
+}
+
+.telemetryRail {
+  gap: 0;
+  padding: 7px 1px;
+  background: #101923;
+  border-radius: 2px;
+}
+
+.telemetryRail .metaItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding-inline: 7px;
+}
+
+.telemetryRail .telemetryLabel {
+  font-size: 11px !important;
+}
+
+.telemetryRail .metaValue {
+  margin-top: 0;
+  font-size: 15px !important;
+}
+
+.commandDetails {
+  padding: 0 3px 2px;
+  gap: 4px;
+}
+
+.commandDetails .metaItem {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+}
+
+.commandDetails .metaItem > :first-child {
+  font-size: 9px;
+}
+
+.commandDetails .metaValue {
+  font-size: 10px;
+}
+
+.commandActions {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 40px 38px;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+.commandActions .iconAction,
+.commandActions > .tooltipTarget:last-child > button {
+  min-height: 37px;
+  height: 37px;
+}
+
+.commandActions .iconAction {
+  font-size: 12px;
+}
+
+.commandActions :global([data-update-action]) :global(.mantine-Button-label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.commandActions :global([data-update-action]) :global(.mantine-Button-section) {
+  margin: 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-open]) {
+  background-image: var(--monolith-button-hover);
+  color: #ffe4bb;
+  border-color: #b48b60;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+  background-image: var(--monolith-button-danger);
+  color: #ffd5d1;
+  border-color: #805052;
+}
+
+@container (max-width: 365px) {
+  .commandActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .commandDetails .metaItem {
+    flex-direction: column;
+    gap: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :global([data-overview-page]) .card .cover {
-    transition: none;
+@media (forced-colors: active) {
+  .commandHeader .statusBadges :global([data-runtime-status]) {
+    text-shadow: none;
+  }
+}
+
+/* Keep the reference's single instrument row; secondary profile data remains expandable. */
+.card[data-command-card] .metaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.commandDisclosure {
+  min-width: 0;
+  color: var(--app-color-muted);
+  font-size: 11px;
+}
+
+.commandDisclosure > summary {
+  cursor: pointer;
+  padding: 5px 3px;
+  white-space: nowrap;
+}
+
+.commandDisclosure > summary:focus-visible {
+  outline: 2px solid var(--app-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.card[data-command-card] .metaGrid:has(.commandDisclosure[open]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.commandDisclosure[open] .commandDetails {
+  padding-block: 4px;
+}
+
+.telemetryRail .metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@container (min-width: 390px) {
+  .telemetryRail .metaItem {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
   }
 
-  :global([data-overview-page]) .card .identityOpen[data-newgen-cover]:hover .cover {
-    transform: none;
+  .telemetryRail .telemetryLabel {
+    font-size: 10px !important;
+  }
+}
+
+@container (max-width: 365px) {
+  .card[data-command-card] .metaGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A real map thumbnail identifies the profile; the full-width static cover remains behind it. */
+.commandHero .commandFallback {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #b18b5f;
+  border-radius: 5px;
+  margin-inline-end: 10px;
+}
+
+.commandHeader .statusBadges {
+  inset-inline-start: 73px;
+}
+
+.commandHeader .statusLabelSlot {
+  display: inline-flex;
+}
+
+.commandHeader .statusDotSlot {
+  display: none;
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-open]) {
+  background-image: linear-gradient(#92663955, #583d2566), var(--monolith-button-hover);
+  color: #fff0d6;
+  border-color: #b48b60;
+}
+
+@container (max-width: 310px) {
+  .commandHeader .statusBadges {
+    inset-inline-start: 5px;
+  }
+}
+
+.commandHero {
+  min-height: 96px;
+}
+
+.commandName {
+  font-size: 25px;
+}
+
+.commandHeader .statusBadges :global([data-runtime-status]) {
+  font-size: 14px;
+}
+
+.telemetryRail {
+  min-height: 43px;
+  align-items: center;
+}
+
+.telemetryRail .metaItem {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.commandActions .iconAction,
+.commandActions > .tooltipTarget:last-child > button {
+  min-height: 41px;
+  height: 41px;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .card[data-command-card]
+  .commandActions
+  :global([data-monolith-open]:not(:disabled)) {
+  background-color: #775234;
+  background-image: linear-gradient(#ac7a4999, #51351e99), var(--monolith-button-hover);
+  background-size: 100% 100%;
+  color: #fff0d6;
+  border-color: #c49a68;
+}
+
+/* Separate transparent heraldry; map landscape remains the static banner behind it. */
+.commandEmblem {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  align-self: center;
+  margin-inline-end: 0;
+  filter: drop-shadow(0 2px 3px #03070b);
+}
+
+.commandHeader .statusBadges {
+  inset-inline-start: 79px;
+}
+
+@container (max-width: 310px) {
+  .commandEmblem {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .commandHeader .statusBadges {
+    inset-inline-start: 65px;
+  }
+}
+
+/* Colorful approved covers: the identity scrim stops at the text. */
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  background: linear-gradient(150deg, #30363c, #1d252c 78%);
+  border-color: #a28b70;
+  box-shadow:
+    0 6px 18px #07111b66,
+    inset 0 1px 0 #e5dfd219;
+}
+
+.commandHero[data-newgen-cover]::after {
+  background: linear-gradient(90deg, #14191ff5 0%, #14191fdf 23%, #14191f80 43%, #14191f16 70%, transparent);
+}
+
+.commandCover {
+  width: 100%;
+  object-position: center 45%;
+}
+
+:global([data-mantine-color-scheme="dark"]) .telemetryRail {
+  background: #242a30;
+  border-color: #9ca6ad30;
+}
+
+.telemetryRail .telemetryLabel {
+  color: #d7dce0;
+}
+
+.telemetryRail .telemetryLabel > span {
+  color: #e0b98b;
+}
+
+.telemetryRail .metaValue {
+  font-size: 16px !important;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global(
+    .mantine-Button-root:not(:disabled):not([data-disabled]):not([data-monolith-open]):not([data-monolith-danger])
+  ) {
+  background: linear-gradient(150deg, #41474c, #2c3035);
+  border-color: #747e8566;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-primary-action]:not(:disabled):not([data-disabled]):not([data-monolith-danger]):not([data-reserved])) {
+  background: linear-gradient(145deg, #70563e, #3a322c);
+  border-color: #a78961;
+  color: #ffe5be;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+  background: linear-gradient(145deg, #603c3c, #392a2e);
+  border-color: #995c5b;
+  color: #ffc0ba;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global(.mantine-Button-root:is(:disabled, [data-disabled]):not([data-loading])) {
+  background: #33393e;
+  color: #a4acb5;
+  border-color: #68717942;
+}
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+    border-color: #8e9ba8a0;
+    border-top-color: #c5d9e8ba;
+    border-bottom-color: #8a7358;
+    background: linear-gradient(155deg, #2b3a44, #17232c 85%);
+    box-shadow:
+      0 6px 16px #08111c88,
+      inset 0 1px 0 #c4dce45c;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .telemetryRail {
+    background: linear-gradient(155deg, #15202a, #263440);
+    border-color: #8da3b333;
+    box-shadow: inset 0 2px 4px #080f174d;
   }
 }

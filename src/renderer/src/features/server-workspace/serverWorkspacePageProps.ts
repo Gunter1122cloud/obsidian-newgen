@@ -22,6 +22,7 @@ export interface ServerWorkspacePageProps {
   logsFocus?: ServerLogsFocus | null;
   rconHistory: RconHistoryEntry[];
   playerList: PlayerListState;
+  playerListKnown?: boolean;
   /** Dedicated-process RAM/CPU sample for Status (#302). */
   processMetrics?: ProcessMetricsUpdatedPush | null;
   onLogsFocusConsumed?: () => void;

@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { ArrowClockwise, ArrowCounterClockwise, ArrowUUpLeft, FloppyDisk } from "@phosphor-icons/react";
 import { ActionIcon, Button, Group, Tooltip } from "@mantine/core";
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export function ConfigurationEditorHeader(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const {
     fileLabel,
     subtitle,
@@ -77,7 +79,7 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                       onClick={onReloadFromDisk}
                       disabled={reloadDisabled}
                     >
-                      Reload from disk
+                      {tr("Reload from disk")}
                     </Button>
                   )}
                   {showRestore && (
@@ -88,7 +90,7 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                       onClick={onRestoreFile}
                       disabled={restoreDisabled}
                     >
-                      Restore file
+                      {tr("Restore file")}
                     </Button>
                   )}
                   <Button
@@ -98,10 +100,10 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                     onClick={onDiscard}
                     disabled={discardDisabled}
                   >
-                    Discard changes
+                    {tr("Discard changes")}
                   </Button>
                   <Button size="xs" leftSection={<FloppyDisk size={16} />} onClick={onSave} disabled={saveDisabled}>
-                    Save
+                    {tr("Save")}
                   </Button>
                 </Group>
               </div>
@@ -109,7 +111,7 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                 <Group gap="xs" wrap="nowrap">
                   {showReload && (
                     <FileActionIcon
-                      label="Reload from disk"
+                      label={tr("Reload from disk")}
                       size={actionSize}
                       disabled={reloadDisabled}
                       onClick={onReloadFromDisk}
@@ -118,7 +120,7 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                   )}
                   {showRestore && (
                     <FileActionIcon
-                      label="Restore file"
+                      label={tr("Restore file")}
                       size={actionSize}
                       disabled={restoreDisabled}
                       onClick={onRestoreFile}
@@ -126,14 +128,14 @@ export function ConfigurationEditorHeader(props: Props): ReactElement {
                     />
                   )}
                   <FileActionIcon
-                    label="Discard changes"
+                    label={tr("Discard changes")}
                     size={actionSize}
                     disabled={discardDisabled}
                     onClick={onDiscard}
                     icon={<ArrowCounterClockwise size={iconSize} />}
                   />
                   <FileActionIcon
-                    label="Save"
+                    label={tr("Save")}
                     size={actionSize}
                     variant="filled"
                     disabled={saveDisabled}

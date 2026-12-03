@@ -21,6 +21,7 @@ export const WORKSPACE_TAB_GROUPS: WorkspaceTabGroup[] = [
     id: "configure",
     label: "Configure",
     tabs: [
+      { value: "overview", label: "Overview" },
       { value: "server", label: "Server" },
       { value: "iniFiles", label: "INI Files" },
       { value: "mods", label: "Mods" },

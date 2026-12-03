@@ -1,3 +1,5 @@
+import { useNewGenLabel } from "@app/newGenLabels";
+import { ChatCircle, FloppyDisk, ListBullets, PaperPlaneTilt, Trash, Users } from "@phosphor-icons/react";
 import { Button, Text, TextInput } from "@mantine/core";
 import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import type { ReactElement } from "react";
@@ -31,17 +33,19 @@ type QuickCommand = {
   label: string;
   command: string;
   danger?: boolean;
+  icon: typeof FloppyDisk;
 };
 
 const QUICK_COMMANDS: QuickCommand[] = [
-  { label: "SaveWorld", command: "SaveWorld" },
-  { label: "ServerChat", command: "ServerChat " },
-  { label: "ListPlayers", command: "ListPlayers" },
-  { label: "DestroyWildDinos", command: "DestroyWildDinos", danger: true },
-  { label: "GetChat", command: "GetChat" },
+  { label: "SaveWorld", command: "SaveWorld", icon: FloppyDisk },
+  { label: "ServerChat", command: "ServerChat ", icon: ChatCircle },
+  { label: "ListPlayers", command: "ListPlayers", icon: Users },
+  { label: "DestroyWildDinos", command: "DestroyWildDinos", danger: true, icon: Trash },
+  { label: "GetChat", command: "GetChat", icon: ListBullets },
 ] as const;
 
 export function RconPanel(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const { server, onRconTabFocusChanged } = props;
   const [command, setCommand] = useState("");
   const [rconConnected, setRconConnected] = useState(false);
@@ -107,11 +111,12 @@ export function RconPanel(props: Props): ReactElement {
         }
         actions={
           <Button
-            size="xs"
+            size="sm"
+            leftSection={<PaperPlaneTilt size={16} />}
             onClick={() => void sendCommand(command)}
             disabled={!isRunning || identicalPending || commandTrimmed.length === 0}
           >
-            Send
+            {tr("Send")}
           </Button>
         }
       />
@@ -121,11 +126,13 @@ export function RconPanel(props: Props): ReactElement {
             {QUICK_COMMANDS.map((item) => (
               <Button
                 key={item.label}
-                size="xs"
-                variant={item.danger ? "light" : "default"}
+                aria-label={item.label}
+                size="sm"
+                leftSection={<item.icon size={16} />}
+                variant={item.danger ? "filled" : "default"}
                 color={item.danger ? "red" : "gray"}
                 disabled={!isRunning}
-                title={isRunning ? undefined : "Start the server to send commands"}
+                title={isRunning ? undefined : tr("Start the server to send commands")}
                 onClick={() => {
                   // ServerChat / Broadcast need a message — prefill for editing.
                   if (item.command.endsWith(" ")) {
@@ -135,14 +142,14 @@ export function RconPanel(props: Props): ReactElement {
                   void sendCommand(item.command);
                 }}
               >
-                {item.label}
+                {item.command === "DestroyWildDinos" ? tr("Wild wipe") : item.label}
               </Button>
             ))}
           </div>
 
           <div className={classes.commandBlock}>
             <TextInput
-              label="RCON command"
+              label={tr("RCON command")}
               placeholder="e.g., ListPlayers, SaveWorld, or ServerChat"
               size="xs"
               value={command}
@@ -156,7 +163,7 @@ export function RconPanel(props: Props): ReactElement {
               }}
             />
             <Text size="xs" c="dimmed">
-              Press Enter to send. Commands are recorded in history below.
+              {tr("Press Enter to send. Commands are recorded in history below.")}
             </Text>
           </div>
 

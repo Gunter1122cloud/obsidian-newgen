@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { NumberInput, PasswordInput, SimpleGrid, Stack, Text } from "@mantine/core";
 import type { ServerProfile } from "@shared/types";
@@ -39,6 +40,7 @@ function createPortsDescription(suggestion: Props["createPortSuggestion"]): stri
 
 /** Ports row + passwords; conflict alert uses leftover card space (#292). */
 export function ServerFormReachabilityFields(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const portsDescription = createPortsDescription(props.createPortSuggestion);
 
   return (
@@ -46,7 +48,7 @@ export function ServerFormReachabilityFields(props: Props): ReactElement {
       <Stack gap={4}>
         <SimpleGrid cols={{ base: 1, xs: 3 }} spacing="xs">
           <NumberInput
-            label="Game port"
+            label={tr("Game port")}
             size={props.inputSize}
             value={props.gamePort}
             onChange={(value) => props.onGamePortChange(String(value))}
@@ -56,7 +58,7 @@ export function ServerFormReachabilityFields(props: Props): ReactElement {
             required
           />
           <NumberInput
-            label="Query port"
+            label={tr("Query port")}
             size={props.inputSize}
             value={props.queryPort}
             onChange={(value) => props.onQueryPortChange(String(value))}
@@ -66,7 +68,7 @@ export function ServerFormReachabilityFields(props: Props): ReactElement {
             required
           />
           <NumberInput
-            label="RCON port"
+            label={tr("RCON port")}
             size={props.inputSize}
             value={props.rconPort}
             onChange={(value) => props.onRconPortChange(String(value))}
@@ -83,7 +85,7 @@ export function ServerFormReachabilityFields(props: Props): ReactElement {
         ) : null}
       </Stack>
       <NumberInput
-        label="Max players"
+        label={tr("Max players")}
         size={props.inputSize}
         value={props.maxPlayers}
         onChange={(value) => props.onMaxPlayersChange(String(value))}
@@ -91,25 +93,25 @@ export function ServerFormReachabilityFields(props: Props): ReactElement {
         max={255}
         allowDecimal={false}
         clampBehavior="none"
-        description="Slot limit passed as -WinLiveMaxPlayers. Empty or 0 omits the flag."
+        description={tr("Slot limit passed as -WinLiveMaxPlayers. Empty or 0 omits the flag.")}
       />
       <Stack gap="sm">
         <PasswordInput
-          label="Server password"
+          label={tr("Server password")}
           size={props.inputSize}
           value={props.serverPassword}
           onChange={(e) => props.onServerPasswordChange(e.currentTarget.value)}
           autoComplete="new-password"
-          description="Optional"
+          description={tr("Optional")}
         />
         <PasswordInput
-          label="Admin password"
+          label={tr("Admin password")}
           size={props.inputSize}
           value={props.adminPassword}
           onChange={(e) => props.onAdminPasswordChange(e.currentTarget.value)}
           autoComplete="new-password"
           required
-          description="Written to GameUserSettings.ini, not the launch command."
+          description={tr("Written to GameUserSettings.ini, not the launch command.")}
         />
       </Stack>
       <div className={classes.reachabilityAlertSlot} aria-live="polite">

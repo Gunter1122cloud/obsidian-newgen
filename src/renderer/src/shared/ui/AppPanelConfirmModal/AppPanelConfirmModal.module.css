@@ -16,7 +16,7 @@
   align-items: stretch;
   background: var(--app-color-panel);
   border-bottom: 1px solid var(--app-color-border);
-  padding: var(--app-space-md) var(--app-space-lg) var(--app-space-sm);
+  padding: 20px 24px 16px;
 }
 
 .headerTop {
@@ -27,8 +27,8 @@
 }
 
 .title {
-  font-size: var(--mantine-font-size-md);
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--app-color-text);
 }
@@ -57,6 +57,22 @@
   justify-content: flex-end;
   gap: var(--app-space-xs);
   border-top: 1px solid var(--app-color-border);
-  padding: var(--app-space-sm) var(--app-space-lg);
+  padding: 16px 24px;
   background: var(--app-color-panel);
+}
+
+:global([data-mantine-color-scheme="dark"]) .content {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+  border-radius: 16px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  background: var(--newgen-metal-header);
+  border-color: var(--newgen-metal-edge);
+}
+
+:global([data-mantine-color-scheme="dark"]) .body,
+:global([data-mantine-color-scheme="dark"]) .footer {
+  background: transparent;
 }

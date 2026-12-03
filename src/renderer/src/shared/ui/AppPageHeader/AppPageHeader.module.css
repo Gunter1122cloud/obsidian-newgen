@@ -1,17 +1,20 @@
 .header {
   flex-shrink: 0;
+  gap: 16px;
+  padding: 18px 20px;
 }
 
 .title {
   margin: 0;
   font-family: var(--app-font-display);
-  font-size: var(--app-font-page);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 2vw, 32px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
 }
 
 .subtitle {
-  margin: var(--app-space-xs) 0 0;
+  margin: 6px 0 0;
+  font-size: 13px;
   color: var(--app-color-muted);
 }

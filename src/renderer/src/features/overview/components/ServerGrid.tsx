@@ -1,4 +1,5 @@
-import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
+import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Checkbox, Group, Stack, Text } from "@mantine/core";
 import type { ProcessMetricsUpdatedPush } from "@shared/ipc";
 import type { PlayerListState } from "@features/server-workspace/components/RconPanel/PlayerListSection";
@@ -24,6 +25,7 @@ import classes from "../OverviewPage.module.css";
 export type { SteamCmdCardJobRef } from "./serverGridTypes";
 
 interface Props {
+  header?: (summary: ReactNode, toolbar: ReactNode) => ReactNode;
   search: string;
   onSearchChange: (value: string) => void;
   loading: boolean;
@@ -75,7 +77,14 @@ interface Props {
   onOpenSteamCmdSettings?: () => void;
 }
 
+function resolveFleetName(servers: ServerProfile[]): string | undefined {
+  const names = new Set(servers.filter((server) => server.enabled).map((server) => server.clusterId?.trim() || ""));
+  if (names.size !== 1) return undefined;
+  return [...names][0] || undefined;
+}
+
 export function ServerGrid(props: Props): ReactElement {
+  const { language, text } = useNewGenVisualPreferences();
   const [showDisabled, setShowDisabled] = useState(false);
   const [fleetFilter, setFleetFilter] = useState<OverviewFleetFilter>("all");
   const { sort, setSort, view, setView } = useServerListPreferences("overview");
@@ -136,12 +145,21 @@ export function ServerGrid(props: Props): ReactElement {
     [props.filteredServers, fleetFilter, fleetStats, props.statuses],
   );
 
-  const enabledLabel = enabledServerCount === 1 ? "1 enabled server" : `${enabledServerCount} enabled servers`;
+  const enabledLabel =
+    language === "hu"
+      ? `${enabledServerCount} engedélyezett szerver`
+      : enabledServerCount === 1
+        ? "1 enabled server"
+        : `${enabledServerCount} enabled servers`;
   const disabledLabel =
-    props.disabledServers.length === 1 ? "1 disabled server" : `${props.disabledServers.length} disabled servers`;
+    language === "hu"
+      ? `${props.disabledServers.length} letiltott szerver`
+      : props.disabledServers.length === 1
+        ? "1 disabled server"
+        : `${props.disabledServers.length} disabled servers`;
   const filteredLabel =
     fleetFilteredServers.length !== enabledServerCount
-      ? ` · ${fleetFilteredServers.length} ${fleetFilteredServers.length === 1 ? "result" : "results"}`
+      ? ` · ${fleetFilteredServers.length} ${language === "hu" ? "találat" : fleetFilteredServers.length === 1 ? "result" : "results"}`
       : "";
 
   const sortedEnabled = useMemo(() => sortServers(fleetFilteredServers, sort), [fleetFilteredServers, sort]);
@@ -175,12 +193,49 @@ export function ServerGrid(props: Props): ReactElement {
     />
   );
 
+  const summary = (
+    <Group gap="sm" align="center" wrap="wrap" className={classes.serverSummaryRow}>
+      <Text c="dimmed" size="sm" data-server-summary>
+        {enabledLabel}
+        {filteredLabel}
+      </Text>
+      {props.disabledServers.length > 0 && (
+        <>
+          <Badge color="gray" variant="light" data-disabled-count={props.disabledServers.length}>
+            {disabledLabel}
+          </Badge>
+          <Checkbox
+            size="xs"
+            label={text("Show disabled", "Letiltottak megjelenítése")}
+            checked={showDisabled}
+            onChange={(event) => setShowDisabled(event.currentTarget.checked)}
+          />
+        </>
+      )}
+    </Group>
+  );
+  const toolbar =
+    !props.loading && props.servers.length > 0 ? (
+      <div className={classes.serverToolbar}>
+        <ServerListControls sort={sort} onSortChange={setSort} view={view} onViewChange={setView} />
+        <div className={classes.serverSearch}>
+          <SearchField
+            value={props.search}
+            onChange={props.onSearchChange}
+            label={text("Search servers", "Szerverek keresése")}
+            placeholder={text("Search by name, map, or cluster", "Keresés név, pálya vagy klaszter alapján")}
+          />
+        </div>
+      </div>
+    ) : null;
+
   return (
-    <section className={classes.serverSection} aria-label="Server list" data-server-list>
+    <section className={classes.serverSection} aria-label={text("Server list", "Szerverlista")} data-server-list>
       {showFleetMetrics ? (
         <div className={classes.fleetMetrics}>
           <OverviewFleetMetrics
             stats={fleetStats}
+            fleetName={resolveFleetName(props.servers)}
             attentionIssues={fleetAttentionIssues}
             fleetFilter={fleetFilter}
             onFleetFilter={setFleetFilter}
@@ -188,41 +243,14 @@ export function ServerGrid(props: Props): ReactElement {
         </div>
       ) : null}
 
-      <div className={classes.serverSectionHeader}>
-        <Group gap="sm" align="center" wrap="wrap" className={classes.serverSummaryRow}>
-          <Text c="dimmed" size="sm" data-server-summary>
-            {enabledLabel}
-            {filteredLabel}
-          </Text>
-          {props.disabledServers.length > 0 && (
-            <>
-              <Badge color="gray" variant="light" data-disabled-count={props.disabledServers.length}>
-                {disabledLabel}
-              </Badge>
-              <Checkbox
-                size="xs"
-                label="Show disabled"
-                checked={showDisabled}
-                onChange={(event) => setShowDisabled(event.currentTarget.checked)}
-              />
-            </>
-          )}
-        </Group>
-
-        {!props.loading && props.servers.length > 0 && (
-          <div className={classes.serverToolbar}>
-            <ServerListControls sort={sort} onSortChange={setSort} view={view} onViewChange={setView} />
-            <div className={classes.serverSearch}>
-              <SearchField
-                value={props.search}
-                onChange={props.onSearchChange}
-                label="Search servers"
-                placeholder="Search by name, map, or cluster"
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      {props.header ? (
+        props.header(summary, toolbar)
+      ) : (
+        <div className={classes.serverSectionHeader}>
+          {summary}
+          {toolbar}
+        </div>
+      )}
 
       <Stack gap="md">
         <ServerGridEmptyStates

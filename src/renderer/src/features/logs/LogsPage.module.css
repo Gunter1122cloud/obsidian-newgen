@@ -453,3 +453,12 @@
   border-color: rgba(205, 169, 99, 0.56);
   background-image: linear-gradient(100deg, rgba(190, 158, 96, 0.18), rgba(9, 11, 12, 0.9));
 }
+
+.fleetAccordionItem {
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+.fleetRow {
+  gap: var(--app-space-sm);
+}
