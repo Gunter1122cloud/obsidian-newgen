@@ -30,7 +30,9 @@ function makeRuntime(policy: MaintenancePolicy) {
     })),
   };
   const instances = {
-    execRcon: vi.fn(async (_id: string, _command: string, _options?: { recordEvent?: boolean; timeoutMs?: number }) => "ok"),
+    execRcon: vi.fn(
+      async (_id: string, _command: string, _options?: { recordEvent?: boolean; timeoutMs?: number }) => "ok",
+    ),
     restart: vi.fn(async () => undefined),
     retryRconConnection: vi.fn(async () => undefined),
     isStopInProgress: vi.fn(() => false),
@@ -297,7 +299,9 @@ describe("MaintenanceRestartRuntime", () => {
       const { runtime, instances, servers } = makeRuntime(policy);
       let probes = 0;
       const mutationCommands = () =>
-        instances.execRcon.mock.calls.map((call) => call[1]).filter((cmd) => cmd === "SaveWorld" || cmd === "DestroyWildDinos");
+        instances.execRcon.mock.calls
+          .map((call) => call[1])
+          .filter((cmd) => cmd === "SaveWorld" || cmd === "DestroyWildDinos");
       instances.execRcon.mockImplementation(async (_id, command, options) => {
         if (command === "ListPlayers") {
           probes++;

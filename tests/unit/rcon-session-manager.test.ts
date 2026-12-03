@@ -72,11 +72,7 @@ describe("RconSessionManager", () => {
     await manager.send("srv-1", "SaveWorld", 120_000);
     await manager.send("srv-1", "DestroyWildDinos", 180_000);
     await manager.send("srv-1", "ListPlayers");
-    expect(rconMocks.send.mock.calls).toEqual([
-      ["SaveWorld", 120_000],
-      ["DestroyWildDinos", 180_000],
-      ["ListPlayers"],
-    ]);
+    expect(rconMocks.send.mock.calls).toEqual([["SaveWorld", 120_000], ["DestroyWildDinos", 180_000], ["ListPlayers"]]);
   });
 
   it("ignores a delayed close event from a replaced client", async () => {

@@ -713,7 +713,11 @@ export class InstanceService extends EventEmitter {
    * Sends an RCON command through the persistent session.
    * When `recordEvent` is false (polling / stop / backups), skips the audit event.
    */
-  async execRcon(id: string, command: string, options?: { recordEvent?: boolean; timeoutMs?: number }): Promise<string> {
+  async execRcon(
+    id: string,
+    command: string,
+    options?: { recordEvent?: boolean; timeoutMs?: number },
+  ): Promise<string> {
     return this.rcon.exec(id, command, options);
   }
 

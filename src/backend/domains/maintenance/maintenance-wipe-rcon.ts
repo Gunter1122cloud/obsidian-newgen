@@ -96,7 +96,8 @@ export async function ensureRconForWipe(
   } finally {
     clearTimeout(timer);
   }
-  logWipeRconResult(servers, 
+  logWipeRconResult(
+    servers,
     serverId,
     "RCON/ListPlayers",
     "unavailable; SaveWorld and DestroyWildDinos not sent",
