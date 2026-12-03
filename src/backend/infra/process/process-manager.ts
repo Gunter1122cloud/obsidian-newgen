@@ -14,7 +14,11 @@ import { queryWindowsProcessIdentity } from "./windows-process-identity";
 import { windowsProcessHasMainWindow } from "./windows-process-main-window";
 import { spawnAsaProcess } from "./process-spawn";
 import { DEFAULT_READY_PROBE_MIN_WAIT_MS, DEFAULT_READY_SETTLE_MS, type RuntimeLogSource } from "./process-readiness";
-import { waitUntilReady as waitUntilManagedReady, type ReadyWaitHost } from "./process-ready-wait";
+import {
+  DEFAULT_ASA_READY_TIMEOUT_MS,
+  waitUntilReady as waitUntilManagedReady,
+  type ReadyWaitHost,
+} from "./process-ready-wait";
 import { startManagedProcess, type ProcessStartHost, type ProcessStartManaged } from "./process-start";
 import {
   collectLeaveIdentities as collectLeaveIdentitiesForHost,
@@ -99,7 +103,6 @@ export interface ProcessManagerOptions {
 }
 
 const RCON_HOST = "127.0.0.1";
-const DEFAULT_READY_TIMEOUT_MS = 10 * 60 * 1000;
 const DEFAULT_READY_POLL_MS = 3000;
 
 /**
@@ -131,7 +134,7 @@ export class ProcessManager extends EventEmitter {
 
   constructor(options?: ProcessManagerOptions) {
     super();
-    this.readyTimeoutMs = options?.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS;
+    this.readyTimeoutMs = options?.readyTimeoutMs ?? DEFAULT_ASA_READY_TIMEOUT_MS;
     this.readyPollMs = options?.readyPollMs ?? DEFAULT_READY_POLL_MS;
     this.readyProbeMinWaitMs = options?.readyProbeMinWaitMs ?? DEFAULT_READY_PROBE_MIN_WAIT_MS;
     this.readySettleMs = options?.readySettleMs ?? DEFAULT_READY_SETTLE_MS;
@@ -468,7 +471,8 @@ export class ProcessManager extends EventEmitter {
       captureRuntimeChunk: (serverId, source, chunk) => this.captureRuntimeChunk(serverId, source, chunk),
       emitStatus: (serverId) => this.emitStatus(serverId),
       writeProcessCheckpoint: (serverId, managed) => this.writeProcessCheckpoint(serverId, managed),
-      waitUntilReady: (profile, managed, generation) => this.waitUntilReady(profile, managed, generation),
+      waitUntilReady: (profile, managed, generation, options) =>
+        this.waitUntilReady(profile, managed, generation, options),
       flushRuntimePartials: (serverId) => this.flushRuntimePartials(serverId),
       clearProcessCheckpoint: (serverId) => this.clearProcessCheckpoint(serverId),
       onManagedExit: (serverId, managed, code) => this.onManagedExit(serverId, managed, code),
@@ -492,7 +496,7 @@ export class ProcessManager extends EventEmitter {
     profile: ServerProfile,
     managed: ManagedProcess,
     generation: number,
-    options?: { terminateOnTimeout?: boolean },
+    options?: { terminateOnTimeout?: boolean; timeoutMessage?: string },
   ): Promise<void> {
     return waitUntilManagedReady(
       this.readyWaitHost(managed),
