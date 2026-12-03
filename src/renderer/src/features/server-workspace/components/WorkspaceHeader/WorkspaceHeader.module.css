@@ -239,13 +239,13 @@
   min-height: 120px;
   padding-inline-start: 39%;
   background-image:
-    linear-gradient(90deg, #16232f00 12%, #16232f22 29%, #16232f 40%, #16232f 100%), var(--newgen-cover);
+    linear-gradient(90deg, #16232f00 12%, #16232f22 29%, #16232fdd 42%, #16232f 100%), var(--newgen-cover);
   background-position:
     center,
     left center;
   background-size:
     cover,
-    42% auto;
+    55% auto;
 }
 
 .controls[data-command-actions] > div:first-child :global(.mantine-Button-root) {
@@ -264,8 +264,7 @@
 @media (max-width: 1150px) {
   :global([data-mantine-color-scheme="dark"]) .header[data-command-overview][data-monolith-cover] .identity {
     padding-inline-start: 18px;
-    background-image:
-      linear-gradient(90deg, #16232ff2 10%, #16232fc9 58%, #16232f55), var(--newgen-cover);
+    background-image: linear-gradient(90deg, #16232ff2 10%, #16232fc9 58%, #16232f55), var(--newgen-cover);
     background-size: cover;
   }
 }

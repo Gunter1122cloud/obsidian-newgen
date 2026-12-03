@@ -101,3 +101,10 @@
     padding-inline: 8px !important;
   }
 }
+
+.strip {
+  background-image: var(--monolith-separator);
+  background-repeat: no-repeat;
+  background-size: 100% 5px;
+  background-position: center bottom;
+}

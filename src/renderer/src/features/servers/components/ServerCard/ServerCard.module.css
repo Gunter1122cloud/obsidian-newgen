@@ -1154,3 +1154,36 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A real map thumbnail identifies the profile; the full-width static cover remains behind it. */
+.commandHero .commandFallback {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #b18b5f;
+  border-radius: 5px;
+  margin-inline-end: 10px;
+}
+
+.commandHeader .statusBadges {
+  inset-inline-start: 73px;
+}
+
+.commandHeader .statusLabelSlot {
+  display: inline-flex;
+}
+
+.commandHeader .statusDotSlot {
+  display: none;
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-open]) {
+  background-image: linear-gradient(#92663955, #583d2566), var(--monolith-button-hover);
+  color: #fff0d6;
+  border-color: #b48b60;
+}
+
+@container (max-width: 310px) {
+  .commandHeader .statusBadges {
+    inset-inline-start: 5px;
+  }
+}

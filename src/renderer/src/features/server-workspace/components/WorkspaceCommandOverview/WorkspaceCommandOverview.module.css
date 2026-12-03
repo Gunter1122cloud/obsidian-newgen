@@ -215,15 +215,13 @@
 }
 
 .nextRestart {
-  background-image:
-    linear-gradient(90deg, #14212df5 30%, #14212dc0 68%, #14212d55),
-    url("../../../../assets/monolith/winter-scene.webp");
+  background-image: var(--monolith-corner), linear-gradient(120deg, #19232d 15%, #3b3028 72%, #574331);
   background-position:
-    center,
-    right center;
+    left top,
+    center;
   background-size:
-    cover,
-    68% auto;
+    24px 24px,
+    cover;
 }
 
 .scheduleRow {

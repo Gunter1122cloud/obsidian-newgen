@@ -452,3 +452,37 @@
     padding: 12px;
   }
 }
+
+/* Keep the fleet instruments and cards dominant, with the log preview accessible below. */
+:global([data-mantine-color-scheme="dark"]) .header {
+  min-height: 44px;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  background: #15212ce8;
+}
+
+.header :global(h1) {
+  font-size: 19px;
+}
+
+.header :global(p) {
+  font-size: 11px;
+}
+
+.content {
+  gap: 12px;
+}
+
+.recentTimeline {
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.recentTitle {
+  font-size: 14px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .recentSection {
+  padding: 8px 14px;
+  border-radius: 6px;
+}

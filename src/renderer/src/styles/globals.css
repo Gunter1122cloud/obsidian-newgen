@@ -518,3 +518,16 @@ body {
     --monolith-cluster: none;
   }
 }
+
+[data-mantine-color-scheme="dark"] .mantine-Button-root:focus-visible,
+[data-mantine-color-scheme="dark"] .mantine-ActionIcon-root:focus-visible {
+  outline: 2px solid #9edbff;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  [data-mantine-color-scheme="dark"] .mantine-Button-root:focus-visible,
+  [data-mantine-color-scheme="dark"] .mantine-ActionIcon-root:focus-visible {
+    outline-color: Highlight;
+  }
+}

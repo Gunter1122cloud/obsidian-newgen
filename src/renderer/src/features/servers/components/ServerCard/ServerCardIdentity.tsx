@@ -27,17 +27,14 @@ export function ServerCardIdentity(props: Props): ReactElement {
         data-open-settings
         data-newgen-cover={cover !== null || undefined}
       >
-        {cover !== null ? (
-          <img className={classes.commandCover} src={cover} alt="" draggable={false} />
-        ) : (
-          <MapArtThumb
-            mapId={server.map}
-            mapModId={server.mapModId}
-            modThumbnailUrl={server.mapModId ? server.modMetadataCache?.[server.mapModId]?.thumbnailUrl : null}
-            size="lg"
-            className={classes.commandFallback}
-          />
-        )}
+        {cover !== null && <img className={classes.commandCover} src={cover} alt="" draggable={false} />}
+        <MapArtThumb
+          mapId={server.map}
+          mapModId={server.mapModId}
+          modThumbnailUrl={server.mapModId ? server.modMetadataCache?.[server.mapModId]?.thumbnailUrl : null}
+          size="lg"
+          className={classes.commandFallback}
+        />
         <div className={classes.commandIdentity}>
           <div className={classes.identityText}>
             <Text className={classes.commandName} lineClamp={1}>

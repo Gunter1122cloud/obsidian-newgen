@@ -734,3 +734,12 @@
     font-size: 17px;
   }
 }
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-section[data-position="left"] svg) {
+  width: 25px;
+  height: 25px;
+}
+
+.sidebar[data-monolith-topnav] .navLink[data-active] {
+  background-image: linear-gradient(#9b754a55, #46332255), var(--monolith-tile-active);
+}

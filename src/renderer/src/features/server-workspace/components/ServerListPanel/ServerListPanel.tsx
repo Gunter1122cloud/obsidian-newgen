@@ -5,6 +5,7 @@ import { formatMapDisplayName } from "@shared/asa/map-identity";
 import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { useMemo, useState } from "react";
 import { useUiDensity } from "@app/AppProviders";
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { ServerListControls } from "@features/servers/components/ServerListControls/ServerListControls";
 import { useServerListPreferences } from "@features/servers/hooks/useServerListPreferences";
 import { sortServers } from "@features/servers/serverListModel";
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function ServerListPanel(props: Props): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   const [search, setSearch] = useState("");
   const [openClusters, setOpenClusters] = useState<Record<string, boolean>>({});
   const { sort, setSort, view, setView } = useServerListPreferences("workspace");
@@ -86,7 +88,7 @@ export function ServerListPanel(props: Props): ReactElement {
         ) : (
           <>
             <Group justify="space-between" gap="xs" wrap="nowrap">
-              <Text className={classes.title}>All servers</Text>
+              <Text className={classes.title}>{text("All servers", "Összes szerver")}</Text>
               {props.onToggleRail !== undefined && (
                 <Tooltip label="Collapse server list">
                   <ActionIcon variant="subtle" size="sm" aria-label="Collapse server list" onClick={props.onToggleRail}>
@@ -98,8 +100,8 @@ export function ServerListPanel(props: Props): ReactElement {
             <SearchField
               value={search}
               onChange={setSearch}
-              placeholder="Search servers"
-              label="Search servers"
+              placeholder={text("Search servers", "Szerverek keresése")}
+              label={text("Search servers", "Szerverek keresése")}
               size="xs"
             />
             <div className={classes.listControls}>

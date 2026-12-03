@@ -23,6 +23,7 @@
 - `assets/monolith/winter-scene.webp`: optimized from the owner's approved `13_53_25-1.png`; one common static photographic-style generated scene, no UI baked in.
 - Motion: one CSS fog layer, paused while the renderer document is hidden; reduced motion leaves the scene static.
 
-- `assets/monolith/Astraeos_WP.webp`: approved `13_53_26-2.png`, resized for the map header and card.
-- Other `assets/monolith/*_WP.webp`: owner-supplied generated landscapes, associated by map token (Lost Colony, Ragnarok, The Island, The Center, Valguero, Aberration, Scorched Earth, Extinction). Genesis retains its existing bundled map art. The multi-biome picture is `cluster.webp`, used as general cluster art, never a Genesis cover.
+- `assets/monolith/astraeos-panorama.webp`: approved `13_53_26-2.png`, reserved for the detailed Astraeos header.
+- `assets/monolith/Astraeos_WP.webp`: approved `14_05_07-1.png`, snowy coastal ruins for the Astraeos card and map-list thumbnail.
+- Other `assets/monolith/*_WP.webp`: owner-supplied generated landscapes, associated by map token (Ragnarok, The Island, The Center, Valguero, Aberration, Scorched Earth, Extinction). Lost Colony and Genesis retain their existing bundled map art. The multi-biome picture is `cluster.webp`, used as general cluster art, never a Genesis cover.
 - The `button-*`, `tile-*`, `status-*`, `panel-corner` and `separator` WebP files are individual crops of the supplied bronze-graphite UI sprite sheet. Controls remain interactive DOM components; artwork is decorative.

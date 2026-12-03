@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
-import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
+import { resolveNewGenHeaderCover } from "@ui/MapArtThumb/newGenCover";
 import { Copy, Eye, FloppyDisk, Play, Stop, Trash } from "@phosphor-icons/react";
 import { ActionIcon, Badge, Button, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@shared/types";
@@ -50,7 +50,7 @@ interface Props {
 
 export function WorkspaceHeader(props: Props): ReactElement {
   const status = props.runtime?.status ?? "stopped";
-  const cover = resolveNewGenCover(props.server.map);
+  const cover = resolveNewGenHeaderCover(props.server.map);
   const version = resolveDisplayedServerVersion(props.installation) ?? "–";
   const displayStatus = props.startBusy === true && (status === "stopped" || status === "error") ? "starting" : status;
 
