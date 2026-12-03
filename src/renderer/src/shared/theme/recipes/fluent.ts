@@ -1,3 +1,4 @@
+import command from "./CommandControls.module.css";
 import type { MantineThemeOverride } from "@mantine/core";
 import type { UiDensity } from "../tokens";
 import type { AppTheme } from "../themes";
@@ -52,6 +53,27 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
     WebkitBackdropFilter: "none",
     boxShadow: "var(--app-icon-button-shadow)",
   } as const;
+
+  // NewGen's native controls use the same semantic roles across every dark page.
+  const dark = theme.colorScheme === "dark";
+  const commandVars = (
+    prefix: "button" | "ai",
+    props: { variant?: string; color?: string },
+    omitted: "filled" | "subtle",
+  ) => {
+    const variant = props.variant ?? omitted;
+    const danger = props.color === "red" || props.color?.startsWith("red.") === true;
+    const primary = isAccentFilled(props, omitted);
+    const quiet = variant === "transparent" || variant === "subtle";
+    if (!danger && !primary && !quiet && variant !== "default") return null;
+    const role = danger ? "danger" : primary ? "primary" : quiet ? "quiet" : "secondary";
+    return {
+      [`--${prefix}-bg`]: `var(--command-${role}-bg)`,
+      [`--${prefix}-hover`]: `var(--command-${role}-hover)`,
+      [`--${prefix}-bd`]: `1px solid var(--command-${role}-edge)`,
+      [`--${prefix}-color`]: `var(--command-${role}-ink)`,
+    };
+  };
 
   const compactControlDefaults =
     density === "compact"
@@ -215,6 +237,7 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
       },
     },
     NavLink: {
+      ...(dark ? { classNames: { root: command.navigation } } : {}),
       defaultProps: {
         radius: "sm",
       },
@@ -280,6 +303,7 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
      * to the left of the track. Rows that already have their own title only pass
      * `aria-label`, which this does not affect. */
     Switch: {
+      ...(dark ? { classNames: { track: command.switchTrack, thumb: command.switchThumb } } : {}),
       defaultProps: {
         labelPosition: "left",
       },
@@ -320,6 +344,7 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
      * colour props on an item still win over this inherited value.
      */
     Menu: {
+      ...(dark ? { classNames: { dropdown: command.menu, item: command.menuItem } } : {}),
       defaultProps: {
         radius: "md",
       },
@@ -383,13 +408,20 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
     /* After the compact spread so `Button` / `Input` defaultProps are kept. */
     Input: {
       ...compactControlDefaults.Input,
+      ...(dark ? { classNames: { input: command.input } } : {}),
       styles: {
         input: surfaceFilter,
       },
     },
+    Tabs: {
+      ...(dark ? { classNames: { tab: command.tab } } : {}),
+    },
     Button: {
       ...compactControlDefaults.Button,
+      ...(dark ? { classNames: { root: command.button, label: command.label } } : {}),
       vars: (_mantineTheme: unknown, props: { variant?: string | undefined; color?: string | undefined }) => {
+        const plate = dark ? commandVars("button", props, "filled") : null;
+        if (plate !== null) return { root: plate };
         /*
          * Transparent is a text link (Check servers health). A blur on a clear
          * fill still paints a faint plate, so the filter and the wash both go.
@@ -444,7 +476,10 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
      */
     ActionIcon: {
       ...compactControlDefaults.ActionIcon,
+      ...(dark ? { classNames: { root: command.icon } } : {}),
       vars: (_mantineTheme: unknown, props: { variant?: string | undefined; color?: string | undefined }) => {
+        const plate = dark ? commandVars("ai", props, "subtle") : null;
+        if (plate !== null) return { root: plate };
         if (isAccentFilled(props, "subtle")) return { root: accentFilledVars("ai") };
         const variant = props.variant;
         const subtle = variant === undefined || variant === "subtle" || variant === "transparent";

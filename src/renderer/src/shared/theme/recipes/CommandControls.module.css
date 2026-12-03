@@ -1,0 +1,124 @@
+/* Shared control recipe: native Mantine states and callbacks remain authoritative. */
+.button,
+.icon {
+  --command-primary-bg: #d3b16c;
+  --command-primary-hover: #efd198;
+  --command-primary-edge: #e6ca8d;
+  --command-primary-ink: #17130b;
+  --command-secondary-bg: #22292a;
+  --command-secondary-hover: #363e3f;
+  --command-secondary-edge: #646d69;
+  --command-secondary-ink: #f0eee7;
+  --command-danger-bg: #512729;
+  --command-danger-hover: #793b3c;
+  --command-danger-edge: #bd6867;
+  --command-danger-ink: #ffe4e0;
+  --command-quiet-bg: transparent;
+  --command-quiet-hover: #343a39;
+  --command-quiet-edge: transparent;
+  --command-quiet-ink: #e6dfd0;
+  border-radius: 3px;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 3px rgba(0, 0, 0, 0.3) !important;
+  transition: background-color var(--app-motion-fast), border-color var(--app-motion-fast);
+}
+
+.button {
+  padding-inline: 12px;
+}
+
+.button[data-size="xs"] {
+  min-height: 30px;
+  padding-inline: 9px;
+}
+
+.button[data-size="sm"] {
+  min-height: 36px;
+}
+
+.button[data-variant="transparent"],
+.icon[data-variant="subtle"] {
+  box-shadow: none !important;
+}
+
+.label {
+  line-height: 1.15;
+}
+
+.button:focus-visible,
+.icon:focus-visible,
+.navigation:focus-visible,
+.tab:focus-visible,
+.menuItem:focus-visible,
+.input:focus-visible {
+  outline: 2px solid #e6c989;
+  outline-offset: 2px;
+}
+
+.button:where(:disabled, [data-disabled]):not([data-loading]),
+.icon:where(:disabled, [data-disabled]):not([data-loading]) {
+  opacity: 0.62;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.button[data-loading],
+.icon[data-loading] {
+  cursor: progress;
+}
+
+.navigation {
+  border-radius: 3px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
+.navigation[data-active] {
+  border: 1px solid #8e7850;
+  box-shadow: inset 3px 0 0 #e1be79;
+}
+
+.tab {
+  border-radius: 3px 3px 0 0;
+  min-height: 34px;
+  font-weight: 600;
+}
+
+.tab[data-active] {
+  box-shadow: inset 0 -3px 0 #e1be79;
+}
+
+.menu {
+  border-radius: 5px;
+  padding: 6px;
+}
+
+.menuItem {
+  border-radius: 2px;
+  min-height: 32px;
+  font-weight: 550;
+}
+
+.switchTrack {
+  border-radius: 4px;
+  border: 1px solid #6b7068;
+}
+
+.switchThumb {
+  border-radius: 2px;
+}
+
+.input {
+  border-radius: 3px;
+}
+
+@media (forced-colors: active) {
+  .button,
+  .icon,
+  .navigation,
+  .tab {
+    box-shadow: none !important;
+  }
+}
