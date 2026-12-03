@@ -331,8 +331,20 @@
 }
 
 .topNavToggle {
-  inset-block-start: 25px;
-  inset-inline-end: 10px;
+  inset-block-start: 24px;
+  inset-inline-end: calc(14% + 48px);
+}
+
+@media (max-width: 1500px) {
+  .topNavToggle {
+    inset-inline-end: 104px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .topNavToggle {
+    inset-inline-end: 54px;
+  }
 }
 
 @media (forced-colors: active) {

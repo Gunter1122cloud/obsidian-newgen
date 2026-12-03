@@ -389,7 +389,12 @@ export function Sidebar(props: Props): ReactElement {
         </Tooltip>
       </div>
 
-      <MantineStack gap={compact ? "xxs" : "xs"} align={iconMode ? "center" : undefined} className={classes.nav}>
+      <MantineStack
+        gap={compact ? "xxs" : "xs"}
+        align={iconMode ? "center" : undefined}
+        className={classes.nav}
+        data-monolith-nav={props.horizontal || undefined}
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.id === props.route;

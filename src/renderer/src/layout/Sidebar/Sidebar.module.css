@@ -475,7 +475,7 @@
   gap: 16px;
   width: 86%;
   height: 88px;
-  padding: 3px calc(var(--canopy-slant) + 10px) 4px 26px;
+  padding: 3px calc(var(--canopy-slant) + 42px) 4px 26px;
   overflow: visible;
   isolation: isolate;
   background: transparent;
@@ -679,7 +679,7 @@
   .sidebar[data-monolith-topnav] {
     --canopy-slant: 28px;
     width: calc(100% - 76px);
-    padding-inline: 16px calc(var(--canopy-slant) + 8px);
+    padding-inline: 16px calc(var(--canopy-slant) + 40px);
     gap: 10px;
   }
 
@@ -719,7 +719,7 @@
     --canopy-slant: 18px;
     width: calc(100% - 36px);
     gap: 7px;
-    padding-inline: 10px calc(var(--canopy-slant) + 6px);
+    padding-inline: 10px calc(var(--canopy-slant) + 38px);
   }
 
   .sidebar[data-monolith-topnav] .brand {

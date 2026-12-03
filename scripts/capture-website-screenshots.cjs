@@ -145,6 +145,62 @@ async function shot(page, outPath) {
   console.log(`WROTE ${outPath}`);
 }
 
+/** Verify the normal renderer layout, in either language, without resizing or starting any ASA server. */
+async function assertTopNavigationFits(page) {
+  const issues = await page.locator("[data-monolith-nav]").evaluate((nav) => {
+    const bounds = nav.getBoundingClientRect();
+    const buttons = Array.from(nav.querySelectorAll("button"));
+    const errors = [];
+    if (buttons.length !== 7) errors.push(`Expected seven existing routes, got ${buttons.length}`);
+    if (nav.scrollWidth > nav.clientWidth + 1) errors.push("Navigation scrolls horizontally");
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      const label = button.querySelector(".mantine-NavLink-label");
+      if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1) {
+        errors.push(button.getAttribute("aria-label") + " outside navigation");
+      }
+      if (label && label.scrollWidth > label.clientWidth + 1) {
+        errors.push(button.getAttribute("aria-label") + " label overflows");
+      }
+    }
+    return errors;
+  });
+  assert.deepEqual(issues, [], "Top navigation must fit without overlapping or scrolling");
+}
+
+/** Native-window evidence only. Playwright page screenshots do not include Windows caption buttons. */
+async function captureNativeCaption(app, page, outDir) {
+  try {
+    const handle = await app.browserWindow(page);
+    const geometry = await handle.evaluate((win) => ({
+      bounds: win.getBounds(),
+      contentBounds: win.getContentBounds(),
+      sourceId: win.getMediaSourceId(),
+    }));
+    const encoded = await app.evaluate(async ({ desktopCapturer }, geometry) => {
+      const sources = await desktopCapturer.getSources({
+        types: ["window"],
+        thumbnailSize: { width: geometry.bounds.width, height: geometry.bounds.height },
+        fetchWindowIcons: false,
+      });
+      const source = sources.find((item) => item.id === geometry.sourceId);
+      return source && !source.thumbnail.isEmpty() ? source.thumbnail.toPNG().toString("base64") : null;
+    }, geometry);
+    fs.writeFileSync(
+      path.join(outDir, "monolith-native-window-geometry.json"),
+      JSON.stringify({ ...geometry, captureAvailable: encoded !== null }, null, 2),
+    );
+    if (encoded) {
+      fs.writeFileSync(path.join(outDir, "monolith-native-window.png"), Buffer.from(encoded, "base64"));
+    } else {
+      console.warn("WARN: CI desktop capture did not return the native window; renderer screenshots remain available.");
+    }
+  } catch (error) {
+    fs.writeFileSync(path.join(outDir, "monolith-native-capture-unavailable.txt"), String(error));
+    console.warn("WARN: native caption capture unavailable:", error);
+  }
+}
+
 /** Isolated E2E profiles skip auto-open; reopen from Settings (empty fleet = first-run). */
 async function captureSetupAssistant(page, outDir) {
   await page.evaluate(() => {
@@ -1004,6 +1060,7 @@ async function run() {
       await page.setViewportSize({ width: 1100, height: 800 });
       await settle(page, 400);
       await assertCommandRailFits();
+      await assertTopNavigationFits(page);
       await shot(page, path.join(outDir, "overview-narrow.png"));
       await page.setViewportSize(VIEWPORT);
 
@@ -1102,6 +1159,7 @@ async function run() {
       );
       await shot(page, path.join(outDir, "monolith-astraeos.png"));
       await page.setViewportSize({ width: 1100, height: 800 });
+      await assertTopNavigationFits(page);
       await shot(page, path.join(outDir, "monolith-astraeos-narrow.png"));
       await page.setViewportSize(VIEWPORT);
       await page.getByRole("button", { name: "Share connection details" }).click();
@@ -1322,12 +1380,26 @@ async function run() {
       await goNav(page, "Szerverek");
       await page.locator("[data-overview-page]").waitFor({ state: "visible" });
       await dismissNotifications(page);
+      await page.mouse.move(0, 100);
+      await assertTopNavigationFits(page);
       await shot(page, path.join(outDir, "overview-hu.png"));
+      await captureNativeCaption(app, page, outDir);
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "overview-narrow-hu.png"));
+      await page.setViewportSize(VIEWPORT);
       await captureMonolithMotion(page, outDir);
       const huCard = page.locator("[data-command-card]").filter({ hasText: featured }).first();
       await huCard.locator("[data-open-settings]").click();
       await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
+      await page.mouse.move(0, 100);
       await shot(page, path.join(outDir, "monolith-astraeos-hu.png"));
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertTopNavigationFits(page);
+      await shot(page, path.join(outDir, "monolith-astraeos-narrow-hu.png"));
+      await page.setViewportSize(VIEWPORT);
       await captureMonolithStates(app, page, outDir, featured);
       await goNav(page, "Beállítások");
       await page
