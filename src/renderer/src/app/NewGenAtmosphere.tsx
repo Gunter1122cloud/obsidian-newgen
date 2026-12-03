@@ -12,7 +12,13 @@ export function NewGenAtmosphere({ enabled }: { enabled: boolean }): ReactElemen
 
   if (!enabled) return null;
   return (
-    <div className={classes.atmosphere} aria-hidden="true" data-shell-scene data-newgen-atmosphere data-paused={hidden || undefined}>
+    <div
+      className={classes.atmosphere}
+      aria-hidden="true"
+      data-shell-scene
+      data-newgen-atmosphere
+      data-paused={hidden || undefined}
+    >
       <div className={classes.fog} />
     </div>
   );

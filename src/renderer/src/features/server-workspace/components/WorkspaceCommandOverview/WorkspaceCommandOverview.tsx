@@ -66,9 +66,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
       : null) ||
     (policy?.countdownPhase === "restarting" ? text("Restarting…", "Újraindítás…") : null) ||
     (policy?.countdownPhase === "updating" ? text("Updating…", "Frissítés…") : null) ||
-    (policy?.countdownPhase === "wiping"
-      ? text("Wild wipe in progress", "Vad dinók törlése folyamatban")
-      : null) ||
+    (policy?.countdownPhase === "wiping" ? text("Wild wipe in progress", "Vad dinók törlése folyamatban") : null) ||
     (props.runtime?.asaApiLoading ? text("Loading Ark Server API", "ARK Server API betöltése") : null) ||
     (props.startBusy || status === "starting"
       ? text("Start / restart in progress", "Indítás / újraindítás folyamatban")
@@ -109,7 +107,8 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
     { label: text("Automatic server update", "Automatikus szerverfrissítés"), value: onOff(policy?.updateEnabled) },
     {
       label: text("Additional restart timers", "További restartidőzítők"),
-      value: policy === null ? "–" : String((policy.additionalRestartTimers ?? []).filter((timer) => timer.enabled).length),
+      value:
+        policy === null ? "–" : String((policy.additionalRestartTimers ?? []).filter((timer) => timer.enabled).length),
     },
   ];
   return (
@@ -119,28 +118,50 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           <div className={classes.metric} key={label}>
             <Icon size={24} aria-hidden />
             <div>
-              <Text size="xs" c="dimmed">{label}</Text>
-              <Text fw={700} className={classes.metricValue}>{value}</Text>
+              <Text size="xs" c="dimmed">
+                {label}
+              </Text>
+              <Text fw={700} className={classes.metricValue}>
+                {value}
+              </Text>
             </div>
           </div>
         ))}
       </section>
       <div className={classes.pair}>
         <section className={classes.panel}>
-          <h2><Lightning size={20} />{text("Quick actions", "Gyors műveletek")}</h2>
+          <h2>
+            <Lightning size={20} />
+            {text("Quick actions", "Gyors műveletek")}
+          </h2>
           {props.quickActions}
         </section>
-          <section className={classes.panel}>
-            <h2><Clock size={20} />{text("Next restart", "Következő újraindítás")}</h2>
-            <Text className={classes.nextAt} data-next-restart>{nextLabel}</Text>
-            <Text size="sm" c="dimmed">
-              {panel.error ?? (policy === null ? text("Loading schedule…", "Ütemezés betöltése…") : policy.schedulePaused ? text("Schedule paused", "Ütemezés szünetel") : policy.restartEnabled ? text("Scheduled restart", "Ütemezett újraindítás") : text("No restart scheduled", "Nincs ütemezett újraindítás"))}
-            </Text>
-          </section>
+        <section className={classes.panel}>
+          <h2>
+            <Clock size={20} />
+            {text("Next restart", "Következő újraindítás")}
+          </h2>
+          <Text className={classes.nextAt} data-next-restart>
+            {nextLabel}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {panel.error ??
+              (policy === null
+                ? text("Loading schedule…", "Ütemezés betöltése…")
+                : policy.schedulePaused
+                  ? text("Schedule paused", "Ütemezés szünetel")
+                  : policy.restartEnabled
+                    ? text("Scheduled restart", "Ütemezett újraindítás")
+                    : text("No restart scheduled", "Nincs ütemezett újraindítás"))}
+          </Text>
+        </section>
       </div>
       <div className={classes.pair}>
         <section className={classes.panel}>
-          <h2><CalendarBlank size={20} />{text("Schedules", "Ütemezés")} · {props.server.name}</h2>
+          <h2>
+            <CalendarBlank size={20} />
+            {text("Schedules", "Ütemezés")} · {props.server.name}
+          </h2>
           {schedules.map((row) => (
             <div className={classes.scheduleRow} key={row.label}>
               <span>{row.label}</span>
@@ -153,29 +174,45 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
         </section>
         <div className={classes.stack}>
           <section className={classes.panel}>
-            <h2><Pulse size={20} />{text("Operation status", "Művelet állapota")} · {props.server.name}</h2>
+            <h2>
+              <Pulse size={20} />
+              {text("Operation status", "Művelet állapota")} · {props.server.name}
+            </h2>
             <div className={classes.operation} role="status" data-active={operation !== null || undefined}>
               <span className={classes.indicator} aria-hidden />
               <Text fw={600}>{operation ?? text("No active operation", "Nincs aktív művelet")}</Text>
             </div>
-            {props.runtime?.lastError && <Text size="xs" c="red">{props.runtime.lastError}</Text>}
+            {props.runtime?.lastError && (
+              <Text size="xs" c="red">
+                {props.runtime.lastError}
+              </Text>
+            )}
           </section>
         </div>
       </div>
       <section className={classes.panel}>
         <Group justify="space-between" align="center" wrap="wrap">
-          <h2><FileText size={20} />{text("Recent server events", "Legutóbbi szerveresemények")}</h2>
-          <Button size="xs" variant="default" onClick={props.onOpenLogs}>{text("Open logs", "Napló megnyitása")}</Button>
+          <h2>
+            <FileText size={20} />
+            {text("Recent server events", "Legutóbbi szerveresemények")}
+          </h2>
+          <Button size="xs" variant="default" onClick={props.onOpenLogs}>
+            {text("Open logs", "Napló megnyitása")}
+          </Button>
         </Group>
         <div className={classes.log}>
           {events.length === 0 ? (
-            <Text size="sm" c="dimmed">{text("No recorded events", "Nincs rögzített esemény")}</Text>
-          ) : events.map((event) => (
-            <div key={event.id} className={classes.logLine}>
-              <time>{new Date(event.createdAt).toLocaleTimeString(locale)}</time>
-              <span>{event.message}</span>
-            </div>
-          ))}
+            <Text size="sm" c="dimmed">
+              {text("No recorded events", "Nincs rögzített esemény")}
+            </Text>
+          ) : (
+            events.map((event) => (
+              <div key={event.id} className={classes.logLine}>
+                <time>{new Date(event.createdAt).toLocaleTimeString(locale)}</time>
+                <span>{event.message}</span>
+              </div>
+            ))
+          )}
         </div>
       </section>
     </div>

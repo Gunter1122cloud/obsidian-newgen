@@ -79,7 +79,11 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     },
     [assistantDirtyRef],
   );
-  useWorkspaceStatusPanelVisible(compactWorkspace && workspaceTab !== "overview", serverActionsOpen, props.onStatusPanelVisibleChange);
+  useWorkspaceStatusPanelVisible(
+    compactWorkspace && workspaceTab !== "overview",
+    serverActionsOpen,
+    props.onStatusPanelVisibleChange,
+  );
   useEffect(() => {
     if (props.onboarding === true) {
       setShowOnboarding(true);

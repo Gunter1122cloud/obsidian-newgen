@@ -187,29 +187,47 @@ function WorkspaceHeaderActions({
   const manualRestartPending = props.runtime?.maintenance?.countdown?.kind === "manual";
 
   return (
-    <Stack gap={7} align={props.commandOverview ? "flex-start" : "flex-end"} className={classes.controls} data-command-actions={props.commandOverview || undefined}>
+    <Stack
+      gap={7}
+      align={props.commandOverview ? "flex-start" : "flex-end"}
+      className={classes.controls}
+      data-command-actions={props.commandOverview || undefined}
+    >
       <Group gap="xs" wrap="wrap">
-      <WorkspaceHeaderPrimaryActions
-        props={props}
-        isServerDisabled={isServerDisabled}
-        filesReady={filesReady}
-        canStart={canStart}
-        canEnable={canEnable}
-        canStop={canStop}
-        canRestart={canRestart}
-        startLoading={startLoading}
-        restartLoading={restartLoading}
-        manualRestartPending={manualRestartPending}
-        lockTitle={lockTitle}
-        installBlockedTitle={installBlockedTitle}
-      />
+        <WorkspaceHeaderPrimaryActions
+          props={props}
+          isServerDisabled={isServerDisabled}
+          filesReady={filesReady}
+          canStart={canStart}
+          canEnable={canEnable}
+          canStop={canStop}
+          canRestart={canRestart}
+          startLoading={startLoading}
+          restartLoading={restartLoading}
+          manualRestartPending={manualRestartPending}
+          lockTitle={lockTitle}
+          installBlockedTitle={installBlockedTitle}
+        />
         {props.commandOverview && props.onSaveWorld && (
-          <Button size="sm" variant="default" leftSection={<FloppyDisk size={16} />} disabled={status !== "running"} onClick={props.onSaveWorld}>
+          <Button
+            size="sm"
+            variant="default"
+            leftSection={<FloppyDisk size={16} />}
+            disabled={status !== "running"}
+            onClick={props.onSaveWorld}
+          >
             {text("Save world", "Világmentés")}
           </Button>
         )}
         {props.commandOverview && props.onWildWipe && (
-          <Button size="sm" color="red" variant="light" leftSection={<Trash size={16} />} disabled={status !== "running"} onClick={props.onWildWipe}>
+          <Button
+            size="sm"
+            color="red"
+            variant="light"
+            leftSection={<Trash size={16} />}
+            disabled={status !== "running"}
+            onClick={props.onWildWipe}
+          >
             {text("Wild wipe", "Vad dinók törlése")}
           </Button>
         )}
