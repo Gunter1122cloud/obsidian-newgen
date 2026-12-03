@@ -955,7 +955,9 @@ async function run() {
       const firstCommandCard = page.locator("[data-command-card]").first();
       await firstCommandCard.waitFor({ state: "visible" });
       await firstCommandCard.screenshot({ path: path.join(outDir, "command-card.png") });
-      await firstCommandCard.locator("[data-row-actions]").screenshot({ path: path.join(outDir, "command-buttons.png") });
+      await firstCommandCard
+        .locator("[data-row-actions]")
+        .screenshot({ path: path.join(outDir, "command-buttons.png") });
 
       async function assertCommandRailFits() {
         const overflow = await page.locator("[data-command-card]").evaluateAll((cards) =>
@@ -981,7 +983,6 @@ async function run() {
       await assertCommandRailFits();
       await shot(page, path.join(outDir, "overview-narrow.png"));
       await page.setViewportSize(VIEWPORT);
-
 
       await goNav(page, "Clusters");
       await page.getByRole("heading", { name: "Clusters", level: 1 }).waitFor({

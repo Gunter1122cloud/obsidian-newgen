@@ -308,7 +308,10 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
       {...menuTriggerProps}
       aria-label={`Server ${server.name}`}
     >
-      <Stack gap={props.overview ? 0 : compact ? "xs" : "sm"} className={props.overview ? classes.commandBody : undefined}>
+      <Stack
+        gap={props.overview ? 0 : compact ? "xs" : "sm"}
+        className={props.overview ? classes.commandBody : undefined}
+      >
         {props.overview ? (
           <>
             <div className={classes.commandHeader}>

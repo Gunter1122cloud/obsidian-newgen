@@ -81,7 +81,10 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-ram={fleetRamBytes == null ? undefined : fleetRamBytes}
-                title={text("Sum of dedicated-process working set on starting/running servers", "A futó és induló szerverfolyamatok összes memóriahasználata")}
+                title={text(
+                  "Sum of dedicated-process working set on starting/running servers",
+                  "A futó és induló szerverfolyamatok összes memóriahasználata",
+                )}
               >
                 {ramLabel}
               </Text>
@@ -90,7 +93,10 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-cpu={fleetCpuPercent == null ? undefined : fleetCpuPercent}
-                title={text("Sum of dedicated-process CPU % (each % of one logical processor)", "A szerverfolyamatok összes CPU-terhelése (logikai processzoronkénti százalék)")}
+                title={text(
+                  "Sum of dedicated-process CPU % (each % of one logical processor)",
+                  "A szerverfolyamatok összes CPU-terhelése (logikai processzoronkénti százalék)",
+                )}
               >
                 {cpuLabel}
               </Text>

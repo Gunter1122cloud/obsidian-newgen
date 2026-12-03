@@ -1,4 +1,14 @@
-import { Clock, Database, FileText, GearSix, HardDrives, PuzzlePiece, Terminal, Wrench, RocketLaunch } from "@phosphor-icons/react";
+import {
+  Clock,
+  Database,
+  FileText,
+  GearSix,
+  HardDrives,
+  PuzzlePiece,
+  Terminal,
+  Wrench,
+  RocketLaunch,
+} from "@phosphor-icons/react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { newGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
