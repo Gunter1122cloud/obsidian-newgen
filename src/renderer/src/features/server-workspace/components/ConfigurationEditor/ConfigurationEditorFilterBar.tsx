@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import { ArrowsInLineVertical, ArrowsOutLineVertical, FunnelSimple, SortAscending } from "@phosphor-icons/react";
 import { Badge, Button, Group, Tooltip } from "@mantine/core";
 import { useState, type ReactElement } from "react";
@@ -72,6 +73,7 @@ interface Props {
 }
 
 export function ConfigurationEditorFilterBar(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const {
     search,
     onSearchChange,
@@ -91,34 +93,34 @@ export function ConfigurationEditorFilterBar(props: Props): ReactElement {
       <SearchField
         className={classes.search}
         size="xs"
-        placeholder="Search settings"
-        label="Search settings"
+        placeholder={tr("Search settings")}
+        label={tr("Search settings")}
         value={search}
         onChange={onSearchChange}
       />
       <div className={classes.filterControls}>
         <SelectField
           className={classes.fieldControl}
-          aria-label="Filter by category"
+          aria-label={tr("Filter by category")}
           leftSection={<FunnelSimple size={searchFieldIconSize("xs")} />}
           value={filter}
-          data={categoryOptions}
+          data={categoryOptions.map((option) => ({ ...option, label: tr(option.label) }))}
           searchable
           allowDeselect={false}
-          nothingFoundMessage="No categories"
+          nothingFoundMessage={tr("No categories")}
           onChange={(value) => onFilterChange((value ?? "all") as IniFilterId)}
         />
         <SelectField
           className={classes.fieldControl}
-          aria-label="Sort settings"
+          aria-label={tr("Sort settings")}
           data-ini-settings-sort={sort}
           leftSection={<SortAscending size={searchFieldIconSize("xs")} />}
           value={sort}
-          data={SORT_CHOICES.map((choice) => ({ value: choice.value, label: choice.label }))}
+          data={SORT_CHOICES.map((choice) => ({ value: choice.value, label: tr(choice.label) }))}
           allowDeselect={false}
           renderOption={({ option }) => {
             const choice = SORT_CHOICES.find((item) => item.value === option.value);
-            return <SortChoiceLabel label={option.label} hint={choice?.hint ?? option.label} />;
+            return <SortChoiceLabel label={option.label} hint={tr(choice?.hint ?? option.label)} />;
           }}
           onChange={(value) => {
             if (isIniSettingsSort(value)) onSortChange(value);
@@ -132,7 +134,7 @@ export function ConfigurationEditorFilterBar(props: Props): ReactElement {
             leftSection={<ArrowsInLineVertical size={14} />}
             onClick={onCollapseAll}
           >
-            Collapse
+            {tr("Collapse")}
           </Button>
           <Button
             size="xs"
@@ -141,12 +143,12 @@ export function ConfigurationEditorFilterBar(props: Props): ReactElement {
             leftSection={<ArrowsOutLineVertical size={14} />}
             onClick={onExpandAll}
           >
-            Expand
+            {tr("Expand")}
           </Button>
         </div>
         {dirty && (
           <Badge color="attention" variant="light" data-ini-unsaved-count={unsavedRowCount}>
-            {unsavedRowCount > 0 ? `Unsaved · ${unsavedRowCount}` : "Unsaved"}
+            {unsavedRowCount > 0 ? `${tr("Unsaved")} · ${unsavedRowCount}` : tr("Unsaved")}
           </Badge>
         )}
       </div>

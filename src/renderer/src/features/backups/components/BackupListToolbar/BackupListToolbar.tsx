@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { ArrowClockwise, HardDrives, Trash, UploadSimple } from "@phosphor-icons/react";
 import { ActionIcon, Badge, Button, Checkbox, Group, Tooltip } from "@mantine/core";
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export function BackupListToolbar(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const {
     activeKind,
     activeKindLabel,
@@ -76,7 +78,7 @@ export function BackupListToolbar(props: Props): ReactElement {
         {activeKind === "world" && kindBackups.length > 0 && (
           <Checkbox
             size="xs"
-            label={`Current map only (${serverMap})`}
+            label={`${tr("Current map only")} (${serverMap})`}
             checked={currentMapOnly}
             onChange={(event) => onCurrentMapOnlyChange(event.currentTarget.checked)}
           />
@@ -84,8 +86,8 @@ export function BackupListToolbar(props: Props): ReactElement {
         {activeKind === "players" && kindBackups.length > 0 && (
           <SearchField
             size="xs"
-            placeholder="Search players"
-            label="Search players"
+            placeholder={tr("Search players")}
+            label={tr("Search players")}
             value={playerSearch}
             onChange={onPlayerSearchChange}
             className={classes.playerSearch}
@@ -96,17 +98,17 @@ export function BackupListToolbar(props: Props): ReactElement {
         {opsLocked && (
           <Badge color="attention" variant="light">
             {!installReady
-              ? "Install files before create/restore"
+              ? tr("Install files before create/restore")
               : opsLockReason != null
-                ? "Restore locked while files update"
-                : "Server active – stop before restore"}
+                ? tr("Restore locked while files update")
+                : tr("Server active – stop before restore")}
           </Badge>
         )}
-        <Tooltip label="Reload the backup list">
+        <Tooltip label={tr("Reload the backup list")}>
           <ActionIcon
             variant="default"
             size="sm"
-            aria-label="Refresh"
+            aria-label={tr("Refresh")}
             onClick={onRefresh}
             loading={refreshing}
             disabled={loading || busy}
@@ -115,7 +117,7 @@ export function BackupListToolbar(props: Props): ReactElement {
           </ActionIcon>
         </Tooltip>
         {showManualCreate && (
-          <Tooltip label={createTooltip}>
+          <Tooltip label={tr(createTooltip)}>
             <Button
               leftSection={<HardDrives size={14} />}
               onClick={onCreate}
@@ -123,7 +125,7 @@ export function BackupListToolbar(props: Props): ReactElement {
               disabled={loading || createBlocked || (busy && busyOp !== "create")}
               data-cta-prominence="primary"
             >
-              {createLabel}
+              {tr(createLabel)}
             </Button>
           </Tooltip>
         )}
@@ -136,11 +138,11 @@ export function BackupListToolbar(props: Props): ReactElement {
               loading={busyOp === "import"}
               disabled={loading || createLocked === true || (busy && busyOp !== "import")}
             >
-              Import
+              {tr("Import")}
             </Button>
           </Tooltip>
         )}
-        <Tooltip label={deleteTooltip}>
+        <Tooltip label={tr(deleteTooltip)}>
           <span>
             <Button
               color="red"
@@ -149,12 +151,12 @@ export function BackupListToolbar(props: Props): ReactElement {
               disabled={busy || createLocked === true || actionableSelectedCount === 0}
               onClick={onDeleteSelected}
             >
-              Delete
+              {tr("Delete")}
               {actionableSelectedCount > 0 ? ` (${actionableSelectedCount})` : ""}
             </Button>
           </span>
         </Tooltip>
-        <Tooltip label="Remove every failed row for this server and backup kind">
+        <Tooltip label={tr("Remove every failed row for this server and backup kind")}>
           <Button
             color="red"
             variant="subtle"
@@ -162,7 +164,7 @@ export function BackupListToolbar(props: Props): ReactElement {
             onClick={onClearFailed}
             data-backup-clear-failed
           >
-            Clear failed
+            {tr("Clear failed")}
           </Button>
         </Tooltip>
       </Group>

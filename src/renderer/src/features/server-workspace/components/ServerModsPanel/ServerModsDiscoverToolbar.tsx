@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Checkbox, Group, Select } from "@mantine/core";
 import { useUiDensity } from "@app/AppProviders";
@@ -22,21 +23,22 @@ interface Props {
  * Catalog sort is column headers on the table (CurseForge-wide).
  */
 export function ServerModsDiscoverToolbar(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const density = useUiDensity();
   const size = density === "compact" ? "xs" : "sm";
 
   return (
     <Group align="flex-end" wrap="wrap" gap="sm">
       <SearchField
-        fieldLabel="Search"
-        placeholder="spyglass, structures, creatures…"
+        fieldLabel={tr("Search")}
+        placeholder={tr("spyglass, structures, creatures…")}
         value={props.query}
         size={size}
         className={classes.discoverSearch}
         onChange={props.onQueryChange}
         onSubmit={props.onSearch}
         submitting={props.searching}
-        submitLabel="Search mods"
+        submitLabel={tr("Search mods")}
       />
       {/*
         Category Select lists classes and leaf categories (`class:` / `category:`).
@@ -44,20 +46,20 @@ export function ServerModsDiscoverToolbar(props: Props): ReactElement {
         add a separate class-only picker – class rows use the same Select.
       */}
       <Select
-        label="Category"
+        label={tr("Category")}
         size={size}
         w={200}
         value={props.categoryValue}
         data={props.categoryOptions}
         allowDeselect={false}
         searchable={props.categoryOptions.length > 8}
-        nothingFoundMessage="No categories"
+        nothingFoundMessage={tr("No categories")}
         onChange={(value) => {
           if (value !== null) props.onCategoryChange(value);
         }}
       />
       <Checkbox
-        label="Hide already added"
+        label={tr("Hide already added")}
         size={size}
         checked={props.hideAlreadyAdded}
         disabled={props.searching}
