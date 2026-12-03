@@ -94,7 +94,11 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
             icon={<Users size={16} />}
           />
           <ServerCardMetaItem label="CPU" value={formatCpuPercent(sample?.cpuPercent)} icon={<Cpu size={16} />} />
-          <ServerCardMetaItem label="RAM" value={formatWorkingSet(sample?.workingSetBytes)} icon={<Memory size={16} />} />
+          <ServerCardMetaItem
+            label="RAM"
+            value={formatWorkingSet(sample?.workingSetBytes)}
+            icon={<Memory size={16} />}
+          />
           {active && props.startedAt ? (
             <UptimeReadout startedAt={props.startedAt} />
           ) : (

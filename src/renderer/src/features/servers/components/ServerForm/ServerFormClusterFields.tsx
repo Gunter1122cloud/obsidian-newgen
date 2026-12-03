@@ -40,7 +40,9 @@ export function ServerFormClusterFields(props: Props): ReactElement {
         size={props.inputSize}
         value={props.clusterId}
         onChange={(e) => props.onClusterIdChange(e.currentTarget.value)}
-        description={tr("ARK uses this ID so servers can transfer survivors, items, and creatures between maps. Same ID on every map that should transfer together.")}
+        description={tr(
+          "ARK uses this ID so servers can transfer survivors, items, and creatures between maps. Same ID on every map that should transfer together.",
+        )}
       />
       <PathField
         label={tr("Shared cluster directory")}

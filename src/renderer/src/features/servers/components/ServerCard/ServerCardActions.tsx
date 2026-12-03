@@ -179,7 +179,7 @@ export function ServerCardActions(props: Props): ReactElement {
         <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
             <CardControl
-            overview={props.overview}
+              overview={props.overview}
               size={actionSize}
               variant={props.overview && runtimeAction.kind === "start" ? "filled" : runtimeAction.variant}
               color={props.overview && runtimeAction.kind === "stop" ? "red" : runtimeAction.color}
@@ -320,7 +320,7 @@ export function ServerCardActions(props: Props): ReactElement {
         >
           <span className={classes.tooltipTarget}>
             <CardControl
-            overview={props.overview}
+              overview={props.overview}
               size={actionSize}
               variant={updateAction.variant}
               color={updateAction.color}
