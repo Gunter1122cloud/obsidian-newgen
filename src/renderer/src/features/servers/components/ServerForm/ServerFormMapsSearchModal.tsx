@@ -255,8 +255,16 @@ export function ServerFormMapsSearchModal(props: Props): ReactElement {
           </Stack>
           <div className={classes.modalStepScroll}>
             {categoriesLoading || !categoriesResolved || (searching && rows.length === 0 && mapsCategoryReady) ? (
-              <Group justify="center" py="lg" role="status" data-newgen-catalog-loading>
-                <Loader size="sm" />
+              <Group
+                justify="center"
+                py="lg"
+                role="status"
+                className={classes.catalogLoading}
+                data-newgen-catalog-loading
+              >
+                <span className={classes.catalogRadar}>
+                  <Loader size="sm" />
+                </span>
                 <Text size="sm">{tr("Loading map catalog…")}</Text>
               </Group>
             ) : !mapsCategoryReady ? (

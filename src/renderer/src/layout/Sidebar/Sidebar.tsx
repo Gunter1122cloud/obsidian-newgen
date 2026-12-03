@@ -121,10 +121,10 @@ export function Sidebar(props: Props): ReactElement {
   const statusDotClass = deploying ? classes.deployingDot : offline ? classes.badDot : classes.okDot;
 
   const steamCmdLabel = !props.steamCmdDetected
-    ? "SteamCMD missing"
+    ? text("SteamCMD missing", "SteamCMD hiányzik")
     : props.steamCmdRunning
-      ? "SteamCMD busy"
-      : "SteamCMD ready";
+      ? text("SteamCMD busy", "SteamCMD foglalt")
+      : text("SteamCMD ready", "SteamCMD kész");
   /** Hardcoded lg/md → compact md|sm, else lg|md (#233). */
   const steamCmdIconSize = compact ? "md" : "lg";
   const steamCmdButtonSize = compact ? "sm" : "md";
@@ -185,7 +185,7 @@ export function Sidebar(props: Props): ReactElement {
             </Text>
           ) : item.experimental === true ? (
             <Badge variant="light" color="gray" radius="sm">
-              Experimental
+              {text("Experimental", "Kísérleti")}
             </Badge>
           ) : undefined;
           const itemTooltip =
@@ -270,9 +270,9 @@ export function Sidebar(props: Props): ReactElement {
 
       {!iconMode && (
         <div className={classes.versionChip}>
-          <Tooltip label="ARK Official Server Network" position="right">
+          <Tooltip label={text("ARK Official Server Network", "Hivatalos ARK szerverhálózat")} position="right">
             <Text size={metadataTextSize} fw={600} ta="center" className={classes.versionLabel}>
-              ARK official version
+              {text("ARK official version", "Hivatalos ARK-verzió")}
             </Text>
           </Tooltip>
           <div className={classes.versionRow}>
@@ -390,7 +390,7 @@ export function Sidebar(props: Props): ReactElement {
               <ActionIcon
                 variant="subtle"
                 size={steamCmdIconSize}
-                aria-label="Quit Obsidian"
+                aria-label={text("Quit Obsidian", "Kilépés a NewGenből")}
                 className={classes.quitIcon}
                 data-yark-quit
                 onClick={() => {
@@ -412,7 +412,7 @@ export function Sidebar(props: Props): ReactElement {
                   void window.api.quitApp();
                 }}
               >
-                Quit Obsidian
+                {text("Quit Obsidian", "Kilépés a NewGenből")}
               </Button>
             )}
           </Tooltip>

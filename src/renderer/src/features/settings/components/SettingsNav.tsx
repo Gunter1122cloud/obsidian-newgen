@@ -37,7 +37,7 @@ export function SettingsNav(props: Props): ReactElement {
               type="button"
               active={active}
               label={newGenLabel(item.label, language)}
-              aria-label={item.label}
+              aria-label={newGenLabel(item.label, language)}
               leftSection={<Icon size={16} weight={active ? "fill" : "regular"} />}
               className={navSelectedClassName(classes.navLink)}
               onClick={() => props.onChange(item.id)}

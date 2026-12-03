@@ -1032,6 +1032,22 @@ async function run() {
         const searchMaps = page.getByRole("button", { name: /Search Maps/i });
         if ((await searchMaps.count()) > 0) {
           // The map menu can place this item outside Playwright's viewport hit box.
+          // Test-only one-shot latency on the actual read-only catalog handler.
+          // Keep the real result and restore the handler immediately; no live ASA operation.
+          const delayedCatalog = await app.evaluate(({ ipcMain }) => {
+            const channel = "mods:list-categories";
+            const original = ipcMain._invokeHandlers?.get(channel);
+            if (typeof original !== "function") return false;
+            ipcMain.removeHandler(channel);
+            ipcMain.handle(channel, async (...args) => {
+              ipcMain.removeHandler(channel);
+              ipcMain.handle(channel, original);
+              await new Promise((resolve) => setTimeout(resolve, 2500));
+              return original(...args);
+            });
+            return true;
+          });
+          console.log(`NEWGEN_CATALOG_TEST_LATENCY=${delayedCatalog}`);
           await searchMaps.first().evaluate((el) => {
             el.scrollIntoView({ block: "nearest" });
             el.click();
@@ -1040,6 +1056,7 @@ async function run() {
           // Capture the real pending catalog UI if the read-only request is still in flight.
           // A fast or cached response must not be presented as a loading screenshot.
           const catalogLoading = page.locator("[data-newgen-catalog-loading]");
+          await catalogLoading.waitFor({ state: "visible", timeout: 3000 }).catch(() => undefined);
           if (await catalogLoading.isVisible()) {
             await page.screenshot({ path: path.join(outDir, "newgen-loading.png"), fullPage: false });
           } else {
