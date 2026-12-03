@@ -40,16 +40,19 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
         )}
       </Text>
 
-      <div className={classes.settingStack}>
+      <div className={classes.appearanceGrid}>
+        <section className={classes.appearanceGroup}>
+          <Title order={4}>{visual.text("Interface", "Kezelőfelület")}</Title>
+          <div className={classes.settingStack}>
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              {visual.text("Interface language (preview)", "Felület nyelve (előnézet)")}
+              {visual.text("Interface language", "Felület nyelve")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
               {visual.text(
-                "Navigation, dashboard, workspace and common controls; some detailed text remains English.",
-                "Navigáció, áttekintés, szerveroldal és közös vezérlők; egyes részletes szövegek még angolul jelennek meg.",
+                "Choose the interface language. Some detailed catalog text is still in English.",
+                "Válaszd ki a felület nyelvét. Egyes részletes katalógusszövegek még angolul jelennek meg.",
               )}
             </Text>
           </div>
@@ -129,6 +132,11 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
           </div>
         </div>
 
+          </div>
+        </section>
+        <section className={classes.appearanceGroup}>
+          <Title order={4}>{visual.text("Display & layout", "Megjelenítés és elrendezés")}</Title>
+          <div className={classes.settingStack}>
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
@@ -171,7 +179,7 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                   props.onSchemeChange(value);
                 }
               }}
-              data={themeVariantsForFamily(props.family).map((theme) => ({ label: theme.label, value: theme.scheme }))}
+              data={themeVariantsForFamily(props.family).map((theme) => ({ label: visual.text(theme.label, theme.scheme === "dark" ? "Sötét" : "Világos"), value: theme.scheme }))}
               aria-label={visual.text("Color scheme", "Színséma")}
             />
           </div>
@@ -204,7 +212,10 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
               {visual.text("Server panels", "Szerverpanelek")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              {resolveWorkspacePanelsOption(props.workspacePanels).description}
+              {visual.text(
+                resolveWorkspacePanelsOption(props.workspacePanels).description,
+                props.workspacePanels === "auto" ? "Széles ablakban oszlopokban." : "Mindig kinyitható oldalpanelekben.",
+              )}
             </Text>
           </div>
           <div className={classes.settingControl}>
@@ -216,11 +227,13 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
                   props.onWorkspacePanelsChange(value);
                 }
               }}
-              data={WORKSPACE_PANELS_OPTION_LIST.map((option) => ({ label: option.label, value: option.id }))}
+              data={WORKSPACE_PANELS_OPTION_LIST.map((option) => ({ label: visual.text(option.label, option.id === "auto" ? "Automatikus" : "Oldalpanelek"), value: option.id }))}
               aria-label={visual.text("Server panels", "Szerverpanelek")}
             />
           </div>
         </div>
+          </div>
+        </section>
       </div>
     </section>
   );

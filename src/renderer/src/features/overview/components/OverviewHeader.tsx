@@ -1,3 +1,4 @@
+import { ArrowsClockwise, ShieldCheck } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { Button, Group, Text, VisuallyHidden } from "@mantine/core";
@@ -61,6 +62,7 @@ export function OverviewHeader({
   return (
     <AppPageHeader
       title={text("Servers", "Szerverek")}
+      subtitle={text("Fleet command center", "Szerverflotta vezérlőközpont")}
       className={classes.header}
       actions={
         <Group gap="md" wrap="wrap" justify="flex-end">
@@ -79,7 +81,7 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-ram={fleetRamBytes == null ? undefined : fleetRamBytes}
-                title="Sum of dedicated-process working set on starting/running servers"
+                title={text("Sum of dedicated-process working set on starting/running servers", "A futó és induló szerverfolyamatok összes memóriahasználata")}
               >
                 {ramLabel}
               </Text>
@@ -88,19 +90,20 @@ export function OverviewHeader({
                 c="dimmed"
                 className={classes.fleetReadout}
                 data-fleet-cpu={fleetCpuPercent == null ? undefined : fleetCpuPercent}
-                title="Sum of dedicated-process CPU % (each % of one logical processor)"
+                title={text("Sum of dedicated-process CPU % (each % of one logical processor)", "A szerverfolyamatok összes CPU-terhelése (logikai processzoronkénti százalék)")}
               >
                 {cpuLabel}
               </Text>
             </Group>
           ) : null}
           <Button
-            variant="transparent"
+            variant="default"
             color="gray"
             classNames={{
               root: classes.headerActionButton,
               label: classes.headerActionButtonLabel,
             }}
+            leftSection={<ShieldCheck size={16} />}
             onClick={onCheckInstalls}
             loading={checkingInstalls}
             data-install-health-scan={checkingInstalls || undefined}
@@ -112,16 +115,17 @@ export function OverviewHeader({
           </Button>
           {checkingInstalls ? (
             <VisuallyHidden component="span" role="status" aria-live="polite">
-              Checking servers health…
+              {text("Checking servers health…", "Szerverek ellenőrzése…")}
             </VisuallyHidden>
           ) : null}
           <Button
-            variant="transparent"
+            variant="default"
             color="gray"
             classNames={{
               root: classes.headerActionButton,
               label: classes.headerActionButtonLabel,
             }}
+            leftSection={<ArrowsClockwise size={16} />}
             onClick={onCheckUpdates}
             loading={checkingUpdates}
           >
@@ -129,7 +133,7 @@ export function OverviewHeader({
           </Button>
           {onUpdateAllOutdated !== undefined && canUpdateAllOutdated ? (
             <Button
-              variant="transparent"
+              variant="default"
               color="gray"
               classNames={{
                 root: classes.headerActionButton,

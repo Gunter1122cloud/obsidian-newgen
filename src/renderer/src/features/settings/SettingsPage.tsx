@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Stack, Title } from "@mantine/core";
@@ -71,6 +72,7 @@ interface Props {
 }
 
 export function SettingsPage(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   const { focusYarkUpdates, onYarkUpdatesFocused, focusSteamCmd, onSteamCmdFocused, landOnGeneralToken = 0 } = props;
   const desktopShell = props.desktopShell;
   const [category, setCategory] = useState<SettingsCategory>(() =>
@@ -134,7 +136,7 @@ export function SettingsPage(props: Props): ReactElement {
       <div className={classes.layout} data-settings-page>
         <AppSurfaceCard tone="chrome" fill radius={0} padding="sm" className={classes.navCard}>
           <div className={classes.navPane}>
-            <h1 className={classes.navTitle}>Settings</h1>
+            <h1 className={classes.navTitle}>{tr("Settings")}</h1>
             <SettingsNav active={category} onChange={setCategory} />
           </div>
         </AppSurfaceCard>
@@ -206,7 +208,7 @@ export function SettingsPage(props: Props): ReactElement {
             {category === "about" && (
               <Stack gap="lg">
                 <Title order={3} size="h4" className={classes.sectionTitle}>
-                  About
+                  {tr("About")}
                 </Title>
                 <SettingsYarkUpdateSection
                   appVersion={props.appVersion}

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
-import { Info } from "@phosphor-icons/react";
+import { ArrowsClockwise, Info, PlayCircle, StopCircle, Warning } from "@phosphor-icons/react";
 import { ActionIcon } from "@mantine/core";
 import { AppMetricCard } from "@ui/AppMetricCard/AppMetricCard";
 import type { AttentionIssue } from "../../model/attentionIssues";
@@ -27,6 +27,7 @@ export function OverviewFleetMetrics(props: Props): ReactElement {
       <div className={classes.cell}>
         <AppMetricCard
           label={text("Running", "Fut")}
+          icon={<PlayCircle size={20} weight="duotone" />}
           value={String(props.stats.runningCount)}
           active={props.fleetFilter === "running"}
           onClick={() => setFilter("running")}
@@ -35,6 +36,7 @@ export function OverviewFleetMetrics(props: Props): ReactElement {
       <div className={classes.cell}>
         <AppMetricCard
           label={text("Stopped", "Leállítva")}
+          icon={<StopCircle size={20} weight="duotone" />}
           value={String(props.stats.stoppedCount)}
           active={props.fleetFilter === "stopped"}
           onClick={() => setFilter("stopped")}
@@ -43,6 +45,7 @@ export function OverviewFleetMetrics(props: Props): ReactElement {
       <div className={classes.cell}>
         <AppMetricCard
           label={text("Needs attention", "Figyelmet igényel")}
+          icon={<Warning size={20} weight="duotone" />}
           value={String(props.stats.attentionCount)}
           tone="warning"
           active={props.fleetFilter === "attention"}
@@ -57,7 +60,7 @@ export function OverviewFleetMetrics(props: Props): ReactElement {
               color="attention"
               size="sm"
               radius="sm"
-              aria-label="Show servers that need attention"
+              aria-label={text("Show servers that need attention", "Figyelmet igénylő szerverek megjelenítése")}
               data-attention-count={props.attentionIssues.length || undefined}
             >
               <Info size={14} weight="bold" />
@@ -68,6 +71,7 @@ export function OverviewFleetMetrics(props: Props): ReactElement {
       <div className={classes.cell}>
         <AppMetricCard
           label={text("Updates available", "Frissítés elérhető")}
+          icon={<ArrowsClockwise size={20} weight="duotone" />}
           value={String(props.stats.updatesCount)}
           tone="warning"
           active={props.fleetFilter === "updates"}
