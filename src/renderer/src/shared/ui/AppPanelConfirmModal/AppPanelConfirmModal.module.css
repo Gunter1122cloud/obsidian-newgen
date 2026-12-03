@@ -60,3 +60,18 @@
   padding: var(--app-space-sm) var(--app-space-lg);
   background: var(--app-color-panel);
 }
+
+:global([data-mantine-color-scheme="dark"]) .content {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  background: var(--newgen-metal-header);
+  border-color: var(--newgen-metal-edge);
+}
+
+:global([data-mantine-color-scheme="dark"]) .body,
+:global([data-mantine-color-scheme="dark"]) .footer {
+  background: transparent;
+}

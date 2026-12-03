@@ -85,19 +85,17 @@
 /* The blocking operation panel now uses the same rusted-metal material as the shell. */
 .root {
   background:
-    linear-gradient(120deg, rgba(5, 7, 8, 0.82), rgba(8, 10, 11, 0.9)),
+    linear-gradient(120deg, rgba(5, 7, 8, 0.58), rgba(8, 10, 11, 0.72)),
     url("../../../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
-  backdrop-filter: blur(8px) saturate(0.72);
-  -webkit-backdrop-filter: blur(8px) saturate(0.72);
+  backdrop-filter: blur(3px) saturate(0.85);
+  -webkit-backdrop-filter: blur(3px) saturate(0.85);
 }
 
 :global([data-mantine-color-scheme="dark"]) .panel {
   width: min(100%, 460px);
   border: 1px solid rgba(201, 169, 108, 0.72);
   border-radius: 5px;
-  background:
-    linear-gradient(145deg, rgba(24, 27, 27, 0.96), rgba(9, 11, 12, 0.97)),
-    url("../../../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
+  background: var(--newgen-metal-panel);
   box-shadow:
     0 24px 80px rgba(0, 0, 0, 0.72),
     inset 0 1px rgba(245, 221, 174, 0.09),
@@ -173,4 +171,16 @@
 :global([data-newgen-motion="off"]) .radarSweep,
 :global([data-newgen-motion="off"]) .panel {
   animation: none !important;
+}
+
+@media (forced-colors: active) {
+  .root,
+  .panel,
+  .radar {
+    background: Canvas !important;
+  }
+
+  .radarSweep {
+    display: none;
+  }
 }

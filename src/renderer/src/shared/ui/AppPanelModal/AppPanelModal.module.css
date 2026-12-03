@@ -80,15 +80,15 @@
 }
 
 :global([data-mantine-color-scheme="dark"]) .content {
-  border-color: #82704f;
+  border-color: var(--newgen-metal-edge);
   border-radius: 6px;
-  background: linear-gradient(160deg, #242726, #151718);
+  background: var(--newgen-metal-panel);
   box-shadow: 0 20px 64px rgba(0, 0, 0, 0.6);
 }
 
 :global([data-mantine-color-scheme="dark"]) .header {
-  background: linear-gradient(110deg, #2a2d2c, #181b1c);
-  border-bottom-color: rgba(181, 157, 109, 0.35);
+  background: var(--newgen-metal-header);
+  border-bottom-color: var(--newgen-metal-edge);
 }
 
 :global([data-mantine-color-scheme="dark"]) .body {

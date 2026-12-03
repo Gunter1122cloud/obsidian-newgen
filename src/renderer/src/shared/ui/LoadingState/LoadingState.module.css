@@ -12,3 +12,10 @@
   justify-content: center;
   width: 100%;
 }
+
+:global([data-mantine-color-scheme="dark"]) .block {
+  min-height: 160px;
+  border: 1px solid var(--newgen-metal-edge);
+  background: var(--newgen-metal-panel);
+  color: #f5e6ca;
+}
