@@ -31,6 +31,7 @@ import type { OfficialNetworkStatus } from "@shared/types";
 import type { HostedResourcesHealth } from "@features/hosted-resources/model/hostedResourcesHealth";
 import { Fragment } from "react";
 import obsidianLogo from "../../assets/brand/obsidian-logo.svg";
+import monolithMark from "../../assets/brand/monolith-mark.svg";
 import classes from "./Sidebar.module.css";
 
 export type Route = "overview" | "downloads" | "clusters" | "backups" | "logs" | "hostedResources" | "settings";
@@ -371,7 +372,12 @@ export function Sidebar(props: Props): ReactElement {
           openDelay={200}
         >
           <div className={classes.brand}>
-            <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
+            <img
+              src={props.horizontal ? monolithMark : obsidianLogo}
+              alt="Obsidian Command NewGen"
+              className={classes.brandLockup}
+              draggable={false}
+            />
             {!iconMode && (
               <div className={classes.brandCopy}>
                 <strong>{props.horizontal ? "OBSIDIAN" : "NewGen"}</strong>
@@ -394,13 +400,21 @@ export function Sidebar(props: Props): ReactElement {
             <Text component="span" size="xs" fw={600} c="blue" aria-label={`${downloads} downloads`}>
               {downloads}
             </Text>
-          ) : item.experimental === true ? (
+          ) : item.experimental === true && !props.horizontal ? (
             <Badge variant="light" color="gray" radius="sm" title={text("Experimental", "Kísérleti")}>
-              {props.horizontal ? text("EXP", "KÍS") : text("Experimental", "Kísérleti")}
+              {text("Experimental", "Kísérleti")}
             </Badge>
           ) : undefined;
           const itemTooltip =
-            item.id === "hostedResources" ? hostedResourcesHealthLabel : text(item.label, labels[item.id]);
+            item.id === "hostedResources"
+              ? props.horizontal
+                ? `${text("Experimental", "Kísérleti")} · ${hostedResourcesHealthLabel}`
+                : hostedResourcesHealthLabel
+              : text(item.label, labels[item.id]);
+          const label =
+            props.horizontal && item.id === "hostedResources"
+              ? text("Resources", "Erőforrások")
+              : text(item.label, labels[item.id]);
           const icon = (
             <Icon
               size={navIconSize}
@@ -413,7 +427,7 @@ export function Sidebar(props: Props): ReactElement {
               component="button"
               type="button"
               active={active}
-              label={iconMode ? undefined : text(item.label, labels[item.id])}
+              label={iconMode ? undefined : label}
               aria-label={text(item.label, labels[item.id])}
               leftSection={
                 // Icon rail wraps the whole link in a tooltip below; nesting another here
@@ -421,7 +435,7 @@ export function Sidebar(props: Props): ReactElement {
                 iconMode ? (
                   icon
                 ) : (
-                  <Tooltip label={itemTooltip} position="right" withArrow openDelay={200}>
+                  <Tooltip label={itemTooltip} position={props.horizontal ? "bottom" : "right"} withArrow openDelay={200}>
                     {icon}
                   </Tooltip>
                 )
