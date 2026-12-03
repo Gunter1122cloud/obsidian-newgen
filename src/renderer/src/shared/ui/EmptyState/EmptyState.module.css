@@ -1,9 +1,9 @@
 .root {
   display: flex;
   align-items: center;
-  gap: var(--app-space-sm);
+  gap: 14px;
   min-height: 0;
-  padding: var(--app-space-sm) 0;
+  padding: 14px;
   text-align: left;
   border: none;
   background: transparent;
@@ -19,7 +19,7 @@
   justify-content: center;
   align-items: center;
   gap: var(--app-space-sm);
-  min-height: 220px;
+  min-height: 250px;
   padding: var(--app-space-xl);
   text-align: center;
 }
@@ -28,7 +28,11 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--app-color-muted);
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--app-color-surface-chrome);
+  color: var(--app-color-accent-text);
 }
 
 .root[data-layout="stacked"] .icon {
@@ -51,7 +55,7 @@
 }
 
 .titlePage {
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .action {

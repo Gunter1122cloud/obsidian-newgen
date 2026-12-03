@@ -274,37 +274,17 @@
 .catalogLoading {
   min-height: 180px;
   flex-direction: column;
-  border: 1px solid var(--app-color-border);
-  border-radius: 6px;
+  gap: 14px;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: 12px;
+  background: var(--app-color-surface-chrome);
 }
 
 .catalogRadar {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: 1px solid var(--app-color-accent);
-  background: repeating-radial-gradient(circle, transparent 0 11px, rgba(199, 164, 92, 0.18) 12px 13px);
-}
-
-.catalogRadar::before {
-  position: absolute;
-  inset: 3px;
-  content: "";
-  border-radius: 50%;
-  background: conic-gradient(transparent 65%, rgba(199, 164, 92, 0.25), transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :global([data-newgen-motion="on"]) .catalogRadar::before {
-    animation: catalogSweep 6s linear infinite;
-  }
-}
-
-@keyframes catalogSweep {
-  to {
-    transform: rotate(360deg);
-  }
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: var(--app-color-accent-subtle);
 }
