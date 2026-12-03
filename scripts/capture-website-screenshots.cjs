@@ -45,6 +45,7 @@ const { _electron: electron } = require("playwright");
 const { leaveWorkspaceToServers } = require("./e2e-leave-workspace.cjs");
 const { openWorkspaceTab } = require("./e2e-launch.cjs");
 const { captureMonolithMotion } = require("./capture-monolith-motion.cjs");
+const { captureMonolithStates } = require("./capture-monolith-states.cjs");
 
 delete process.env.ELECTRON_RUN_AS_NODE;
 
@@ -1327,6 +1328,7 @@ async function run() {
       await huCard.locator("[data-open-settings]").click();
       await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });
       await shot(page, path.join(outDir, "monolith-astraeos-hu.png"));
+      await captureMonolithStates(app, page, outDir, featured);
       await goNav(page, "Beállítások");
       await page
         .getByRole("navigation", { name: "Beállítási kategóriák" })
