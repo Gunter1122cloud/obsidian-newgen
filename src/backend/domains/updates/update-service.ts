@@ -18,11 +18,16 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { InstanceService } from "../instances/instance-service";
 import { killChildProcessTreeAsync } from "../../infra/process/kill-win-process-tree";
 import type { ProcessManager } from "../../infra/process/process-manager";
+import { DEFAULT_ASA_READY_TIMEOUT_MS } from "../../infra/process/process-ready-wait";
 import type { InstanceLockManager } from "../../orchestration/instance-lock-manager";
 import type { AppSettingsRepository } from "../../infra/db/app-settings-repository";
 import { toCriticalJobSummary } from "../../orchestration/critical-job-recovery";
 import { updateLogFileNameForJob, type UpdateCriticalJob, type UpdateCriticalJobContext } from "./update-critical-jobs";
-import { isPreUpdateBackupEvidenceComplete, type UpdateStartupWaitResult } from "./update-server-jobs";
+import {
+  isPreUpdateBackupEvidenceComplete,
+  UpdateStartupUnconfirmedError,
+  type UpdateStartupWaitResult,
+} from "./update-server-jobs";
 import {
   deriveSteamCmdStatusOperation,
   deriveSteamCmdStatusServerId,
@@ -672,13 +677,8 @@ export class UpdateService extends EventEmitter {
     const server = this.servers.get(job.serverId);
     if (server === null) throw new Error("Server does not exist");
 
-    if (job.context.wasRunning === true && !this.processes.isActive(job.serverId)) {
-      this.checkpointJob(job, "restarting-server");
-      await this.instances.startForMaintenance(job.serverId);
-      const healthy = await this.waitForHealthy(job.serverId, 90_000);
-      if (healthy.outcome !== "running") {
-        throw new Error("Server did not reach running state while completing recovered work");
-      }
+    if (job.context.wasRunning === true) {
+      await this.waitForRecoveredStartup(job, false);
     }
 
     this.addJobEvent(
@@ -687,6 +687,32 @@ export class UpdateService extends EventEmitter {
       "info",
       `Recovered ${job.type} reconciled after the persisted files-applied checkpoint`,
     );
+  }
+
+  /** Reuse the normal update readiness policy, including for an already reattached child. */
+  private async waitForRecoveredStartup(job: CriticalJob, rollback: boolean): Promise<void> {
+    this.checkpointJob(job, rollback ? "rollback-restarting-server" : "restarting-server");
+    if (!this.processes.isActive(job.serverId)) {
+      await this.instances.startForMaintenance(job.serverId, { keepProcessOnReadinessTimeout: true });
+    }
+    const result = await this.waitForHealthy(
+      job.serverId,
+      DEFAULT_ASA_READY_TIMEOUT_MS,
+      rollback ? { ignoreCancellation: true } : undefined,
+    );
+    const context = rollback ? "Recovered rollback restart" : "Recovered file job startup";
+    this.appendSteamCmdConsole(
+      `${context}: outcome=${result.outcome}; status=${result.status}; processLive=${result.processLive ?? "unknown"}`,
+    );
+    if (result.outcome === "timeout") {
+      this.checkpointJob(job, rollback ? "rollback-complete" : "failed");
+      throw new UpdateStartupUnconfirmedError(
+        `${context} was not confirmed within ${DEFAULT_ASA_READY_TIMEOUT_MS / 60_000} minutes. The process remains under normal monitoring; no stop, kill, or additional backup restore was performed.`,
+      );
+    }
+    if (result.outcome === "failed") {
+      throw new Error(`${context}: server process stopped or failed`);
+    }
   }
 
   private async finishRecoveredRollback(job: CriticalJob): Promise<void> {
@@ -720,13 +746,8 @@ export class UpdateService extends EventEmitter {
       }
     }
 
-    if (job.context.wasRunning === true && !this.processes.isActive(job.serverId)) {
-      this.checkpointJob(job, "rollback-restarting-server");
-      await this.instances.startForMaintenance(job.serverId);
-      const healthy = await this.waitForHealthy(job.serverId, 90_000, { ignoreCancellation: true });
-      if (healthy.outcome !== "running") {
-        throw new Error("Rollback completed but the server did not return to running");
-      }
+    if (job.context.wasRunning === true) {
+      await this.waitForRecoveredStartup(job, true);
     }
 
     this.checkpointJob(job, "rollback-complete");

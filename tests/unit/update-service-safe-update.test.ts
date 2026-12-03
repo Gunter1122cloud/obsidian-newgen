@@ -644,9 +644,103 @@ describe("UpdateService safe update orchestration", () => {
     expect(h.runSteamUpdate).not.toHaveBeenCalled();
     expect(withLock).toHaveBeenCalledWith(h.profile.id, "update-rollback-recovery", expect.any(Function));
     expect(h.backups.restoreBackupForRollbackRecovery).toHaveBeenCalledTimes(1);
-    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id);
+    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
+      keepProcessOnReadinessTimeout: true,
+    });
     expect(job.phase).toBe("rollback-complete");
     expect(h.order).toEqual(["restore", "start"]);
+  });
+
+  it.each([
+    { rollback: false, alreadyStarting: false, slowSuccess: false },
+    { rollback: true, alreadyStarting: false, slowSuccess: false },
+    { rollback: false, alreadyStarting: true, slowSuccess: false },
+    { rollback: true, alreadyStarting: true, slowSuccess: false },
+    { rollback: false, alreadyStarting: false, slowSuccess: true },
+    { rollback: true, alreadyStarting: false, slowSuccess: true },
+  ])("recovered startup uses safe readiness: %j", async ({ rollback, alreadyStarting, slowSuccess }) => {
+    vi.useFakeTimers();
+    try {
+      const h = createHarness({ wasRunning: false, stubWaitForHealthy: false });
+      dirs.push(h.logDir);
+      const job = makeUpdateJob("recovered-start", h.profile.id, true);
+      job.phase = rollback
+        ? alreadyStarting
+          ? "rollback-restarting-server"
+          : "rollback-restoring-backups"
+        : "files-applied";
+      if (rollback) {
+        job.context.preUpdateBackupIds = makePreUpdateBackups(h.profile.id).map((backup) => backup.id);
+        job.context.rollbackRestoredBackupIds = alreadyStarting ? job.context.preUpdateBackupIds : [];
+      }
+      if (alreadyStarting) {
+        h.runtime.status = "starting";
+        h.runtime.processLive = true;
+      }
+      const internal = h.service as unknown as {
+        queue: UpdateCriticalJob[];
+        processQueue: () => Promise<void>;
+        waitForHealthy: (
+          serverId: string,
+          timeoutMs: number,
+          options?: { ignoreCancellation?: boolean },
+        ) => Promise<UpdateStartupWaitResult>;
+      };
+      Object.assign(h.service as object, { findSteamCmdExecutableCached: () => "steamcmd.exe" });
+      let signalWait!: () => void;
+      const waitStarted = new Promise<void>((resolve) => {
+        signalWait = resolve;
+      });
+      const originalWait = internal.waitForHealthy.bind(h.service);
+      const waitSpy = vi.spyOn(internal, "waitForHealthy").mockImplementation((serverId, timeoutMs, options) => {
+        signalWait();
+        return originalWait(serverId, timeoutMs, options);
+      });
+      internal.queue = [job];
+      const operation = internal.processQueue();
+      await waitStarted;
+      await vi.advanceTimersByTimeAsync(90_000);
+      expect(h.runtime.status).toBe("starting");
+      if (slowSuccess) {
+        await vi.advanceTimersByTimeAsync(21_000);
+        h.runtime.status = "running";
+        await vi.advanceTimersByTimeAsync(1_000);
+      } else {
+        await vi.advanceTimersByTimeAsync(DEFAULT_ASA_READY_TIMEOUT_MS - 90_000);
+      }
+      await operation;
+      expect(waitSpy).toHaveBeenCalledWith(
+        h.profile.id,
+        DEFAULT_ASA_READY_TIMEOUT_MS,
+        rollback ? { ignoreCancellation: true } : undefined,
+      );
+      expect(h.instances.startForMaintenance).toHaveBeenCalledTimes(alreadyStarting ? 0 : 1);
+      if (!alreadyStarting) {
+        expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, {
+          keepProcessOnReadinessTimeout: true,
+        });
+      }
+      expect(h.instances.stop).not.toHaveBeenCalled();
+      expect(h.backups.restoreBackupForJob).not.toHaveBeenCalled();
+      expect(h.backups.restoreBackupForRollbackRecovery).toHaveBeenCalledTimes(rollback && !alreadyStarting ? 1 : 0);
+      expect(h.runSteamUpdate).not.toHaveBeenCalled();
+      expect(h.runtime.processLive).toBe(true);
+      if (!slowSuccess) {
+        expect(job).toMatchObject({
+          status: "failed",
+          phase: rollback ? "rollback-complete" : "failed",
+          operatorRetryAllowed: true,
+        });
+        expect(job.lastError).toContain("was not confirmed");
+        expect(job.attempts).toBe(1);
+      } else if (rollback) {
+        expect(job).toMatchObject({ status: "failed", phase: "rollback-complete" });
+      } else {
+        expect(internal.queue).toEqual([]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("blocks cache clearing while a critical job is retrying", async () => {
