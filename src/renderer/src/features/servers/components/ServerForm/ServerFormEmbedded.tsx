@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement, ReactNode } from "react";
 import { MagicWand } from "@phosphor-icons/react";
 import { Button, Group, Stack } from "@mantine/core";
@@ -25,11 +26,12 @@ interface Props {
 
 /** Workspace-tab chrome: header, scroll body, cancel/save footer. */
 export function ServerFormEmbedded(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   return (
     <AppSurfaceCard tone="flat" fill padding={0} radius={0} className={classes.embedded} data-server-form="embedded">
       <WorkspaceSectionHeader
-        title="Server information"
-        subtitle="Name, ports, access, and cluster. Launch flags live on the Launch tab."
+        title={tr("Server information")}
+        subtitle={tr("Name, ports, access, and cluster. Launch flags live on the Launch tab.")}
         actions={
           props.onOpenConfigurationAssistant !== undefined ? (
             <Button
@@ -44,7 +46,7 @@ export function ServerFormEmbedded(props: Props): ReactElement {
                   : "Configure the most common settings with a wizard"
               }
             >
-              Configuration wizard
+              {tr("Configuration wizard")}
             </Button>
           ) : undefined
         }
@@ -65,7 +67,7 @@ export function ServerFormEmbedded(props: Props): ReactElement {
         <Group justify="flex-end">
           {props.isDirty && (
             <Button size={props.inputSize} variant="default" onClick={props.onRevert} disabled={props.saving}>
-              Cancel
+              {tr("Cancel")}
             </Button>
           )}
           <Button
@@ -75,7 +77,7 @@ export function ServerFormEmbedded(props: Props): ReactElement {
             disabled={!props.isDirty}
             title={props.isDirty ? undefined : "No unsaved changes"}
           >
-            Save changes
+            {tr("Save changes")}
           </Button>
         </Group>
       </footer>

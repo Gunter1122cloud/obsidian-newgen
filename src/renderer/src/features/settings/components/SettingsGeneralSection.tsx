@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Button, Switch, Text, Title } from "@mantine/core";
 import classes from "../SettingsPage.module.css";
@@ -22,20 +23,21 @@ interface Props {
 }
 
 export function SettingsGeneralSection(props: Props): ReactElement {
+  const tr = useNewGenLabel();
   return (
     <section className={classes.section} aria-labelledby="settings-general">
       <Title order={3} size="h4" id="settings-general">
-        General
+        {tr("General")}
       </Title>
 
       <div className={classes.settingStack}>
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Close window to tray
+              {tr("Close window to tray")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Closing the window hides Obsidian in the tray. Use the tray icon or Quit to show it again or exit.
+              {tr("Closing the window hides Obsidian in the tray. Use the tray icon or Quit to show it again or exit.")}
             </Text>
           </div>
           <div className={classes.settingControl}>
@@ -43,7 +45,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
               checked={props.closeWindowToTray}
               disabled={!props.desktopShellReady}
               onChange={(event) => props.onCloseWindowToTrayChange(event.currentTarget.checked)}
-              aria-label="Close window to system tray"
+              aria-label={tr("Close window to system tray")}
             />
           </div>
         </div>
@@ -52,10 +54,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
           <div className={classes.settingRow}>
             <div className={classes.settingCopy}>
               <Text size="sm" fw={600}>
-                Desktop alerts
+                {tr("Desktop alerts")}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                Windows notifications for the events below. Turn off to stay quiet.
+                {tr("Windows notifications for the events below. Turn off to stay quiet.")}
               </Text>
             </div>
             <div className={classes.settingControl}>
@@ -63,7 +65,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
                 checked={props.osNotifyEnabled}
                 disabled={!props.desktopShellReady}
                 onChange={(event) => props.onOsNotifyEnabledChange(event.currentTarget.checked)}
-                aria-label="Desktop alerts"
+                aria-label={tr("Desktop alerts")}
               />
             </div>
           </div>
@@ -71,10 +73,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
           <div className={classes.settingGroupChild}>
             <div className={classes.settingCopy}>
               <Text size="sm" fw={600}>
-                Server crash
+                {tr("Server crash")}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                When a dedicated server stops unexpectedly.
+                {tr("When a dedicated server stops unexpectedly.")}
               </Text>
             </div>
             <div className={classes.settingControl}>
@@ -82,7 +84,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
                 checked={props.osNotifyCrash}
                 disabled={!props.desktopShellReady || !props.osNotifyEnabled}
                 onChange={(event) => props.onOsNotifyCrashChange(event.currentTarget.checked)}
-                aria-label="Alert on server crash"
+                aria-label={tr("Alert on server crash")}
               />
             </div>
           </div>
@@ -90,10 +92,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
           <div className={classes.settingGroupChild}>
             <div className={classes.settingCopy}>
               <Text size="sm" fw={600}>
-                Installs and updates
+                {tr("Installs and updates")}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                When installing, updating, or checking server files finishes or fails.
+                {tr("When installing, updating, or checking server files finishes or fails.")}
               </Text>
             </div>
             <div className={classes.settingControl}>
@@ -101,7 +103,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
                 checked={props.osNotifySteamCmd}
                 disabled={!props.desktopShellReady || !props.osNotifyEnabled}
                 onChange={(event) => props.onOsNotifySteamCmdChange(event.currentTarget.checked)}
-                aria-label="Alert on installs and updates"
+                aria-label={tr("Alert on installs and updates")}
               />
             </div>
           </div>
@@ -109,10 +111,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
           <div className={classes.settingGroupChild}>
             <div className={classes.settingCopy}>
               <Text size="sm" fw={600}>
-                Obsidian updates
+                {tr("Obsidian updates")}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                When a new Obsidian version is available or ready to install.
+                {tr("When a new Obsidian version is available or ready to install.")}
               </Text>
             </div>
             <div className={classes.settingControl}>
@@ -120,7 +122,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
                 checked={props.osNotifyYarkUpdate}
                 disabled={!props.desktopShellReady || !props.osNotifyEnabled}
                 onChange={(event) => props.onOsNotifyYarkUpdateChange(event.currentTarget.checked)}
-                aria-label="Alert on Obsidian updates"
+                aria-label={tr("Alert on Obsidian updates")}
               />
             </div>
           </div>
@@ -129,10 +131,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
             <div className={classes.settingGroupChild}>
               <div className={classes.settingCopy}>
                 <Text size="sm" fw={600}>
-                  Hide to tray
+                  {tr("Hide to tray")}
                 </Text>
                 <Text size="xs" c="dimmed" mt={2}>
-                  Reminder that Obsidian is still running after you close the window.
+                  {tr("Reminder that Obsidian is still running after you close the window.")}
                 </Text>
               </div>
               <div className={classes.settingControl}>
@@ -140,7 +142,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
                   checked={!props.trayCloseHintDismissed}
                   disabled={!props.desktopShellReady || !props.osNotifyEnabled}
                   onChange={(event) => props.onTrayCloseHintDismissedChange(!event.currentTarget.checked)}
-                  aria-label="Alert when hiding to tray"
+                  aria-label={tr("Alert when hiding to tray")}
                 />
               </div>
             </div>
@@ -150,10 +152,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Start with Windows
+              {tr("Start with Windows")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Open Obsidian at Windows sign-in. Does not start dedicated servers.
+              {tr("Open Obsidian at Windows sign-in. Does not start dedicated servers.")}
             </Text>
           </div>
           <div className={classes.settingControl}>
@@ -161,7 +163,7 @@ export function SettingsGeneralSection(props: Props): ReactElement {
               checked={props.startWithWindows}
               disabled={!props.desktopShellReady}
               onChange={(event) => props.onStartWithWindowsChange(event.currentTarget.checked)}
-              aria-label="Start Obsidian with Windows"
+              aria-label={tr("Start Obsidian with Windows")}
             />
           </div>
         </div>
@@ -169,10 +171,10 @@ export function SettingsGeneralSection(props: Props): ReactElement {
         <div className={classes.settingRow}>
           <div className={classes.settingCopy}>
             <Text size="sm" fw={600}>
-              Quick jump
+              {tr("Quick jump")}
             </Text>
             <Text size="xs" c="dimmed" mt={2}>
-              Press Ctrl+K to jump to a page or open a server by name.
+              {tr("Press Ctrl+K to jump to a page or open a server by name.")}
             </Text>
           </div>
         </div>
@@ -181,15 +183,15 @@ export function SettingsGeneralSection(props: Props): ReactElement {
           <div className={classes.settingRow}>
             <div className={classes.settingCopy}>
               <Text size="sm" fw={600}>
-                Setup assistant
+                {tr("Setup assistant")}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                Review SteamCMD, folder, and Windows options. Empty fleet also offers a first map.
+                {tr("Review SteamCMD, folder, and Windows options. Empty fleet also offers a first map.")}
               </Text>
             </div>
             <div className={classes.settingControl}>
               <Button size="xs" variant="default" onClick={props.onRunSetupAgain}>
-                Open setup assistant
+                {tr("Open setup assistant")}
               </Button>
             </div>
           </div>
