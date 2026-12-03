@@ -1,6 +1,6 @@
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { newGenLabel } from "@app/newGenLabels";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { Text, Tooltip, type MantineColor } from "@mantine/core";
 import classes from "./ServerCard.module.css";
@@ -9,6 +9,7 @@ type ServerCardMetaTone = "default" | "muted" | "ok" | "attention" | "busy" | "w
 
 interface Props {
   label: string;
+  icon?: ReactNode;
   value: string;
   tone?: ServerCardMetaTone;
   /** Optional non-intrusive tooltip (e.g. stale Version label explainer). */
@@ -49,6 +50,7 @@ function toneToFontWeight(tone: Exclude<ServerCardMetaTone, "warn">): number {
 
 export function ServerCardMetaItem({
   label,
+  icon,
   value,
   tone = "default",
   hint = null,
@@ -87,7 +89,8 @@ export function ServerCardMetaItem({
       data-meta-tone={valueTone}
       data-meta-hint={hasHint ? "true" : undefined}
     >
-      <Text c="dimmed" display="block" fz="xs">
+      <Text c="dimmed" display="block" fz="xs" className={icon ? classes.telemetryLabel : undefined}>
+        {icon && <span aria-hidden="true">{icon}</span>}
         {newGenLabel(label, language)}
       </Text>
       {hasHint ? (

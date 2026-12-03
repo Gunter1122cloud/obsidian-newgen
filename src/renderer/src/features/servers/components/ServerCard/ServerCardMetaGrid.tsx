@@ -1,3 +1,4 @@
+import { Clock, Cpu, Memory, Users } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactElement } from "react";
 import { formatServerUptime } from "@shared/server/server-uptime";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
@@ -47,6 +48,7 @@ function UptimeReadout({ startedAt }: { startedAt: string }): ReactElement {
   return (
     <ServerCardMetaItem
       label="Uptime"
+      icon={<Clock size={16} />}
       value={language === "hu" ? value.replace("d", "n").replace("h", "ó").replace("m", "p") : value}
     />
   );
@@ -84,23 +86,32 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
     const sample = active && props.processMetrics?.error == null ? props.processMetrics : null;
     return (
       <div className={classes.metaGrid} {...{ [META_GRID_ATTR]: true }} data-meta-cols="8" data-overview-telemetry>
-        <ServerCardMetaItem label="Survivors" value={survivorsMeta ?? "–"} tone={survivorsMetaTone} />
-        <ServerCardMetaItem label="CPU" value={formatCpuPercent(sample?.cpuPercent)} />
-        <ServerCardMetaItem label="RAM" value={formatWorkingSet(sample?.workingSetBytes)} />
-        {active && props.startedAt ? (
-          <UptimeReadout startedAt={props.startedAt} />
-        ) : (
-          <ServerCardMetaItem label="Uptime" value="–" />
-        )}
-        <ServerCardMetaItem label="Map" value={formatMapDisplayName(props.server.map)} tooltip={props.server.map} />
-        <ServerCardMetaItem label="Cluster" value={props.server.clusterId ?? "–"} />
-        <ServerCardMetaItem label="Mods" value={String(props.server.mods.length)} />
-        <ServerCardMetaItem
-          label="Version"
-          value={props.localVersion ?? "–"}
-          tone={props.versionMetaTone}
-          hint={props.versionRefreshHint}
-        />
+        <div className={classes.telemetryRail}>
+          <ServerCardMetaItem
+            label="Survivors"
+            value={survivorsMeta ?? "–"}
+            tone={survivorsMetaTone}
+            icon={<Users size={16} />}
+          />
+          <ServerCardMetaItem label="CPU" value={formatCpuPercent(sample?.cpuPercent)} icon={<Cpu size={16} />} />
+          <ServerCardMetaItem label="RAM" value={formatWorkingSet(sample?.workingSetBytes)} icon={<Memory size={16} />} />
+          {active && props.startedAt ? (
+            <UptimeReadout startedAt={props.startedAt} />
+          ) : (
+            <ServerCardMetaItem label="Uptime" value="–" icon={<Clock size={16} />} />
+          )}
+        </div>
+        <div className={classes.commandDetails}>
+          <ServerCardMetaItem label="Map" value={formatMapDisplayName(props.server.map)} tooltip={props.server.map} />
+          <ServerCardMetaItem label="Cluster" value={props.server.clusterId ?? "–"} />
+          <ServerCardMetaItem label="Mods" value={String(props.server.mods.length)} />
+          <ServerCardMetaItem
+            label="Version"
+            value={props.localVersion ?? "–"}
+            tone={props.versionMetaTone}
+            hint={props.versionRefreshHint}
+          />
+        </div>
       </div>
     );
   }
