@@ -178,7 +178,10 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
 
     await (service as unknown as { processQueue: () => Promise<void> }).processQueue();
 
-    expect(instances.startForMaintenance).toHaveBeenCalledWith("server-1");
+    expect(instances.startForMaintenance).toHaveBeenCalledTimes(1);
+    expect(instances.startForMaintenance).toHaveBeenCalledWith("server-1", {
+      keepProcessOnReadinessTimeout: true,
+    });
     expect(withLock).toHaveBeenCalledWith("server-1", "verify-files-recovery", expect.any(Function));
     expect(runSteamUpdate).not.toHaveBeenCalled();
     expect(service.getSteamCmdStatus().criticalJobs).toEqual([]);
