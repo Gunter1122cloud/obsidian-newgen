@@ -21,9 +21,6 @@ import classes from "./WorkspaceCommandOverview.module.css";
 interface Props {
   server: ServerProfile;
   runtime: ServerRuntimeInfo | null;
-  installation: ServerInstallationInfo | null;
-  playerList: PlayerListState | null;
-  processMetrics: ProcessMetricsUpdatedPush | null;
   events: AppEvent[];
   stopProgress: ServerStopProgress | null;
   startBusy: boolean;
@@ -40,14 +37,6 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
   const panel = useMaintenancePanel(props.server.id);
   const policy = panel.error === null && panel.policy?.serverId === props.server.id ? panel.policy : null;
   const status = props.runtime?.status ?? "stopped";
-  const live = status === "running" || status === "starting";
-  const sample = live && props.processMetrics?.error == null ? props.processMetrics : null;
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (status !== "running") return;
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, [status]);
   const locale = language === "hu" ? "hu-HU" : "en-GB";
   const nextAt = policy?.nextRestartAt == null ? null : new Date(policy.nextRestartAt);
   const nextLabel =
@@ -76,29 +65,6 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
     .filter((event) => event.serverId === props.server.id)
     .sort((a, b) => b.id - a.id)
     .slice(0, 5);
-  const metrics = [
-    {
-      icon: Users,
-      label: text("Players", "Játékosok"),
-      value: formatServerSurvivorMeta({
-        status,
-        survivorList: props.playerList,
-        maxPlayers: props.server.maxPlayers,
-      }),
-    },
-    { icon: Cpu, label: "CPU", value: formatCpuPercent(sample?.cpuPercent) },
-    { icon: Memory, label: "RAM", value: formatWorkingSet(sample?.workingSetBytes) },
-    {
-      icon: Clock,
-      label: text("Uptime", "Üzemidő"),
-      value: status === "running" ? formatServerUptime(props.runtime?.startedAt, now) : "–",
-    },
-    {
-      icon: Database,
-      label: text("Version", "Verzió"),
-      value: resolveDisplayedServerVersion(props.installation) ?? "–",
-    },
-  ];
   const onOff = (enabled: boolean | undefined) =>
     enabled === undefined ? "–" : enabled ? text("On", "Be") : text("Off", "Ki");
   const schedules = [
@@ -113,21 +79,6 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
   ];
   return (
     <div className={classes.deck} data-monolith-map-overview>
-      <section className={classes.metrics} aria-label={text("Live telemetry", "Élő telemetria")}>
-        {metrics.map(({ icon: Icon, label, value }) => (
-          <div className={classes.metric} key={label}>
-            <Icon size={24} aria-hidden />
-            <div>
-              <Text size="xs" c="dimmed">
-                {label}
-              </Text>
-              <Text fw={700} className={classes.metricValue}>
-                {value}
-              </Text>
-            </div>
-          </div>
-        ))}
-      </section>
       <div className={classes.pair}>
         <section className={classes.panel}>
           <h2>
@@ -229,5 +180,67 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
         </div>
       </section>
     </div>
+  );
+}
+
+interface TelemetryProps {
+  server: ServerProfile;
+  runtime: ServerRuntimeInfo | null;
+  installation: ServerInstallationInfo | null;
+  playerList: PlayerListState | null;
+  processMetrics: ProcessMetricsUpdatedPush | null;
+}
+
+/** Same live inputs as the map overview, rendered directly below its masthead. */
+export function WorkspaceCommandTelemetry(props: TelemetryProps): ReactElement {
+  const { text } = useNewGenVisualPreferences();
+  const status = props.runtime?.status ?? "stopped";
+  const live = status === "running" || status === "starting";
+  const sample = live && props.processMetrics?.error == null ? props.processMetrics : null;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (status !== "running") return;
+    const id = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [status]);
+  const metrics = [
+    {
+      icon: Users,
+      label: text("Players", "Játékosok"),
+      value: formatServerSurvivorMeta({
+        status,
+        survivorList: props.playerList,
+        maxPlayers: props.server.maxPlayers,
+      }),
+    },
+    { icon: Cpu, label: "CPU", value: formatCpuPercent(sample?.cpuPercent) },
+    { icon: Memory, label: "RAM", value: formatWorkingSet(sample?.workingSetBytes) },
+    {
+      icon: Clock,
+      label: text("Uptime", "Üzemidő"),
+      value: status === "running" ? formatServerUptime(props.runtime?.startedAt, now) : "–",
+    },
+    {
+      icon: Database,
+      label: text("Version", "Verzió"),
+      value: resolveDisplayedServerVersion(props.installation) ?? "–",
+    },
+  ];
+  return (
+    <section className={classes.metrics} aria-label={text("Live telemetry", "Élő telemetria")}>
+      {metrics.map(({ icon: Icon, label, value }) => (
+        <div className={classes.metric} key={label}>
+          <Icon size={24} aria-hidden />
+          <div>
+            <Text size="xs" c="dimmed">
+              {label}
+            </Text>
+            <Text fw={700} className={classes.metricValue}>
+              {value}
+            </Text>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }

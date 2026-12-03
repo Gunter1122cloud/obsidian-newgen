@@ -283,3 +283,22 @@
   text-shadow: 0 1px 3px #07111b;
   color: #e2ebf2;
 }
+
+/* One connected map masthead and telemetry block, before the existing workspace navigation. */
+.commandMasthead {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.commandMasthead > header {
+  border-bottom-width: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.commandMasthead > section {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}

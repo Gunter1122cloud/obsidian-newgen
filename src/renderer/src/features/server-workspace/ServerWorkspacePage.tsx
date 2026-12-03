@@ -15,7 +15,10 @@ import { useWorkspaceJoinInfo } from "./useWorkspaceJoinInfo";
 import { WorkspaceSplitBody } from "./components/WorkspaceSplitBody/WorkspaceSplitBody";
 import { WorkspaceTabs } from "./components/WorkspaceTabs/WorkspaceTabs";
 import { WorkspaceHeader, WorkspaceHeaderActionPanel } from "./components/WorkspaceHeader/WorkspaceHeader";
-import { WorkspaceCommandOverview } from "./components/WorkspaceCommandOverview/WorkspaceCommandOverview";
+import {
+  WorkspaceCommandOverview,
+  WorkspaceCommandTelemetry,
+} from "./components/WorkspaceCommandOverview/WorkspaceCommandOverview";
 import { StopProgressAlert, stopProgressForServer } from "./components/StopProgressAlert";
 import type { WorkspaceTab } from "./serverWorkspaceTypes";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -253,9 +256,6 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
                 key={selectedServer.id}
                 server={selectedServer}
                 runtime={runtime}
-                installation={installation}
-                playerList={props.playerListKnown === false ? null : props.playerList}
-                processMetrics={props.processMetrics ?? null}
                 events={props.events}
                 stopProgress={stopProgress}
                 startBusy={props.startBusy === true}
@@ -328,7 +328,22 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
         <WorkspaceSplitBody
           compact={compactWorkspace}
           renderList={renderServerList}
-          header={<WorkspaceHeader {...headerProps} />}
+          header={
+            overviewVisible ? (
+              <div className={classes.commandMasthead}>
+                <WorkspaceHeader {...headerProps} />
+                <WorkspaceCommandTelemetry
+                  server={selectedServer}
+                  runtime={runtime}
+                  installation={installation}
+                  playerList={props.playerListKnown === false ? null : props.playerList}
+                  processMetrics={props.processMetrics ?? null}
+                />
+              </div>
+            ) : (
+              <WorkspaceHeader {...headerProps} />
+            )
+          }
           main={mainSection}
           side={overviewVisible ? null : sidePanel}
         />

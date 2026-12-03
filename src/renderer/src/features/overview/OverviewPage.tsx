@@ -144,22 +144,22 @@ export function OverviewPage(props: Props): ReactElement {
         <div className={classes.content} data-overview-content>
           <ServerGrid
             header={
-                <OverviewHeader
-                  onCreateServer={props.onCreateServer}
-                  onImportServer={props.onImportServer}
-                  onCheckUpdates={() => void checkForUpdates()}
-                  onCheckInstalls={props.onCheckInstalls}
-                  onUpdateAllOutdated={() => void openUpdateAllOutdated()}
-                  canUpdateAllOutdated={canUpdateAllOutdated}
-                  openingUpdateAllOutdated={updateAllOutdatedLoading}
-                  checkingUpdates={checkingUpdates}
-                  checkingInstalls={props.checkingInstalls}
-                  emptyFleet={props.servers.length === 0}
-                  survivorsOnlineTotal={survivorsOnlineTotal}
-                  showProcessFleetMetrics={showProcessFleetMetrics}
-                  fleetRamBytes={fleetRamBytes}
-                  fleetCpuPercent={fleetCpuPercent}
-                />
+              <OverviewHeader
+                onCreateServer={props.onCreateServer}
+                onImportServer={props.onImportServer}
+                onCheckUpdates={() => void checkForUpdates()}
+                onCheckInstalls={props.onCheckInstalls}
+                onUpdateAllOutdated={() => void openUpdateAllOutdated()}
+                canUpdateAllOutdated={canUpdateAllOutdated}
+                openingUpdateAllOutdated={updateAllOutdatedLoading}
+                checkingUpdates={checkingUpdates}
+                checkingInstalls={props.checkingInstalls}
+                emptyFleet={props.servers.length === 0}
+                survivorsOnlineTotal={survivorsOnlineTotal}
+                showProcessFleetMetrics={showProcessFleetMetrics}
+                fleetRamBytes={fleetRamBytes}
+                fleetCpuPercent={fleetCpuPercent}
+              />
             }
             search={search}
             onSearchChange={props.onSearchChange}
