@@ -99,7 +99,7 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
    */
   const segmentedControlDefaults = {
     defaultProps: {
-      radius: "xl" as const,
+      radius: "md" as const,
       withItemsBorders: false,
       ...(density === "compact" ? { size: "xs" as const } : {}),
     },
@@ -414,13 +414,22 @@ export function createFluentComponents(density: UiDensity, theme: AppTheme): Man
       },
     },
     Tabs: {
-      ...(dark ? { classNames: { tab: command.tab } } : {}),
+      classNames: { tab: command.tab },
+    },
+    Table: {
+      classNames: { table: command.table, th: command.tableHeading, td: command.tableCell },
+    },
+    Checkbox: {
+      classNames: { input: command.check },
+    },
+    Radio: {
+      classNames: { radio: command.check },
     },
     Button: {
       ...compactControlDefaults.Button,
       ...(dark ? { classNames: { root: command.button, label: command.label } } : {}),
       vars: (_mantineTheme: unknown, props: { variant?: string | undefined; color?: string | undefined }) => {
-        const plate = dark ? commandVars("button", props, "filled") : null;
+        const plate = dark && theme.family === "fluent" ? commandVars("button", props, "filled") : null;
         if (plate !== null) return { root: plate };
         /*
          * Transparent is a text link (Check servers health). A blur on a clear

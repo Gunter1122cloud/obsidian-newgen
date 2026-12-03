@@ -339,27 +339,40 @@ body {
   }
 }
 
-/* NewGen tactical treatment for portal-mounted surfaces. Native focus, dismissal,
-   status colors and disabled behavior remain owned by the existing components. */
-[data-mantine-color-scheme="dark"] .mantine-Notification-root,
+/* NewGen solid surfaces; existing background preference affects shell depth only. */
+:root[data-mantine-color-scheme="dark"] {
+  --newgen-metal-edge: #35465a;
+  --newgen-metal-gold: var(--app-color-accent-text);
+  --newgen-metal-panel: #1b2432;
+  --newgen-metal-header: #202c3c;
+  --newgen-metal-recess: #111a27;
+}
+
 [data-mantine-color-scheme="dark"] .mantine-Modal-content,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-content {
-  border: 1px solid #82704f;
-  background-color: #1b1e1f;
-  background-image: linear-gradient(145deg, rgba(181, 157, 109, 0.06), transparent 60%);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48);
+[data-mantine-color-scheme="dark"] .mantine-Drawer-content,
+[data-mantine-color-scheme="dark"] .mantine-Notification-root,
+[data-mantine-color-scheme="dark"] .mantine-Menu-dropdown,
+[data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
+  background: var(--newgen-metal-panel);
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 12px;
+  color: var(--app-color-text);
+  box-shadow: 0 20px 50px #070d18a0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 [data-mantine-color-scheme="dark"] .mantine-Modal-header,
 [data-mantine-color-scheme="dark"] .mantine-Drawer-header {
-  background-color: #252827;
-  border-bottom: 1px solid rgba(181, 157, 109, 0.3);
+  background: var(--newgen-metal-header);
+  border-bottom: 1px solid var(--newgen-metal-edge);
 }
 
-[data-mantine-color-scheme="dark"] .mantine-Menu-dropdown,
-[data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
-  background-color: #202324;
-  border-color: #6d6048;
+[data-mantine-color-scheme="dark"] .mantine-Modal-title,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-title {
+  color: var(--app-color-text);
+  font-size: 19px;
+  font-weight: 650;
 }
 
 [data-mantine-color-scheme="dark"] .mantine-Notification-title {
@@ -370,36 +383,36 @@ body {
   color: var(--app-color-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-app-busy-overlay] .mantine-Progress-section {
-    animation: none !important;
+[data-mantine-color-scheme="dark"] .mantine-Input-input[data-variant="default"] {
+  --input-bg: var(--newgen-metal-recess);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Alert-root {
+  border-radius: 10px;
+}
+
+@keyframes newgenToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* The renderer preference never changes server tasks or operation timing. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-newgen-motion="on"] .mantine-Notification-root {
+    animation: newgenToastEnter 220ms ease-out both;
+  }
+}
+
 :root[data-newgen-motion="off"] {
   --app-motion-fast: 0.01ms !important;
   --app-motion-base: 0.01ms !important;
   --app-motion-slow: 0.01ms !important;
-}
-
-[data-newgen-motion="off"] [data-app-busy-overlay] *,
-[data-newgen-motion="off"] [data-app-busy-overlay] *::before,
-[data-newgen-motion="off"] [data-overview-page] [data-server-card],
-[data-newgen-motion="off"] .mantine-Notification-root {
-  animation: none !important;
-  transition-duration: 0.01ms !important;
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Modal-header,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-header,
-[data-mantine-color-scheme="dark"] .mantine-Notification-root {
-  background-image:
-    linear-gradient(135deg, rgba(19, 22, 22, 0.96), rgba(10, 12, 13, 0.92)), url("../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat;
-  background-blend-mode: normal, soft-light;
 }
 
 :root[data-newgen-motion="off"] *,
@@ -410,138 +423,6 @@ body {
   transition-duration: 0.01ms !important;
 }
 
-@font-face {
-  font-family: "NewGen Exo";
-  src: url("../assets/newgen/Exo2-Variable.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NewGen Rajdhani";
-  src: url("../assets/newgen/Rajdhani-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-display: swap;
-}
-
-:root[data-mantine-color-scheme="dark"] {
-  --mantine-font-family: "NewGen Exo", "Segoe UI", sans-serif !important;
-  --app-font-display: "NewGen Rajdhani", "NewGen Exo", "Segoe UI", sans-serif !important;
-}
-
-[data-mantine-color-scheme="dark"] h1,
-[data-mantine-color-scheme="dark"] h2,
-[data-mantine-color-scheme="dark"] h3 {
-  font-family: var(--app-font-display);
-}
-
-@keyframes newgenTacticalPortalEnter {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-mantine-color-scheme="dark"] .mantine-Notification-root {
-    animation: newgenTacticalPortalEnter 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  }
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Notification-root {
-  border-left: 2px solid rgba(199, 164, 92, 0.8);
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Modal-content,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-content {
-  background-image:
-    linear-gradient(145deg, rgba(19, 22, 22, 0.82), rgba(10, 12, 13, 0.88)), url("../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-blend-mode: normal, soft-light;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-mantine-color-scheme="dark"] .mantine-Notification-root {
-    animation: none !important;
-  }
-}
-
-:root[data-newgen-motion="off"] .mantine-Notification-root {
-  animation: none !important;
-}
-
-/* NewGen alerts keep their semantic icon/text tone but sit on the command-deck material. */
-[data-mantine-color-scheme="dark"] .mantine-Alert-root {
-  background-color: rgba(12, 14, 15, 0.84);
-  background-image:
-    linear-gradient(135deg, rgba(20, 22, 22, 0.76), rgba(8, 10, 11, 0.84)), url("../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
-  background-blend-mode: normal, soft-light;
-  border-color: rgba(190, 158, 96, 0.4);
-  border-left-width: 3px;
-  border-left-color: rgba(205, 169, 99, 0.78);
-  box-shadow: inset 0 1px rgba(245, 221, 174, 0.045);
-}
-
-/* NewGen command deck — palette adapted from the supplied Assets/HUD-UI/design-tokens.css.
-   These surfaces use a normal image layer; avoid soft-light on already-dark iron. */
-:root[data-mantine-color-scheme="dark"] {
-  --newgen-metal-edge: #8d754d;
-  --newgen-metal-gold: #e5c37d;
-  --newgen-metal-panel:
-    linear-gradient(145deg, rgba(9, 11, 13, 0.34), rgba(9, 11, 13, 0.58)),
-    url("../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
-  --newgen-metal-header:
-    linear-gradient(110deg, rgba(9, 11, 13, 0.18), rgba(9, 11, 13, 0.42)),
-    url("../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
-  --newgen-metal-recess: rgba(9, 11, 13, 0.76);
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Modal-content,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-content,
-[data-mantine-color-scheme="dark"] .mantine-Notification-root,
-[data-mantine-color-scheme="dark"] .mantine-Menu-dropdown,
-[data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
-  background: var(--newgen-metal-panel);
-  border-color: var(--newgen-metal-edge);
-  color: #f5f0e5;
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Modal-header,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-header {
-  background: var(--newgen-metal-header);
-  border-bottom-color: var(--newgen-metal-edge);
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Modal-title,
-[data-mantine-color-scheme="dark"] .mantine-Drawer-title {
-  color: #f5e6ca;
-  font-family: var(--app-font-display);
-  font-size: 1.35rem;
-  font-weight: 600;
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Notification-description {
-  color: #eee5d7;
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Input-input[data-variant="default"] {
-  --input-bg: var(--newgen-metal-recess);
-}
-
 @media (forced-colors: active) {
   :root[data-mantine-color-scheme="dark"] {
     --newgen-metal-panel: Canvas;
@@ -550,13 +431,4 @@ body {
     --newgen-metal-edge: CanvasText;
     --newgen-metal-gold: CanvasText;
   }
-}
-
-:root[data-mantine-color-scheme="dark"][data-newgen-background="off"] {
-  --newgen-metal-panel: #181b1c;
-  --newgen-metal-header: #1b1e20;
-}
-
-[data-mantine-color-scheme="dark"] .mantine-Alert-root {
-  background: var(--newgen-metal-panel);
 }

@@ -1,53 +1,52 @@
-/* Shared control recipe: native Mantine states and callbacks remain authoritative. */
+/* Native interactive elements: common hierarchy and feedback. */
 .button,
 .icon {
-  --command-primary-bg: #d3b16c;
-  --command-primary-hover: #efd198;
-  --command-primary-edge: #e6ca8d;
-  --command-primary-ink: #17130b;
-  --command-secondary-bg: #22292a;
-  --command-secondary-hover: #363e3f;
-  --command-secondary-edge: #646d69;
-  --command-secondary-ink: #f0eee7;
-  --command-danger-bg: #512729;
-  --command-danger-hover: #793b3c;
-  --command-danger-edge: #bd6867;
-  --command-danger-ink: #ffe4e0;
+  --command-primary-bg: #73dbd5;
+  --command-primary-hover: #9af0e8;
+  --command-primary-edge: #8de8df;
+  --command-primary-ink: #0e262b;
+  --command-secondary-bg: #263345;
+  --command-secondary-hover: #35475b;
+  --command-secondary-edge: #42556a;
+  --command-secondary-ink: #edf4fa;
+  --command-danger-bg: #422b3b;
+  --command-danger-hover: #61394b;
+  --command-danger-edge: #ad637a;
+  --command-danger-ink: #ffd3dc;
   --command-quiet-bg: transparent;
-  --command-quiet-hover: #343a39;
+  --command-quiet-hover: #29394c;
   --command-quiet-edge: transparent;
-  --command-quiet-ink: #e6dfd0;
-  border-radius: 3px;
+  --command-quiet-ink: #c3d1df;
+  border-radius: 9px;
   font-weight: 650;
-  letter-spacing: 0.015em;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 2px 3px rgba(0, 0, 0, 0.3) !important;
+  letter-spacing: 0;
+  box-shadow: none !important;
   transition:
     background-color var(--app-motion-fast),
-    border-color var(--app-motion-fast);
+    border-color var(--app-motion-fast),
+    transform var(--app-motion-fast);
 }
 
 .button {
-  padding-inline: 12px;
+  padding-inline: 14px;
 }
 
 .button[data-size="xs"] {
   min-height: 30px;
-  padding-inline: 9px;
+  padding-inline: 10px;
 }
 
 .button[data-size="sm"] {
   min-height: 36px;
 }
 
-.button[data-variant="transparent"],
-.icon[data-variant="subtle"] {
-  box-shadow: none !important;
+.button:active:not(:disabled):not([data-loading]),
+.icon:active:not(:disabled):not([data-loading]) {
+  transform: translateY(1px);
 }
 
 .label {
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .button:focus-visible,
@@ -56,14 +55,13 @@
 .tab:focus-visible,
 .menuItem:focus-visible,
 .input:focus-visible {
-  outline: 2px solid #e6c989;
+  outline: 2px solid var(--app-color-accent);
   outline-offset: 2px;
 }
 
 .button:where(:disabled, [data-disabled]):not([data-loading]),
 .icon:where(:disabled, [data-disabled]):not([data-loading]) {
   opacity: 0.62;
-  border-style: dashed;
   cursor: not-allowed;
 }
 
@@ -73,49 +71,66 @@
 }
 
 .navigation {
-  border-radius: 3px;
+  border-radius: 9px;
   min-height: 36px;
   border: 1px solid transparent;
   font-weight: 600;
 }
 
 .navigation[data-active] {
-  border: 1px solid #8e7850;
-  box-shadow: inset 3px 0 0 #e1be79;
+  color: var(--app-color-accent-text);
+  background: var(--app-list-selected-bg);
 }
 
 .tab {
-  border-radius: 3px 3px 0 0;
-  min-height: 34px;
+  border-radius: 8px;
+  min-height: 36px;
   font-weight: 600;
 }
 
 .tab[data-active] {
-  box-shadow: inset 0 -3px 0 #e1be79;
+  color: var(--app-color-accent-text);
 }
 
 .menu {
-  border-radius: 5px;
+  border-radius: 12px;
   padding: 6px;
 }
 
 .menuItem {
-  border-radius: 2px;
-  min-height: 32px;
+  border-radius: 7px;
+  min-height: 34px;
   font-weight: 550;
 }
 
 .switchTrack {
-  border-radius: 4px;
-  border: 1px solid #6b7068;
+  border-radius: 100px;
+  border: 1px solid var(--app-color-border-control);
 }
 
 .switchThumb {
-  border-radius: 2px;
+  border-radius: 50%;
 }
 
-.input {
-  border-radius: 3px;
+.input,
+.check {
+  border-radius: 7px;
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tableHeading {
+  background: var(--app-table-head-bg);
+  color: var(--app-color-muted);
+  font-weight: 650;
+}
+
+.tableCell {
+  border-color: var(--app-color-border-subtle);
+  vertical-align: middle;
 }
 
 @media (forced-colors: active) {
