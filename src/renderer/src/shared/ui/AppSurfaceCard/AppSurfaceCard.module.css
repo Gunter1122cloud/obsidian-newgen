@@ -84,3 +84,11 @@
 :global([data-mantine-color-scheme="dark"]) .root[data-panel-radius] {
   border-radius: 12px !important;
 }
+
+:global([data-mantine-color-scheme="dark"]) .root {
+  background-image: var(--monolith-corner), linear-gradient(150deg, #22303c, #17222d 75%);
+  background-repeat: no-repeat;
+  background-position: left top, center;
+  background-size: 24px 24px, cover;
+  border-radius: 7px;
+}

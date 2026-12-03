@@ -432,3 +432,81 @@ body {
     --newgen-metal-gold: CanvasText;
   }
 }
+
+/* MONOLITH V3: cropped owner-approved sprite art, not rasterized controls. */
+:root {
+  --monolith-button: url("../assets/monolith/button-default.webp");
+  --monolith-button-hover: url("../assets/monolith/button-hover.webp");
+  --monolith-button-danger: url("../assets/monolith/button-danger.webp");
+  --monolith-button-disabled: url("../assets/monolith/button-disabled.webp");
+  --monolith-tile: url("../assets/monolith/tile-default.webp");
+  --monolith-tile-active: url("../assets/monolith/tile-active.webp");
+  --monolith-tile-danger: url("../assets/monolith/tile-danger.webp");
+  --monolith-corner: url("../assets/monolith/panel-corner.webp");
+  --monolith-separator: url("../assets/monolith/separator.webp");
+  --monolith-status-ok: url("../assets/monolith/status-ok.webp");
+  --monolith-status-error: url("../assets/monolith/status-error.webp");
+  --monolith-status-busy: url("../assets/monolith/status-busy.webp");
+  --monolith-cluster: url("../assets/monolith/cluster.webp");
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]) {
+  border-radius: 6px;
+  background-image: linear-gradient(#10172022, #10172022), var(--monolith-button);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-color: #1b2733;
+  color: #eef4fa;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]):hover:not(:disabled):not([data-disabled]) {
+  background-image: linear-gradient(#10172022, #10172022), var(--monolith-button-hover);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Button-root[data-monolith-danger]:not(:disabled):not([data-disabled]) {
+  background-image: var(--monolith-button-danger);
+  color: #ffd5d1;
+  border-color: #805052;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Button-root:is(:disabled, [data-disabled]):not([data-loading]) {
+  background-image: var(--monolith-button-disabled);
+  background-size: 100% 100%;
+  color: #a4acb5;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Modal-content,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-content,
+[data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
+  background-image: var(--monolith-corner), linear-gradient(155deg, #253341, #111b26);
+  background-position: left top, center;
+  background-size: 32px 32px, cover;
+  background-repeat: no-repeat;
+  border-radius: 7px;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Modal-header,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-header {
+  background-image: var(--monolith-separator);
+  background-repeat: no-repeat;
+  background-size: 100% 7px;
+  background-position: center bottom;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --monolith-button: none;
+    --monolith-button-hover: none;
+    --monolith-button-danger: none;
+    --monolith-button-disabled: none;
+    --monolith-tile: none;
+    --monolith-tile-active: none;
+    --monolith-tile-danger: none;
+    --monolith-corner: none;
+    --monolith-separator: none;
+    --monolith-status-ok: none;
+    --monolith-status-error: none;
+    --monolith-status-busy: none;
+    --monolith-cluster: none;
+  }
+}

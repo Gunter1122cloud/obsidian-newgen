@@ -91,3 +91,14 @@
     transform: scale(0.85);
   }
 }
+
+/* A busy or failed status gets a plate; ordinary running dots remain quiet. */
+:global([data-mantine-color-scheme="dark"]) .root:not(.dotOnly)[data-tone="info"] {
+  padding: 4px 10px;
+  background: var(--monolith-status-busy) center / 100% 100% no-repeat;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root:not(.dotOnly)[data-tone="danger"] {
+  padding: 4px 10px;
+  background: var(--monolith-status-error) center / 100% 100% no-repeat;
+}
