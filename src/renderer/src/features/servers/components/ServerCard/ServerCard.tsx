@@ -209,7 +209,7 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
   const onCardClick = (event: MouseEvent<HTMLDivElement>): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    if (target.closest("button, a, input, select, textarea, [role='menuitem'], [data-row-actions]")) return;
+    if (target.closest("button, a, input, select, textarea, details, [role='menuitem'], [data-row-actions]")) return;
     onOpenWorkspace();
   };
 

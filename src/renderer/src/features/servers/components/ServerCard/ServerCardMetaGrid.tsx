@@ -55,6 +55,7 @@ function UptimeReadout({ startedAt }: { startedAt: string }): ReactElement {
 }
 
 export function ServerCardMetaGrid(props: Props): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   // `!== undefined` (not `!= null`): null still shows Survivors as `–`.
   const survivorCount =
     props.playerList !== undefined
@@ -105,17 +106,20 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
             <ServerCardMetaItem label="Uptime" value="–" icon={<Clock size={16} />} />
           )}
         </div>
-        <div className={classes.commandDetails}>
-          <ServerCardMetaItem label="Map" value={formatMapDisplayName(props.server.map)} tooltip={props.server.map} />
-          <ServerCardMetaItem label="Cluster" value={props.server.clusterId ?? "–"} />
-          <ServerCardMetaItem label="Mods" value={String(props.server.mods.length)} />
-          <ServerCardMetaItem
-            label="Version"
-            value={props.localVersion ?? "–"}
-            tone={props.versionMetaTone}
-            hint={props.versionRefreshHint}
-          />
-        </div>
+        <details className={classes.commandDisclosure}>
+          <summary>{text("Details", "Részletek")}</summary>
+          <div className={classes.commandDetails}>
+            <ServerCardMetaItem label="Map" value={formatMapDisplayName(props.server.map)} tooltip={props.server.map} />
+            <ServerCardMetaItem label="Cluster" value={props.server.clusterId ?? "–"} />
+            <ServerCardMetaItem label="Mods" value={String(props.server.mods.length)} />
+            <ServerCardMetaItem
+              label="Version"
+              value={props.localVersion ?? "–"}
+              tone={props.versionMetaTone}
+              hint={props.versionRefreshHint}
+            />
+          </div>
+        </details>
       </div>
     );
   }

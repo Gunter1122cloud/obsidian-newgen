@@ -1096,3 +1096,61 @@
     text-shadow: none;
   }
 }
+
+/* Keep the reference's single instrument row; secondary profile data remains expandable. */
+.card[data-command-card] .metaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.commandDisclosure {
+  min-width: 0;
+  color: var(--app-color-muted);
+  font-size: 11px;
+}
+
+.commandDisclosure > summary {
+  cursor: pointer;
+  padding: 5px 3px;
+  white-space: nowrap;
+}
+
+.commandDisclosure > summary:focus-visible {
+  outline: 2px solid var(--app-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.card[data-command-card] .metaGrid:has(.commandDisclosure[open]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.commandDisclosure[open] .commandDetails {
+  padding-block: 4px;
+}
+
+.telemetryRail .metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@container (min-width: 390px) {
+  .telemetryRail .metaItem {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .telemetryRail .telemetryLabel {
+    font-size: 10px !important;
+  }
+}
+
+@container (max-width: 365px) {
+  .card[data-command-card] .metaGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
