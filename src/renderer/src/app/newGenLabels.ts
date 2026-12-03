@@ -5,7 +5,8 @@ const HU: Readonly<Record<string, string>> = {
   Operate: "Üzemeltetés",
   Recover: "Helyreállítás",
   "This panel hit an error": "Hiba történt ezen a panelen",
-  "The rest of NewGen is still running. Retry this panel, or switch tabs and come back.": "A NewGen többi része továbbra is fut. Próbáld újra ezt a panelt, vagy válts másik fülre, majd térj vissza.",
+  "The rest of NewGen is still running. Retry this panel, or switch tabs and come back.":
+    "A NewGen többi része továbbra is fut. Próbáld újra ezt a panelt, vagy válts másik fülre, majd térj vissza.",
   "Unknown error": "Ismeretlen hiba",
   "Retry panel": "Panel újrapróbálása",
   "Discover mods": "Modok felfedezése",
@@ -16,7 +17,8 @@ const HU: Readonly<Record<string, string>> = {
   "Show native console when a server starts": "Natív konzol megjelenítése indításkor",
   "Optimize system RAM before starting a server": "Rendszermemória optimalizálása szerverindítás előtt",
   "Default base folder": "Alapértelmezett gyökérmappa",
-  "New servers are created here, each in its own named subfolder.": "Az új szerverek itt jönnek létre, mindegyik a saját almappájában.",
+  "New servers are created here, each in its own named subfolder.":
+    "Az új szerverek itt jönnek létre, mindegyik a saját almappájában.",
   "Choose…": "Kiválasztás…",
   Clear: "Törlés",
   "Reload from disk": "Újratöltés lemezről",

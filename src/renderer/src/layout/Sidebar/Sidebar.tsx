@@ -164,7 +164,12 @@ export function Sidebar(props: Props): ReactElement {
       data-icon-mode={iconMode || undefined}
     >
       <div className={classes.brandRow}>
-        <Tooltip label={text("Quick jump · Ctrl+K", "Gyors navigáció · Ctrl+K")} position="right" withArrow openDelay={200}>
+        <Tooltip
+          label={text("Quick jump · Ctrl+K", "Gyors navigáció · Ctrl+K")}
+          position="right"
+          withArrow
+          openDelay={200}
+        >
           <div className={classes.brand}>
             <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
             {!iconMode && (
