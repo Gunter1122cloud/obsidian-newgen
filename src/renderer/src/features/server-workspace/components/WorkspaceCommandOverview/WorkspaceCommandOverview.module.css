@@ -215,13 +215,18 @@
 }
 
 .nextRestart {
-  background-image: var(--monolith-corner), linear-gradient(120deg, #19232d 15%, #3b3028 72%, #574331);
+  background-image:
+    var(--monolith-corner), linear-gradient(90deg, #19232d 24%, #19232df2 42%, #19232d85 68%, #241d1880),
+    url("../../../../assets/monolith/ScorchedEarth_WP.webp");
   background-position:
     left top,
-    center;
+    center,
+    right center;
   background-size:
     24px 24px,
-    cover;
+    cover,
+    67% auto;
+  background-repeat: no-repeat;
 }
 
 .scheduleRow {

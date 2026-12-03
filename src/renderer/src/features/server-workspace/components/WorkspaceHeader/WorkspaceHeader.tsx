@@ -7,6 +7,7 @@ import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@
 import { isInstallationReady } from "@shared/server/installation-health";
 import { resolveDisplayedServerVersion } from "@shared/server/server-version-display";
 import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
+import { MapEmblem } from "@ui/MapEmblem/MapEmblem";
 import { RestartSplitButton } from "@ui/RestartSplitButton/RestartSplitButton";
 import { formatMapDisplayName } from "@shared/asa/map-identity";
 import { ServerRuntimeStatusBadge } from "@ui/ServerRuntimeStatusBadge/ServerRuntimeStatusBadge";
@@ -94,7 +95,7 @@ function WorkspaceHeaderIdentity({
         size="lg"
         className={classes.mapThumb}
       />
-      <Stack gap={2} style={{ minWidth: 0 }}>
+      <Stack gap={2} style={{ minWidth: 0 }} className={classes.identityCopy}>
         <Group gap="xs" wrap="wrap">
           <Title order={3} fz="lg" lineClamp={1}>
             {props.server.name}
@@ -159,6 +160,9 @@ function WorkspaceHeaderIdentity({
           )}
         </Group>
       </Stack>
+      {props.commandOverview && (
+        <MapEmblem mapId={props.server.map} className={classes.headerEmblem} />
+      )}
     </Group>
   );
 }

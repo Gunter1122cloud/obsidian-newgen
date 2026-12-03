@@ -107,7 +107,7 @@ export function Sidebar(props: Props): ReactElement {
   };
   const compact = density === "compact";
   const iconMode = props.iconMode === true;
-  const navIconSize = compact ? 19 : 21;
+  const navIconSize = props.horizontal ? 30 : compact ? 19 : 21;
   // Keep secondary sidebar copy readable in Compact without enlarging Comfortable.
   const metadataTextSize = compact ? "sm" : "xs";
   const versionTextSize = compact ? "md" : "sm";

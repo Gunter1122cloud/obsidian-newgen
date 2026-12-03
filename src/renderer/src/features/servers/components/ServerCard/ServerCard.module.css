@@ -1226,3 +1226,30 @@
   color: #fff0d6;
   border-color: #c49a68;
 }
+
+/* Separate transparent heraldry; map landscape remains the static banner behind it. */
+.commandEmblem {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  align-self: center;
+  margin-inline-end: 0;
+  filter: drop-shadow(0 2px 3px #03070b);
+}
+
+.commandHeader .statusBadges {
+  inset-inline-start: 79px;
+}
+
+@container (max-width: 310px) {
+  .commandEmblem {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .commandHeader .statusBadges {
+    inset-inline-start: 65px;
+  }
+}

@@ -77,6 +77,12 @@ interface Props {
   onOpenSteamCmdSettings?: () => void;
 }
 
+function resolveFleetName(servers: ServerProfile[]): string | undefined {
+  const names = new Set(servers.filter((server) => server.enabled).map((server) => server.clusterId?.trim() || ""));
+  if (names.size !== 1) return undefined;
+  return [...names][0] || undefined;
+}
+
 export function ServerGrid(props: Props): ReactElement {
   const { language, text } = useNewGenVisualPreferences();
   const [showDisabled, setShowDisabled] = useState(false);
@@ -193,6 +199,7 @@ export function ServerGrid(props: Props): ReactElement {
         <div className={classes.fleetMetrics}>
           <OverviewFleetMetrics
             stats={fleetStats}
+            fleetName={resolveFleetName(props.servers)}
             attentionIssues={fleetAttentionIssues}
             fleetFilter={fleetFilter}
             onFleetFilter={setFleetFilter}

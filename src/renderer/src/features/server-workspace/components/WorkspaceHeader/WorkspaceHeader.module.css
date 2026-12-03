@@ -303,3 +303,27 @@
     font-size: 30px !important;
   }
 }
+
+/* Same emblem as the map card, with reserved space independent of text length. */
+.header[data-command-overview] .identityCopy {
+  flex: 1 1 0%;
+}
+
+.headerEmblem {
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  opacity: 0.74;
+  align-self: center;
+  margin-inline-start: 12px;
+  filter: drop-shadow(0 2px 4px #07111b);
+}
+
+@media (max-width: 1150px) {
+  .headerEmblem {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+  }
+}

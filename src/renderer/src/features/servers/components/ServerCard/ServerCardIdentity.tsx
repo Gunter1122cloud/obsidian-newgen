@@ -3,6 +3,7 @@ import { Group, Text, UnstyledButton } from "@mantine/core";
 import { CaretRight } from "@phosphor-icons/react";
 import type { ServerProfile } from "@shared/types";
 import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
+import { MapEmblem } from "@ui/MapEmblem/MapEmblem";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
 import classes from "./ServerCard.module.css";
 
@@ -28,13 +29,7 @@ export function ServerCardIdentity(props: Props): ReactElement {
         data-newgen-cover={cover !== null || undefined}
       >
         {cover !== null && <img className={classes.commandCover} src={cover} alt="" draggable={false} />}
-        <MapArtThumb
-          mapId={server.map}
-          mapModId={server.mapModId}
-          modThumbnailUrl={server.mapModId ? server.modMetadataCache?.[server.mapModId]?.thumbnailUrl : null}
-          size="lg"
-          className={classes.commandFallback}
-        />
+        <MapEmblem mapId={server.map} className={classes.commandEmblem} />
         <div className={classes.commandIdentity}>
           <div className={classes.identityText}>
             <Text className={classes.commandName} lineClamp={1}>
