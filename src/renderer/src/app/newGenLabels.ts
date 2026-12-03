@@ -6,8 +6,7 @@ const HU: Readonly<Record<string, string>> = {
     "Megnyitja az ARK szerverkonzolját kézi indításkor, újraindításkor és automatikus indításkor.",
   "Flushes unused memory from background processes before server launch. May cause a brief pause.":
     "A szerver indítása előtt felszabadítja a háttérfolyamatok kihasználatlan memóriáját. Rövid szünetet okozhat.",
-  "Not set - choose a folder when creating a server":
-    "Nincs megadva – szerver létrehozásakor válassz mappát.",
+  "Not set - choose a folder when creating a server": "Nincs megadva – szerver létrehozásakor válassz mappát.",
   "Identity and installation": "Azonosítás és telepítés",
   "Network and access": "Hálózat és hozzáférés",
   "Cluster transfer": "Klaszterátvitel",
