@@ -371,8 +371,7 @@
     border-bottom-color: #101923;
     background-image:
       linear-gradient(90deg, transparent 2%, #b8d7f0a6 28%, #e1eef7b0 52%, #8eafc75c 79%, transparent 98%),
-      radial-gradient(ellipse at 45% 0%, #7296b132, transparent 74%),
-      linear-gradient(153deg, #283640f2, #17222bec 82%);
+      radial-gradient(ellipse at 45% 0%, #7296b132, transparent 74%), linear-gradient(153deg, #283640f2, #17222bec 82%);
     background-size:
       100% 1px,
       100% 100%,
@@ -386,22 +385,19 @@
   :global([data-mantine-color-scheme="dark"]) .panel[data-panel-kind="actions"] {
     background-image:
       linear-gradient(90deg, transparent, #a3bfd998, transparent),
-      radial-gradient(ellipse at 30% 0%, #6f899c2b, transparent 72%),
-      linear-gradient(145deg, #243039f5, #111b24f7 85%);
+      radial-gradient(ellipse at 30% 0%, #6f899c2b, transparent 72%), linear-gradient(145deg, #243039f5, #111b24f7 85%);
   }
 
   :global([data-mantine-color-scheme="dark"]) .panel[data-panel-kind="operation"] {
     background-image:
       linear-gradient(90deg, transparent, #b8d7ec99, transparent),
-      radial-gradient(ellipse at 75% 0%, #7c9fb53b, transparent 77%),
-      linear-gradient(156deg, #2b3c48ed, #17242eed 85%);
+      radial-gradient(ellipse at 75% 0%, #7c9fb53b, transparent 77%), linear-gradient(156deg, #2b3c48ed, #17242eed 85%);
   }
 
   :global([data-mantine-color-scheme="dark"]) .logPanel {
     background-image:
       linear-gradient(90deg, transparent, #b8d7ec88, transparent),
-      radial-gradient(ellipse at 50% 0%, #839cad24, transparent 80%),
-      linear-gradient(150deg, #26343fe8, #151e28f2);
+      radial-gradient(ellipse at 50% 0%, #839cad24, transparent 80%), linear-gradient(150deg, #26343fe8, #151e28f2);
   }
 
   :global([data-mantine-color-scheme="dark"]) .metric {

@@ -100,10 +100,14 @@ async function captureMonolithStates(app, page, outDir, name) {
       "Real Electron renderer captures with synthetic runtime pushes on isolated stopped profiles. No actual ASA process or restart was executed. Running fixture uses synthetic 24 players, 22% CPU, 19.4 GiB RAM and 3d 14h uptime, through existing renderer IPC subscriptions. Other unknown telemetry remains unknown.\n",
     );
   } finally {
-    await push(snapshot.original, { ...progress, active: false, phase: null, label: "" }, {
-      players: { ...telemetry.players, players: [] },
-      metrics: { ...telemetry.metrics, pid: 0, workingSetBytes: null, cpuPercent: null },
-    });
+    await push(
+      snapshot.original,
+      { ...progress, active: false, phase: null, label: "" },
+      {
+        players: { ...telemetry.players, players: [] },
+        metrics: { ...telemetry.metrics, pid: 0, workingSetBytes: null, cpuPercent: null },
+      },
+    );
   }
 }
 
