@@ -167,6 +167,21 @@ describe("InstanceService.execRcon", () => {
     expect(repo.addEvent).toHaveBeenCalled();
   });
 
+  it("reconnects a disconnected persistent session for a probe and forwards per-command timeouts", async () => {
+    const sessions = {
+      getStatus: vi.fn(() => ({ serverId: profile.id, status: "disconnected" as const, lastError: null })),
+      connect: vi.fn(async () => undefined),
+      send: vi.fn(async () => "ok"),
+    };
+    const service = makeService(sessions);
+    await service.execRcon(profile.id, "ListPlayers", { recordEvent: false });
+    expect(sessions.connect).toHaveBeenCalledWith(profile.id, "127.0.0.1", profile.rconPort, profile.adminPassword);
+    await service.execRcon(profile.id, "SaveWorld", { recordEvent: false, timeoutMs: 120_000 });
+    expect(sessions.send).toHaveBeenCalledWith(profile.id, "SaveWorld", 120_000);
+    await service.sendRcon(profile.id, "SaveWorld");
+    expect(sessions.send).toHaveBeenLastCalledWith(profile.id, "SaveWorld");
+  });
+
   it("skips audit events for silent internal commands", async () => {
     const sessions = {
       getStatus: vi.fn(() => ({
