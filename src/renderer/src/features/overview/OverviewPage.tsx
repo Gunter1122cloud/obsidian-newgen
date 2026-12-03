@@ -143,8 +143,10 @@ export function OverviewPage(props: Props): ReactElement {
 
         <div className={classes.content} data-overview-content>
           <ServerGrid
-            header={
+            header={(summary, toolbar) => (
               <OverviewHeader
+                summary={summary}
+                toolbar={toolbar}
                 onCreateServer={props.onCreateServer}
                 onImportServer={props.onImportServer}
                 onCheckUpdates={() => void checkForUpdates()}
@@ -160,7 +162,7 @@ export function OverviewPage(props: Props): ReactElement {
                 fleetRamBytes={fleetRamBytes}
                 fleetCpuPercent={fleetCpuPercent}
               />
-            }
+            )}
             search={search}
             onSearchChange={props.onSearchChange}
             loading={props.loading ?? false}

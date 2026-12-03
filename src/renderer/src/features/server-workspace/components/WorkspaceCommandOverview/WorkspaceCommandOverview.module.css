@@ -362,3 +362,86 @@
     border-color: CanvasText;
   }
 }
+
+/* Reflected snow light is restrained to the top lip; functional surfaces have independent depths. */
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .panel:not(.nextRestart) {
+    border-color: #8095a56b;
+    border-top-color: #bfd4e399;
+    border-bottom-color: #101923;
+    background-image:
+      linear-gradient(90deg, transparent 2%, #b8d7f0a6 28%, #e1eef7b0 52%, #8eafc75c 79%, transparent 98%),
+      radial-gradient(ellipse at 45% 0%, #7296b132, transparent 74%),
+      linear-gradient(153deg, #283640f2, #17222bec 82%);
+    background-size:
+      100% 1px,
+      100% 100%,
+      cover;
+    background-position: top, center, center;
+    box-shadow:
+      0 6px 16px #08121d80,
+      inset 0 2px 6px #b6d2e20b;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .panel[data-panel-kind="actions"] {
+    background-image:
+      linear-gradient(90deg, transparent, #a3bfd998, transparent),
+      radial-gradient(ellipse at 30% 0%, #6f899c2b, transparent 72%),
+      linear-gradient(145deg, #243039f5, #111b24f7 85%);
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .panel[data-panel-kind="operation"] {
+    background-image:
+      linear-gradient(90deg, transparent, #b8d7ec99, transparent),
+      radial-gradient(ellipse at 75% 0%, #7c9fb53b, transparent 77%),
+      linear-gradient(156deg, #2b3c48ed, #17242eed 85%);
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .logPanel {
+    background-image:
+      linear-gradient(90deg, transparent, #b8d7ec88, transparent),
+      radial-gradient(ellipse at 50% 0%, #839cad24, transparent 80%),
+      linear-gradient(150deg, #26343fe8, #151e28f2);
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .metric {
+    background: linear-gradient(160deg, #18232c, #22303b 60%, #2a3943);
+    border-color: #b6c8d235;
+    border-top-color: #5d76856e;
+    box-shadow:
+      inset 0 2px 6px #080f185c,
+      0 1px 0 #b0c8d220;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .metric > div > :first-child {
+    color: #b6c3ce;
+    font-weight: 500;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .metricValue {
+    color: #f3f5f7;
+    font-weight: 650;
+    letter-spacing: 0.015em;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .scheduleRow {
+    background: #101c2650;
+    border-bottom-color: #a3b8c527;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .scheduleRow:nth-child(even) {
+    background: #8ca5b413;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .operation:not([data-state]) {
+    background: linear-gradient(150deg, #303a40, #222b32);
+    border-color: #8b9ba35e;
+    box-shadow: inset 0 1px 4px #0e162a55;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .log {
+    background: #101820;
+    border: 1px solid #72899b35;
+    box-shadow: inset 0 3px 8px #03091088;
+  }
+}

@@ -27,18 +27,43 @@ async function captureMonolithStates(app, page, outDir, name) {
   }, name);
   assert.equal(snapshot.original.status, "stopped", "Visual fixtures require an isolated stopped profile");
 
-  const push = (runtime, progress) =>
+  const push = (runtime, progress, telemetry = null) =>
     app.evaluate(
       ({ BrowserWindow }, payload) => {
         for (const window of BrowserWindow.getAllWindows()) {
           window.webContents.send("push:server-status", payload.runtime);
           if (payload.progress) window.webContents.send("push:server-stop-progress", payload.progress);
+          if (payload.telemetry) {
+            window.webContents.send("push:player-list-updated", payload.telemetry.players);
+            window.webContents.send("push:process-metrics-updated", payload.telemetry.metrics);
+          }
         }
       },
-      { runtime, progress },
+      { runtime, progress, telemetry },
     );
   const deck = page.locator("[data-monolith-map-overview]");
-  const running = { ...snapshot.original, status: "running", processLive: true };
+  const running = {
+    ...snapshot.original,
+    status: "running",
+    processLive: true,
+    startedAt: new Date(Date.now() - 3 * 86400000 - 14 * 3600000).toISOString(),
+  };
+  const telemetry = {
+    players: {
+      serverId: snapshot.serverId,
+      players: Array.from({ length: 24 }, (_, i) => ({ key: `fixture-${i}`, name: `Test survivor ${i + 1}` })),
+      timestamp: new Date().toISOString(),
+      error: null,
+    },
+    metrics: {
+      serverId: snapshot.serverId,
+      pid: 12345,
+      workingSetBytes: Math.round(19.4 * 1024 ** 3),
+      cpuPercent: 22,
+      sampledAt: new Date().toISOString(),
+      error: null,
+    },
+  };
   const progress = {
     serverId: snapshot.serverId,
     active: true,
@@ -48,12 +73,21 @@ async function captureMonolithStates(app, page, outDir, name) {
     reason: "user",
   };
   try {
-    await push(running, null);
+    await push(running, null, telemetry);
     await page.waitForFunction(
       () =>
         Array.from(document.querySelectorAll("[data-monolith-map-overview] button")).some(
           (button) => button.textContent?.trim() === "Leállítás" && !button.disabled,
         ),
+      null,
+      { timeout: 5000 },
+    );
+    await page.waitForFunction(
+      () =>
+        ["Játékosok", "CPU", "RAM", "Üzemidő"].every((name) => {
+          const metric = document.querySelector(`[data-telemetry-metric="${name}"]`);
+          return metric && !metric.textContent.trim().endsWith("–");
+        }),
       null,
       { timeout: 5000 },
     );
@@ -63,10 +97,13 @@ async function captureMonolithStates(app, page, outDir, name) {
     await page.screenshot({ path: path.join(outDir, "monolith-astraeos-restart-fixture.png"), fullPage: false });
     fs.writeFileSync(
       path.join(outDir, "monolith-state-fixture-notice.txt"),
-      "Real Electron renderer captures with synthetic runtime pushes on isolated stopped profiles. No actual ASA process or restart was executed. Missing telemetry remains unknown.\n",
+      "Real Electron renderer captures with synthetic runtime pushes on isolated stopped profiles. No actual ASA process or restart was executed. Running fixture uses synthetic 24 players, 22% CPU, 19.4 GiB RAM and 3d 14h uptime, through existing renderer IPC subscriptions. Other unknown telemetry remains unknown.\n",
     );
   } finally {
-    await push(snapshot.original, { ...progress, active: false, phase: null, label: "" });
+    await push(snapshot.original, { ...progress, active: false, phase: null, label: "" }, {
+      players: { ...telemetry.players, players: [] },
+      metrics: { ...telemetry.metrics, pid: 0, workingSetBytes: null, cpuPercent: null },
+    });
   }
 }
 

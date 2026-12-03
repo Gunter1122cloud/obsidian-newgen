@@ -356,3 +356,18 @@
     border-color: CanvasText;
   }
 }
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .commandMasthead {
+    border-color: #879fae80;
+    border-top-color: #c4deedb0;
+    border-bottom-color: #0c151e;
+    background:
+      linear-gradient(90deg, transparent, #c0dcf0c4 46%, #8eb3d27a 72%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(ellipse at 22% 0%, #809ebc4d, transparent 72%),
+      linear-gradient(145deg, #314653ee, #1d2b37f5 60%, #15202bed);
+    box-shadow:
+      0 7px 20px #07111b88,
+      inset 0 2px 8px #bfd8ef16;
+  }
+}

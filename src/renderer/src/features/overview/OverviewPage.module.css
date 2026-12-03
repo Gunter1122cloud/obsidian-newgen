@@ -549,3 +549,98 @@
     border-color: CanvasText;
   }
 }
+
+/* One working header, not two stacked plates. All existing controls remain in the DOM. */
+.gridHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-width: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--app-color-border);
+  border-radius: 9px;
+  background: var(--app-color-surface-panel);
+}
+
+.gridHeadingIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.gridHeadingIdentity h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.gridHeadingIdentity :global([data-server-summary]) {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.gridHeadingTools {
+  display: flex;
+  flex: 1 1 760px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px 12px;
+}
+
+.gridHeadingTools .serverToolbar {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.gridHeadingTools .serverSearch {
+  flex: 1 1 200px;
+  min-width: min(100%, 150px);
+  max-width: 260px;
+}
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .gridHeading {
+    border-color: #8398aa66;
+    border-top-color: #c5d9ea99;
+    border-bottom-color: #0c151e;
+    background:
+      linear-gradient(90deg, transparent, #b5d8ed80 38%, #a1c6e55c 68%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(ellipse at 38% 0%, #7a9bb53b, transparent 70%),
+      linear-gradient(155deg, #253749ef, #15222eeb 76%);
+    box-shadow: 0 5px 15px #09131d80;
+  }
+
+  :global([data-mantine-color-scheme="dark"]) .recentSection {
+    border-color: #7e94a366;
+    border-top-color: #b6cadd88;
+    background:
+      linear-gradient(90deg, transparent, #bed6e780, transparent) top / 100% 1px no-repeat,
+      linear-gradient(155deg, #283641eb, #18212ae8);
+    box-shadow: 0 5px 14px #08111b77;
+  }
+}
+
+@media (max-width: 1200px) {
+  .gridHeading {
+    gap: 9px;
+    padding: 10px 12px;
+  }
+
+  .gridHeadingTools {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .gridHeadingTools .serverToolbar {
+    justify-content: flex-start;
+  }
+}

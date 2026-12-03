@@ -121,3 +121,15 @@
     padding: 12px;
   }
 }
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .root:has([data-command-overview]) .listPane {
+    border-color: #8095a580;
+    border-top-color: #c5d9ea99;
+    border-bottom-color: #101923;
+    background:
+      linear-gradient(90deg, transparent, #b4cde5aa, transparent) top / 100% 1px no-repeat,
+      linear-gradient(155deg, #2d404deb, #192631e8 70%, #1b2530db);
+    box-shadow: 0 6px 18px #07111b80;
+  }
+}

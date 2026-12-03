@@ -491,3 +491,11 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+
+@media (forced-colors: none) {
+  .header[data-command-overview][data-monolith-cover] .identity::before {
+    border: 0;
+    border-radius: 8px 0 0 8px;
+    mask-image: linear-gradient(90deg, #000 0%, #000 74%, #000b 88%, transparent 100%);
+  }
+}

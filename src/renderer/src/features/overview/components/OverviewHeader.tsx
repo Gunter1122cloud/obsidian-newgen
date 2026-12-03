@@ -1,13 +1,14 @@
 import { ArrowsClockwise, ShieldCheck } from "@phosphor-icons/react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { Button, Group, Text, VisuallyHidden } from "@mantine/core";
-import { AppPageHeader } from "@ui/AppPageHeader/AppPageHeader";
 import { AddServerSplitButton } from "@features/servers/components/AddServerSplitButton/AddServerSplitButton";
 import { formatCpuPercent, formatWorkingSet } from "@features/servers/model/serverCardProcessMeta";
 import classes from "../OverviewPage.module.css";
 
 interface Props {
+  summary?: ReactNode;
+  toolbar?: ReactNode;
   onCreateServer: () => void;
   onImportServer: () => void;
   onCheckUpdates: () => void;
@@ -34,6 +35,8 @@ interface Props {
 }
 
 export function OverviewHeader({
+  summary,
+  toolbar,
   onCreateServer,
   onImportServer,
   onCheckUpdates,
@@ -60,12 +63,14 @@ export function OverviewHeader({
   const cpuLabel = fleetCpuPercent == null ? "CPU –" : `CPU ${formatCpuPercent(fleetCpuPercent)}`;
 
   return (
-    <AppPageHeader
-      title={text("Servers", "Szerverek")}
-      subtitle={text("Fleet command center", "Szerverflotta vezérlőközpont")}
-      className={classes.header}
-      actions={
-        <Group gap="md" wrap="wrap" justify="flex-end">
+    <header className={classes.gridHeading} data-monolith-grid-heading>
+      <div className={classes.gridHeadingIdentity}>
+        <h1>{text("Servers", "Szerverek")}</h1>
+        {summary}
+      </div>
+      <div className={classes.gridHeadingTools}>
+        {toolbar}
+        <Group gap="sm" wrap="wrap" justify="flex-end">
           {showProcessFleetMetrics ? (
             <Group gap="sm" wrap="wrap" className={classes.fleetReadouts}>
               <Text
@@ -161,7 +166,7 @@ export function OverviewHeader({
             />
           ) : null}
         </Group>
-      }
-    />
+      </div>
+    </header>
   );
 }

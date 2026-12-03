@@ -80,7 +80,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
   return (
     <div className={classes.deck} data-monolith-map-overview>
       <div className={classes.pair} data-command-row="actions">
-        <section className={classes.panel}>
+        <section className={classes.panel} data-panel-kind="actions">
           <h2>
             <Lightning size={20} />
             {text("Quick actions", "Gyors műveletek")}
@@ -111,7 +111,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
         </section>
       </div>
       <div className={classes.pair} data-command-row="schedule">
-        <section className={classes.panel}>
+        <section className={classes.panel} data-panel-kind="schedule">
           <Group justify="space-between" align="center" wrap="wrap" className={classes.panelHeading}>
             <h2>
               <CalendarBlank size={20} />
@@ -129,7 +129,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           ))}
         </section>
         <div className={classes.stack}>
-          <section className={classes.panel}>
+          <section className={classes.panel} data-panel-kind="operation">
             <h2>
               <Pulse size={20} />
               {text("Operation status", "Művelet állapota")} · {props.server.name}
@@ -235,7 +235,7 @@ export function WorkspaceCommandTelemetry(props: TelemetryProps): ReactElement {
   return (
     <section className={classes.metrics} aria-label={text("Live telemetry", "Élő telemetria")}>
       {metrics.map(({ icon: Icon, label, value }) => (
-        <div className={classes.metric} key={label}>
+        <div className={classes.metric} key={label} data-telemetry-metric={label}>
           <Icon size={24} aria-hidden />
           <div>
             <Text size="xs" c="dimmed">
