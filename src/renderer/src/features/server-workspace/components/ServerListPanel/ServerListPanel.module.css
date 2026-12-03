@@ -268,3 +268,23 @@
 :global([data-mantine-color-scheme="dark"]) .item:hover:not([data-selected]) {
   border-color: rgba(190, 158, 96, 0.2);
 }
+
+:global([data-mantine-color-scheme="dark"]) .panel {
+  background: #172530ef;
+  border-right: 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  background: linear-gradient(145deg, #2a3945, #192632);
+  border-bottom-color: var(--newgen-metal-edge);
+}
+
+:global([data-mantine-color-scheme="dark"]) .item {
+  margin-bottom: 4px;
+  background-color: #202e3a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] {
+  border-color: #d3a76f;
+  background: linear-gradient(120deg, #554735, #252b2e);
+}

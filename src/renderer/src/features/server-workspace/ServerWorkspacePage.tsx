@@ -2,7 +2,7 @@ import { HardDrives } from "@phosphor-icons/react";
 import { useMediaQuery } from "@mantine/hooks";
 import { Button } from "@mantine/core";
 import type { ServerRuntimeInfo } from "@shared/types";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWorkspacePanels } from "@app/AppProviders";
 import { drawersMediaQuery } from "@shared/workspace/workspacePanels";
@@ -14,7 +14,7 @@ import { JoinInfoModal } from "./components/JoinInfoModal/JoinInfoModal";
 import { useWorkspaceJoinInfo } from "./useWorkspaceJoinInfo";
 import { WorkspaceSplitBody } from "./components/WorkspaceSplitBody/WorkspaceSplitBody";
 import { WorkspaceTabs } from "./components/WorkspaceTabs/WorkspaceTabs";
-import { WorkspaceHeader } from "./components/WorkspaceHeader/WorkspaceHeader";
+import { WorkspaceHeader, WorkspaceHeaderActionPanel } from "./components/WorkspaceHeader/WorkspaceHeader";
 import { WorkspaceCommandOverview } from "./components/WorkspaceCommandOverview/WorkspaceCommandOverview";
 import { StopProgressAlert, stopProgressForServer } from "./components/StopProgressAlert";
 import type { WorkspaceTab } from "./serverWorkspaceTypes";
@@ -166,6 +166,43 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
     />
   );
 
+  const overviewVisible = workspaceTab === "overview" && !assistantOpen && !showOnboarding;
+  const headerProps: ComponentProps<typeof WorkspaceHeader> = {
+    server: selectedServer,
+    runtime,
+    installation,
+    filesJobActive: filesJobActive || stopJobActive,
+    filesJobReason: stopJobActive ? stopLockReason : filesLockReason,
+    startBusy: props.startBusy === true,
+    onStart: () => props.onStartServer(selectedServer.id),
+    onStop: () => props.onStopServer(selectedServer.id),
+    onRestart: () => props.onRestartServer(selectedServer.id),
+    onRestartWithWarning:
+      props.onRestartWithWarning === undefined ? undefined : () => props.onRestartWithWarning?.(selectedServer.id),
+    onCancelRestartWarning:
+      props.onCancelRestartWarning === undefined ? undefined : () => props.onCancelRestartWarning?.(selectedServer.id),
+    onToggleEnabled: () => props.onToggleServerEnabled?.(selectedServer.id, !selectedServer.enabled),
+    onOpenServerSwitcher: compactWorkspace ? () => setServerSwitcherOpen(true) : undefined,
+    onOpenServerActions: compactWorkspace || overviewVisible ? () => setServerActionsOpen(true) : undefined,
+    onOpenJoinInfo: () => setJoinInfoOpen(true),
+    joinCommand: joinCommandFor(selectedServer.gamePort),
+    onCopyJoinCommand: () => copyJoinCommandFor(selectedServer.gamePort),
+    onCopySessionName: () => copySessionName(selectedServer.sessionName),
+    commandOverview: overviewVisible,
+    onSaveWorld: () => {
+      void props.onSendRcon(selectedServer.id, "SaveWorld");
+    },
+    onWildWipe: () => {
+      if (
+        runtime?.status !== "running" ||
+        props.rconHistory.some((entry) => entry.status === "pending" && entry.command === "DestroyWildDinos")
+      ) {
+        return;
+      }
+      void props.onSendRcon(selectedServer.id, "DestroyWildDinos");
+    },
+  };
+
   const mainSection = (
     <section className={classes.main} data-workspace-scroll>
       {hostedResourceIssueCount > 0 && !hostedResourceAlertDismissed && (
@@ -245,6 +282,7 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
                 filesJobLabel={props.filesJobLabel ?? null}
                 onOpenSchedules={() => setWorkspaceTab("maintenance")}
                 onOpenLogs={() => setWorkspaceTab("logs")}
+                quickActions={<WorkspaceHeaderActionPanel {...headerProps} />}
               />
             ) : null
           }
@@ -304,44 +342,18 @@ export function ServerWorkspacePage(props: ServerWorkspacePageProps): ReactEleme
 
   return (
     <div className={classes.root}>
-      <WorkspaceHeader
-        server={selectedServer}
-        runtime={runtime}
-        installation={installation}
-        filesJobActive={filesJobActive || stopJobActive}
-        filesJobReason={stopJobActive ? stopLockReason : filesLockReason}
-        startBusy={props.startBusy === true}
-        onStart={() => props.onStartServer(selectedServer.id)}
-        onStop={() => props.onStopServer(selectedServer.id)}
-        onRestart={() => props.onRestartServer(selectedServer.id)}
-        onRestartWithWarning={
-          props.onRestartWithWarning === undefined ? undefined : () => props.onRestartWithWarning?.(selectedServer.id)
-        }
-        onCancelRestartWarning={
-          props.onCancelRestartWarning === undefined
-            ? undefined
-            : () => props.onCancelRestartWarning?.(selectedServer.id)
-        }
-        onToggleEnabled={() => props.onToggleServerEnabled?.(selectedServer.id, !selectedServer.enabled)}
-        onOpenServerSwitcher={compactWorkspace ? () => setServerSwitcherOpen(true) : undefined}
-        onOpenServerActions={compactWorkspace ? () => setServerActionsOpen(true) : undefined}
-        onOpenJoinInfo={() => setJoinInfoOpen(true)}
-        joinCommand={joinCommandFor(selectedServer.gamePort)}
-        onCopyJoinCommand={() => copyJoinCommandFor(selectedServer.gamePort)}
-        onCopySessionName={() => copySessionName(selectedServer.sessionName)}
-      />
-
       <div className={classes.body} data-compact={compactWorkspace || undefined}>
         {/* Keep main mounted across compact ↔ wide so Backups kind tabs survive resize (#271). */}
         <WorkspaceSplitBody
           compact={compactWorkspace}
           renderList={renderServerList}
+          header={<WorkspaceHeader {...headerProps} />}
           main={mainSection}
-          side={sidePanel}
+          side={overviewVisible ? null : sidePanel}
         />
       </div>
 
-      {compactWorkspace && (
+      {(compactWorkspace || overviewVisible) && (
         <WorkspaceCompactDrawers
           serverSwitcherOpen={serverSwitcherOpen}
           serverActionsOpen={serverActionsOpen}

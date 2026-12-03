@@ -59,3 +59,47 @@
 .side > aside {
   height: 100%;
 }
+
+.rightDeck {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.deckBody {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root {
+  gap: 12px;
+  padding: 14px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .listPane {
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 9px;
+  background: #15212ce8;
+}
+
+:global([data-mantine-color-scheme="dark"]) .side {
+  background: transparent;
+}
+
+.root[data-compact] .rightDeck {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .rightDeck,
+  .deckBody,
+  .mainPane {
+    overflow: visible;
+  }
+}

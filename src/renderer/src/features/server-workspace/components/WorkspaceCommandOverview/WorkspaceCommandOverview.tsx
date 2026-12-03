@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { Button, Group, Text } from "@mantine/core";
-import { CalendarBlank, Clock, Cpu, Database, FileText, Memory, Pulse, Users } from "@phosphor-icons/react";
+import { CalendarBlank, Clock, Cpu, Database, FileText, Memory, Pulse, Users, Lightning } from "@phosphor-icons/react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { useMaintenancePanel } from "@features/maintenance/hooks/useMaintenancePanel";
 import { formatCpuPercent, formatWorkingSet } from "@features/servers/model/serverCardProcessMeta";
@@ -31,6 +31,7 @@ interface Props {
   filesJobLabel: string | null;
   onOpenSchedules: () => void;
   onOpenLogs: () => void;
+  quickActions: ReactNode;
 }
 
 /** Read-only view of the existing per-server policy and runtime; edits remain in their original tabs. */
@@ -126,6 +127,19 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
       </section>
       <div className={classes.pair}>
         <section className={classes.panel}>
+          <h2><Lightning size={20} />{text("Quick actions", "Gyors műveletek")}</h2>
+          {props.quickActions}
+        </section>
+          <section className={classes.panel}>
+            <h2><Clock size={20} />{text("Next restart", "Következő újraindítás")}</h2>
+            <Text className={classes.nextAt} data-next-restart>{nextLabel}</Text>
+            <Text size="sm" c="dimmed">
+              {panel.error ?? (policy === null ? text("Loading schedule…", "Ütemezés betöltése…") : policy.schedulePaused ? text("Schedule paused", "Ütemezés szünetel") : policy.restartEnabled ? text("Scheduled restart", "Ütemezett újraindítás") : text("No restart scheduled", "Nincs ütemezett újraindítás"))}
+            </Text>
+          </section>
+      </div>
+      <div className={classes.pair}>
+        <section className={classes.panel}>
           <h2><CalendarBlank size={20} />{text("Schedules", "Ütemezés")} · {props.server.name}</h2>
           {schedules.map((row) => (
             <div className={classes.scheduleRow} key={row.label}>
@@ -138,13 +152,6 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           </Button>
         </section>
         <div className={classes.stack}>
-          <section className={classes.panel}>
-            <h2><Clock size={20} />{text("Next restart", "Következő újraindítás")}</h2>
-            <Text className={classes.nextAt} data-next-restart>{nextLabel}</Text>
-            <Text size="sm" c="dimmed">
-              {panel.error ?? (policy === null ? text("Loading schedule…", "Ütemezés betöltése…") : policy.schedulePaused ? text("Schedule paused", "Ütemezés szünetel") : policy.restartEnabled ? text("Scheduled restart", "Ütemezett újraindítás") : text("No restart scheduled", "Nincs ütemezett újraindítás"))}
-            </Text>
-          </section>
           <section className={classes.panel}>
             <h2><Pulse size={20} />{text("Operation status", "Művelet állapota")} · {props.server.name}</h2>
             <div className={classes.operation} role="status" data-active={operation !== null || undefined}>

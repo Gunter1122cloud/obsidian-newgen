@@ -252,3 +252,12 @@
   color: #f5dfc2;
   box-shadow: inset 0 -2px 0 #c59c6e;
 }
+
+:global([data-mantine-color-scheme="dark"]) .main {
+  padding: 8px 0 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabPanel:has([data-monolith-map-overview]) {
+  background: transparent;
+  border: 0;
+}

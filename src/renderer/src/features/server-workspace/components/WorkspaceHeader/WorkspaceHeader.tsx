@@ -2,7 +2,7 @@ import { useNewGenLabel } from "@app/newGenLabels";
 import type { CSSProperties, ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
-import { Copy, Eye, HardDrives, Play, ShareNetwork, Stop, Wrench } from "@phosphor-icons/react";
+import { Copy, Eye, FloppyDisk, HardDrives, Play, ShareNetwork, Stop, Trash, Wrench } from "@phosphor-icons/react";
 import { ActionIcon, Badge, Button, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { isInstallationReady } from "@shared/server/installation-health";
@@ -43,6 +43,9 @@ interface Props {
   joinCommand?: string | null;
   onCopyJoinCommand?: () => void;
   onCopySessionName?: () => void;
+  commandOverview?: boolean;
+  onSaveWorld?: () => void;
+  onWildWipe?: () => void;
 }
 
 export function WorkspaceHeader(props: Props): ReactElement {
@@ -54,12 +57,17 @@ export function WorkspaceHeader(props: Props): ReactElement {
   return (
     <header
       className={classes.header}
+      data-command-overview={props.commandOverview || undefined}
       style={cover ? ({ "--newgen-cover": `url("${cover}")` } as CSSProperties) : undefined}
     >
       <WorkspaceHeaderIdentity props={props} status={status} displayStatus={displayStatus} version={version} />
-      <WorkspaceHeaderActions props={props} status={status} />
+      {!props.commandOverview && <WorkspaceHeaderActions props={props} status={status} />}
     </header>
   );
+}
+
+export function WorkspaceHeaderActionPanel(props: Props): ReactElement {
+  return <WorkspaceHeaderActions props={props} status={props.runtime?.status ?? "stopped"} />;
 }
 
 function WorkspaceHeaderIdentity({
@@ -160,6 +168,7 @@ function WorkspaceHeaderActions({
   props: Props;
   status: ServerRuntimeInfo["status"];
 }): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   const isServerDisabled = !props.server.enabled;
   const filesReady = isInstallationReady(props.installation);
   const startBusy = props.startBusy === true;
@@ -178,7 +187,8 @@ function WorkspaceHeaderActions({
   const manualRestartPending = props.runtime?.maintenance?.countdown?.kind === "manual";
 
   return (
-    <Stack gap={7} align="flex-end" className={classes.controls}>
+    <Stack gap={7} align={props.commandOverview ? "flex-start" : "flex-end"} className={classes.controls} data-command-actions={props.commandOverview || undefined}>
+      <Group gap="xs" wrap="wrap">
       <WorkspaceHeaderPrimaryActions
         props={props}
         isServerDisabled={isServerDisabled}
@@ -193,6 +203,17 @@ function WorkspaceHeaderActions({
         lockTitle={lockTitle}
         installBlockedTitle={installBlockedTitle}
       />
+        {props.commandOverview && props.onSaveWorld && (
+          <Button size="sm" variant="default" leftSection={<FloppyDisk size={16} />} disabled={status !== "running"} onClick={props.onSaveWorld}>
+            {text("Save world", "Világmentés")}
+          </Button>
+        )}
+        {props.commandOverview && props.onWildWipe && (
+          <Button size="sm" color="red" variant="light" leftSection={<Trash size={16} />} disabled={status !== "running"} onClick={props.onWildWipe}>
+            {text("Wild wipe", "Vad dinók törlése")}
+          </Button>
+        )}
+      </Group>
       <WorkspaceHeaderTools props={props} />
     </Stack>
   );
@@ -316,7 +337,7 @@ function WorkspaceHeaderStartAction({
 
 function WorkspaceHeaderTools({ props }: { props: Props }): ReactElement | null {
   const tr = useNewGenLabel();
-  const hasServerTools = props.onOpenServerSwitcher !== undefined && props.onOpenServerActions !== undefined;
+  const hasServerTools = props.onOpenServerSwitcher !== undefined || props.onOpenServerActions !== undefined;
   if (props.onOpenJoinInfo === undefined && !hasServerTools) return null;
 
   return (
@@ -331,15 +352,15 @@ function WorkspaceHeaderTools({ props }: { props: Props }): ReactElement | null 
           {tr("Share connection details")}
         </Button>
       )}
-      {hasServerTools && props.onOpenServerSwitcher && props.onOpenServerActions && (
-        <>
-          <Button variant="default" leftSection={<HardDrives size={14} />} onClick={props.onOpenServerSwitcher}>
-            {tr("Switch server")}
-          </Button>
-          <Button variant="default" leftSection={<Wrench size={14} />} onClick={props.onOpenServerActions}>
-            {tr("Status and actions")}
-          </Button>
-        </>
+      {props.onOpenServerSwitcher && (
+        <Button variant="default" leftSection={<HardDrives size={14} />} onClick={props.onOpenServerSwitcher}>
+          {tr("Switch server")}
+        </Button>
+      )}
+      {props.onOpenServerActions && (
+        <Button variant="default" leftSection={<Wrench size={14} />} onClick={props.onOpenServerActions}>
+          {tr("Status and actions")}
+        </Button>
       )}
     </Group>
   );

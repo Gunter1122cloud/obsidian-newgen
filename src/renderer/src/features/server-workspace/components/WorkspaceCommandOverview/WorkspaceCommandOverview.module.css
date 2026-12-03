@@ -160,3 +160,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.metrics {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1451px) {
+  .pair {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+}

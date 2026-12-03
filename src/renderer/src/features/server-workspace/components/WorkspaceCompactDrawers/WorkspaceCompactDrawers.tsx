@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { Drawer } from "@mantine/core";
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import classes from "../../ServerWorkspacePage.module.css";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function WorkspaceCompactDrawers(props: Props): ReactElement {
+  const { text } = useNewGenVisualPreferences();
   const drawerClassNames = {
     content: classes.drawerContent,
     header: classes.drawerHeader,
@@ -23,7 +25,7 @@ export function WorkspaceCompactDrawers(props: Props): ReactElement {
       <Drawer
         opened={props.serverSwitcherOpen}
         onClose={props.onCloseServerSwitcher}
-        title="Switch server"
+        title={text("Switch server", "Szerverváltás")}
         position="left"
         size={320}
         overlayProps={{ backgroundOpacity: 0.68 }}
@@ -35,7 +37,7 @@ export function WorkspaceCompactDrawers(props: Props): ReactElement {
       <Drawer
         opened={props.serverActionsOpen}
         onClose={props.onCloseServerActions}
-        title="Status and actions"
+        title={text("Status and actions", "Állapot és műveletek")}
         position="right"
         size={340}
         overlayProps={{ backgroundOpacity: 0.68 }}

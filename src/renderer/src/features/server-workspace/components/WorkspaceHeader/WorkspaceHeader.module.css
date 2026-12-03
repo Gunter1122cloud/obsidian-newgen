@@ -74,3 +74,29 @@
   background: linear-gradient(150deg, #263747, #17232e 72%);
   box-shadow: 0 5px 18px #070d184d;
 }
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  margin: 0;
+}
+
+.header[data-command-overview] {
+  padding: 0;
+  overflow: hidden;
+}
+
+:global([data-mantine-color-scheme="dark"]) .header[data-command-overview] .identity {
+  min-height: 96px;
+  padding: 16px 18px;
+  background-image: linear-gradient(90deg, #16232f 25%, #16232faa 62%, #16232f44), var(--newgen-cover, none);
+  background-position: center, right center;
+  background-size: cover, 55% auto;
+  background-repeat: no-repeat;
+}
+
+.controls[data-command-actions] {
+  width: 100%;
+}
+
+.controls[data-command-actions] > div:first-child {
+  flex-wrap: wrap;
+}
