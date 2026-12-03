@@ -412,6 +412,47 @@ describe("ProcessManager lifecycle ownership", () => {
     await manager.kill(profile.id);
   });
 
+  it("keeps update-started processes under readiness monitoring after the default timeout", async () => {
+    cleanupRoot = await mkdtemp(join(tmpdir(), "yark-process-update-readiness-"));
+    const binaryDir = join(cleanupRoot, "ShooterGame", "Binaries", "Win64");
+    await mkdir(binaryDir, { recursive: true });
+    await writeFile(join(binaryDir, "ArkAscendedServer.exe"), "");
+
+    const child = fakeChild();
+    const manager = new ProcessManager({ spawnProcess: () => child });
+    const profile = makeProfile(cleanupRoot);
+    const readinessWait = vi
+      .spyOn(
+        manager as unknown as {
+          waitUntilReady: (
+            profile: ServerProfile,
+            managed: unknown,
+            generation: number,
+            options?: { terminateOnTimeout?: boolean; timeoutMessage?: string },
+          ) => Promise<void>;
+        },
+        "waitUntilReady",
+      )
+      .mockResolvedValue();
+
+    manager.start(profile, { keepProcessOnReadinessTimeout: true });
+    child.emit("spawn");
+
+    expect(readinessWait).toHaveBeenCalledWith(
+      profile,
+      expect.anything(),
+      1,
+      expect.objectContaining({
+        terminateOnTimeout: false,
+        timeoutMessage: expect.stringMatching(/process remains starting/i),
+      }),
+    );
+    expect(manager.getStatus(profile.id).status).toBe("starting");
+    expect(child.kill).not.toHaveBeenCalled();
+
+    await manager.kill(profile.id);
+  });
+
   it("promotes starting to running immediately when Stop waits on readiness", async () => {
     cleanupRoot = await mkdtemp(join(tmpdir(), "yark-process-stop-starting-"));
     const binaryDir = join(cleanupRoot, "ShooterGame", "Binaries", "Win64");

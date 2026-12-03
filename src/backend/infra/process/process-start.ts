@@ -58,7 +58,12 @@ export interface ProcessStartHost {
   captureRuntimeChunk(serverId: string, source: RuntimeLogSource, chunk: string): void;
   emitStatus(serverId: string): void;
   writeProcessCheckpoint(serverId: string, managed: ProcessStartManaged): Promise<void>;
-  waitUntilReady(profile: ServerProfile, managed: ProcessStartManaged, generation: number): Promise<void>;
+  waitUntilReady(
+    profile: ServerProfile,
+    managed: ProcessStartManaged,
+    generation: number,
+    options?: { terminateOnTimeout?: boolean; timeoutMessage?: string },
+  ): Promise<void>;
   flushRuntimePartials(serverId: string): void;
   clearProcessCheckpoint(serverId: string): void;
   onManagedExit(serverId: string, managed: ProcessStartManaged, code: number | null): void;
@@ -247,7 +252,15 @@ export function startManagedProcess(
     }
 
     managed.readinessGeneration += 1;
-    void host.waitUntilReady(profile, managed, managed.readinessGeneration);
+    const readinessOptions =
+      options?.keepProcessOnReadinessTimeout === true
+        ? {
+            terminateOnTimeout: false,
+            timeoutMessage:
+              "Startup readiness window elapsed; process remains starting and readiness monitoring continues",
+          }
+        : undefined;
+    void host.waitUntilReady(profile, managed, managed.readinessGeneration, readinessOptions);
   });
 
   child.once("error", (err) => {

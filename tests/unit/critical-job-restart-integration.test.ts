@@ -172,13 +172,16 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
     const runSteamUpdate = vi.fn();
     Object.assign(service as object, {
       runSteamUpdate,
-      waitForHealthy: vi.fn(async () => true),
+      waitForHealthy: vi.fn(async () => ({ outcome: "running", status: "running", processLive: true })),
     });
     const withLock = vi.spyOn(locks, "withLock");
 
     await (service as unknown as { processQueue: () => Promise<void> }).processQueue();
 
-    expect(instances.startForMaintenance).toHaveBeenCalledWith("server-1");
+    expect(instances.startForMaintenance).toHaveBeenCalledTimes(1);
+    expect(instances.startForMaintenance).toHaveBeenCalledWith("server-1", {
+      keepProcessOnReadinessTimeout: true,
+    });
     expect(withLock).toHaveBeenCalledWith("server-1", "verify-files-recovery", expect.any(Function));
     expect(runSteamUpdate).not.toHaveBeenCalled();
     expect(service.getSteamCmdStatus().criticalJobs).toEqual([]);

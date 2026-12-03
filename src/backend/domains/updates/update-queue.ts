@@ -1,5 +1,6 @@
 import type { CriticalJobStatus } from "@shared/types";
 import { isTransientCriticalJobError } from "../../orchestration/critical-job-recovery";
+import { isUpdateStartupUnconfirmedError } from "./update-server-jobs";
 import {
   isKnownUpdateJobPhase,
   isKnownUpdateJobStatus,
@@ -141,6 +142,18 @@ export function planQueueJobFailureDisposition(input: {
       recoveryReason: errorMessage,
       clearRestartInterrupted: true,
       emitFailedEvent: false,
+    };
+  }
+
+  if (isUpdateStartupUnconfirmedError(input.error)) {
+    return {
+      action: "failed",
+      status: "failed",
+      operatorRetryAllowed: true,
+      recoveryReason: errorMessage,
+      emitFailedEvent: true,
+      failedEventSeverity: "warning",
+      failedEventMessage: errorMessage,
     };
   }
 
