@@ -160,9 +160,7 @@ function WorkspaceHeaderIdentity({
           )}
         </Group>
       </Stack>
-      {props.commandOverview && (
-        <MapEmblem mapId={props.server.map} className={classes.headerEmblem} />
-      )}
+      {props.commandOverview && <MapEmblem mapId={props.server.map} className={classes.headerEmblem} />}
     </Group>
   );
 }
