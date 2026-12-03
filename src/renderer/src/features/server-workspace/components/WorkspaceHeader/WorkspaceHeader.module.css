@@ -110,7 +110,8 @@
   align-items: center;
   gap: 18px;
   padding: 10px 16px;
-  background-image: linear-gradient(105deg, #1d2b37, #101c27);
+  background-image:
+    linear-gradient(90deg, #15222ef5 8%, #15222ec9 36%, #15222e45 76%, #15222e22), var(--newgen-cover, none);
   background-size: cover;
 }
 
@@ -210,4 +211,13 @@
   .header[data-command-overview] .mapThumb {
     height: 84px;
   }
+}
+
+/* Avoid repeating the same landscape as a cropped thumbnail inside its wide masthead. */
+.header[data-command-overview][data-monolith-cover] .mapThumb {
+  display: none;
+}
+
+.header[data-command-overview][data-monolith-cover] .identity {
+  padding-inline: 24px;
 }

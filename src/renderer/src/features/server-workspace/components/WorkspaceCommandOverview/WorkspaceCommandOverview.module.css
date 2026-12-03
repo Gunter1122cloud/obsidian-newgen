@@ -211,7 +211,9 @@
 }
 
 .nextRestart {
-  background-image: linear-gradient(90deg, #14212df5 30%, #14212dc0 68%, #14212d55), url("../../../../assets/monolith/winter-scene.webp");
+  background-image:
+    linear-gradient(90deg, #14212df5 30%, #14212dc0 68%, #14212d55),
+    url("../../../../assets/monolith/winter-scene.webp");
   background-position: center, right center;
   background-size: cover, 68% auto;
 }

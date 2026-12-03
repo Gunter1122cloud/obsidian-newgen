@@ -182,7 +182,9 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
               className={classes.operation}
               role="status"
               data-active={operation !== null || undefined}
-              data-state={operation !== null ? "busy" : props.runtime?.lastError ? "error" : status === "running" ? "ok" : undefined}
+              data-state={
+                operation !== null ? "busy" : props.runtime?.lastError ? "error" : status === "running" ? "ok" : undefined
+              }
             >
               <span className={classes.indicator} aria-hidden />
               <Text fw={600}>{operation ?? text("No active operation", "Nincs aktív művelet")}</Text>

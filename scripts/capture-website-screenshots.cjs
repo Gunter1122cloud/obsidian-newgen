@@ -44,6 +44,7 @@ const { DatabaseSync } = require("node:sqlite");
 const { _electron: electron } = require("playwright");
 const { leaveWorkspaceToServers } = require("./e2e-leave-workspace.cjs");
 const { openWorkspaceTab } = require("./e2e-launch.cjs");
+const { captureMonolithMotion } = require("./capture-monolith-motion.cjs");
 
 delete process.env.ELECTRON_RUN_AS_NODE;
 
@@ -1321,6 +1322,7 @@ async function run() {
       await page.locator("[data-overview-page]").waitFor({ state: "visible" });
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "overview-hu.png"));
+      await captureMonolithMotion(page, outDir);
       const huCard = page.locator("[data-command-card]").filter({ hasText: featured }).first();
       await huCard.locator("[data-open-settings]").click();
       await page.locator("[data-monolith-map-overview]").waitFor({ state: "visible", timeout: 15000 });

@@ -58,6 +58,7 @@ export function WorkspaceHeader(props: Props): ReactElement {
     <header
       className={classes.header}
       data-command-overview={props.commandOverview || undefined}
+      data-monolith-cover={cover !== null || undefined}
       style={cover ? ({ "--newgen-cover": `url("${cover}")` } as CSSProperties) : undefined}
     >
       <WorkspaceHeaderIdentity props={props} status={status} displayStatus={displayStatus} version={version} />

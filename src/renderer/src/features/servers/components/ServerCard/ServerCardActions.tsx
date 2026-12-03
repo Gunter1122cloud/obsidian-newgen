@@ -4,7 +4,6 @@ import {
   ArrowsClockwise,
   CloudArrowDown,
   DotsThreeVertical,
-  ArrowSquareOut,
   Eye,
   Play,
   Stop,
@@ -20,6 +19,7 @@ import type { ServerCardRestartAction, ServerCardRuntimeAction, ServerCardUpdate
 import { actionGlyphColor } from "./serverCardModel";
 import { buildServerCardMenuActions } from "./serverCardMenuActions";
 import classes from "./ServerCard.module.css";
+import { ServerCardOpenAction } from "./ServerCardOpenAction";
 
 interface Props {
   overview?: boolean;
@@ -176,24 +176,7 @@ export function ServerCardActions(props: Props): ReactElement {
       className={props.overview ? classes.commandActions : classes.rowActions}
       data-row-actions
     >
-      {props.overview && (
-        <Tooltip label={tr("Open")} withArrow>
-          <span className={classes.tooltipTarget}>
-            <CardControl
-              overview
-              size={actionSize}
-              variant="default"
-              shortLabel={tr("Open")}
-              aria-label={tr("Open")}
-              onClick={props.onOpenWorkspace}
-              className={classes.iconAction}
-              data-monolith-open
-            >
-              <ArrowSquareOut size={iconSize} />
-            </CardControl>
-          </span>
-        </Tooltip>
-      )}
+      {props.overview && <ServerCardOpenAction onOpen={props.onOpenWorkspace} />}
       {runtimeAction.visible ? (
         <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
