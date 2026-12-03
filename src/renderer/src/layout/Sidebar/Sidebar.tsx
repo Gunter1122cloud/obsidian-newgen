@@ -7,6 +7,7 @@ import {
   FileText,
   GearSix,
   HardDrives,
+  Info,
   ShareNetwork,
   SignOut,
   SquaresFour,
@@ -18,6 +19,7 @@ import {
   Divider,
   Group,
   NavLink,
+  Popover,
   Stack as MantineStack,
   Text,
   Tooltip,
@@ -157,6 +159,196 @@ export function Sidebar(props: Props): ReactElement {
     </Text>
   );
 
+  const metadata = (
+    <>
+        {iconMode ? (
+          <Tooltip label={steamCmdLabel} position="right" withArrow>
+            <ActionIcon
+              variant="subtle"
+              size={steamCmdIconSize}
+              aria-label={steamCmdLabel}
+              className={classes.steamCmdIcon}
+              onClick={() => props.onNavigate("settings")}
+            >
+              <Circle
+                size={compact ? 10 : 12}
+                weight="fill"
+                className={props.steamCmdDetected ? classes.okDot : classes.badDot}
+              />
+            </ActionIcon>
+          </Tooltip>
+        ) : (
+          <Button
+            size={steamCmdButtonSize}
+            variant="subtle"
+            justify="center"
+            leftSection={
+              <Circle
+                size={compact ? 10 : 12}
+                weight="fill"
+                className={props.steamCmdDetected ? classes.okDot : classes.badDot}
+              />
+            }
+            className={classes.steamCmdButton}
+            onClick={() => props.onNavigate("settings")}
+          >
+            {steamCmdLabel}
+          </Button>
+        )}
+  
+        {!iconMode && (
+          <div className={classes.versionChip}>
+            <Tooltip label={text("ARK Official Server Network", "Hivatalos ARK szerverhálózat")} position="right">
+              <Text size={metadataTextSize} fw={600} ta="center" className={classes.versionLabel}>
+                {text("ARK official version", "Hivatalos ARK-verzió")}
+              </Text>
+            </Tooltip>
+            <div className={classes.versionRow}>
+              <Tooltip
+                label={versionTooltip}
+                multiline={deploying || offline}
+                w={deploying || offline ? 260 : undefined}
+                position="right"
+              >
+                <Group gap={6} wrap="nowrap" justify="center">
+                  {(deploying || offline) && (
+                    <Circle
+                      size={compact ? 8 : 9}
+                      weight="fill"
+                      className={statusDotClass}
+                      aria-label={deploying ? "Official network deploying" : "Official network offline"}
+                    />
+                  )}
+                  <Text size={versionTextSize} ta="center" className={versionToneClass}>
+                    {props.officialVersion ?? "Not detected"}
+                  </Text>
+                </Group>
+              </Tooltip>
+            </div>
+          </div>
+        )}
+  
+        <div className={classes.sidebarFooter}>
+          {iconMode ? (
+            <Group gap={4} wrap="nowrap" justify="center" className={classes.appVersionRow}>
+              {updateAvailable && props.onYarkUpdateClick !== undefined && (
+                <Tooltip
+                  label={`Update ${props.yarkUpdateAvailableVersion} available – open Settings`}
+                  position="right"
+                  withArrow
+                >
+                  <UnstyledButton
+                    className={classes.appVersionUpdateIconBtn}
+                    onClick={props.onYarkUpdateClick}
+                    aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
+                    data-yark-update-version
+                  >
+                    <ArrowCircleUp
+                      size={compact ? 12 : 14}
+                      weight="bold"
+                      className={classes.appVersionUpdateIcon}
+                      aria-hidden
+                    />
+                  </UnstyledButton>
+                </Tooltip>
+              )}
+              {props.onWhatsNewClick !== undefined ? (
+                <Tooltip label={`Obsidian v${props.appVersion} – What's new`} position="right" withArrow>
+                  <UnstyledButton
+                    className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabelRail}
+                    onClick={props.onWhatsNewClick}
+                    aria-label={`What's new in Obsidian v${props.appVersion}`}
+                    data-yark-app-version
+                  >
+                    {versionLabel}
+                  </UnstyledButton>
+                </Tooltip>
+              ) : (
+                <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabelRail}>
+                  v{props.appVersion}
+                </Text>
+              )}
+            </Group>
+          ) : (
+            <Group gap={5} wrap="nowrap" justify="center" className={classes.appVersionRow}>
+              {updateAvailable && props.onYarkUpdateClick !== undefined && (
+                <Tooltip
+                  label={`Obsidian update available (v${props.yarkUpdateAvailableVersion}) – open Settings to update`}
+                  multiline
+                  w={220}
+                  position="right"
+                >
+                  <UnstyledButton
+                    className={classes.appVersionUpdateIconBtn}
+                    onClick={props.onYarkUpdateClick}
+                    aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
+                    data-yark-update-version
+                  >
+                    <ArrowCircleUp
+                      size={compact ? 13 : 15}
+                      weight="bold"
+                      className={classes.appVersionUpdateIcon}
+                      aria-hidden
+                    />
+                  </UnstyledButton>
+                </Tooltip>
+              )}
+              {props.onWhatsNewClick !== undefined ? (
+                <Tooltip label="What's new in this version" position="right">
+                  <UnstyledButton
+                    className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabel}
+                    onClick={props.onWhatsNewClick}
+                    aria-label={`What's new in Obsidian v${props.appVersion}`}
+                    data-yark-app-version
+                  >
+                    {versionLabel}
+                  </UnstyledButton>
+                </Tooltip>
+              ) : (
+                <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabel}>
+                  v{props.appVersion}
+                </Text>
+              )}
+            </Group>
+          )}
+  
+          <div className={classes.quitControl}>
+            <Tooltip label={QUIT_YARK_TOOLTIP} multiline w={260} position="right" withArrow openDelay={200}>
+              {iconMode ? (
+                <ActionIcon
+                  variant="subtle"
+                  size={steamCmdIconSize}
+                  aria-label={text("Quit Obsidian", "Kilépés a NewGenből")}
+                  className={classes.quitIcon}
+                  data-yark-quit
+                  onClick={() => {
+                    void window.api.quitApp();
+                  }}
+                >
+                  <SignOut size={compact ? 14 : 16} weight="regular" aria-hidden />
+                </ActionIcon>
+              ) : (
+                <Button
+                  size={compact ? "xs" : "sm"}
+                  variant="subtle"
+                  justify="center"
+                  fullWidth
+                  leftSection={<SignOut size={compact ? 14 : 16} weight="regular" aria-hidden />}
+                  className={classes.quitButton}
+                  data-yark-quit
+                  onClick={() => {
+                    void window.api.quitApp();
+                  }}
+                >
+                  {text("Quit Obsidian", "Kilépés a NewGenből")}
+                </Button>
+              )}
+            </Tooltip>
+          </div>
+        </div>
+    </>
+  );
+
   return (
     <MantineStack
       gap={compact ? "sm" : "md"}
@@ -176,10 +368,11 @@ export function Sidebar(props: Props): ReactElement {
             <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
             {!iconMode && (
               <div className={classes.brandCopy}>
-                <strong>{props.horizontal ? "Obsidian NewGen" : "NewGen"}</strong>
-                <span>{props.horizontal ? "MONOLITH V3" : text("Server management", "Szerverkezelés")}</span>
+                <strong>{props.horizontal ? "OBSIDIAN" : "NewGen"}</strong>
+                <span>{props.horizontal ? "NEWGEN" : text("Server management", "Szerverkezelés")}</span>
               </div>
             )}
+            {props.horizontal && !iconMode && <span className={classes.edition}>MONOLITH V3</span>}
           </div>
         </Tooltip>
       </div>
@@ -254,191 +447,25 @@ export function Sidebar(props: Props): ReactElement {
 
       <Divider className={classes.rule} />
 
-      {iconMode ? (
-        <Tooltip label={steamCmdLabel} position="right" withArrow>
-          <ActionIcon
-            variant="subtle"
-            size={steamCmdIconSize}
-            aria-label={steamCmdLabel}
-            className={classes.steamCmdIcon}
-            onClick={() => props.onNavigate("settings")}
-          >
-            <Circle
-              size={compact ? 10 : 12}
-              weight="fill"
-              className={props.steamCmdDetected ? classes.okDot : classes.badDot}
-            />
-          </ActionIcon>
-        </Tooltip>
-      ) : (
-        <Button
-          size={steamCmdButtonSize}
-          variant="subtle"
-          justify="center"
-          leftSection={
-            <Circle
-              size={compact ? 10 : 12}
-              weight="fill"
-              className={props.steamCmdDetected ? classes.okDot : classes.badDot}
-            />
-          }
-          className={classes.steamCmdButton}
-          onClick={() => props.onNavigate("settings")}
-        >
-          {steamCmdLabel}
-        </Button>
-      )}
-
-      {!iconMode && (
-        <div className={classes.versionChip}>
-          <Tooltip label={text("ARK Official Server Network", "Hivatalos ARK szerverhálózat")} position="right">
-            <Text size={metadataTextSize} fw={600} ta="center" className={classes.versionLabel}>
-              {text("ARK official version", "Hivatalos ARK-verzió")}
-            </Text>
-          </Tooltip>
-          <div className={classes.versionRow}>
-            <Tooltip
-              label={versionTooltip}
-              multiline={deploying || offline}
-              w={deploying || offline ? 260 : undefined}
-              position="right"
+      {props.horizontal ? (
+        <Popover position="bottom-end" shadow="lg" width={286} withinPortal>
+          <Popover.Target>
+            <ActionIcon
+              className={classes.statusTrigger}
+              variant="subtle"
+              size="lg"
+              aria-label={text("System status and app controls", "Rendszerállapot és alkalmazásvezérlés")}
+              title={steamCmdLabel}
             >
-              <Group gap={6} wrap="nowrap" justify="center">
-                {(deploying || offline) && (
-                  <Circle
-                    size={compact ? 8 : 9}
-                    weight="fill"
-                    className={statusDotClass}
-                    aria-label={deploying ? "Official network deploying" : "Official network offline"}
-                  />
-                )}
-                <Text size={versionTextSize} ta="center" className={versionToneClass}>
-                  {props.officialVersion ?? "Not detected"}
-                </Text>
-              </Group>
-            </Tooltip>
-          </div>
-        </div>
+              <Info size={23} />
+              <span className={props.steamCmdDetected ? classes.okDot : classes.badDot}>●</span>
+            </ActionIcon>
+          </Popover.Target>
+          <Popover.Dropdown className={classes.statusPopover}>{metadata}</Popover.Dropdown>
+        </Popover>
+      ) : (
+        metadata
       )}
-
-      <div className={classes.sidebarFooter}>
-        {iconMode ? (
-          <Group gap={4} wrap="nowrap" justify="center" className={classes.appVersionRow}>
-            {updateAvailable && props.onYarkUpdateClick !== undefined && (
-              <Tooltip
-                label={`Update ${props.yarkUpdateAvailableVersion} available – open Settings`}
-                position="right"
-                withArrow
-              >
-                <UnstyledButton
-                  className={classes.appVersionUpdateIconBtn}
-                  onClick={props.onYarkUpdateClick}
-                  aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
-                  data-yark-update-version
-                >
-                  <ArrowCircleUp
-                    size={compact ? 12 : 14}
-                    weight="bold"
-                    className={classes.appVersionUpdateIcon}
-                    aria-hidden
-                  />
-                </UnstyledButton>
-              </Tooltip>
-            )}
-            {props.onWhatsNewClick !== undefined ? (
-              <Tooltip label={`Obsidian v${props.appVersion} – What's new`} position="right" withArrow>
-                <UnstyledButton
-                  className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabelRail}
-                  onClick={props.onWhatsNewClick}
-                  aria-label={`What's new in Obsidian v${props.appVersion}`}
-                  data-yark-app-version
-                >
-                  {versionLabel}
-                </UnstyledButton>
-              </Tooltip>
-            ) : (
-              <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabelRail}>
-                v{props.appVersion}
-              </Text>
-            )}
-          </Group>
-        ) : (
-          <Group gap={5} wrap="nowrap" justify="center" className={classes.appVersionRow}>
-            {updateAvailable && props.onYarkUpdateClick !== undefined && (
-              <Tooltip
-                label={`Obsidian update available (v${props.yarkUpdateAvailableVersion}) – open Settings to update`}
-                multiline
-                w={220}
-                position="right"
-              >
-                <UnstyledButton
-                  className={classes.appVersionUpdateIconBtn}
-                  onClick={props.onYarkUpdateClick}
-                  aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
-                  data-yark-update-version
-                >
-                  <ArrowCircleUp
-                    size={compact ? 13 : 15}
-                    weight="bold"
-                    className={classes.appVersionUpdateIcon}
-                    aria-hidden
-                  />
-                </UnstyledButton>
-              </Tooltip>
-            )}
-            {props.onWhatsNewClick !== undefined ? (
-              <Tooltip label="What's new in this version" position="right">
-                <UnstyledButton
-                  className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabel}
-                  onClick={props.onWhatsNewClick}
-                  aria-label={`What's new in Obsidian v${props.appVersion}`}
-                  data-yark-app-version
-                >
-                  {versionLabel}
-                </UnstyledButton>
-              </Tooltip>
-            ) : (
-              <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabel}>
-                v{props.appVersion}
-              </Text>
-            )}
-          </Group>
-        )}
-
-        <div className={classes.quitControl}>
-          <Tooltip label={QUIT_YARK_TOOLTIP} multiline w={260} position="right" withArrow openDelay={200}>
-            {iconMode ? (
-              <ActionIcon
-                variant="subtle"
-                size={steamCmdIconSize}
-                aria-label={text("Quit Obsidian", "Kilépés a NewGenből")}
-                className={classes.quitIcon}
-                data-yark-quit
-                onClick={() => {
-                  void window.api.quitApp();
-                }}
-              >
-                <SignOut size={compact ? 14 : 16} weight="regular" aria-hidden />
-              </ActionIcon>
-            ) : (
-              <Button
-                size={compact ? "xs" : "sm"}
-                variant="subtle"
-                justify="center"
-                fullWidth
-                leftSection={<SignOut size={compact ? 14 : 16} weight="regular" aria-hidden />}
-                className={classes.quitButton}
-                data-yark-quit
-                onClick={() => {
-                  void window.api.quitApp();
-                }}
-              >
-                {text("Quit Obsidian", "Kilépés a NewGenből")}
-              </Button>
-            )}
-          </Tooltip>
-        </div>
-      </div>
     </MantineStack>
   );
 }

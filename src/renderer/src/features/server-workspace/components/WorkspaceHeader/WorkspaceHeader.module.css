@@ -327,3 +327,7 @@
     height: 64px;
   }
 }
+
+.headerEmblem {
+  opacity: 0.94;
+}

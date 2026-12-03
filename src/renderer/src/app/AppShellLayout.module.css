@@ -322,3 +322,21 @@
     background: Canvas !important;
   }
 }
+
+/* Let the landscape show around the cut-off canopy, without a second header strip. */
+.topHeader {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.topNavToggle {
+  inset-block-start: 25px;
+  inset-inline-end: 10px;
+}
+
+@media (forced-colors: active) {
+  .topHeader {
+    background: Canvas;
+  }
+}

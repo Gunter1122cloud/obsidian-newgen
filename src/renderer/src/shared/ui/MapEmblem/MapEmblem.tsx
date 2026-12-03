@@ -11,6 +11,7 @@ import emblem8 from "@renderer/assets/monolith/emblems/Genesis_WP.svg";
 import emblem9 from "@renderer/assets/monolith/emblems/LostColony_WP.svg";
 import emblem10 from "@renderer/assets/monolith/emblems/Asa_N_Chill_Hub.svg";
 import emblem11 from "@renderer/assets/monolith/emblems/fleet.svg";
+import astraeosHeader from "@renderer/assets/monolith/emblems/Astraeos_header.svg";
 
 const emblems: Readonly<Record<string, string>> = {
   Astraeos_WP: emblem0,
@@ -27,8 +28,8 @@ const emblems: Readonly<Record<string, string>> = {
 };
 
 /** Decorative, locally bundled map heraldry keyed by the map token. */
-export function MapEmblem({ mapId, className }: { mapId: string; className?: string }): ReactElement {
+export function MapEmblem({ mapId, className, header }: { mapId: string; className?: string; header?: boolean }): ReactElement {
   const key = mapId.trim();
-  const source = Object.hasOwn(emblems, key) ? emblems[key] : emblem11;
+  const source = header && key === "Astraeos_WP" ? astraeosHeader : Object.hasOwn(emblems, key) ? emblems[key] : emblem11;
   return <img src={source} alt="" aria-hidden="true" draggable={false} className={className} />;
 }
