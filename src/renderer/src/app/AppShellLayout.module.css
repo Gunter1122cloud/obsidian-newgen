@@ -286,3 +286,17 @@
     border-color: CanvasText;
   }
 }
+
+.topNavToggle {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 4px;
+  z-index: 4;
+}
+
+.topNavToggle > button {
+  border: 1px solid #8d755c;
+  border-radius: 4px;
+  background: #192632;
+  color: #e5bb86;
+}

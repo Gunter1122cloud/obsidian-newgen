@@ -630,3 +630,40 @@
     border-color: CanvasText;
   }
 }
+
+.sidebar[data-monolith-topnav] {
+  padding-inline-end: 34px;
+}
+
+.sidebar[data-monolith-topnav][data-icon-mode] {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand nav nav"
+    "steam footer footer";
+  padding: 3px 34px 3px 14px;
+}
+
+.sidebar[data-monolith-topnav][data-icon-mode] .nav {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.sidebar[data-monolith-topnav][data-icon-mode] .navLink {
+  min-width: 48px;
+  min-height: 48px;
+  width: 48px;
+  padding: 5px;
+}
+
+.sidebar[data-monolith-topnav][data-icon-mode] .steamCmdIcon {
+  grid-area: steam;
+  justify-self: center;
+  width: 24px;
+  min-height: 24px;
+}
+
+.sidebar[data-monolith-topnav][data-icon-mode] .quitIcon {
+  width: 24px;
+  height: 24px;
+}

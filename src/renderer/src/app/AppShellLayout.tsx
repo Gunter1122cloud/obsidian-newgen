@@ -1,6 +1,9 @@
 import { AppShell } from "@mantine/core";
 import { CloseButton, Group, Stack } from "@mantine/core";
 import { useShellScene } from "@app/AppProviders";
+import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
+import { useSidebarRail } from "@layout/useSidebarRail";
+import { ChromeRailEdgeToggle } from "@ui/ChromeRailEdgeToggle/ChromeRailEdgeToggle";
 import { Sidebar, type Route } from "@layout/Sidebar/Sidebar";
 import { AppBusyOverlay, type AppBusyOverlayContent } from "@ui/AppBusyOverlay/AppBusyOverlay";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -42,6 +45,8 @@ export function AppShellLayout({ children, ...props }: Props): ReactElement {
     ...shellProps
   } = props;
   const shellScene = useShellScene();
+  const { text } = useNewGenVisualPreferences();
+  const sidebarRail = useSidebarRail(212);
 
   return (
     <AppShell
@@ -65,8 +70,16 @@ export function AppShellLayout({ children, ...props }: Props): ReactElement {
         <Sidebar
           {...shellProps}
           horizontal
+          iconMode={sidebarRail.iconMode}
           downloadCount={downloadCount}
           hostedResourcesHealth={hostedResourcesHealth}
+        />
+        <ChromeRailEdgeToggle
+          className={classes.topNavToggle}
+          iconMode={sidebarRail.iconMode}
+          onToggle={sidebarRail.toggleRail}
+          expandLabel={text("Expand navigation", "Navigáció kibontása")}
+          collapseLabel={text("Collapse navigation", "Navigáció összecsukása")}
         />
       </AppShell.Header>
       <AppShell.Main>

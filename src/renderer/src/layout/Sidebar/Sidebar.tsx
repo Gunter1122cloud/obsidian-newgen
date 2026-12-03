@@ -177,7 +177,7 @@ export function Sidebar(props: Props): ReactElement {
             {!iconMode && (
               <div className={classes.brandCopy}>
                 <strong>{props.horizontal ? "Obsidian NewGen" : "NewGen"}</strong>
-                <span>{props.horizontal ? "MONOLITH" : text("Server management", "Szerverkezelés")}</span>
+                <span>{props.horizontal ? "MONOLITH V3" : text("Server management", "Szerverkezelés")}</span>
               </div>
             )}
           </div>
