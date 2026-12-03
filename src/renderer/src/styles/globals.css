@@ -448,6 +448,12 @@ body {
   --monolith-status-error: url("../assets/monolith/status-error.webp");
   --monolith-status-busy: url("../assets/monolith/status-busy.webp");
   --monolith-cluster: url("../assets/monolith/cluster.webp");
+  --monolith-button-focus: url("../assets/monolith/button-focus.webp");
+  --monolith-capsule: url("../assets/monolith/capsule.webp");
+  --monolith-fleet-frame: url("../assets/monolith/fleet-frame.webp");
+  --monolith-quick-tile: url("../assets/monolith/quick-tile.webp");
+  --monolith-status-warning: url("../assets/monolith/status-warning.webp");
+  --monolith-tile-focus: url("../assets/monolith/tile-focus.webp");
 }
 
 [data-mantine-color-scheme="dark"]
@@ -516,6 +522,12 @@ body {
     --monolith-status-error: none;
     --monolith-status-busy: none;
     --monolith-cluster: none;
+    --monolith-button-focus: none;
+    --monolith-capsule: none;
+    --monolith-fleet-frame: none;
+    --monolith-quick-tile: none;
+    --monolith-status-warning: none;
+    --monolith-tile-focus: none;
   }
 }
 
@@ -529,5 +541,17 @@ body {
   [data-mantine-color-scheme="dark"] .mantine-Button-root:focus-visible,
   [data-mantine-color-scheme="dark"] .mantine-ActionIcon-root:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (forced-colors: none) {
+  [data-mantine-color-scheme="dark"] .mantine-Button-root:focus-visible:not(:disabled):not([data-disabled]) {
+    background-image: var(--monolith-button-focus) !important;
+    background-size: 100% 100%;
+  }
+
+  [data-mantine-color-scheme="dark"] .mantine-ActionIcon-root:focus-visible:not(:disabled):not([data-disabled]) {
+    background-image: var(--monolith-tile-focus);
+    background-size: 100% 100%;
   }
 }

@@ -108,3 +108,10 @@
   background-size: 100% 5px;
   background-position: center bottom;
 }
+
+@media (forced-colors: none) {
+  :global([data-mantine-color-scheme="dark"]) .strip {
+    border-width: 5px;
+    border-image: var(--monolith-fleet-frame) 12 fill stretch;
+  }
+}

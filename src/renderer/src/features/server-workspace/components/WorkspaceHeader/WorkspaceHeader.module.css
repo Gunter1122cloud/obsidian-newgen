@@ -178,7 +178,7 @@
   .controls[data-command-actions]
   > div:first-child
   :global(.mantine-Button-root:not(:disabled):not([data-disabled])) {
-  background-image: var(--monolith-tile);
+  background-image: var(--monolith-quick-tile);
 }
 
 :global([data-mantine-color-scheme="dark"])
