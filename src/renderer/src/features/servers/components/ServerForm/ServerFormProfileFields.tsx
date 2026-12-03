@@ -77,8 +77,8 @@ export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): Re
   const mapMod = props.mapModId === null ? null : (props.mapMods.find((mod) => mod.id === props.mapModId) ?? null);
 
   return (
-    <SimpleGrid cols={{ base: 1, md: 2 }} spacing={0} className={classes.fieldsGrid}>
-      <ServerFormSection padding={cardPadding}>
+    <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md" className={classes.fieldsGrid}>
+      <ServerFormSection title={tr("Identity and installation")} padding={cardPadding}>
         <ServerFormIdentityHero
           name={props.name}
           mapToken={props.map}
@@ -139,7 +139,7 @@ export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): Re
         />
       </ServerFormSection>
 
-      <ServerFormSection padding={cardPadding} fill={!embedded}>
+      <ServerFormSection title={tr("Network and access")} padding={cardPadding} fill={!embedded}>
         <ServerFormReachabilityFields
           inputSize={props.inputSize}
           servers={props.servers}
@@ -161,7 +161,7 @@ export function ServerFormProfileFields(props: ServerFormProfileFieldsProps): Re
         />
       </ServerFormSection>
 
-      <ServerFormSection padding={cardPadding} span2>
+      <ServerFormSection title={tr("Cluster transfer")} padding={cardPadding} span2>
         <ServerFormClusterFields
           isCreate={props.isCreate}
           knownClusters={props.knownClusters}

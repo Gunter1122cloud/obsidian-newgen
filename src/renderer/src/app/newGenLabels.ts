@@ -1,6 +1,9 @@
 import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
+  "Identity and installation": "Azonosítás és telepítés",
+  "Network and access": "Hálózat és hozzáférés",
+  "Cluster transfer": "Klaszterátvitel",
   Configure: "Beállítás",
   Operate: "Üzemeltetés",
   Recover: "Helyreállítás",

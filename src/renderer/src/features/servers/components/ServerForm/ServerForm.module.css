@@ -56,18 +56,21 @@
 }
 
 .fieldsGrid {
-  /* Fused on opaque themes (gap 0, 1px overlap). Glassy opens the same token. */
-  gap: var(--app-collection-gap) !important;
-  padding-right: var(--app-collection-fuse);
-  padding-bottom: var(--app-collection-fuse);
+  gap: 16px !important;
 }
 
 .formSection {
   min-width: 0;
-  border-radius: 0;
+  border-radius: 12px;
   box-shadow: none;
-  margin-right: calc(var(--app-collection-fuse) * -1);
-  margin-bottom: calc(var(--app-collection-fuse) * -1);
+  padding: 18px;
+}
+
+.formSection h4 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-color-border-subtle);
 }
 
 .identityHero {
