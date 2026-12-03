@@ -581,7 +581,7 @@
   }
 }
 
-/* The overview is a different component structure, not the narrow row with new paint. */
+/* Compact fleet tile: identity, live instruments, metadata and command dock. */
 .cover,
 .coverVeil {
   display: none;
@@ -590,7 +590,7 @@
 .card[data-command-card] {
   display: flex;
   padding: 0;
-  border-radius: 6px !important;
+  border-radius: 14px !important;
   border: 1px solid var(--app-color-border);
   overflow: clip;
 }
@@ -606,76 +606,67 @@
 .commandBody {
   flex: 1;
   min-width: 0;
+  padding: 14px;
 }
 
 .commandHeader {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
-  isolation: isolate;
+  padding-bottom: 12px;
 }
 
 .commandHero {
   display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
   width: 100%;
   min-width: 0;
   text-align: left;
 }
 
-.commandCover {
-  width: 100%;
-  height: 110px;
-  object-fit: cover;
-  display: block;
-}
-
+.commandCover,
 .commandFallback {
-  margin: 20px;
+  width: 76px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 9px;
 }
 
 .commandIdentity {
   display: flex;
-  min-height: 78px;
+  min-width: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 13px;
+  gap: 4px;
   color: var(--app-color-text);
-  border-bottom: 1px solid var(--app-color-border);
 }
 
-.commandMap {
+.commandChevron {
   color: var(--app-color-muted);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  font-weight: 650;
-  text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 .commandName {
-  font-size: 1.32rem;
-  font-family: var(--app-font-display);
+  font-size: 1.18rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
 }
 
 .commandSession {
   font-size: 11px;
   color: var(--app-color-muted);
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .commandHeader .statusBadges {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  max-width: calc(100% - 16px);
+  max-width: 100%;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  padding: 6px 9px;
-  border: 1px solid #747b70;
-  border-radius: 3px;
-  background: #101515;
-  color: #f2eee6;
+  justify-content: flex-start;
+  padding: 0;
 }
 
 .commandHeader .statusLabelSlot {
@@ -686,20 +677,10 @@
   display: none;
 }
 
-.card[data-command-card][data-tone="running"] .statusBadges {
-  border-color: #69a98a;
-  background: #173c2e;
-}
-
-.card[data-command-card][data-tone="error"] .statusBadges {
-  border-color: #bc6564;
-  background: #512729;
-}
-
 .card[data-command-card] .metaGrid {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 10px;
   padding: 0;
 }
 
@@ -711,56 +692,50 @@
 }
 
 .telemetryRail {
-  padding: 12px 10px;
-  gap: 0;
-  background: rgba(8, 11, 12, 0.34);
-  border-bottom: 1px solid var(--app-color-border);
+  gap: 4px;
+  padding: 11px 6px;
+  border-radius: 10px;
+  background: var(--app-color-surface-chrome);
 }
 
 .telemetryRail .metaItem {
-  padding-inline: 8px;
-  border-right: 1px solid var(--app-color-border);
-}
-
-.telemetryRail .metaItem:last-child {
-  border-right: 0;
+  padding-inline: 5px;
 }
 
 .telemetryLabel {
   display: flex !important;
   align-items: center;
-  gap: 5px;
-  font-size: 11px !important;
+  gap: 4px;
+  font-size: 10px !important;
   white-space: nowrap;
 }
 
 .telemetryLabel > span {
   display: inline-flex;
-  color: var(--app-color-accent);
+  color: var(--app-color-muted);
 }
 
 .telemetryRail .metaValue {
-  margin-top: 7px;
-  font-size: 1.13rem !important;
-  font-family: var(--app-font-display);
+  margin-top: 5px;
+  font-size: 1.05rem !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
 }
 
 .commandDetails {
-  gap: 9px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--app-color-border);
+  gap: 7px;
+  padding: 0 2px 10px;
 }
 
 .commandActions {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 34px;
+  gap: 5px;
   align-items: stretch;
   min-width: 0;
-  padding: 10px 12px;
+  padding-top: 11px;
   margin-top: auto;
+  border-top: 1px solid var(--app-color-border-subtle);
 }
 
 .commandActions > * {
@@ -774,13 +749,13 @@
 .commandActions .iconAction {
   width: 100%;
   min-width: 0;
-  height: 36px;
-  padding-inline: 6px;
-  font-size: 12px;
+  height: 34px;
+  padding-inline: 5px;
+  font-size: 11px;
 }
 
 .commandActions :global(.mantine-Button-section) {
-  margin-inline-end: 5px;
+  margin-inline-end: 4px;
 }
 
 .commandActions :global(.mantine-Button-label) {
@@ -789,46 +764,42 @@
 }
 
 .commandActions > .tooltipTarget:last-child > button {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
 }
 
 :global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
   background: var(--newgen-metal-panel);
-  border-color: #69665b;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  border-color: var(--newgen-metal-edge);
+  box-shadow: 0 3px 12px #070d1826;
 }
 
-:global([data-mantine-color-scheme="dark"]) .commandIdentity,
-:global([data-mantine-color-scheme="dark"]) .commandActions {
-  background-color: rgba(11, 14, 15, 0.48);
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="running"] {
+  border-top: 2px solid #58c89a;
 }
 
-:global([data-mantine-color-scheme="light"]) .telemetryRail {
-  background-color: var(--app-color-surface-panel);
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="error"] {
+  border-top: 2px solid #de6a6a;
+}
+
+:global([data-mantine-color-scheme="dark"]) .telemetryRail {
+  background: #111a27;
 }
 
 .card[data-command-card] .progressHint,
 .card[data-command-card] .progressBlock,
 .card[data-command-card] .runtimeError {
-  padding-inline: 12px;
+  padding-inline: 0;
+  margin-top: 8px;
 }
 
-@container (max-width: 410px) {
+@container (max-width: 365px) {
   .commandActions {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .commandActions > .tooltipTarget:last-child {
     justify-content: flex-end;
-  }
-
-  .telemetryRail .metaItem {
-    padding-inline: 5px;
-  }
-
-  .telemetryLabel {
-    gap: 3px;
   }
 }
 
@@ -837,9 +808,5 @@
   .commandDetails {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 10px;
-  }
-
-  .telemetryRail .metaItem:nth-child(2) {
-    border-right: 0;
   }
 }

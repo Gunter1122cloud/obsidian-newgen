@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { Group, Text, UnstyledButton } from "@mantine/core";
 import { CaretRight } from "@phosphor-icons/react";
-import { formatMapDisplayName } from "@shared/asa/map-identity";
 import type { ServerProfile } from "@shared/types";
 import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
@@ -41,9 +40,6 @@ export function ServerCardIdentity(props: Props): ReactElement {
         )}
         <div className={classes.commandIdentity}>
           <div className={classes.identityText}>
-            <Text className={classes.commandMap} title={server.map} lineClamp={1}>
-              {formatMapDisplayName(server.map)}
-            </Text>
             <Text className={classes.commandName} lineClamp={1}>
               {server.name}
             </Text>
@@ -51,7 +47,7 @@ export function ServerCardIdentity(props: Props): ReactElement {
               {server.sessionName}
             </Text>
           </div>
-          <CaretRight size={20} weight="bold" aria-hidden />
+          <CaretRight className={classes.commandChevron} size={16} weight="bold" aria-hidden />
         </div>
       </UnstyledButton>
     );

@@ -27,7 +27,6 @@ import { useUiDensity } from "@app/AppProviders";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import type { OfficialNetworkStatus } from "@shared/types";
 import type { HostedResourcesHealth } from "@features/hosted-resources/model/hostedResourcesHealth";
-import { navSelectedClassName } from "@ui/NavSelected/navSelectedClassName";
 import { Fragment } from "react";
 import obsidianLogo from "../../assets/brand/obsidian-logo.svg";
 import classes from "./Sidebar.module.css";
@@ -107,7 +106,7 @@ export function Sidebar(props: Props): ReactElement {
   };
   const compact = density === "compact";
   const iconMode = props.iconMode === true;
-  const navIconSize = compact ? 16 : 18;
+  const navIconSize = compact ? 19 : 21;
   // Keep secondary sidebar copy readable in Compact without enlarging Comfortable.
   const metadataTextSize = compact ? "sm" : "xs";
   const versionTextSize = compact ? "md" : "sm";
@@ -165,9 +164,15 @@ export function Sidebar(props: Props): ReactElement {
       data-icon-mode={iconMode || undefined}
     >
       <div className={classes.brandRow}>
-        <Tooltip label="Quick jump · Ctrl+K" position="right" withArrow openDelay={200}>
+        <Tooltip label={text("Quick jump · Ctrl+K", "Gyors navigáció · Ctrl+K")} position="right" withArrow openDelay={200}>
           <div className={classes.brand}>
             <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
+            {!iconMode && (
+              <div className={classes.brandCopy}>
+                <strong>NewGen</strong>
+                <span>{text("Server management", "Szerverkezelés")}</span>
+              </div>
+            )}
           </div>
         </Tooltip>
       </div>
@@ -193,7 +198,7 @@ export function Sidebar(props: Props): ReactElement {
           const icon = (
             <Icon
               size={navIconSize}
-              weight={active ? "fill" : "regular"}
+              weight={active ? "duotone" : "regular"}
               color={item.id === "hostedResources" ? hostedResourcesIconColor : undefined}
             />
           );
@@ -216,12 +221,21 @@ export function Sidebar(props: Props): ReactElement {
                 )
               }
               rightSection={rightSection}
-              className={navSelectedClassName(classes.navLink)}
+              className={classes.navLink}
               onClick={() => props.onNavigate(item.id)}
             />
           );
           if (!iconMode) {
-            return <Fragment key={item.id}>{link}</Fragment>;
+            return (
+              <Fragment key={item.id}>
+                {item.id === "overview" && <div className={classes.navGroupLabel}>{text("Manage", "Kezelés")}</div>}
+                {item.id === "downloads" && (
+                  <div className={classes.navGroupLabel}>{text("Operations", "Műveletek")}</div>
+                )}
+                {item.id === "settings" && <div className={classes.navGroupLabel}>{text("System", "Rendszer")}</div>}
+                {link}
+              </Fragment>
+            );
           }
           return (
             <Tooltip key={item.id} label={itemTooltip} position="right" withArrow openDelay={200}>

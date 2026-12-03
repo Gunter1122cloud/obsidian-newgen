@@ -3,9 +3,9 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  padding: var(--app-space-lg) var(--app-space-sm);
+  padding: 20px 14px;
   overflow: hidden;
-  background: var(--app-shell-chrome-bg);
+  background: var(--app-color-surface-chrome);
   backdrop-filter: var(--app-surface-chrome-filter);
   -webkit-backdrop-filter: var(--app-surface-chrome-filter);
 }
@@ -39,10 +39,12 @@
 
 .brand {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
   flex: 1;
   min-width: 0;
-  padding: var(--app-space-xxs) var(--app-space-xxs) var(--app-space-xs);
+  padding: 8px 4px 18px;
 }
 
 /*
@@ -61,7 +63,7 @@
 .brandLockup {
   display: block;
   width: 100%;
-  max-width: 178px;
+  max-width: 50px;
   height: auto;
   object-fit: contain;
   border-radius: var(--app-radius-control);
@@ -96,14 +98,17 @@
 }
 
 .navLink {
-  min-height: 42px;
-  border-radius: var(--app-radius-sm);
-  color: var(--app-nav-link-color);
+  min-height: 43px;
+  padding-inline: 12px;
+  border-radius: 9px;
+  color: var(--app-color-muted);
 }
 
 .navLink[data-active] {
   color: var(--app-color-accent-text);
-  box-shadow: inset 0 0 0 1px var(--app-color-accent-subtle);
+  background: var(--app-list-selected-bg);
+  box-shadow: none;
+  font-weight: 650;
 }
 
 .sidebar[data-icon-mode] .navLink {
@@ -129,7 +134,7 @@
 .navLink :global(.mantine-NavLink-label) {
   overflow: hidden;
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -230,7 +235,7 @@
 
 /* Compact: tighter chrome; Sidebar.tsx keeps metadata one step above compact `xs`. */
 :global([data-ui-density="compact"]) .sidebar {
-  padding: var(--app-space-md) var(--app-space-xs);
+  padding: 16px 10px;
 }
 
 :global([data-ui-density="compact"]) .sidebar[data-icon-mode] {
@@ -242,7 +247,7 @@
 }
 
 :global([data-ui-density="compact"]) .brandLockup {
-  max-width: 140px;
+  max-width: 44px;
 }
 
 :global([data-ui-density="compact"]) .sidebar[data-icon-mode] .brandLockup {
@@ -251,7 +256,7 @@
 
 :global([data-ui-density="compact"]) .navLink,
 :global([data-ui-density="compact"]) .steamCmdButton {
-  min-height: 34px;
+  min-height: 38px;
 }
 
 :global([data-ui-density="compact"]) .sidebar[data-icon-mode] .navLink,
@@ -418,4 +423,42 @@
     transform: translateY(-1px);
     opacity: 0.72;
   }
+}
+
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.brandCopy strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--app-color-text);
+}
+
+.brandCopy span {
+  font-size: 10px;
+  color: var(--app-color-muted);
+  white-space: nowrap;
+}
+
+.navGroupLabel {
+  margin: 14px 10px 4px;
+  color: var(--app-color-muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+
+:global([data-mantine-color-scheme="dark"]) .sidebar {
+  background: #0d1521;
+}
+
+:global([data-mantine-color-scheme="dark"]) .navLink[data-active] {
+  background: #223b48;
+  color: #b6f3eb;
 }
