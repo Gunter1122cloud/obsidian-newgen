@@ -196,8 +196,8 @@ export function Sidebar(props: Props): ReactElement {
               {downloads}
             </Text>
           ) : item.experimental === true ? (
-            <Badge variant="light" color="gray" radius="sm">
-              {text("Experimental", "Kísérleti")}
+            <Badge variant="light" color="gray" radius="sm" title={text("Experimental", "Kísérleti")}>
+              {props.horizontal ? text("EXP", "KÍS") : text("Experimental", "Kísérleti")}
             </Badge>
           ) : undefined;
           const itemTooltip =

@@ -848,3 +848,20 @@
     font-size: 12px;
   }
 }
+
+/* Keep the label centered beneath its pictogram, including Mantine's text wrapper. */
+.sidebar[data-monolith-topnav]:not([data-icon-mode]) .navLink :global(.mantine-NavLink-body),
+.sidebar[data-monolith-topnav]:not([data-icon-mode]) .navLink :global(.mantine-NavLink-label) {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-section[data-position="right"]) {
+  top: 2px;
+  right: 2px;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-Badge-root) {
+  max-width: 29px;
+}
