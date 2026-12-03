@@ -1,5 +1,5 @@
 import { useNewGenLabel } from "@app/newGenLabels";
-import { forwardRef, type ReactElement, type ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import {
   ArrowsClockwise,
   CloudArrowDown,
@@ -88,27 +88,25 @@ function filesActionClick(
 
 // Keep the existing action model and accessible names. Overview renders labeled native buttons;
 // compact row consumers retain their original icon-only representation.
-interface CardControlProps extends ActionIconProps {
-  overview?: boolean;
-  shortLabel?: ReactNode;
-  onClick?: () => void;
-}
+type CardControlProps = Pick<ActionIconProps, "variant" | "color" | "loading" | "size" | "disabled" | "className"> &
+  Omit<ComponentPropsWithoutRef<"button">, "color" | "size"> & {
+    overview?: boolean;
+    shortLabel?: ReactNode;
+  };
 
 const CardControl = forwardRef<HTMLButtonElement, CardControlProps>(function CardControl(
   { overview, shortLabel, children, size, ...props },
   ref,
 ) {
   if (!overview) {
-    return <ActionIcon {...props} ref={ref} size={size}>{children}</ActionIcon>;
+    return (
+      <ActionIcon {...props} ref={ref} size={size}>
+        {children}
+      </ActionIcon>
+    );
   }
   return (
-    <Button
-      {...props}
-      ref={ref}
-      size="sm"
-      fullWidth
-      leftSection={children}
-    >
+    <Button {...props} ref={ref} size="sm" fullWidth leftSection={children}>
       {shortLabel}
     </Button>
   );
@@ -181,11 +179,19 @@ export function ServerCardActions(props: Props): ReactElement {
         <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
             <CardControl
-              overview={props.overview}
+            overview={props.overview}
               size={actionSize}
-              variant={runtimeAction.variant}
-              color={runtimeAction.color}
-              shortLabel={tr(runtimeAction.kind === "start" ? "Start" : runtimeAction.kind === "stop" ? "Stop" : runtimeAction.kind === "enable" ? "Enable" : runtimeAction.label)}
+              variant={props.overview && runtimeAction.kind === "start" ? "filled" : runtimeAction.variant}
+              color={props.overview && runtimeAction.kind === "stop" ? "red" : runtimeAction.color}
+              shortLabel={tr(
+                runtimeAction.kind === "start"
+                  ? "Start"
+                  : runtimeAction.kind === "stop"
+                    ? "Stop"
+                    : runtimeAction.kind === "enable"
+                      ? "Enable"
+                      : runtimeAction.label,
+              )}
               aria-label={tr(runtimeAction.label)}
               disabled={runtimeActionDisabled}
               loading={runtimeAction.kind === "starting" || runtimeAction.kind === "stopping"}
@@ -200,7 +206,7 @@ export function ServerCardActions(props: Props): ReactElement {
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
           <CardControl
-              overview={props.overview}
+            overview={props.overview}
             size={actionSize}
             variant="filled"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}
@@ -219,7 +225,7 @@ export function ServerCardActions(props: Props): ReactElement {
           <Tooltip label={cancelRestartLabel} withArrow>
             <span className={classes.tooltipTarget}>
               <CardControl
-              overview={props.overview}
+                overview={props.overview}
                 size={actionSize}
                 variant="default"
                 color="red"
@@ -238,9 +244,9 @@ export function ServerCardActions(props: Props): ReactElement {
           <Menu shadow="md" withinPortal position="bottom-end">
             <Menu.Target>
               <CardControl
-              overview={props.overview}
+                overview={props.overview}
                 size={actionSize}
-                variant={restartAction.variant}
+                variant={props.overview ? "default" : restartAction.variant}
                 shortLabel={tr("Restart")}
                 aria-label={tr("Restart options")}
                 title={tr("Restart options")}
@@ -270,9 +276,9 @@ export function ServerCardActions(props: Props): ReactElement {
           <Tooltip label={tr(restartAction.label)} withArrow>
             <span className={classes.tooltipTarget}>
               <CardControl
-              overview={props.overview}
+                overview={props.overview}
                 size={actionSize}
-                variant={restartAction.variant}
+                variant={props.overview ? "default" : restartAction.variant}
                 shortLabel={tr("Restart")}
                 aria-label={tr(restartAction.label)}
                 disabled={restartAction.disabled}
@@ -289,7 +295,7 @@ export function ServerCardActions(props: Props): ReactElement {
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
           <CardControl
-              overview={props.overview}
+            overview={props.overview}
             size={actionSize}
             variant="default"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}
@@ -314,7 +320,7 @@ export function ServerCardActions(props: Props): ReactElement {
         >
           <span className={classes.tooltipTarget}>
             <CardControl
-              overview={props.overview}
+            overview={props.overview}
               size={actionSize}
               variant={updateAction.variant}
               color={updateAction.color}
@@ -336,7 +342,7 @@ export function ServerCardActions(props: Props): ReactElement {
       ) : (
         <span className={classes.tooltipTarget} aria-hidden>
           <CardControl
-              overview={props.overview}
+            overview={props.overview}
             size={actionSize}
             variant="default"
             className={`${classes.iconAction} ${classes.iconActionReserved}`}

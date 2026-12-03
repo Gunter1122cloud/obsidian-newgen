@@ -30,14 +30,9 @@
 }
 
 .headerActionButton {
-  padding-inline: 0;
-  background: transparent;
-  min-height: 24px;
+  padding-inline: 12px;
+  min-height: 34px;
   font-size: 12px;
-}
-
-.headerActionButton:hover:not(:disabled):not([data-disabled]) {
-  background: transparent;
 }
 
 .headerActionButtonLabel {
@@ -59,7 +54,7 @@
 
 .serverSection {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: var(--app-space-sm);
   min-width: 0;
@@ -215,8 +210,8 @@
 @media (min-width: 1600px) {
   .content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: stretch;
     gap: var(--app-space-xl);
   }
@@ -228,8 +223,7 @@
   .recentSection {
     display: flex;
     align-self: start;
-    position: sticky;
-    top: var(--app-space-lg);
+    position: relative;
     padding: var(--app-space-md) var(--app-space-md) var(--app-space-sm);
     border: 1px solid var(--app-color-border-subtle);
     border-radius: var(--app-collection-radius);
@@ -241,7 +235,7 @@
 
 @media (min-width: 2200px) {
   .content {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
 }
@@ -296,7 +290,7 @@
 /* Cards form an actual responsive fleet grid, not a fused list row. */
 .serverGrid,
 .serverSkeletons {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 16px;
   align-items: stretch;
 }

@@ -1,9 +1,7 @@
 .strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-collection-gap);
-  border: var(--app-collection-fuse) solid var(--app-color-border);
-  background: var(--app-collection-strip-fill);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -16,64 +14,30 @@
 .cell {
   position: relative;
   min-width: 0;
-  border-right: var(--app-collection-fuse) solid var(--app-color-border-subtle);
 }
 
-.cell:last-child {
-  border-right: none;
-}
-
-@media (max-width: 35.99em) {
-  .cell:nth-child(2n) {
-    border-right: none;
-  }
-
-  .cell:nth-child(-n + 2) {
-    border-bottom: var(--app-collection-fuse) solid var(--app-color-border-subtle);
-  }
-}
-
-/* Segmented strip: drop Card chrome; keep tone fill + inset selected border. */
 .cell :global([data-clickable]) {
-  border: var(--app-collection-item-border) !important;
-  border-radius: var(--app-collection-radius) !important;
-  box-shadow: var(--app-collection-item-shadow) !important;
+  border: 1px solid var(--app-color-border) !important;
+  border-radius: 5px !important;
+  min-height: 76px;
   height: 100%;
 }
 
 .cell :global([data-clickable][data-active]) {
-  box-shadow: inset 0 0 0 1px var(--app-color-accent) !important;
+  box-shadow: inset 0 -3px 0 var(--app-color-accent) !important;
 }
 
 .cell :global([data-clickable][data-active][data-tone="warning"]) {
-  box-shadow: inset 0 0 0 1px var(--app-color-attention) !important;
+  box-shadow: inset 0 -3px 0 var(--app-color-attention) !important;
 }
 
 .cell :global([data-clickable][data-active][data-tone="danger"]) {
-  box-shadow: inset 0 0 0 1px var(--app-color-bad) !important;
+  box-shadow: inset 0 -3px 0 var(--app-color-bad) !important;
 }
 
 .attentionInfo {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 6px;
+  right: 6px;
   z-index: 1;
-}
-
-:global([data-mantine-color-scheme="dark"]) .strip {
-  gap: 8px;
-  padding: 6px;
-  border: 1px solid rgba(190, 158, 96, 0.34);
-  border-radius: 8px;
-  background-image:
-    linear-gradient(145deg, rgba(14, 16, 17, 0.72), rgba(8, 10, 11, 0.82)),
-    url("../../../../assets/newgen/rusty-iron-02.webp");
-  background-size: cover, cover;
-  background-position: center;
-  background-blend-mode: normal, soft-light;
-  box-shadow: inset 0 1px rgba(245, 221, 174, 0.05);
-}
-
-:global([data-mantine-color-scheme="dark"]) .cell {
-  border-right-color: rgba(190, 158, 96, 0.22);
 }

@@ -581,202 +581,265 @@
   }
 }
 
-/* Overview-only command cards. Native action, status and IPC models stay unchanged. */
+/* The overview is a different component structure, not the narrow row with new paint. */
 .cover,
 .coverVeil {
   display: none;
 }
 
-:global([data-overview-page]) .card {
+.card[data-command-card] {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
   padding: 0;
   border-radius: 6px !important;
+  border: 1px solid var(--app-color-border);
+  overflow: clip;
 }
 
-:global([data-overview-page]) .card > :global(.mantine-Stack-root) {
+.card[data-command-card]::before {
+  width: 0;
+}
+
+.card[data-command-card]:hover {
+  border-color: var(--app-color-accent);
+}
+
+.commandBody {
   flex: 1;
+  min-width: 0;
 }
 
-:global([data-overview-page]) .card .mainRow {
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  gap: 0;
-}
-
-:global([data-overview-page]) .card .cardHit {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  align-self: stretch;
-  gap: 0;
-  overflow: visible;
-}
-
-:global([data-overview-page]) .card .identityRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-:global([data-overview-page]) .card .identityOpen {
-  padding: 14px;
-}
-
-:global([data-overview-page]) .card .identityOpen[data-newgen-cover] {
+.commandHeader {
   position: relative;
-  display: block;
-  width: 100%;
-  min-height: 178px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: #171717;
+  min-width: 0;
   isolation: isolate;
 }
 
-:global([data-overview-page]) .card .cover {
-  position: absolute;
-  inset: 0;
-  display: block;
+.commandHero {
+  display: grid;
   width: 100%;
-  height: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.commandCover {
+  width: 100%;
+  height: 110px;
   object-fit: cover;
-  opacity: 1;
-  transition: transform var(--app-motion-slow) var(--app-ease-standard);
-}
-
-:global([data-overview-page]) .card .coverVeil {
-  position: absolute;
-  inset: 0;
   display: block;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 30%, rgba(8, 9, 10, 0.25) 60%, rgba(8, 9, 10, 0.94) 100%);
 }
 
-:global([data-overview-page]) .card [data-newgen-cover] .identity {
-  position: relative;
-  z-index: 1;
+.commandFallback {
+  margin: 20px;
+}
+
+.commandIdentity {
   display: flex;
-  align-items: flex-end;
-  min-height: 178px;
-  padding: 92px 16px 12px;
-}
-
-:global([data-overview-page]) .card [data-newgen-cover] .title {
-  color: #f5f0e5;
-  font-family: var(--app-font-display);
-  font-size: 1.45rem;
-  font-weight: 600;
-  text-shadow: 0 2px 8px #000;
-}
-
-:global([data-overview-page]) .card [data-newgen-cover] .subtitle {
-  color: #eee5d7;
-  text-shadow: 0 1px 6px #000;
-}
-
-:global([data-overview-page]) .card [data-newgen-cover] .openChevron {
-  color: #e5c37d;
-  margin-bottom: 3px;
-}
-
-:global([data-overview-page]) .card [data-newgen-cover] .thumb {
-  width: 40px;
-  height: 40px;
-}
-
-:global([data-overview-page]) .card .statusBadges {
-  padding: 8px 14px;
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 13px;
+  color: var(--app-color-text);
   border-bottom: 1px solid var(--app-color-border);
 }
 
-:global([data-overview-page]) .card .statusLabelSlot {
+.commandMap {
+  color: var(--app-color-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.commandName {
+  font-size: 1.32rem;
+  font-family: var(--app-font-display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.commandSession {
+  font-size: 11px;
+  color: var(--app-color-muted);
+  margin-top: 3px;
+}
+
+.commandHeader .statusBadges {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  max-width: calc(100% - 16px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 6px 9px;
+  border: 1px solid #747b70;
+  border-radius: 3px;
+  background: #101515;
+  color: #f2eee6;
+}
+
+.commandHeader .statusLabelSlot {
   display: inline-flex;
 }
 
-:global([data-overview-page]) .card .statusDotSlot {
+.commandHeader .statusDotSlot {
   display: none;
 }
 
-:global([data-overview-page]) .card .metaGrid {
+.card[data-command-card][data-tone="running"] .statusBadges {
+  border-color: #69a98a;
+  background: #173c2e;
+}
+
+.card[data-command-card][data-tone="error"] .statusBadges {
+  border-color: #bc6564;
+  background: #512729;
+}
+
+.card[data-command-card] .metaGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.telemetryRail,
+.commandDetails {
+  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 12px;
-  gap: 8px;
+  min-width: 0;
 }
 
-:global([data-overview-page]) .card .metaGrid[data-overview-telemetry] .metaItem {
-  padding: 8px 7px;
-  border: 1px solid var(--app-color-border);
-  border-radius: 3px;
+.telemetryRail {
+  padding: 12px 10px;
+  gap: 0;
+  background: rgba(8, 11, 12, 0.34);
+  border-bottom: 1px solid var(--app-color-border);
 }
 
-:global([data-overview-page]) .card .metaGrid[data-overview-telemetry] .metaItem:nth-child(-n + 4) .metaValue {
-  font-size: 1rem !important;
+.telemetryRail .metaItem {
+  padding-inline: 8px;
+  border-right: 1px solid var(--app-color-border);
+}
+
+.telemetryRail .metaItem:last-child {
+  border-right: 0;
+}
+
+.telemetryLabel {
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+
+.telemetryLabel > span {
+  display: inline-flex;
+  color: var(--app-color-accent);
+}
+
+.telemetryRail .metaValue {
+  margin-top: 7px;
+  font-size: 1.13rem !important;
+  font-family: var(--app-font-display);
   font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
 }
 
-:global([data-overview-page]) .card .rowActions {
-  width: 100%;
+.commandDetails {
+  gap: 9px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.commandActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
+  gap: 6px;
+  align-items: stretch;
+  min-width: 0;
   padding: 10px 12px;
-  justify-content: flex-end;
-  border-top: 1px solid var(--app-color-border);
+  margin-top: auto;
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card,
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card:hover {
+.commandActions > * {
+  min-width: 0;
+}
+
+.commandActions .tooltipTarget {
+  width: 100%;
+}
+
+.commandActions .iconAction {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+
+.commandActions :global(.mantine-Button-section) {
+  margin-inline-end: 5px;
+}
+
+.commandActions :global(.mantine-Button-label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commandActions > .tooltipTarget:last-child > button {
+  width: 36px;
+  height: 36px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
   background: var(--newgen-metal-panel);
-  border-color: var(--newgen-metal-edge);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  border-color: #69665b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card .statusBadges,
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card .rowActions {
-  background: rgba(9, 11, 13, 0.56);
-  border-color: var(--newgen-metal-edge);
+:global([data-mantine-color-scheme="dark"]) .commandIdentity,
+:global([data-mantine-color-scheme="dark"]) .commandActions {
+  background-color: rgba(11, 14, 15, 0.48);
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card .metaItem {
-  background: rgba(9, 11, 13, 0.58);
-  border-color: rgba(181, 157, 109, 0.35);
+:global([data-mantine-color-scheme="light"]) .telemetryRail {
+  background-color: var(--app-color-surface-panel);
 }
 
-:global([data-mantine-color-scheme="dark"]) :global([data-overview-page]) .card[data-tone="running"] {
-  border-color: color-mix(in srgb, var(--app-color-ok) 50%, var(--newgen-metal-edge));
-}
-
-:global([data-overview-page]) .card .progressHint,
-:global([data-overview-page]) .card .runtimeError {
+.card[data-command-card] .progressHint,
+.card[data-command-card] .progressBlock,
+.card[data-command-card] .runtimeError {
   padding-inline: 12px;
 }
 
-@container server-card (max-width: 360px) {
-  :global([data-overview-page]) .card .metaGrid {
+@container (max-width: 410px) {
+  .commandActions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .commandActions > .tooltipTarget:last-child {
+    justify-content: flex-end;
+  }
+
+  .telemetryRail .metaItem {
+    padding-inline: 5px;
+  }
+
+  .telemetryLabel {
+    gap: 3px;
+  }
+}
+
+@container (max-width: 310px) {
+  .telemetryRail,
+  .commandDetails {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container server-card-compact (max-width: 360px) {
-  :global([data-overview-page]) .card .metaGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :global([data-newgen-motion="on"]) :global([data-overview-page]) .card:hover .cover {
-    transform: scale(1.035);
-  }
-}
-
-@media (forced-colors: active) {
-  :global([data-overview-page]) .card .cover,
-  :global([data-overview-page]) .card .coverVeil {
-    display: none;
+    row-gap: 10px;
   }
 
-  :global([data-overview-page]) .card [data-newgen-cover] .identity {
-    min-height: 0;
-    padding: 12px;
+  .telemetryRail .metaItem:nth-child(2) {
+    border-right: 0;
   }
 }

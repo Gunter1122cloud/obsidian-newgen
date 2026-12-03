@@ -1,6 +1,19 @@
 import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
+  Install: "Telepítés",
+  Update: "Frissítés",
+  Send: "Küldés",
+  "Save world": "Világ mentése",
+  "Wild wipe": "Vad dinók törlése",
+  "Player list": "Játékoslista",
+  "Server message": "Szerverüzenet",
+  "Chat history": "Csevegési előzmények",
+  "RCON command": "RCON-parancs",
+  "Start the server to send RCON commands.": "Az RCON-parancsok küldéséhez indítsd el a szervert.",
+  "Start the server to send commands": "A parancsküldéshez indítsd el a szervert",
+  "Press Enter to send. Commands are recorded in history below.":
+    "Küldés az Enter billentyűvel. A parancsok az alábbi előzményekben jelennek meg.",
   "Launch options": "Indítási beállítások",
   "Hover a flag for its description. NewGen manages map, port, and cluster. Platform defaults to ALL unless set here.":
     "Az indítási kapcsoló leírásához vidd fölé az egeret. A NewGen kezeli a pályát, portokat és klasztert. Az alapértelmezett platform az összes.",
