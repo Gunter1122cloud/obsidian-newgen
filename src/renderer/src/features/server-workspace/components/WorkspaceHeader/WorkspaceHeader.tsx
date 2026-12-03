@@ -1,8 +1,7 @@
-import { useNewGenLabel } from "@app/newGenLabels";
 import type { CSSProperties, ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
-import { Copy, Eye, FloppyDisk, HardDrives, Play, ShareNetwork, Stop, Trash, Wrench } from "@phosphor-icons/react";
+import { Copy, Eye, FloppyDisk, Play, Stop, Trash } from "@phosphor-icons/react";
 import { ActionIcon, Badge, Button, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import type { ServerInstallationInfo, ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { isInstallationReady } from "@shared/server/installation-health";
@@ -15,6 +14,7 @@ import { CrashRecoveryHeaderBadge } from "@features/crash-recovery/components/Cr
 import { RconStatusIcon } from "../RconStatusIcon/RconStatusIcon";
 import { workspaceHeaderControls } from "./workspaceHeaderControls";
 import classes from "./WorkspaceHeader.module.css";
+import { WorkspaceHeaderTools } from "./WorkspaceHeaderTools";
 
 interface Props {
   server: ServerProfile;
@@ -350,36 +350,5 @@ function WorkspaceHeaderStartAction({
     >
       {startLoading ? text("Starting…", "Indítás…") : text("Start", "Indítás")}
     </Button>
-  );
-}
-
-function WorkspaceHeaderTools({ props }: { props: Props }): ReactElement | null {
-  const tr = useNewGenLabel();
-  const hasServerTools = props.onOpenServerSwitcher !== undefined || props.onOpenServerActions !== undefined;
-  if (props.onOpenJoinInfo === undefined && !hasServerTools) return null;
-
-  return (
-    <Group gap={6} wrap="wrap" className={classes.compactTools}>
-      {props.onOpenJoinInfo !== undefined && (
-        <Button
-          variant="default"
-          leftSection={<ShareNetwork size={14} />}
-          onClick={props.onOpenJoinInfo}
-          title={tr("Share the IP, join command, ports, and password")}
-        >
-          {tr("Share connection details")}
-        </Button>
-      )}
-      {props.onOpenServerSwitcher && (
-        <Button variant="default" leftSection={<HardDrives size={14} />} onClick={props.onOpenServerSwitcher}>
-          {tr("Switch server")}
-        </Button>
-      )}
-      {props.onOpenServerActions && (
-        <Button variant="default" leftSection={<Wrench size={14} />} onClick={props.onOpenServerActions}>
-          {tr("Status and actions")}
-        </Button>
-      )}
-    </Group>
   );
 }
