@@ -79,7 +79,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
   ];
   return (
     <div className={classes.deck} data-monolith-map-overview>
-      <div className={classes.pair}>
+      <div className={classes.pair} data-command-row="actions">
         <section className={classes.panel}>
           <h2>
             <Lightning size={20} />
@@ -92,9 +92,12 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
             <Clock size={20} />
             {text("Next restart", "Következő újraindítás")}
           </h2>
-          <Text className={classes.nextAt} data-next-restart>
-            {nextLabel}
-          </Text>
+          <div className={classes.restartTime}>
+            <Clock size={34} aria-hidden />
+            <Text className={classes.nextAt} data-next-restart>
+              {nextLabel}
+            </Text>
+          </div>
           <Text size="sm" c="dimmed">
             {panel.error ??
               (policy === null
@@ -107,21 +110,23 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           </Text>
         </section>
       </div>
-      <div className={classes.pair}>
+      <div className={classes.pair} data-command-row="schedule">
         <section className={classes.panel}>
-          <h2>
-            <CalendarBlank size={20} />
-            {text("Schedules", "Ütemezés")} · {props.server.name}
-          </h2>
+          <Group justify="space-between" align="center" wrap="wrap" className={classes.panelHeading}>
+            <h2>
+              <CalendarBlank size={20} />
+              {text("Schedules", "Ütemezés")} · {props.server.name}
+            </h2>
+            <Button size="xs" variant="default" onClick={props.onOpenSchedules}>
+              {text("Edit schedules", "Ütemezés szerkesztése")}
+            </Button>
+          </Group>
           {schedules.map((row) => (
             <div className={classes.scheduleRow} key={row.label}>
               <span>{row.label}</span>
               <strong>{row.value}</strong>
             </div>
           ))}
-          <Button size="xs" variant="default" onClick={props.onOpenSchedules}>
-            {text("Edit schedules", "Ütemezés szerkesztése")}
-          </Button>
         </section>
         <div className={classes.stack}>
           <section className={classes.panel}>
@@ -133,17 +138,11 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
               className={classes.operation}
               role="status"
               data-active={operation !== null || undefined}
-              data-state={
-                operation !== null
-                  ? "busy"
-                  : props.runtime?.lastError
-                    ? "error"
-                    : status === "running"
-                      ? "ok"
-                      : undefined
-              }
+              data-state={operation !== null ? "busy" : props.runtime?.lastError ? "error" : undefined}
             >
-              <span className={classes.indicator} aria-hidden />
+              <span className={classes.operationGlyph} aria-hidden>
+                {operation !== null ? <Clock size={28} /> : <Pulse size={28} />}
+              </span>
               <Text fw={600}>{operation ?? text("No active operation", "Nincs aktív művelet")}</Text>
             </div>
             {props.runtime?.lastError && (
@@ -154,8 +153,8 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           </section>
         </div>
       </div>
-      <section className={classes.panel}>
-        <Group justify="space-between" align="center" wrap="wrap">
+      <section className={`${classes.panel} ${classes.logPanel}`}>
+        <Group justify="space-between" align="center" wrap="wrap" className={classes.panelHeading}>
           <h2>
             <FileText size={20} />
             {text("Recent server events", "Legutóbbi szerveresemények")}
@@ -171,8 +170,15 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
             </Text>
           ) : (
             events.map((event) => (
-              <div key={event.id} className={classes.logLine}>
+              <div key={event.id} className={classes.logLine} data-severity={event.severity}>
                 <time>{new Date(event.createdAt).toLocaleTimeString(locale)}</time>
+                <span className={classes.logLevel}>
+                  {event.severity === "error"
+                    ? text("Error", "Hiba")
+                    : event.severity === "warning"
+                      ? text("Warning", "Figyelem")
+                      : "Info"}
+                </span>
                 <span>{event.message}</span>
               </div>
             ))

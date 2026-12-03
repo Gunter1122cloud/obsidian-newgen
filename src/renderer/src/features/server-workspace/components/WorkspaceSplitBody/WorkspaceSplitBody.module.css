@@ -103,3 +103,21 @@
     overflow: visible;
   }
 }
+
+:global([data-mantine-color-scheme="dark"]) .root:has([data-command-overview]) {
+  padding: 24px 16px 16px;
+  gap: 16px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root:has([data-command-overview]) .listPane {
+  border-color: #a3adb580;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px #07111b66;
+  background: #1d252de8;
+}
+
+@media (max-width: 1200px) {
+  :global([data-mantine-color-scheme="dark"]) .root:has([data-command-overview]) {
+    padding: 12px;
+  }
+}

@@ -1,54 +1,95 @@
 .deck {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
   overflow: auto;
   padding: 2px 2px 8px;
 }
 
-.panel,
-.metrics {
-  border: 1px solid var(--newgen-metal-edge, var(--app-color-border));
-  border-radius: 9px;
-  background: var(--newgen-metal-panel, var(--app-color-surface-panel));
-  box-shadow: 0 5px 16px #09111b38;
-}
-
 .panel {
-  padding: 13px 15px;
+  position: relative;
   min-width: 0;
+  padding: 15px 18px;
+  border: 1px solid var(--app-color-border);
+  border-radius: 12px;
+  background: var(--app-color-surface-panel);
+  box-shadow: 0 5px 16px #09111b38;
 }
 
 .panel h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-  color: var(--newgen-metal-gold, var(--app-color-accent-text));
-  font-size: 15px;
+  gap: 9px;
+  margin: 0 0 14px;
+  color: var(--app-color-accent-text);
+  font-size: 19px;
   font-weight: 650;
+  line-height: 1.3;
+}
+
+.panel h2 > svg {
+  flex-shrink: 0;
+}
+
+.panelHeading {
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.panelHeading h2 {
+  margin: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.pair[data-command-row="actions"] {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stack > section {
+  flex: 1;
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 9px;
-  gap: 6px;
+  padding: 7px 12px 12px;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .metric {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px;
+  gap: 11px;
+  padding: 10px 12px;
   min-width: 0;
-  border-radius: 5px;
-  background: var(--newgen-metal-recess, var(--app-color-surface-control));
+  min-height: 70px;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: 9px;
+  background: var(--app-color-surface-control);
 }
 
 .metric > svg {
-  color: var(--newgen-metal-gold, var(--app-color-accent-text));
+  width: 43px;
+  height: 43px;
+  padding: 8px;
+  border-radius: 9px;
+  color: var(--app-color-accent-text);
+  background: var(--app-color-surface-control-hover);
   flex-shrink: 0;
 }
 
@@ -56,126 +97,149 @@
   min-width: 0;
 }
 
+.metric > div > :first-child {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
 .metricValue {
+  font-size: 21px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.stack > section {
-  flex: 1;
 }
 
 .scheduleRow {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  padding-block: 10px;
+  min-height: 36px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--app-color-border-subtle);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .scheduleRow:last-of-type {
-  margin-bottom: 10px;
+  border-bottom: 0;
+}
+
+.scheduleRow strong {
+  text-align: end;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.restartTime {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.restartTime > svg {
+  color: var(--app-color-accent-text);
+  flex-shrink: 0;
 }
 
 .nextAt {
-  font-size: 28px;
+  font-size: clamp(24px, 1.8vw, 34px);
+  line-height: 1.25;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.nextRestart > :last-child {
+  margin: 8px 0 0 48px;
 }
 
 .operation {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
+  gap: 14px;
+  min-height: 78px;
+  margin-top: 12px;
+  padding: 12px 16px;
   border: 1px solid var(--app-color-border);
-  border-radius: 6px;
-  background: var(--newgen-metal-recess, var(--app-color-surface-control));
+  border-radius: 9px;
+  background: var(--app-color-surface-control);
 }
 
-.operation[data-active] {
-  border-color: var(--newgen-metal-gold, var(--app-color-accent));
-}
-
-.indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.operationGlyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  background: var(--app-color-muted);
+  border-radius: 8px;
+  color: var(--app-color-muted);
+  background: var(--app-color-surface-control-hover);
 }
 
-.operation[data-active] .indicator {
-  border: 2px solid var(--newgen-metal-gold, var(--app-color-accent));
-  border-inline-end-color: transparent;
-  background: none;
-  animation: command-rotation 1.6s linear infinite;
+.operation[data-state="busy"] {
+  border-color: #b48b60;
+  background: linear-gradient(110deg, #5c4832, #302a26);
+  color: #ffe4bb;
 }
 
-@keyframes command-rotation {
-  to {
-    transform: rotate(360deg);
-  }
+.operation[data-state="busy"] .operationGlyph {
+  color: #efc38e;
+  background: #83634466;
+}
+
+.operation[data-state="error"] {
+  border-color: #ac6664;
+  background: linear-gradient(110deg, #4a2d2e, #2c262a);
+  color: #ffd5d1;
+}
+
+.operation[data-state="error"] .operationGlyph {
+  color: #f0a3a0;
+}
+
+.logPanel {
+  flex-shrink: 0;
 }
 
 .log {
-  background: var(--newgen-metal-recess, var(--app-color-surface-control));
-  border: 1px solid var(--app-color-border-subtle);
-  border-radius: 5px;
-  padding: 10px;
+  border-radius: 7px;
+  padding: 6px 10px;
   overflow: auto;
+  max-height: 180px;
+  background: var(--app-color-surface-control);
 }
 
 .logLine {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 90px 80px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 9px;
   font-family: var(--app-font-mono);
-  font-size: 12px;
-  padding-block: 3px;
+  font-size: 13px;
+  line-height: 1.5;
+  padding-block: 4px;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1450px) {
-  .metrics {
-    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  }
+.logLine time {
+  color: var(--app-color-accent-text);
 }
 
-@media (max-width: 1100px) {
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.logLevel {
+  color: var(--app-color-muted);
 }
 
-.metrics {
-  flex-shrink: 0;
+.logLine[data-severity="warning"] .logLevel {
+  color: var(--app-color-warn);
 }
 
-@media (min-width: 1451px) {
-  .pair {
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  }
+.logLine[data-severity="error"] .logLevel {
+  color: var(--app-color-danger-bright);
 }
 
-/* Shared bronze plates, larger readable instruments and the next-restart landscape. */
-.panel,
-.metrics {
-  border-radius: 7px;
-  background-image: var(--monolith-corner), linear-gradient(145deg, #263543, #14212d 75%);
+:global([data-mantine-color-scheme="dark"]) .panel {
+  border-color: #95a0aa80;
+  background-image: var(--monolith-corner), linear-gradient(145deg, #30363cfa, #192129f5 72%);
   background-repeat: no-repeat;
   background-position:
     left top,
@@ -183,40 +247,36 @@
   background-size:
     24px 24px,
     cover;
+  box-shadow:
+    0 6px 18px #07111b66,
+    inset 0 1px 0 #e5dfd219;
 }
 
-.panel h2 {
-  font-size: 16px;
-  margin-bottom: 12px;
+:global([data-mantine-color-scheme="dark"]) .panel h2,
+:global([data-mantine-color-scheme="dark"]) .restartTime > svg,
+:global([data-mantine-color-scheme="dark"]) .logLine time {
+  color: #edc79b;
 }
 
-.metrics {
-  gap: 8px;
-  padding: 8px;
+:global([data-mantine-color-scheme="dark"]) .metric {
+  background: linear-gradient(135deg, #30373efc, #222b32fc);
+  border-color: #9daab02b;
+  box-shadow: inset 0 1px 0 #e5dfd219;
 }
 
-.metric {
-  min-height: 62px;
-  padding: 10px 12px;
-  border: 1px solid #53627455;
-  background: #111d28b8;
+:global([data-mantine-color-scheme="dark"]) .metric > svg {
+  color: #f1c99b;
+  background: linear-gradient(145deg, #79634c, #473e35);
+  box-shadow: inset 0 1px 0 #e5bb8640;
 }
 
-.metric > svg {
-  width: 34px;
-  height: 34px;
-  padding: 5px;
-  border-radius: 6px;
-  background: #70563b6b;
+:global([data-mantine-color-scheme="dark"]) .metric > div > :first-child {
+  color: #d3d9de;
 }
 
-.metricValue {
-  font-size: 19px;
-}
-
-.nextRestart {
+:global([data-mantine-color-scheme="dark"]) .nextRestart {
   background-image:
-    var(--monolith-corner), linear-gradient(90deg, #19232d 24%, #19232df2 42%, #19232d85 68%, #241d1880),
+    var(--monolith-corner), linear-gradient(90deg, #272d33 20%, #272d33e8 43%, #2d2a2688 70%, #271e1844),
     url("../../../../assets/monolith/ScorchedEarth_WP.webp");
   background-position:
     left top,
@@ -225,45 +285,80 @@
   background-size:
     24px 24px,
     cover,
-    67% auto;
-  background-repeat: no-repeat;
+    74% auto;
 }
 
-.scheduleRow {
-  padding-block: 7px;
+:global([data-mantine-color-scheme="dark"]) .scheduleRow {
+  border-bottom-color: #e0e5e51c;
+  background: #0c11171c;
 }
 
-.operation {
-  min-height: 72px;
-  padding-inline: 18px;
+:global([data-mantine-color-scheme="dark"]) .scheduleRow:nth-child(even) {
+  background: #f4ede908;
 }
 
-.operation[data-state="ok"] {
-  background-image: var(--monolith-status-ok);
-  background-size: 100% 100%;
+:global([data-mantine-color-scheme="dark"]) .log {
+  background: #10181fc4;
 }
 
-.operation[data-state="busy"] {
-  background-image: var(--monolith-status-busy);
-  background-size: 100% 100%;
+@media (max-width: 1450px) {
+  .metrics {
+    gap: 7px;
+  }
+
+  .metric {
+    padding: 8px;
+    gap: 7px;
+  }
+
+  .metric > svg {
+    width: 34px;
+    height: 34px;
+    padding: 5px;
+  }
+
+  .metricValue {
+    font-size: 17px;
+  }
 }
 
-.operation[data-state="error"] {
-  background-image: var(--monolith-status-error);
-  background-size: 100% 100%;
+@media (max-width: 1200px) {
+  .pair,
+  .pair[data-command-row="actions"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 12px 14px;
+  }
+
+  .restartTime {
+    margin-top: 8px;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .operation[data-active] .indicator {
-    animation: none;
+@media (max-width: 760px) {
+  .metrics {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+
+  .logLine {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+
+  .logLine > :last-child {
+    grid-column: 1 / -1;
   }
 }
 
 @media (forced-colors: active) {
-  .panel,
-  .metrics,
-  .metric,
-  .nextRestart {
+  :global([data-mantine-color-scheme="dark"]) .panel,
+  :global([data-mantine-color-scheme="dark"]) .metric,
+  :global([data-mantine-color-scheme="dark"]) .nextRestart,
+  :global([data-mantine-color-scheme="dark"]) .log,
+  .operation[data-state] {
     background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
   }
 }

@@ -348,6 +348,7 @@ function WorkspaceHeaderStartAction({
     <Button
       size="sm"
       variant="filled"
+      data-monolith-start
       leftSection={startLoading ? undefined : <Play size={14} weight="fill" />}
       onClick={props.onStart}
       disabled={!canStart}

@@ -506,3 +506,46 @@
     padding-top: 98px;
   }
 }
+
+/* Independent fleet strip, server tools, cards and compact activity preview. */
+:global([data-mantine-color-scheme="dark"]) .serverSection {
+  padding: 0;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:global([data-mantine-color-scheme="dark"]) .serverSection .header,
+:global([data-mantine-color-scheme="dark"]) .serverSectionHeader {
+  padding: 8px 14px;
+  border: 1px solid #9ca6ad70;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #303940f5, #1d252de8);
+  box-shadow: 0 4px 12px #07111b44;
+}
+
+.serverGrid,
+.serverSkeletons {
+  gap: 18px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .recentSection {
+  padding: 8px 14px;
+  border-color: #9ca6ad70;
+  background: linear-gradient(150deg, #30363ce8, #1c252def);
+  box-shadow: 0 4px 12px #07111b44;
+}
+
+.recentTimeline {
+  max-height: 54px;
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .serverSection .header,
+  :global([data-mantine-color-scheme="dark"]) .serverSectionHeader,
+  :global([data-mantine-color-scheme="dark"]) .recentSection {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}

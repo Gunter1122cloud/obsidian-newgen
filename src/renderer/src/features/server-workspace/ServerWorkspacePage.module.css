@@ -302,3 +302,57 @@
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
+
+/* Dashboard only: one bordered masthead and independent command cards. */
+:global([data-mantine-color-scheme="dark"]) .root:has(.commandMasthead) {
+  width: min(100%, 1540px);
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandMasthead {
+  border: 1px solid #9faab18a;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #30363dfa, #192129f5 78%);
+  box-shadow: 0 7px 20px #07111b66;
+  overflow: hidden;
+}
+
+.root:has(.commandMasthead) .tabList {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px 10px;
+  padding: 2px 0 8px;
+}
+
+.root:has(.commandMasthead) .tabGroup {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.root:has(.commandMasthead) .tabGroupItems {
+  flex-wrap: wrap;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .root:has(.commandMasthead)
+  .tabList
+  :global(.mantine-Tabs-tab:not([data-active])) {
+  background: #252d35f5;
+  border-color: #a3aeb04d;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .root:has(.commandMasthead)
+  .tabList
+  :global(.mantine-Tabs-tab[data-active]) {
+  background: linear-gradient(145deg, #7a5e43, #3b342e);
+  border: 1px solid #bb9468;
+  color: #ffe5be;
+  box-shadow: inset 0 -2px 0 #d9af7a;
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .commandMasthead {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}

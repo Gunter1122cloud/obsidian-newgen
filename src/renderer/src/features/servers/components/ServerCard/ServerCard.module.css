@@ -1253,3 +1253,69 @@
     inset-inline-start: 65px;
   }
 }
+
+/* Colorful approved covers: the identity scrim stops at the text. */
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  background: linear-gradient(150deg, #30363c, #1d252c 78%);
+  border-color: #a28b70;
+  box-shadow:
+    0 6px 18px #07111b66,
+    inset 0 1px 0 #e5dfd219;
+}
+
+.commandHero[data-newgen-cover]::after {
+  background: linear-gradient(90deg, #14191ff5 0%, #14191fdf 23%, #14191f80 43%, #14191f16 70%, transparent);
+}
+
+.commandCover {
+  width: 100%;
+  object-position: center 45%;
+}
+
+:global([data-mantine-color-scheme="dark"]) .telemetryRail {
+  background: #242a30;
+  border-color: #9ca6ad30;
+}
+
+.telemetryRail .telemetryLabel {
+  color: #d7dce0;
+}
+
+.telemetryRail .telemetryLabel > span {
+  color: #e0b98b;
+}
+
+.telemetryRail .metaValue {
+  font-size: 16px !important;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global(.mantine-Button-root:not(:disabled):not([data-disabled]):not([data-monolith-open]):not([data-monolith-danger])) {
+  background: linear-gradient(150deg, #41474c, #2c3035);
+  border-color: #747e8566;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-primary-action]:not(:disabled):not([data-disabled]):not([data-monolith-danger]):not([data-reserved])) {
+  background: linear-gradient(145deg, #70563e, #3a322c);
+  border-color: #a78961;
+  color: #ffe5be;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+  background: linear-gradient(145deg, #603c3c, #392a2e);
+  border-color: #995c5b;
+  color: #ffc0ba;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global(.mantine-Button-root:is(:disabled, [data-disabled]):not([data-loading])) {
+  background: #33393e;
+  color: #a4acb5;
+  border-color: #68717942;
+}
