@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-03
+
 ### Changed
 
 - Rework NewGen's tactical renderer surfaces, fleet command cards and loading chrome around the supplied iron artwork; leave server operations unchanged.
@@ -1198,6 +1200,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - Tracked in-repo TODO / historical planning docs (moved to local agent context).
 
 [Unreleased]: #unreleased
+[0.31.0]: #0310---2026-12-03
 [0.26.1]: #0261---2026-11-03
 [0.26.0]: #0260---2026-10-28
 [0.25.0]: #0250---2026-10-23

@@ -27,6 +27,25 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.31.0",
+    date: "2026-12-03",
+    sections: [
+      {
+        title: "Changed",
+        items: [
+          "Use the redesigned MONOLITH tactical command deck, fleet cards, and loading surfaces without changing server operations.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "Keep monitoring ASA after an unconfirmed startup timeout following SteamCMD updates instead of stopping or restoring the server on timeout.",
+          "Recheck RCON after restart and use command-specific timeouts for SaveWorld and DestroyWildDinos without automatically resending unconfirmed commands.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.30.1",
     date: "2026-11-30",
     sections: [
