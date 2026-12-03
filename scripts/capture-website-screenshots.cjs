@@ -952,6 +952,36 @@ async function run() {
       await settle(page, 700);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "overview.png"));
+      const firstCommandCard = page.locator("[data-command-card]").first();
+      await firstCommandCard.waitFor({ state: "visible" });
+      await firstCommandCard.screenshot({ path: path.join(outDir, "command-card.png") });
+      await firstCommandCard.locator("[data-row-actions]").screenshot({ path: path.join(outDir, "command-buttons.png") });
+
+      async function assertCommandRailFits() {
+        const overflow = await page.locator("[data-command-card]").evaluateAll((cards) =>
+          cards.flatMap((card) => {
+            const rail = card.querySelector("[data-row-actions]");
+            if (!rail) return ["Missing command rail"];
+            const bounds = rail.getBoundingClientRect();
+            return Array.from(rail.querySelectorAll("button"))
+              .filter((button) => {
+                if (button.hasAttribute("data-reserved")) return false;
+                const rect = button.getBoundingClientRect();
+                return rect.right > bounds.right + 1 || rect.left < bounds.left - 1;
+              })
+              .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+          }),
+        );
+        assert.deepEqual(overflow, [], "Command buttons must remain within their card");
+      }
+
+      await assertCommandRailFits();
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await settle(page, 400);
+      await assertCommandRailFits();
+      await shot(page, path.join(outDir, "overview-narrow.png"));
+      await page.setViewportSize(VIEWPORT);
+
 
       await goNav(page, "Clusters");
       await page.getByRole("heading", { name: "Clusters", level: 1 }).waitFor({
@@ -989,6 +1019,24 @@ async function run() {
       });
       await settle(page, 500);
       const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
+      await settingsNav.getByRole("button", { name: "Appearance" }).click();
+      await settle(page, 400);
+      await shot(page, path.join(outDir, "settings-appearance.png"));
+      const background = page.getByRole("switch", { name: "Background image" });
+      const backgroundWasOn = await background.isChecked();
+      if (backgroundWasOn) {
+        await background.click();
+        await page.locator('html[data-newgen-background="off"]').waitFor({ state: "attached" });
+      }
+      await goNav(page, "Servers");
+      await shot(page, path.join(outDir, "overview-no-texture.png"));
+      await goNav(page, "Settings");
+      await settingsNav.getByRole("button", { name: "Appearance" }).click();
+      if (backgroundWasOn) {
+        await background.click();
+        await page.locator('html[data-newgen-background="on"]').waitFor({ state: "attached" });
+      }
+
       if ((await settingsNav.count()) > 0) {
         await settingsNav.getByRole("button", { name: "About" }).click();
         await settle(page, 400);
@@ -1025,6 +1073,11 @@ async function run() {
       await settle(page, 500);
       await dismissNotifications(page);
       await shot(page, path.join(outDir, "workspace-server.png"));
+      await openWorkspaceTab(page, "RCON");
+      await page.locator("[data-rcon-panel]").waitFor({ state: "visible" });
+      await shot(page, path.join(outDir, "workspace-rcon.png"));
+      await page.getByRole("tab", { name: "Server", exact: true }).click();
+      await settle(page, 400);
 
       const mapPicker = page.getByRole("combobox", { name: "Map" });
       if ((await mapPicker.count()) > 0) {

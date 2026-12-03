@@ -1,3 +1,4 @@
+import { useNewGenLabel } from "@app/newGenLabels";
 import type { CSSProperties, ReactElement } from "react";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import { resolveNewGenCover } from "@ui/MapArtThumb/newGenCover";
@@ -84,7 +85,7 @@ function WorkspaceHeaderIdentity({
         size="lg"
       />
       <Stack gap={2} style={{ minWidth: 0 }}>
-        <Group gap="xs" wrap="nowrap">
+        <Group gap="xs" wrap="wrap">
           <Title order={3} fz="lg" lineClamp={1}>
             {props.server.name}
           </Title>
@@ -98,7 +99,8 @@ function WorkspaceHeaderIdentity({
           )}
         </Group>
         <Text size="xs" c="dimmed" lineClamp={1} title={props.server.map} className={classes.mapDetails}>
-          {formatMapDisplayName(props.server.map)} · port {props.server.gamePort} · version {version}
+          {formatMapDisplayName(props.server.map)} · {text("port", "port")} {props.server.gamePort} ·{" "}
+          {text("version", "verzió")} {version}
         </Text>
         <Group gap="sm" wrap="wrap" align="center" className={classes.details}>
           <Group gap="xs" wrap="nowrap" align="center" className={classes.detailItem}>
@@ -313,28 +315,29 @@ function WorkspaceHeaderStartAction({
 }
 
 function WorkspaceHeaderTools({ props }: { props: Props }): ReactElement | null {
+  const tr = useNewGenLabel();
   const hasServerTools = props.onOpenServerSwitcher !== undefined && props.onOpenServerActions !== undefined;
   if (props.onOpenJoinInfo === undefined && !hasServerTools) return null;
 
   return (
-    <Group gap={6} wrap="nowrap" className={classes.compactTools}>
+    <Group gap={6} wrap="wrap" className={classes.compactTools}>
       {props.onOpenJoinInfo !== undefined && (
         <Button
           variant="default"
           leftSection={<ShareNetwork size={14} />}
           onClick={props.onOpenJoinInfo}
-          title="Share the IP, join command, ports, and password"
+          title={tr("Share the IP, join command, ports, and password")}
         >
-          Share connection details
+          {tr("Share connection details")}
         </Button>
       )}
       {hasServerTools && props.onOpenServerSwitcher && props.onOpenServerActions && (
         <>
           <Button variant="default" leftSection={<HardDrives size={14} />} onClick={props.onOpenServerSwitcher}>
-            Switch server
+            {tr("Switch server")}
           </Button>
           <Button variant="default" leftSection={<Wrench size={14} />} onClick={props.onOpenServerActions}>
-            Status and actions
+            {tr("Status and actions")}
           </Button>
         </>
       )}

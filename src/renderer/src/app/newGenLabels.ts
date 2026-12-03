@@ -1,6 +1,16 @@
 import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
+  "Share connection details": "Csatlakozási adatok megosztása",
+  "Share the IP, join command, ports, and password": "IP-cím, csatlakozási parancs, portok és jelszó megosztása",
+  "Switch server": "Szerverváltás",
+  "Status and actions": "Állapot és műveletek",
+  "Copy session name": "Szervernév másolása",
+  "Copy in-game command": "Játékbeli parancs másolása",
+  "Wait for the file update to finish": "Várd meg a fájlfrissítés végét",
+  "A Downloads job is queued for this server": "Ehhez a szerverhez letöltési feladat van sorban",
+  "Resume the download before starting this server": "Indítás előtt folytasd a letöltést",
+  "Wait until SteamCMD finishes this server": "Várd meg, amíg a SteamCMD befejezi a műveletet",
   Install: "Telepítés",
   Update: "Frissítés",
   Send: "Küldés",

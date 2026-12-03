@@ -89,6 +89,53 @@ describe("ServerCard", () => {
     expect(document.querySelector('[data-meta-label="Map"]')).toHaveTextContent("The Island");
   });
 
+  it("uses the labeled overview Start button without changing the existing action callback", async () => {
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    const onOpenWorkspace = vi.fn();
+
+    render(
+      <AppProviders>
+        <ServerCard
+          overview
+          server={profile}
+          runtime={null}
+          installation={installed}
+          officialSteamBuild={null}
+          onStart={onStart}
+          onStop={vi.fn()}
+          onKill={vi.fn()}
+          onRestart={vi.fn()}
+          onOpenWorkspace={onOpenWorkspace}
+          onOpenLogs={vi.fn()}
+          onReviewError={vi.fn()}
+          onOpenFolder={vi.fn()}
+          onInstallFiles={vi.fn()}
+          onUpdateNow={vi.fn()}
+          onVerifyFiles={vi.fn()}
+          onCheckUpdates={vi.fn()}
+          onClone={vi.fn()}
+          onCopyConfiguration={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </AppProviders>,
+    );
+
+    const start = screen.getByRole("button", { name: /^Start server$/i });
+    expect(start).toHaveTextContent("Start");
+    expect(document.querySelector("[data-command-card]")).not.toBeNull();
+    await user.click(start);
+    expect(onStart).toHaveBeenCalledTimes(1);
+
+    expect(document.querySelector(SERVER_CARD_SELECTOR)).toHaveAttribute("data-tone", "stopped");
+    expect(document.querySelector(SERVER_CARD_SELECTOR)).not.toHaveAttribute("data-disabled", "true");
+
+    await user.click(screen.getByRole("button", { name: /Open settings for The Island/i }));
+    expect(onOpenWorkspace).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("[data-open-settings]")).toBeTruthy();
+    expect(document.querySelector('[data-meta-label="Map"]')).toHaveTextContent("The Island");
+  });
+
   it("opens workspace when Enter is pressed on the card, not on row actions", async () => {
     const user = userEvent.setup();
     const onOpenWorkspace = vi.fn();
