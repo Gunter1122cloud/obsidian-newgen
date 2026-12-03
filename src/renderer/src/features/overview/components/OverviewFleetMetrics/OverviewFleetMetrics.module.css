@@ -41,3 +41,22 @@
   right: 6px;
   z-index: 1;
 }
+
+.strip {
+  gap: 0;
+  padding: 8px;
+  border: 1px solid var(--newgen-metal-edge, var(--app-color-border));
+  border-radius: 8px;
+  background: var(--newgen-metal-recess, var(--app-color-surface-chrome));
+}
+
+.cell :global([data-clickable]) {
+  border: 0 !important;
+  border-radius: 4px !important;
+  min-height: 62px;
+  background: transparent !important;
+}
+
+.cell + .cell {
+  border-inline-start: 1px solid var(--newgen-metal-edge, var(--app-color-border));
+}

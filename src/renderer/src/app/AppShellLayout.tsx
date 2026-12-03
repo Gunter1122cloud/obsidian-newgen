@@ -1,11 +1,9 @@
 import { AppShell } from "@mantine/core";
 import { CloseButton, Group, Stack } from "@mantine/core";
-import { useShellScene, useUiDensity } from "@app/AppProviders";
+import { useShellScene } from "@app/AppProviders";
 import { Sidebar, type Route } from "@layout/Sidebar/Sidebar";
-import { useSidebarRail } from "@layout/useSidebarRail";
 import { AppBusyOverlay, type AppBusyOverlayContent } from "@ui/AppBusyOverlay/AppBusyOverlay";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
-import { ChromeRailEdgeToggle } from "@ui/ChromeRailEdgeToggle/ChromeRailEdgeToggle";
 import type { OfficialNetworkStatus } from "@shared/types";
 import type { HostedResourcesHealth } from "@features/hosted-resources/model/hostedResourcesHealth";
 import type { PropsWithChildren, ReactElement, ReactNode } from "react";
@@ -43,18 +41,15 @@ export function AppShellLayout({ children, ...props }: Props): ReactElement {
     hostedResourcesHealth,
     ...shellProps
   } = props;
-  const density = useUiDensity();
   const shellScene = useShellScene();
-  const fullNavbarWidth = density === "compact" ? 212 : 248;
-  const sidebarRail = useSidebarRail(fullNavbarWidth);
 
   return (
     <AppShell
-      navbar={{ width: sidebarRail.railWidthPx, breakpoint: "sm" }}
+      header={{ height: 94 }}
       padding={0}
       className={classes.shell}
       classNames={{
-        navbar: classes.navbar,
+        header: classes.topHeader,
         main: classes.main,
       }}
     >
@@ -66,22 +61,14 @@ export function AppShellLayout({ children, ...props }: Props): ReactElement {
         </div>
       ) : null}
       <NewGenAtmosphere enabled={true} />
-      <AppShell.Navbar>
+      <AppShell.Header>
         <Sidebar
           {...shellProps}
-          iconMode={sidebarRail.iconMode}
+          horizontal
           downloadCount={downloadCount}
           hostedResourcesHealth={hostedResourcesHealth}
         />
-        <ChromeRailEdgeToggle
-          className={classes.sidebarEdgeToggle}
-          style={{ left: sidebarRail.railWidthPx }}
-          iconMode={sidebarRail.iconMode}
-          onToggle={sidebarRail.toggleRail}
-          expandLabel="Expand navigation"
-          collapseLabel="Collapse navigation"
-        />
-      </AppShell.Navbar>
+      </AppShell.Header>
       <AppShell.Main>
         <Stack gap={0} className={classes.content}>
           {error !== null && (

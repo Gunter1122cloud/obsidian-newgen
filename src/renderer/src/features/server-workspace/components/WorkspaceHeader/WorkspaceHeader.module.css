@@ -65,3 +65,12 @@
 :global([data-mantine-color-scheme="dark"]) .identity {
   padding-block: 4px;
 }
+
+:global([data-mantine-color-scheme="dark"]) .header {
+  margin: 12px 16px 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 8px;
+  background: linear-gradient(150deg, #263747, #17232e 72%);
+  box-shadow: 0 5px 18px #070d184d;
+}

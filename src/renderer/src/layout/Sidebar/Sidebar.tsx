@@ -75,6 +75,7 @@ interface Props {
   onYarkUpdateClick?: () => void;
   /** Icon-only chrome rail (#107 recipe). */
   iconMode?: boolean;
+  horizontal?: boolean;
   downloadCount?: number;
   hostedResourcesHealth?: HostedResourcesHealth;
 }
@@ -162,6 +163,7 @@ export function Sidebar(props: Props): ReactElement {
       align={iconMode ? "center" : undefined}
       className={classes.sidebar}
       data-icon-mode={iconMode || undefined}
+      data-monolith-topnav={props.horizontal || undefined}
     >
       <div className={classes.brandRow}>
         <Tooltip
@@ -174,8 +176,8 @@ export function Sidebar(props: Props): ReactElement {
             <img src={obsidianLogo} alt="Obsidian Command NewGen" className={classes.brandLockup} draggable={false} />
             {!iconMode && (
               <div className={classes.brandCopy}>
-                <strong>NewGen</strong>
-                <span>{text("Server management", "Szerverkezelés")}</span>
+                <strong>{props.horizontal ? "Obsidian NewGen" : "NewGen"}</strong>
+                <span>{props.horizontal ? "MONOLITH" : text("Server management", "Szerverkezelés")}</span>
               </div>
             )}
           </div>

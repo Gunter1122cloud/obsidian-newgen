@@ -462,3 +462,171 @@
   background: #223b48;
   color: #b6f3eb;
 }
+
+/* The same route callbacks, icons and status controls in top chrome. */
+.sidebar[data-monolith-topnav] {
+  display: grid;
+  grid-template-columns: minmax(170px, 250px) minmax(0, 1fr) auto;
+  grid-template-rows: 58px 25px;
+  grid-template-areas:
+    "brand nav nav"
+    "steam version footer";
+  gap: 2px 14px;
+  align-items: center;
+  padding: 3px 22px;
+  background: linear-gradient(165deg, #253341, #111b26 70%);
+  backdrop-filter: none;
+}
+
+.sidebar[data-monolith-topnav]::after,
+.sidebar[data-monolith-topnav] .rule,
+.sidebar[data-monolith-topnav] .navGroupLabel {
+  display: none;
+}
+
+.sidebar[data-monolith-topnav] .brandRow {
+  grid-area: brand;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.sidebar[data-monolith-topnav] .brand {
+  padding: 0;
+}
+
+.sidebar[data-monolith-topnav] .brandCopy strong {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #f2f5f8;
+}
+
+.sidebar[data-monolith-topnav] .brandCopy span {
+  color: #d3a76f;
+  letter-spacing: 0.2em;
+}
+
+.sidebar[data-monolith-topnav] .nav {
+  grid-area: nav;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+
+.sidebar[data-monolith-topnav] .navLink {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 94px;
+  min-height: 54px;
+  width: auto;
+  padding: 5px 12px;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 2px 2px;
+  color: #e0e9f1;
+}
+
+.sidebar[data-monolith-topnav] .navLink[data-active] {
+  border-color: #9c7951;
+  border-bottom-color: #e3b67d;
+  background: linear-gradient(180deg, #514535, #292b2d);
+  color: #f5dfc2;
+  box-shadow: inset 0 -2px 0 #d9a971;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-section[data-position="left"]) {
+  margin: 0;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-label) {
+  font-size: 12px;
+  text-align: center;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-section[data-position="right"]) {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  margin: 0;
+}
+
+.sidebar[data-monolith-topnav] .steamCmdButton {
+  grid-area: steam;
+  justify-self: start;
+  min-height: 24px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.sidebar[data-monolith-topnav] .versionChip {
+  grid-area: version;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.sidebar[data-monolith-topnav] .versionLabel,
+.sidebar[data-monolith-topnav] .versionRow {
+  width: auto;
+}
+
+.sidebar[data-monolith-topnav] .sidebarFooter {
+  grid-area: footer;
+  flex-direction: row;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.sidebar[data-monolith-topnav] .appVersionRow,
+.sidebar[data-monolith-topnav] .quitControl {
+  width: auto;
+}
+
+.sidebar[data-monolith-topnav] .quitButton {
+  min-height: 24px;
+  padding: 0 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .sidebar[data-monolith-topnav] {
+    grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    padding-inline: 10px;
+  }
+
+  .sidebar[data-monolith-topnav] .navLink {
+    min-width: 78px;
+    padding-inline: 8px;
+  }
+
+  .sidebar[data-monolith-topnav] .brandCopy strong {
+    font-size: 15px;
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar[data-monolith-topnav],
+  .sidebar[data-monolith-topnav] .navLink[data-active] {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}

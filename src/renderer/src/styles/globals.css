@@ -341,11 +341,11 @@ body {
 
 /* NewGen solid surfaces; existing background preference affects shell depth only. */
 :root[data-mantine-color-scheme="dark"] {
-  --newgen-metal-edge: #35465a;
-  --newgen-metal-gold: var(--app-color-accent-text);
-  --newgen-metal-panel: #1b2432;
-  --newgen-metal-header: #202c3c;
-  --newgen-metal-recess: #111a27;
+  --newgen-metal-edge: #8d755c;
+  --newgen-metal-gold: #e5bb86;
+  --newgen-metal-panel: #182531;
+  --newgen-metal-header: #263644;
+  --newgen-metal-recess: #121d28;
 }
 
 [data-mantine-color-scheme="dark"] .mantine-Modal-content,

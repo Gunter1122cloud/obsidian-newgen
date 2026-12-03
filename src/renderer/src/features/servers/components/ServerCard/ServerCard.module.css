@@ -810,3 +810,122 @@
     row-gap: 10px;
   }
 }
+
+/* Narrow static map banner, readable status and compact instruments. */
+.card[data-command-card] {
+  border-radius: 7px !important;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  border: 1px solid #9a7a56;
+  background: linear-gradient(150deg, #263747, #131c26 76%);
+  box-shadow: 0 5px 14px #070d1855;
+}
+
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card][data-tone="running"] {
+  border-top: 1px solid #9a7a56;
+}
+
+.commandBody {
+  padding: 0 10px 10px;
+}
+
+.commandHeader {
+  position: relative;
+  padding: 0 0 8px;
+  gap: 5px;
+}
+
+.commandHero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 69px;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 10px 12px;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.commandCover {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: 76%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+}
+
+.commandHero[data-newgen-cover]::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, #111b25 2%, #111b25dc 35%, #111b2540 100%);
+}
+
+.commandFallback {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-right: 10px;
+}
+
+.commandIdentity {
+  flex: 1;
+}
+
+.commandHero[data-newgen-cover] .commandName {
+  color: #f2f5f8;
+  text-shadow: 0 2px 4px #07111b;
+}
+
+.commandHero[data-newgen-cover] .commandSession {
+  color: #d0dbe5;
+}
+
+.telemetryRail {
+  gap: 1px;
+  padding: 6px 2px;
+  border-block: 1px solid var(--app-color-border-subtle);
+  border-radius: 3px;
+}
+
+.telemetryRail .metaItem + .metaItem {
+  border-inline-start: 1px solid var(--app-color-border-subtle);
+}
+
+.telemetryRail .metaValue {
+  font-size: 0.95rem !important;
+  margin-top: 3px;
+}
+
+.commandDetails {
+  padding-bottom: 5px;
+}
+
+.commandActions {
+  padding-top: 7px;
+}
+
+.commandActions .iconAction {
+  border-radius: 5px;
+}
+
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-restart-action]:not(:disabled):not([data-disabled]):not([data-restart-warning-cancel])) {
+  color: #f5dfc2;
+  border: 1px solid #9a7a56;
+  background: linear-gradient(180deg, #504638, #2c2d2e);
+}
+
+@media (forced-colors: active) {
+  .commandCover,
+  .commandHero::after {
+    display: none;
+  }
+}
