@@ -9,6 +9,10 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Rework NewGen's tactical renderer surfaces, fleet command cards and loading chrome around the supplied iron artwork; leave server operations unchanged.
+
 ## [0.30.1] - 2026-11-30
 
 ### Fixed

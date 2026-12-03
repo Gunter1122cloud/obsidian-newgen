@@ -114,3 +114,13 @@
   display: none;
   animation: none;
 }
+
+:global([data-newgen-motion="off"]) .atmosphere {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .atmosphere {
+    display: none;
+  }
+}

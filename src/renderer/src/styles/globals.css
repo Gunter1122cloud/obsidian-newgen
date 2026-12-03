@@ -492,3 +492,62 @@ body {
   border-left-color: rgba(205, 169, 99, 0.78);
   box-shadow: inset 0 1px rgba(245, 221, 174, 0.045);
 }
+
+/* NewGen command deck — palette adapted from the supplied Assets/HUD-UI/design-tokens.css.
+   These surfaces use a normal image layer; avoid soft-light on already-dark iron. */
+:root[data-mantine-color-scheme="dark"] {
+  --newgen-metal-edge: #8d754d;
+  --newgen-metal-gold: #e5c37d;
+  --newgen-metal-panel:
+    linear-gradient(145deg, rgba(9, 11, 13, 0.34), rgba(9, 11, 13, 0.58)),
+    url("../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
+  --newgen-metal-header:
+    linear-gradient(110deg, rgba(9, 11, 13, 0.18), rgba(9, 11, 13, 0.42)),
+    url("../assets/newgen/rusty-iron-02.webp") center / cover no-repeat;
+  --newgen-metal-recess: rgba(9, 11, 13, 0.76);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Modal-content,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-content,
+[data-mantine-color-scheme="dark"] .mantine-Notification-root,
+[data-mantine-color-scheme="dark"] .mantine-Menu-dropdown,
+[data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+  color: #f5f0e5;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Modal-header,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-header {
+  background: var(--newgen-metal-header);
+  border-bottom-color: var(--newgen-metal-edge);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Modal-title,
+[data-mantine-color-scheme="dark"] .mantine-Drawer-title {
+  color: #f5e6ca;
+  font-family: var(--app-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Notification-description {
+  color: #eee5d7;
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Input-input[data-variant="default"] {
+  --input-bg: var(--newgen-metal-recess);
+}
+
+@media (forced-colors: active) {
+  :root[data-mantine-color-scheme="dark"] {
+    --newgen-metal-panel: Canvas;
+    --newgen-metal-header: Canvas;
+    --newgen-metal-recess: ButtonFace;
+    --newgen-metal-edge: CanvasText;
+    --newgen-metal-gold: CanvasText;
+  }
+}

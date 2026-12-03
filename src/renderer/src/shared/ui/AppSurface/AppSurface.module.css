@@ -30,3 +30,9 @@
 .flatRow {
   background: var(--app-color-list-row);
 }
+
+:global([data-mantine-color-scheme="dark"]) .contentPane,
+:global([data-mantine-color-scheme="dark"]) .raised {
+  background: var(--newgen-metal-panel);
+  border-color: var(--newgen-metal-edge);
+}
