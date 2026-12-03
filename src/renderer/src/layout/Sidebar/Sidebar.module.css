@@ -667,3 +667,66 @@
   width: 24px;
   height: 24px;
 }
+
+/* The reference uses large top pictograms, not a left-aligned text toolbar. */
+.sidebar[data-monolith-topnav] {
+  grid-template-columns: minmax(215px, 310px) minmax(0, 1fr) minmax(160px, 230px);
+  grid-template-areas:
+    "brand nav nav"
+    "steam version footer";
+  padding-inline-start: 26px;
+  background-image: var(--monolith-separator), linear-gradient(165deg, #253341f5, #111b26f0);
+  background-size: 100% 5px, cover;
+  background-position: center bottom, center;
+  background-repeat: no-repeat;
+}
+
+.sidebar[data-monolith-topnav] .brandCopy strong {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+}
+
+.sidebar[data-monolith-topnav] .brandCopy span {
+  font-size: 11px;
+}
+
+.sidebar[data-monolith-topnav] .nav {
+  justify-content: center;
+  gap: 8px;
+}
+
+.sidebar[data-monolith-topnav] .navLink {
+  min-width: 108px;
+  min-height: 56px;
+  padding-inline: 10px;
+}
+
+.sidebar[data-monolith-topnav] .navLink :global(.mantine-NavLink-label) {
+  font-size: 14px;
+}
+
+.sidebar[data-monolith-topnav] .navLink[data-active] {
+  background-image: var(--monolith-tile-active);
+  background-size: 100% 100%;
+  border-color: #b48c62;
+}
+
+@media (max-width: 1350px) {
+  .sidebar[data-monolith-topnav] {
+    grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) auto;
+    padding-inline-start: 12px;
+  }
+
+  .sidebar[data-monolith-topnav] .nav {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .sidebar[data-monolith-topnav] .navLink {
+    min-width: 80px;
+  }
+
+  .sidebar[data-monolith-topnav] .brandCopy strong {
+    font-size: 17px;
+  }
+}

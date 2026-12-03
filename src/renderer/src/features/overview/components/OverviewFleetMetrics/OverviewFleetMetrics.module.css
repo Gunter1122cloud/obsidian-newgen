@@ -60,3 +60,44 @@
 .cell + .cell {
   border-inline-start: 1px solid var(--newgen-metal-edge, var(--app-color-border));
 }
+
+/* Keep the original fleet filters interactive, but arrange them in one instrument rail. */
+.strip {
+  padding: 4px 8px;
+  min-height: 48px;
+}
+
+.cell :global([data-clickable]) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 16px !important;
+}
+
+.cell :global([data-clickable] > div) {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.cell :global([data-clickable] > div > p) {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.cell :global([data-clickable] > p) {
+  font-size: 13px;
+  white-space: normal;
+}
+
+.cell :global([data-clickable][data-active]) {
+  background-image: var(--monolith-button-hover) !important;
+  background-size: 100% 100% !important;
+}
+
+@media (max-width: 760px) {
+  .cell :global([data-clickable]) {
+    padding-inline: 8px !important;
+  }
+}

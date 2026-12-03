@@ -104,3 +104,110 @@
 .controls[data-command-actions] > div:first-child {
   flex-wrap: wrap;
 }
+
+:global([data-mantine-color-scheme="dark"]) .header[data-command-overview] .identity {
+  min-height: 128px;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 16px;
+  background-image: linear-gradient(105deg, #1d2b37, #101c27);
+  background-size: cover;
+}
+
+.header[data-command-overview] .mapThumb {
+  width: clamp(130px, 22vw, 350px);
+  height: 106px;
+  max-width: 35%;
+  border-radius: 5px;
+}
+
+.header[data-command-overview] .identity :global(h3) {
+  font-size: 32px !important;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.header[data-command-overview] .mapDetails {
+  font-size: 13px;
+}
+
+.controls[data-command-actions] > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.controls[data-command-actions] > div:first-child > div:first-child {
+  display: contents;
+}
+
+.controls[data-command-actions] > div:first-child :global(.mantine-Button-root) {
+  min-width: 0;
+  height: 80px;
+  padding: 8px 5px;
+  border-radius: 6px;
+  white-space: normal;
+}
+
+.controls[data-command-actions] > div:first-child :global(.mantine-Button-inner) {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.controls[data-command-actions] > div:first-child :global(.mantine-Button-section) {
+  margin: 0;
+}
+
+.controls[data-command-actions] > div:first-child :global(.mantine-Button-section svg) {
+  width: 28px;
+  height: 28px;
+}
+
+.controls[data-command-actions] > div:first-child :global(.mantine-Button-label) {
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+  text-align: center;
+}
+
+:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global(.mantine-Button-root:not(:disabled):not([data-disabled])) {
+  background-image: var(--monolith-tile);
+}
+
+:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global([data-restart-action]:not(:disabled):not([data-disabled])),
+:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global(.mantine-Button-root:not(:disabled):not([data-disabled]):hover) {
+  background-image: var(--monolith-tile-active);
+}
+
+:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+  background-image: var(--monolith-tile-danger);
+  color: #ffd5d1;
+}
+
+.controls[data-command-actions] :global([data-restart-menu-target]) {
+  width: 24px;
+  flex: 0 0 24px;
+}
+
+.controls[data-command-actions] :global(.mantine-Button-group) {
+  min-width: 0;
+  display: flex;
+}
+
+.controls[data-command-actions] :global(.mantine-Button-group) :global([data-restart-action]) {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+@media (max-width: 1150px) {
+  .controls[data-command-actions] > div:first-child {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  }
+
+  .header[data-command-overview] .mapThumb {
+    height: 84px;
+  }
+}

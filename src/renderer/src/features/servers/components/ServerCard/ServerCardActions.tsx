@@ -4,6 +4,7 @@ import {
   ArrowsClockwise,
   CloudArrowDown,
   DotsThreeVertical,
+  ArrowSquareOut,
   Eye,
   Play,
   Stop,
@@ -175,6 +176,24 @@ export function ServerCardActions(props: Props): ReactElement {
       className={props.overview ? classes.commandActions : classes.rowActions}
       data-row-actions
     >
+      {props.overview && (
+        <Tooltip label={tr("Open")} withArrow>
+          <span className={classes.tooltipTarget}>
+            <CardControl
+              overview
+              size={actionSize}
+              variant="default"
+              shortLabel={tr("Open")}
+              aria-label={tr("Open")}
+              onClick={props.onOpenWorkspace}
+              className={classes.iconAction}
+              data-monolith-open
+            >
+              <ArrowSquareOut size={iconSize} />
+            </CardControl>
+          </span>
+        </Tooltip>
+      )}
       {runtimeAction.visible ? (
         <Tooltip label={tr(runtimeActionHint)} withArrow>
           <span className={classes.tooltipTarget}>
@@ -198,6 +217,7 @@ export function ServerCardActions(props: Props): ReactElement {
               onClick={props.onRuntimeAction}
               className={classes.iconAction}
               data-primary-action
+              data-monolith-danger={runtimeAction.kind === "stop" || undefined}
             >
               {runtimeActionIcon(runtimeAction.kind, iconSize)}
             </CardControl>

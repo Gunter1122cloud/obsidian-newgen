@@ -288,3 +288,30 @@
   border-color: #d3a76f;
   background: linear-gradient(120deg, #554735, #252b2e);
 }
+
+/* Landscape thumbnails and compact selected row. */
+.panel:not([data-icon-mode]) .thumb {
+  width: 72px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+.panel:not([data-icon-mode]) .item {
+  gap: 9px;
+  min-height: 51px;
+  padding: 4px 6px;
+}
+
+.panel:not([data-icon-mode]) .itemName {
+  font-size: 15px;
+}
+
+.panel:not([data-icon-mode]) .itemMeta {
+  font-size: 12px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .item[data-selected] {
+  background-image: linear-gradient(90deg, #1b2532a0, #3c332890), var(--monolith-button-hover);
+  background-size: 100% 100%;
+  border-color: #d3a76f;
+}

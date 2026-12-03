@@ -136,7 +136,7 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
           </h2>
           {props.quickActions}
         </section>
-        <section className={classes.panel}>
+        <section className={`${classes.panel} ${classes.nextRestart}`}>
           <h2>
             <Clock size={20} />
             {text("Next restart", "Következő újraindítás")}
@@ -178,7 +178,12 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
               <Pulse size={20} />
               {text("Operation status", "Művelet állapota")} · {props.server.name}
             </h2>
-            <div className={classes.operation} role="status" data-active={operation !== null || undefined}>
+            <div
+              className={classes.operation}
+              role="status"
+              data-active={operation !== null || undefined}
+              data-state={operation !== null ? "busy" : props.runtime?.lastError ? "error" : status === "running" ? "ok" : undefined}
+            >
               <span className={classes.indicator} aria-hidden />
               <Text fw={600}>{operation ?? text("No active operation", "Nincs aktív művelet")}</Text>
             </div>

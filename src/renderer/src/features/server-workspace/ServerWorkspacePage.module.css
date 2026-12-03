@@ -261,3 +261,25 @@
   background: transparent;
   border: 0;
 }
+
+:global([data-mantine-color-scheme="dark"]) .tabList {
+  gap: 6px;
+  padding-bottom: 7px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab:not([data-active])) {
+  color: #e2ebf2;
+  background: #14212de8;
+  border: 1px solid #62748370;
+}
+
+:global([data-mantine-color-scheme="dark"]) .tabList :global(.mantine-Tabs-tab[data-active]) {
+  color: #ffe5be;
+  background-image: var(--monolith-button-hover);
+  background-size: 100% 100%;
+}
+
+.tabGroupLabel {
+  text-shadow: 0 1px 3px #07111b;
+  color: #e2ebf2;
+}

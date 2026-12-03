@@ -929,3 +929,166 @@
     display: none;
   }
 }
+
+/* V3 landscape title, single compact live instrument row, native command dock. */
+:global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
+  border-radius: 7px !important;
+  box-shadow: 0 5px 14px #070d1855, inset 0 0 0 2px #c29a6b26;
+}
+
+.commandBody {
+  padding: 0 10px 8px;
+}
+
+.commandHeader {
+  padding-bottom: 0;
+  gap: 0;
+  min-height: 78px;
+}
+
+.commandHero {
+  min-height: 82px;
+  align-items: flex-start;
+  padding: 10px 15px 25px;
+}
+
+.commandCover {
+  width: 100%;
+  object-position: center 45%;
+}
+
+.commandHero[data-newgen-cover]::after {
+  background: linear-gradient(90deg, #111b25f5 4%, #111b25d8 36%, #111b2566 69%, #111b2514 100%);
+}
+
+.commandName {
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.commandSession {
+  font-size: 10px;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+.commandHeader .statusBadges {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 7px;
+  max-width: calc(100% - 10px);
+  pointer-events: none;
+}
+
+.commandHeader .statusBadges :global([data-runtime-status]) {
+  padding: 0;
+  font-size: 13px;
+  background: none;
+  text-shadow: 0 1px 3px #08121a;
+}
+
+.card[data-command-card] .metaGrid {
+  gap: 3px;
+  padding: 0;
+}
+
+.telemetryRail {
+  gap: 0;
+  padding: 7px 1px;
+  background: #101923;
+  border-radius: 2px;
+}
+
+.telemetryRail .metaItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding-inline: 7px;
+}
+
+.telemetryRail .telemetryLabel {
+  font-size: 11px !important;
+}
+
+.telemetryRail .metaValue {
+  margin-top: 0;
+  font-size: 15px !important;
+}
+
+.commandDetails {
+  padding: 0 3px 2px;
+  gap: 4px;
+}
+
+.commandDetails .metaItem {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+}
+
+.commandDetails .metaItem > :first-child {
+  font-size: 9px;
+}
+
+.commandDetails .metaValue {
+  font-size: 10px;
+}
+
+.commandActions {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 40px 38px;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+.commandActions .iconAction,
+.commandActions > .tooltipTarget:last-child > button {
+  min-height: 37px;
+  height: 37px;
+}
+
+.commandActions .iconAction {
+  font-size: 12px;
+}
+
+.commandActions :global([data-update-action]) :global(.mantine-Button-label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.commandActions :global([data-update-action]) :global(.mantine-Button-section) {
+  margin: 0;
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-open]) {
+  background-image: var(--monolith-button-hover);
+  color: #ffe4bb;
+  border-color: #b48b60;
+}
+
+:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+  background-image: var(--monolith-button-danger);
+  color: #ffd5d1;
+  border-color: #805052;
+}
+
+@container (max-width: 365px) {
+  .commandActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .commandDetails .metaItem {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .commandHeader .statusBadges :global([data-runtime-status]) {
+    text-shadow: none;
+  }
+}

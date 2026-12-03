@@ -91,6 +91,7 @@ function WorkspaceHeaderIdentity({
           props.server.mapModId ? props.server.modMetadataCache?.[props.server.mapModId]?.thumbnailUrl : null
         }
         size="lg"
+        className={classes.mapThumb}
       />
       <Stack gap={2} style={{ minWidth: 0 }}>
         <Group gap="xs" wrap="wrap">
@@ -224,6 +225,7 @@ function WorkspaceHeaderActions({
             size="sm"
             color="red"
             variant="light"
+            data-monolith-danger
             leftSection={<Trash size={16} />}
             disabled={status !== "running"}
             onClick={props.onWildWipe}
@@ -277,6 +279,18 @@ function WorkspaceHeaderPrimaryActions({
         lockTitle={lockTitle}
         installBlockedTitle={installBlockedTitle}
       />
+      <Button
+        size="sm"
+        color="red"
+        variant="filled"
+        data-monolith-danger
+        leftSection={<Stop size={14} weight="fill" />}
+        onClick={props.onStop}
+        disabled={!canStop || manualRestartPending}
+        title={manualRestartPending ? "Cancel the queued restart first" : undefined}
+      >
+        {text("Stop", "Leállítás")}
+      </Button>
       <RestartSplitButton
         countdown={props.runtime?.maintenance?.countdown ?? null}
         manualRestartWarningsEnabled={props.runtime?.maintenance?.manualRestartWarningsEnabled ?? false}
@@ -288,17 +302,6 @@ function WorkspaceHeaderPrimaryActions({
         onRestartWithWarning={() => props.onRestartWithWarning?.()}
         onCancel={() => props.onCancelRestartWarning?.()}
       />
-      <Button
-        size="sm"
-        color="red"
-        variant="filled"
-        leftSection={<Stop size={14} weight="fill" />}
-        onClick={props.onStop}
-        disabled={!canStop || manualRestartPending}
-        title={manualRestartPending ? "Cancel the queued restart first" : undefined}
-      >
-        {text("Stop", "Leállítás")}
-      </Button>
     </Group>
   );
 }
