@@ -2,16 +2,17 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--app-space-md);
+  gap: 18px;
   flex-wrap: wrap;
   flex-shrink: 0;
-  padding: var(--app-space-md) var(--app-space-lg) var(--app-space-sm);
+  padding: 20px 24px;
   background: var(--app-mast-bg);
 }
 
 .identity {
   min-width: 0;
   flex: 1;
+  align-self: center;
 }
 
 .mapDetails {
@@ -56,19 +57,11 @@
 }
 
 :global([data-mantine-color-scheme="dark"]) .header {
-  background: var(--newgen-metal-header);
+  background: #192432;
   border-bottom: 1px solid var(--newgen-metal-edge);
-  min-height: 104px;
+  min-height: 110px;
 }
 
 :global([data-mantine-color-scheme="dark"]) .identity {
   padding-block: 4px;
-}
-
-:global([data-mantine-color-scheme="dark"][data-newgen-background="on"]) .header {
-  background-image:
-    linear-gradient(90deg, rgba(17, 20, 21, 0.65), rgba(17, 20, 21, 0.86)),
-    var(--newgen-cover, url("../../../../assets/newgen/rusty-iron-02.webp"));
-  background-size: cover;
-  background-position: center;
 }

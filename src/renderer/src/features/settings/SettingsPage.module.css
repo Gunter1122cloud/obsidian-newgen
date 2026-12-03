@@ -5,9 +5,9 @@
  */
 .layout {
   display: grid;
-  grid-template-columns: minmax(176px, 208px) minmax(0, 1fr);
-  gap: var(--app-split-gap);
-  padding: var(--app-split-padding);
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px;
   flex: 1 1 0;
   min-height: 0;
   height: 100%;
@@ -56,7 +56,7 @@
   margin: 0;
   padding: var(--app-space-xxs) var(--app-space-xxs) 0;
   font-family: var(--app-font-display);
-  font-size: var(--app-font-page);
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -85,7 +85,7 @@
   overflow: auto;
   min-height: 0;
   height: 100%;
-  padding: var(--app-space-md) var(--app-space-lg);
+  padding: 12px 18px;
 }
 
 @media (max-width: 960px) {
@@ -174,7 +174,7 @@
   gap: 0;
   overflow: var(--app-setting-stack-clip);
   border: var(--app-setting-stack-border);
-  border-radius: var(--app-panel-radius);
+  border-radius: 12px;
   background-color: var(--app-setting-stack-bg);
   background-image: var(--app-glass-sheen);
   box-shadow: var(--app-glass-rim);
@@ -189,7 +189,7 @@
   gap: var(--app-space-md);
   align-items: center;
   justify-content: space-between;
-  padding: var(--app-space-sm) var(--app-space-md);
+  padding: 14px 16px;
   border: var(--app-setting-row-border);
   border-radius: 0;
   background: var(--app-setting-row-bg);
@@ -389,31 +389,31 @@
   }
 }
 
-/* Settings controls are separate readable panels, not a fused slab. */
+/* Independent settings panels retain their original control ownership. */
 .appearanceGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: 18px;
+  gap: 20px;
   align-items: start;
 }
 
 .appearanceGroup {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
 .appearanceGroup .settingStack {
   gap: 0;
   border: 1px solid var(--app-color-border);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 .appearanceGroup .settingRow {
   flex-wrap: wrap;
   min-height: 88px;
-  padding: 14px;
+  padding: 16px;
 }
 
 .appearanceGroup .settingControl {
@@ -423,17 +423,25 @@
 
 :global([data-mantine-color-scheme="dark"]) .navCard,
 :global([data-mantine-color-scheme="dark"]) .settingStack {
-  border-color: var(--newgen-metal-edge) !important;
+  border: 1px solid var(--newgen-metal-edge) !important;
+  border-radius: 12px !important;
   background: var(--newgen-metal-panel) !important;
 }
 
 :global([data-mantine-color-scheme="dark"]) .settingRow,
 :global([data-mantine-color-scheme="dark"]) .settingGroup,
 :global([data-mantine-color-scheme="dark"]) .settingBlock {
-  border-color: var(--app-color-border);
-  background: rgba(13, 16, 17, 0.42);
+  border-color: var(--app-color-border-subtle);
+  background: transparent;
 }
 
 :global([data-mantine-color-scheme="dark"]) .navTitle {
-  color: #e8d8b6;
+  color: var(--app-color-text);
+}
+
+@media (max-width: 960px) {
+  .layout {
+    gap: 8px;
+    padding: 12px;
+  }
 }

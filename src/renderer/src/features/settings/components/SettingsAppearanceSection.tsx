@@ -193,12 +193,12 @@ export function SettingsAppearanceSection(props: Props): ReactElement {
             <div className={classes.settingRow}>
               <div className={classes.settingCopy}>
                 <Text size="sm" fw={600}>
-                  {visual.text("Industrial metal background", "Ipari fémháttér")}
+                  {visual.text("Window depth", "Ablak vizuális mélysége")}
                 </Text>
                 <Text size="xs" c="dimmed" mt={2}>
                   {visual.text(
-                    "Use the two supplied rusted-iron textures across the shell, navigation and command surfaces. Off leaves a flat canvas.",
-                    "A két megadott rozsdás fémtextúra jelenik meg a teljes háttéren, a navigáción és a műveleti felületeken. Kikapcsolva egyszínű háttér.",
+                    "Add a subtle light gradient to the window. Off uses a solid canvas; controls and panels remain identical.",
+                    "Finom fényátmenet az ablakban. Kikapcsolva egyszínű háttér; a vezérlők és a panelek változatlanok.",
                   )}
                 </Text>
               </div>
