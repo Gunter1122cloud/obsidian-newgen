@@ -28,8 +28,17 @@ const emblems: Readonly<Record<string, string>> = {
 };
 
 /** Decorative, locally bundled map heraldry keyed by the map token. */
-export function MapEmblem({ mapId, className, header }: { mapId: string; className?: string; header?: boolean }): ReactElement {
+export function MapEmblem({
+  mapId,
+  className,
+  header,
+}: {
+  mapId: string;
+  className?: string;
+  header?: boolean;
+}): ReactElement {
   const key = mapId.trim();
-  const source = header && key === "Astraeos_WP" ? astraeosHeader : Object.hasOwn(emblems, key) ? emblems[key] : emblem11;
+  const source =
+    header && key === "Astraeos_WP" ? astraeosHeader : Object.hasOwn(emblems, key) ? emblems[key] : emblem11;
   return <img src={source} alt="" aria-hidden="true" draggable={false} className={className} />;
 }

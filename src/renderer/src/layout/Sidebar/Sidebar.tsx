@@ -164,7 +164,7 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
           {steamCmdLabel}
         </Button>
       )}
-  
+
       {!iconMode && (
         <div className={classes.versionChip}>
           <Tooltip label={text("ARK Official Server Network", "Hivatalos ARK szerverhálózat")} position="right">
@@ -196,7 +196,7 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
           </div>
         </div>
       )}
-  
+
       <div className={classes.sidebarFooter}>
         {iconMode ? (
           <Group gap={4} wrap="nowrap" justify="center" className={classes.appVersionRow}>
@@ -280,7 +280,7 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
             )}
           </Group>
         )}
-  
+
         <div className={classes.quitControl}>
           <Tooltip label={QUIT_YARK_TOOLTIP} multiline w={260} position="right" withArrow openDelay={200}>
             {iconMode ? (
