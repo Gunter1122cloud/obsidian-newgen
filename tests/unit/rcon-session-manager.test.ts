@@ -33,8 +33,8 @@ vi.mock("@backend/infra/rcon/rcon-client", () => ({
       }
     }
 
-    send(command: string): Promise<string> {
-      return rconMocks.send(command);
+    send(command: string, timeoutMs?: number): Promise<string> {
+      return timeoutMs === undefined ? rconMocks.send(command) : rconMocks.send(command, timeoutMs);
     }
   },
 }));
@@ -63,6 +63,16 @@ describe("RconSessionManager", () => {
     await manager.send("srv-1", "  broadcast Hello World  ");
 
     expect(rconMocks.send).toHaveBeenCalledWith("broadcast Hello World");
+  });
+
+  it("forwards a timeout only to the selected command and keeps the normal default", async () => {
+    rconMocks.send.mockResolvedValue("ok");
+    const manager = new RconSessionManager();
+    await manager.connect("srv-1", "127.0.0.1", 27020, "admin");
+    await manager.send("srv-1", "SaveWorld", 120_000);
+    await manager.send("srv-1", "DestroyWildDinos", 180_000);
+    await manager.send("srv-1", "ListPlayers");
+    expect(rconMocks.send.mock.calls).toEqual([["SaveWorld", 120_000], ["DestroyWildDinos", 180_000], ["ListPlayers"]]);
   });
 
   it("ignores a delayed close event from a replaced client", async () => {

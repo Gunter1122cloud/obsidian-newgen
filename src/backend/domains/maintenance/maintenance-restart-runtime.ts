@@ -35,6 +35,7 @@ import type { InstanceService } from "../instances/instance-service";
 import type { ProcessManager } from "../../infra/process/process-manager";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { MaintenanceRepository } from "../../infra/db/maintenance-repository";
+import { ensureRconForWipe, execWipeCommand } from "./maintenance-wipe-rcon";
 
 interface ActiveCountdown {
   serverId: string;
@@ -621,10 +622,10 @@ export class MaintenanceRestartRuntime {
             });
             // Restart already succeeded — do not inflate restart fail-streak.
             this.servers.addEvent(serverId, "error", "error", "Maintenance wild wipe failed", {
-              what: "Post-restart DestroyWildDinos did not complete.",
+              what: "Post-restart wild wipe did not complete or could not be confirmed.",
               cause: message,
               suggestion:
-                "Confirm RCON works, then wipe manually from the RCON panel or wait for the next restart window.",
+                "Check the individual RCON results. If a command was sent but unconfirmed, verify its effect before any manual retry.",
             });
           }
         }
@@ -654,33 +655,35 @@ export class MaintenanceRestartRuntime {
    */
   private async runPostRestartWipe(serverId: string, policy: MaintenancePolicy): Promise<void> {
     await this.waitUntilRunningForWipe(serverId);
-    if (this.isIntentionalStop(serverId)) {
-      throw new Error("Stop in progress during post-restart wipe");
-    }
-    await this.ensureRconForWipe(serverId);
     const readyProcess = this.processes.getStatus(serverId);
+    await ensureRconForWipe(this.instances, this.servers, serverId, () => this.isIntentionalStop(serverId));
     await delay(MAINTENANCE_WIPE_POST_READY_MS);
-    if (this.isIntentionalStop(serverId)) {
-      throw new Error("Stop in progress during post-restart wipe");
+    this.assertWipeProcess(serverId, readyProcess);
+    await ensureRconForWipe(this.instances, this.servers, serverId, () => this.isIntentionalStop(serverId));
+    this.assertWipeProcess(serverId, readyProcess);
+    if (policy.wipeSaveWorldFirst) {
+      try {
+        await execWipeCommand(this.instances, this.servers, serverId, "SaveWorld");
+      } catch {
+        throw new Error("SaveWorld failed or unconfirmed; DestroyWildDinos not sent");
+      }
     }
+    this.assertWipeProcess(serverId, readyProcess);
+    await execWipeCommand(this.instances, this.servers, serverId, "DestroyWildDinos");
+  }
+
+  private assertWipeProcess(serverId: string, readyProcess: ServerRuntimeInfo): void {
     const currentProcess = this.processes.getStatus(serverId);
     if (
+      this.isIntentionalStop(serverId) ||
       !this.processes.isActive(serverId) ||
       currentProcess.status !== "running" ||
       readyProcess.pid === null ||
       currentProcess.pid !== readyProcess.pid ||
       currentProcess.startedAt !== readyProcess.startedAt
     ) {
-      throw new Error("Server process changed before wild wipe");
+      throw new Error("Server process changed or stop in progress; DestroyWildDinos not sent");
     }
-    if (policy.wipeSaveWorldFirst) {
-      await this.instances.execRcon(serverId, "SaveWorld", {
-        recordEvent: false,
-      });
-    }
-    await this.instances.execRcon(serverId, "DestroyWildDinos", {
-      recordEvent: false,
-    });
   }
 
   private async waitUntilRunningForWipe(serverId: string): Promise<void> {
@@ -697,27 +700,6 @@ export class MaintenanceRestartRuntime {
       await delay(500);
     }
     throw new Error("Timed out waiting for server ready after restart (wipe)");
-  }
-
-  private async ensureRconForWipe(serverId: string): Promise<void> {
-    const deadline = Date.now() + 60_000;
-    let lastError = "RCON not ready";
-    while (Date.now() < deadline) {
-      if (this.isIntentionalStop(serverId)) {
-        throw new Error("Stop in progress while waiting for RCON (wipe)");
-      }
-      try {
-        await this.instances.retryRconConnection(serverId);
-        await this.instances.execRcon(serverId, "ListPlayers", {
-          recordEvent: false,
-        });
-        return;
-      } catch (error) {
-        lastError = error instanceof Error ? error.message : String(error);
-        await delay(1_000);
-      }
-    }
-    throw new Error(`RCON not ready for wipe: ${lastError}`);
   }
 
   private recordFail(serverId: string, message: string): void {

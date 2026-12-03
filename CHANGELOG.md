@@ -13,6 +13,11 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 - Rework NewGen's tactical renderer surfaces, fleet command cards and loading chrome around the supplied iron artwork; leave server operations unchanged.
 
+### Fixed
+
+- Distinguish an unconfirmed ASA startup timeout from a confirmed process failure after SteamCMD updates; keep the process under normal monitoring and avoid stopping or restoring pre-update backups on timeout.
+- Recheck RCON after the post-restart settle period and use command-specific response timeouts for SaveWorld and DestroyWildDinos. Report unconfirmed commands without automatically resending them.
+
 ## [0.30.1] - 2026-11-30
 
 ### Fixed

@@ -4,7 +4,7 @@ import { createConnection } from "node:net";
 import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager } from "../../infra/process/process-manager";
-import { RconSessionManager } from "../../infra/rcon/rcon-session-manager";
+import { RconCommandNotSentError, RconSessionManager } from "../../infra/rcon/rcon-session-manager";
 import type { ListedPlayer } from "../backups/list-players";
 import { parseListPlayersResponse } from "../backups/list-players";
 import {
@@ -21,6 +21,11 @@ import { gameUserSettingsIniPath } from "./sync-profile-ini";
 const RCON_HOST = "127.0.0.1";
 const RCON_AUTO_CONNECT_TIMEOUT_MS = 15_000;
 const RCON_AUTO_CONNECT_RETRY_DELAY_MS = 1_000;
+
+export interface RconExecOptions {
+  recordEvent?: boolean;
+  timeoutMs?: number;
+}
 
 export class InstanceRcon {
   private sessions = new RconSessionManager();
@@ -61,7 +66,7 @@ export class InstanceRcon {
     return this.exec(id, command, { recordEvent: true });
   }
 
-  async exec(id: string, command: string, options?: { recordEvent?: boolean }): Promise<string> {
+  async exec(id: string, command: string, options?: RconExecOptions): Promise<string> {
     if (this.e2eMock) {
       return this.execE2eMock(id, command, options);
     }
@@ -69,7 +74,7 @@ export class InstanceRcon {
     const profile = this.processes.applyRuntimePorts(this.mustGet(id));
     const runtimeStatus = this.processes.getStatus(id).status;
     if (runtimeStatus !== "running" && runtimeStatus !== "stopping") {
-      throw new Error(
+      throw new RconCommandNotSentError(
         runtimeStatus === "starting" ? "Server is still starting; RCON is not ready yet" : "Server is not running",
       );
     }
@@ -84,7 +89,9 @@ export class InstanceRcon {
     }
 
     console.log(`[RCON] Sending to ${profile.name} (${RCON_HOST}:${profile.rconPort}): "${command}"`);
-    const response = await this.sessions.send(id, command);
+    const response = await (options?.timeoutMs === undefined
+      ? this.sessions.send(id, command)
+      : this.sessions.send(id, command, options.timeoutMs));
     console.log(`[RCON] Response: "${response}"`);
 
     if (options?.recordEvent !== false) {
