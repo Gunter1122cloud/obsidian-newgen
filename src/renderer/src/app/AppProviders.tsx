@@ -15,7 +15,7 @@ import {
 import type { ThemeSelection, WorkspacePanelsId } from "@shared/settings/appearance";
 import { RowActionMenuProvider } from "@ui/RowActionMenu/RowActionMenuProvider";
 import { isRendererTest } from "@renderer/shared/isRendererTest";
-import { NewGenVisualPreferences } from "./NewGenVisualPreferences";
+import { NewGenVisualPreferences, useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 import { NewGenAudio } from "./NewGenAudio";
 
 const UiDensityContext = createContext<UiDensity>("compact");
@@ -163,25 +163,34 @@ export function AppProviders({
             {...(isRendererTest() ? { env: "test" as const } : {})}
           >
             <DatesProvider settings={{ consistentWeeks: true }}>
-              <ModalsProvider
-                modalProps={{
-                  centered: true,
-                  ...(isRendererTest() ? { transitionProps: { duration: 0 } } : {}),
-                }}
-                labels={{ confirm: "Confirm", cancel: "Cancel" }}
-              >
-                <NewGenVisualPreferences>
+              <NewGenVisualPreferences>
+                <LocalizedModals>
                   <RowActionMenuProvider>
                     <NewGenAudio />
                     <Notifications position="bottom-right" autoClose={notificationsAutoClose} />
                     {children}
                   </RowActionMenuProvider>
-                </NewGenVisualPreferences>
-              </ModalsProvider>
+                </LocalizedModals>
+              </NewGenVisualPreferences>
             </DatesProvider>
           </MantineProvider>
         </WorkspacePanelsContext.Provider>
       </ShellSceneContext.Provider>
     </UiDensityContext.Provider>
+  );
+}
+
+function LocalizedModals({ children }: PropsWithChildren): ReactElement {
+  const { text } = useNewGenVisualPreferences();
+  return (
+    <ModalsProvider
+      modalProps={{
+        centered: true,
+        ...(isRendererTest() ? { transitionProps: { duration: 0 } } : {}),
+      }}
+      labels={{ confirm: text("Confirm", "Megerősítés"), cancel: text("Cancel", "Mégse") }}
+    >
+      {children}
+    </ModalsProvider>
   );
 }
