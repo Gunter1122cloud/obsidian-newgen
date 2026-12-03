@@ -174,16 +174,28 @@
   text-align: center;
 }
 
-:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global(.mantine-Button-root:not(:disabled):not([data-disabled])) {
+:global([data-mantine-color-scheme="dark"])
+  .controls[data-command-actions]
+  > div:first-child
+  :global(.mantine-Button-root:not(:disabled):not([data-disabled])) {
   background-image: var(--monolith-tile);
 }
 
-:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global([data-restart-action]:not(:disabled):not([data-disabled])),
-:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global(.mantine-Button-root:not(:disabled):not([data-disabled]):hover) {
+:global([data-mantine-color-scheme="dark"])
+  .controls[data-command-actions]
+  > div:first-child
+  :global([data-restart-action]:not(:disabled):not([data-disabled])),
+:global([data-mantine-color-scheme="dark"])
+  .controls[data-command-actions]
+  > div:first-child
+  :global(.mantine-Button-root:not(:disabled):not([data-disabled]):hover) {
   background-image: var(--monolith-tile-active);
 }
 
-:global([data-mantine-color-scheme="dark"]) .controls[data-command-actions] > div:first-child :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+:global([data-mantine-color-scheme="dark"])
+  .controls[data-command-actions]
+  > div:first-child
+  :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
   background-image: var(--monolith-tile-danger);
   color: #ffd5d1;
 }

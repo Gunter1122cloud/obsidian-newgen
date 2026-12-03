@@ -933,7 +933,9 @@
 /* V3 landscape title, single compact live instrument row, native command dock. */
 :global([data-mantine-color-scheme="dark"]) .card[data-command-card] {
   border-radius: 7px !important;
-  box-shadow: 0 5px 14px #070d1855, inset 0 0 0 2px #c29a6b26;
+  box-shadow:
+    0 5px 14px #070d1855,
+    inset 0 0 0 2px #c29a6b26;
 }
 
 .commandBody {
@@ -1070,7 +1072,9 @@
   border-color: #b48b60;
 }
 
-:global([data-mantine-color-scheme="dark"]) .commandActions :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
+:global([data-mantine-color-scheme="dark"])
+  .commandActions
+  :global([data-monolith-danger]:not(:disabled):not([data-disabled])) {
   background-image: var(--monolith-button-danger);
   color: #ffd5d1;
   border-color: #805052;

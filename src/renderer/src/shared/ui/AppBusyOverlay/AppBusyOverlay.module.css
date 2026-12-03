@@ -81,6 +81,8 @@
 :global([data-mantine-color-scheme="dark"]) .panel {
   border-radius: 8px;
   background-image: var(--monolith-corner), linear-gradient(150deg, #263747, #131c26);
-  background-size: 42px 42px, cover;
+  background-size:
+    42px 42px,
+    cover;
   background-repeat: no-repeat;
 }

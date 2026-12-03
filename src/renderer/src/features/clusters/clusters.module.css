@@ -254,7 +254,11 @@
   border: 1px solid var(--newgen-metal-edge);
   border-radius: 7px;
   background-image: linear-gradient(90deg, #16232f 20%, #16232f66 70%, #16232f33), var(--monolith-cluster);
-  background-position: center, right center;
-  background-size: cover, 55% auto;
+  background-position:
+    center,
+    right center;
+  background-size:
+    cover,
+    55% auto;
   background-repeat: no-repeat;
 }

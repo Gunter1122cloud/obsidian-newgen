@@ -183,7 +183,13 @@ export function WorkspaceCommandOverview(props: Props): ReactElement {
               role="status"
               data-active={operation !== null || undefined}
               data-state={
-                operation !== null ? "busy" : props.runtime?.lastError ? "error" : status === "running" ? "ok" : undefined
+                operation !== null
+                  ? "busy"
+                  : props.runtime?.lastError
+                    ? "error"
+                    : status === "running"
+                      ? "ok"
+                      : undefined
               }
             >
               <span className={classes.indicator} aria-hidden />

@@ -676,8 +676,12 @@
     "steam version footer";
   padding-inline-start: 26px;
   background-image: var(--monolith-separator), linear-gradient(165deg, #253341f5, #111b26f0);
-  background-size: 100% 5px, cover;
-  background-position: center bottom, center;
+  background-size:
+    100% 5px,
+    cover;
+  background-position:
+    center bottom,
+    center;
   background-repeat: no-repeat;
 }
 

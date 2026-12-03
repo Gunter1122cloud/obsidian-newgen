@@ -16,7 +16,7 @@ function chunk(type, data) {
 
 function readFrame(png) {
   const blocks = [];
-  for (let offset = 8; offset + 12 <= png.length; ) {
+  for (let offset = 8; offset + 12 <= png.length;) {
     const length = png.readUInt32BE(offset);
     const type = png.toString("ascii", offset + 4, offset + 8);
     blocks.push({ type, data: png.subarray(offset + 8, offset + 8 + length) });

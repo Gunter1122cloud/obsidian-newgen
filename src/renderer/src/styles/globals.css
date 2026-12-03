@@ -450,7 +450,8 @@ body {
   --monolith-cluster: url("../assets/monolith/cluster.webp");
 }
 
-[data-mantine-color-scheme="dark"] .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]) {
+[data-mantine-color-scheme="dark"]
+  .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]) {
   border-radius: 6px;
   background-image: linear-gradient(#10172022, #10172022), var(--monolith-button);
   background-size: 100% 100%;
@@ -459,7 +460,10 @@ body {
   color: #eef4fa;
 }
 
-[data-mantine-color-scheme="dark"] .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]):hover:not(:disabled):not([data-disabled]) {
+[data-mantine-color-scheme="dark"]
+  .mantine-Button-root:is([data-variant="default"], [data-variant="filled"], [data-variant="light"]):hover:not(
+    :disabled
+  ):not([data-disabled]) {
   background-image: linear-gradient(#10172022, #10172022), var(--monolith-button-hover);
 }
 
@@ -479,8 +483,12 @@ body {
 [data-mantine-color-scheme="dark"] .mantine-Drawer-content,
 [data-mantine-color-scheme="dark"] .mantine-Popover-dropdown {
   background-image: var(--monolith-corner), linear-gradient(155deg, #253341, #111b26);
-  background-position: left top, center;
-  background-size: 32px 32px, cover;
+  background-position:
+    left top,
+    center;
+  background-size:
+    32px 32px,
+    cover;
   background-repeat: no-repeat;
   border-radius: 7px;
 }
