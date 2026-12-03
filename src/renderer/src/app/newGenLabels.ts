@@ -19,6 +19,7 @@ const HU: Readonly<Record<string, string>> = {
   Map: "Pálya",
   Cluster: "Klaszter",
   Survivors: "Játékosok",
+  Uptime: "Üzemidő",
   Version: "Verzió",
   Running: "Fut",
   Stopped: "Leállítva",

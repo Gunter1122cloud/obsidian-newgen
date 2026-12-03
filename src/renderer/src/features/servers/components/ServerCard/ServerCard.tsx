@@ -42,6 +42,8 @@ type ServerCardSharedProps = {
   playerList?: PlayerListState | null;
   /** When set, Overview shows dedicated-process RAM / CPU (#302). */
   processMetrics?: ProcessMetricsUpdatedPush | null;
+  /** Overview presentation only: split the process readouts and include uptime. */
+  overview?: boolean;
 };
 
 /** Overview: stable `handlers` bag. Tests/other callers: explicit zero-arg callbacks. */
@@ -261,6 +263,8 @@ function ServerCardComponent(props: ServerCardProps): ReactElement {
               versionRefreshHint={view.versionRefreshHint}
               playerList={playerList}
               processMetrics={processMetrics}
+              overview={props.overview}
+              startedAt={runtime?.startedAt ?? null}
             />
           </div>
 

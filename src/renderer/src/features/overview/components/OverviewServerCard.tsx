@@ -41,6 +41,7 @@ export function OverviewServerCard(props: Props): ReactElement {
 
   return (
     <ServerCard
+      overview
       server={props.server}
       runtime={props.statuses.get(props.server.id) ?? null}
       installation={props.installationInfo.get(props.server.id) ?? null}

@@ -1,9 +1,15 @@
-import type { ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
+import { formatServerUptime } from "@shared/server/server-uptime";
+import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
 import type { ProcessMetricsUpdatedPush } from "@shared/ipc";
 import type { ServerProfile, ServerStatus } from "@shared/types";
 import { formatMapDisplayName } from "@shared/asa/map-identity";
 import type { PlayerListState } from "@features/server-workspace/components/RconPanel/PlayerListSection";
-import { formatServerRamCpuMeta } from "@features/servers/model/serverCardProcessMeta";
+import {
+  formatCpuPercent,
+  formatServerRamCpuMeta,
+  formatWorkingSet,
+} from "@features/servers/model/serverCardProcessMeta";
 import { formatServerSurvivorMeta, resolveServerSurvivorCount } from "@features/servers/model/serverCardSurvivorMeta";
 import { ServerCardMetaItem } from "./ServerCardMetaItem";
 import { META_GRID_ATTR } from "./serverCardTestIds";
@@ -26,6 +32,24 @@ interface Props {
    * so the RAM / CPU column stays hidden (#302).
    */
   processMetrics?: ProcessMetricsUpdatedPush | null;
+  overview?: boolean;
+  startedAt?: string | null;
+}
+
+function UptimeReadout({ startedAt }: { startedAt: string }): ReactElement {
+  const [now, setNow] = useState(() => Date.now());
+  const { language } = useNewGenVisualPreferences();
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, []);
+  const value = formatServerUptime(startedAt, now);
+  return (
+    <ServerCardMetaItem
+      label="Uptime"
+      value={language === "hu" ? value.replace("d", "n").replace("h", "ó").replace("m", "p") : value}
+    />
+  );
 }
 
 export function ServerCardMetaGrid(props: Props): ReactElement {
@@ -54,6 +78,32 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
           metrics: props.processMetrics,
         })
       : null;
+
+  if (props.overview === true) {
+    const active = props.status === "running" || props.status === "starting";
+    const sample = active && props.processMetrics?.error == null ? props.processMetrics : null;
+    return (
+      <div className={classes.metaGrid} {...{ [META_GRID_ATTR]: true }} data-meta-cols="8" data-overview-telemetry>
+        <ServerCardMetaItem label="Survivors" value={survivorsMeta ?? "–"} tone={survivorsMetaTone} />
+        <ServerCardMetaItem label="CPU" value={formatCpuPercent(sample?.cpuPercent)} />
+        <ServerCardMetaItem label="RAM" value={formatWorkingSet(sample?.workingSetBytes)} />
+        {active && props.startedAt ? (
+          <UptimeReadout startedAt={props.startedAt} />
+        ) : (
+          <ServerCardMetaItem label="Uptime" value="–" />
+        )}
+        <ServerCardMetaItem label="Map" value={formatMapDisplayName(props.server.map)} tooltip={props.server.map} />
+        <ServerCardMetaItem label="Cluster" value={props.server.clusterId ?? "–"} />
+        <ServerCardMetaItem label="Mods" value={String(props.server.mods.length)} />
+        <ServerCardMetaItem
+          label="Version"
+          value={props.localVersion ?? "–"}
+          tone={props.versionMetaTone}
+          hint={props.versionRefreshHint}
+        />
+      </div>
+    );
+  }
 
   let metaCols = 4;
   if (survivorsMeta != null) metaCols += 1;

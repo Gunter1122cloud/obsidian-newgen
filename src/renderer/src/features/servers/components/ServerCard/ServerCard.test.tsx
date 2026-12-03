@@ -411,6 +411,61 @@ describe("ServerCard", () => {
     expect(document.querySelector(META_GRID_SELECTOR)).toHaveAttribute("data-meta-cols", "6");
   });
 
+  it("shows separate live telemetry and uptime on overview command cards", () => {
+    render(
+      <AppProviders>
+        <ServerCard
+          overview
+          server={profile}
+          runtime={{
+            serverId: profile.id,
+            status: "running",
+            processLive: true,
+            pid: 1234,
+            startedAt: new Date(Date.now() - 3_900_000).toISOString(),
+            lastError: null,
+          }}
+          installation={installed}
+          officialSteamBuild={null}
+          playerList={{
+            players: [],
+            error: null,
+            loading: false,
+          }}
+          processMetrics={{
+            serverId: profile.id,
+            pid: 1234,
+            workingSetBytes: 14.2 * 1024 ** 3,
+            cpuPercent: 38,
+            sampledAt: "2026-08-24T00:00:00.000Z",
+            error: null,
+          }}
+          onStart={vi.fn()}
+          onStop={vi.fn()}
+          onKill={vi.fn()}
+          onRestart={vi.fn()}
+          onOpenWorkspace={vi.fn()}
+          onOpenLogs={vi.fn()}
+          onReviewError={vi.fn()}
+          onOpenFolder={vi.fn()}
+          onInstallFiles={vi.fn()}
+          onUpdateNow={vi.fn()}
+          onVerifyFiles={vi.fn()}
+          onCheckUpdates={vi.fn()}
+          onClone={vi.fn()}
+          onCopyConfiguration={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </AppProviders>,
+    );
+
+    expect(document.querySelector('[data-meta-label="RAM"]')).toHaveTextContent("14.2 GB");
+    expect(document.querySelector('[data-meta-label="CPU"]')).toHaveTextContent("38%");
+    expect(document.querySelector('[data-meta-label="Uptime"]')).toHaveTextContent("1h 5m");
+    expect(document.querySelector('[data-meta-label="Survivors"]')).toHaveTextContent("0/70");
+    expect(document.querySelector(META_GRID_SELECTOR)).toHaveAttribute("data-meta-cols", "8");
+  });
+
   it("shows em dash for RAM / CPU when the server is stopped (#302)", () => {
     render(
       <AppProviders>
