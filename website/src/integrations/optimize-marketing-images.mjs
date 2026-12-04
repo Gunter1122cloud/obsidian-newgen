@@ -67,9 +67,9 @@ export async function generateMarketingImages(rootDir) {
     }
   }
 
-  const logoSrc = path.join(rootDir, "public", "assets", "yark-logo.png");
+  const logoSrc = path.join(rootDir, "public", "assets", "newgen-logo.svg");
   for (const width of LOGO_WIDTHS) {
-    await writeWebp(logoSrc, path.join(mediaDir, `yark-logo-${width}.webp`), width, LOGO_WEBP_QUALITY);
+    await writeWebp(logoSrc, path.join(mediaDir, `newgen-logo-${width}.webp`), width, LOGO_WEBP_QUALITY);
   }
 }
 

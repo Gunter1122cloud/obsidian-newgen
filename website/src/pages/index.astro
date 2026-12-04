@@ -28,7 +28,7 @@ const featuredRoadmap = roadmapItems;
 const features = [
   { icon: "servers" as const, label: "Fleet control", title: "Profiles and lifecycle", body: "Start, stop, restart and inspect every ASA instance from one Windows workspace." },
   { icon: "files" as const, label: "SteamCMD", title: "Server files, handled", body: "Install, update and verify builds through a visible queue instead of juggling folders." },
-  { icon: "mods" as const, label: "CurseForge", title: "CurseForge integration", body: "Browse and manage CurseForge Project IDs alongside load order and map-mod links — no API key required in the desktop app." },
+  { icon: "mods" as const, label: "CurseForge", title: "CurseForge integration", body: "Browse and manage CurseForge Project IDs alongside load order and map-mod links — use your own locally encrypted API key." },
   { icon: "config" as const, label: "Configuration", title: "Configuration wizard", body: "Start from a server profile, tune pacing, breeding, world and QoL settings, then review the changes before applying them." },
   { icon: "config" as const, label: "Clusters", title: "Cluster INI templates", body: "Define shared Game.ini and GameUserSettings.ini defaults once, then seed or restore member servers from the cluster." },
   { icon: "backups" as const, label: "Recovery", title: "Backups you can audit", body: "Create, restore, import and export with operation history, retention and fleet alerts." },
@@ -45,7 +45,7 @@ const features = [
         <p class="eyebrow">Open-source ARK server tooling</p>
         <h1 class="hero-title">A local Windows manager for ASA servers.</h1>
         <p class="lede">
-          YARK is a local Windows desktop app for running and maintaining ARK: Survival Ascended
+          NewGen is a local Windows desktop app for running and maintaining ARK: Survival Ascended
           dedicated servers. It brings profiles, SteamCMD, mods, backups, logs and INI configuration
           into one place.
         </p>
@@ -61,30 +61,18 @@ const features = [
       <div class="hero-product"><ProductStage shots={screenshots} /></div>
     </header>
 
-    <p
-      class="download-count"
-      data-release-downloads
-      data-url={site.releaseDownloadsUrl}
-      hidden
-    >
-      <a href={site.releasesUrl}>
-        <strong data-release-downloads-count></strong>
-        <span>installer downloads</span>
-      </a>
-    </p>
-
     <div class="trust-rail" role="group" aria-label="Product principles" data-reveal>
       <div data-reveal-child><strong>Runs on your PC</strong><span>Profiles and settings stay local</span></div>
       <div data-reveal-child><strong>Open source</strong><span>Public code, docs and changelog</span></div>
       <div data-reveal-child><strong>Built for Windows</strong><span>A desktop tool, not a hosting service</span></div>
-      <div data-reveal-child><strong>No account required</strong><span>Run YARK without a hosted service</span></div>
+      <div data-reveal-child><strong>No account required</strong><span>Run NewGen without a hosted service</span></div>
     </div>
   </Fragment>
 
   <section class="home-section capability-section" id="scope" data-reveal>
     <div class="section-heading" data-reveal-child>
       <p class="eyebrow">Current capabilities</p>
-      <h2>What YARK currently covers</h2>
+      <h2>What NewGen currently covers</h2>
       <p>Manage the repetitive work from one place while keeping the server files and credentials on the machine you control.</p>
     </div>
     <div class="feature-grid">
@@ -100,7 +88,7 @@ const features = [
     <p class="capability-detail" data-reveal-child>
       Additional operator workflows include fleet metrics and survivor counts, Update All for stopped
       outdated servers, a visual INI editor that marks unsaved rows and merges non-overlapping edits
-      made outside YARK, Game.ini Engrams and Loot editors, Glassy beside Fluent and Plasma Breeze,
+      made outside NewGen, Game.ini Engrams and Loot editors, Glassy beside Fluent and Plasma Breeze,
       automatic port suggestions, an experimental Ark Server API tab, a searchable
       launch-options catalog, RCON, configuration copy between profiles and a visual Map picker for
       official maps and map mods. This is an active public prerelease, not a shipping-product checklist.
@@ -140,10 +128,9 @@ const features = [
 
   <section class="home-section story-section" id="why" data-reveal>
     <div class="story-copy" data-reveal-child>
-      <p class="eyebrow">Why YARK exists</p>
-      <h2>Why YARK exists</h2>
-      <p>YARK started because I was tired of the tools I used to manage my ASA servers. They worked, but I spent too much time fighting their configuration screens — and several features I wanted sat behind paid tiers.</p>
-      <p>I wanted a Windows app that was easier to live with, ran on my own machine, and did not lock the useful parts behind a paywall. At first it was just for my own servers. Once it became useful enough, I released it as a free, open-source prerelease.</p>
+      <p class="eyebrow">Why NewGen exists</p>
+      <h2>Why NewGen exists</h2>
+      <p>NewGen is independently maintained for local ASA hosting. It builds on open-source work and keeps server operations, data and updates under the operator's control.</p>
     </div>
     <aside class="boundary-card" data-reveal-child>
       <span class="boundary-mark" aria-hidden="true">
@@ -156,7 +143,7 @@ const features = [
       <div>
         <p class="feature-label">Clear boundary</p>
         <h3>Local manager, not a cloud host.</h3>
-        <p>YARK is not an ARK client launcher or an official Wildcard product. It manages the dedicated-server tooling you run on your own Windows machine.</p>
+        <p>NewGen is not an ARK client launcher or an official Wildcard product. It manages the dedicated-server tooling you run on your own Windows machine.</p>
       </div>
     </aside>
   </section>
@@ -170,7 +157,7 @@ const features = [
     <div class="momentum-grid">
       <article class="release-card" data-reveal-child>
         <div class="card-heading">
-          <div><p class="feature-label">Latest release</p><h3>YARK {latestRelease?.version}</h3></div>
+          <div><p class="feature-label">Latest release</p><h3>NewGen {latestRelease?.version}</h3></div>
           {latestRelease?.date && <time>{latestRelease.date}</time>}
         </div>
         <ul>{latestHighlights.map((item) => <li>{item}</li>)}</ul>
@@ -194,7 +181,7 @@ const features = [
     <div data-reveal-child><p class="eyebrow">Local by design</p><h2>Your server workspace stays yours.</h2></div>
     <div data-reveal-child>
       <p>
-        Profiles and app settings stay on your PC in local SQLite. There is no YARK cloud account.
+        Profiles and app settings stay on your PC in local SQLite. There is no NewGen cloud account.
         Network use covers SteamCMD content, Wildcard’s public official-status CDN and CurseForge
         integration, with no API key required in the desktop app. ASA server and admin credentials remain
         local and may be present in app data, INI files and INI backups.
@@ -204,20 +191,16 @@ const features = [
   </section>
 
   <section class="final-cta" data-reveal>
-    <div data-reveal-child><p class="eyebrow">Project files</p><h2>YARK is a public Windows prerelease.</h2><p>Download the current build, read the documentation, or inspect the source and its development history.</p></div>
+    <div data-reveal-child><p class="eyebrow">Project files</p><h2>NewGen is a public Windows prerelease.</h2><p>Download the current build, read the documentation, or inspect the source and its development history.</p></div>
     <div class="final-actions" data-reveal-child>
       <a class="cta primary" href={site.downloadUrl}><DownloadIcon />{site.downloadLabel}</a>
       <a class="text-link" href={site.releasesUrl}>All releases <span aria-hidden="true">→</span></a>
     </div>
   </section>
   <p class="site-note">
-    Product pages and operator docs for YARK. Source and license: GPL-3.0 on
+    Product pages and operator docs for NewGen. Source and license: GPL-3.0 on
     <a href={site.repoUrl}>GitHub</a>. Chat and support: <a href={site.discordUrl}>Discord</a>.
   </p>
-  <script>
-    import { initReleaseDownloads } from "../scripts/release-downloads";
-    initReleaseDownloads();
-  </script>
 </BaseLayout>
 
 <style is:global>

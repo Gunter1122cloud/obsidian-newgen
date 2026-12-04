@@ -8,44 +8,26 @@ const version = rootPackage.version;
  * URL resolves.
  */
 function windowsSetupDownloadUrl(ver: string): string {
-  const asset = `YARK-server-manager-Setup-${ver}.exe`;
-  return `https://github.com/gabomarin/yark/releases/download/v${ver}/${asset}`;
+  const asset = `Obsidian-NewGen-Setup-${ver}.exe`;
+  return `https://github.com/Gunter1122cloud/obsidian-newgen/releases/download/v${ver}/${asset}`;
 }
 
 /**
  * Public site origin for canonical / Open Graph / JSON-LD.
- * Custom domain on Cloudflare Pages: https://getyark.com/
+ * Reserved GitHub Pages project URL; the current workflow only builds artifacts.
  */
-export const siteOrigin = "https://getyark.com";
-
-/**
- * Cloudflare Worker that sums GitHub Release `.exe` downloads only
- * (excludes `.blockmap`, `latest.yml`, `.sha256`). Override at build time with
- * `PUBLIC_RELEASE_DOWNLOADS_URL`. Same default as the README Shields badge.
- * See docs/release-downloads.md.
- */
-const DEFAULT_RELEASE_DOWNLOADS_URL =
-  "https://yark-release-downloads.gabomarin26.workers.dev/";
-
-function resolveReleaseDownloadsUrl(): string {
-  const fromEnv = import.meta.env.PUBLIC_RELEASE_DOWNLOADS_URL;
-  if (typeof fromEnv !== "string") {
-    return DEFAULT_RELEASE_DOWNLOADS_URL;
-  }
-  const trimmed = fromEnv.trim();
-  return trimmed || DEFAULT_RELEASE_DOWNLOADS_URL;
-}
+export const siteOrigin = "https://gunter1122cloud.github.io/obsidian-newgen";
 
 /** Site content config — version + download URL come from the root package.json. */
 export const site = {
-  name: "YARK server manager",
+  name: "Obsidian NewGen",
   /** Primary SEO title fragment for the marketing home */
   seoTitle:
-    "YARK — ARK Survival Ascended dedicated server manager for Windows",
+    "NewGen — ARK Survival Ascended dedicated server manager for Windows",
   tagline:
     "Built for people who host local ARK: Survival Ascended dedicated servers on Windows.",
   description:
-    "YARK is a free Windows desktop app to manage local ARK: Survival Ascended dedicated servers — profiles, SteamCMD updates, CurseForge mod IDs, backups, logs, clusters, and INI configuration in one place. Public prerelease.",
+    "NewGen is a free Windows desktop app to manage local ARK: Survival Ascended dedicated servers — profiles, SteamCMD updates, CurseForge mod IDs, backups, logs, clusters, and INI configuration in one place. Public prerelease.",
   keywords: [
     "ARK Survival Ascended server manager",
     "ASA dedicated server manager",
@@ -54,16 +36,15 @@ export const site = {
     "SteamCMD ASA",
     "ARK server backup",
     "CurseForge ASA mods",
-    "YARK server manager",
+    "Obsidian NewGen",
   ],
   version,
   statusLabel: `Public prerelease · v${version} · not production-ready`,
-  repoUrl: "https://github.com/gabomarin/yark",
-  releasesUrl: "https://github.com/gabomarin/yark/releases",
-  discordUrl: "https://discord.gg/DQ8nes63w7",
+  repoUrl: "https://github.com/Gunter1122cloud/obsidian-newgen",
+  releasesUrl: "https://github.com/Gunter1122cloud/obsidian-newgen/releases",
+  discordUrl: "https://discord.gg/zrrNaCc9Y",
   downloadUrl: windowsSetupDownloadUrl(version),
   downloadLabel: "Download for Windows",
-  releaseDownloadsUrl: resolveReleaseDownloadsUrl(),
   ogImagePath: "/screenshots/overview.png",
 } as const;
 

@@ -6,9 +6,9 @@ import { optimizeMarketingImages } from "./src/integrations/optimize-marketing-i
 
 const siteBase = "/";
 
-/** Canonical public site (`https://getyark.com/` via Cloudflare Pages). */
+/** Independent static website build; no external deployment is configured. */
 export default defineConfig({
-  site: "https://getyark.com",
+  site: "https://gunter1122cloud.github.io/obsidian-newgen",
   base: siteBase,
   trailingSlash: "always",
   vite: {
@@ -30,32 +30,32 @@ export default defineConfig({
   integrations: [
     optimizeMarketingImages(),
     starlight({
-      title: "YARK Docs",
+      title: "NewGen Docs",
       description:
-        "Operator docs for YARK — Windows manager for local ARK: Survival Ascended dedicated servers (SteamCMD, backups, mods, INI).",
+        "Operator docs for NewGen — Windows manager for local ARK: Survival Ascended dedicated servers (SteamCMD, backups, mods, INI).",
       // Keep Starlight from injecting its own `/404` — the canonical page is
       // `src/pages/404.astro` → `dist/404.html` for Cloudflare Pages (#149).
       disable404Route: true,
       favicon: "/favicon.ico",
       logo: {
         src: "./public/favicon-32x32.png",
-        alt: "YARK",
+        alt: "NewGen",
         replacesTitle: false,
       },
       social: [
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/gabomarin/yark",
+          href: "https://github.com/Gunter1122cloud/obsidian-newgen",
         },
         {
           icon: "discord",
           label: "Discord",
-          href: "https://discord.gg/DQ8nes63w7",
+          href: "https://discord.gg/zrrNaCc9Y",
         },
       ],
       editLink: {
-        baseUrl: "https://github.com/gabomarin/yark/edit/main/website/",
+        baseUrl: "https://github.com/Gunter1122cloud/obsidian-newgen/edit/main/website/",
       },
       customCss: ["./src/styles/starlight.css"],
       components: {
@@ -98,18 +98,18 @@ export default defineConfig({
           attrs: {
             name: "keywords",
             content:
-              "YARK docs, ARK Survival Ascended server manager, ASA SteamCMD, ARK dedicated server backup, ASA mods, ARK Ascended INI",
+              "NewGen docs, ARK Survival Ascended server manager, ASA SteamCMD, ARK dedicated server backup, ASA mods, ARK Ascended INI",
           },
         },
         {
           tag: "meta",
-          attrs: { property: "og:site_name", content: "YARK server manager" },
+          attrs: { property: "og:site_name", content: "Obsidian NewGen" },
         },
         {
           tag: "meta",
           attrs: {
             property: "og:image",
-            content: "https://getyark.com/screenshots/overview.png",
+            content: "https://gunter1122cloud.github.io/obsidian-newgen/screenshots/overview.png",
           },
         },
         {

@@ -74,10 +74,10 @@ const softwareJsonLd = softwareSchema
         price: "0",
         priceCurrency: "USD",
       },
-      author: {
-        "@type": "Person",
-        name: "Gabriel",
-        url: "https://github.com/gabomarin",
+      maintainer: {
+        "@type": "Organization",
+        name: "Obsidian NewGen",
+        url: site.repoUrl,
       },
       codeRepository: site.repoUrl,
     }
@@ -107,7 +107,7 @@ const websiteJsonLd = {
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
-<meta property="og:image:alt" content="YARK server manager — servers overview" />
+<meta property="og:image:alt" content="Obsidian NewGen — servers overview" />
 <meta property="og:image:width" content="1440" />
 <meta property="og:image:height" content="900" />
 
