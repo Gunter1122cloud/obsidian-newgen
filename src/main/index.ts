@@ -528,7 +528,10 @@ if (isPrimaryInstance) {
     const curseForgeKey = createLocalCurseForgeKeyStore(
       !app.isPackaged && e2eUserData ? { file: join(userData, "curseforge-key.dpapi") } : {},
     );
-    const modsService = new ModsService({ directApiKey: curseForgeKey.read });
+    const modsService = new ModsService({
+      directApiKey: curseForgeKey.read,
+      fetchImpl: (input, init) => fetch(input, init),
+    });
 
     // Unify RCON traffic on the persistent session (stop / ListPlayers / console).
     processManager.setRconExecutor((serverId, command) =>

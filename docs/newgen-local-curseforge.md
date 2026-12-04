@@ -10,4 +10,4 @@ The GitHub application updater is unaffected. Never publish keys, place them in 
 
 ## Validation
 
-The Windows unit test uses actual DPAPI and a disposable credential file with test-only keys and simulated HTTP responses. The Electron gallery captures the Settings surface in English and Hungarian. A normal packaged Windows launch and installer/update acceptance must also be verified separately; these tests do not establish that a real CurseForge credential or a GitHub update has been exercised.
+The Windows unit test uses actual DPAPI and a disposable credential file with test-only keys and simulated HTTP responses. The Electron gallery captures the Settings surface in English and Hungarian. A separate PR-only Windows workflow builds the packaged app without publishing, checks its production fuses, temporarily enables the inspector on the disposable binary for Playwright HTTP simulation, then restores the fuse. It exercises packaged IPC, real DPAPI, restart persistence and legacy provisioning. No test binary is uploaded. These tests do not establish that a real CurseForge credential or a normal GitHub installer update has been exercised.
