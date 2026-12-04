@@ -53,14 +53,15 @@ async function readLocalKey(file: string | null): Promise<string | null> {
 function encryptKey(key: string): Promise<string> {
   const command = [
     "$ErrorActionPreference = 'Stop'",
-    "$secret = ConvertTo-SecureString -String ([Console]::In.ReadToEnd()) -AsPlainText -Force",
+    "$reader = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())",
+    "$secret = ConvertTo-SecureString -String ($reader.ReadToEnd()) -AsPlainText -Force",
     "try { [Console]::Write(($secret | ConvertFrom-SecureString)) }",
     "finally { $secret.Dispose() }",
   ].join("; ");
   return new Promise((resolve, reject) => {
     const child = execFile(
       powershellPath(),
-      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
+      ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(command, "utf16le").toString("base64")],
       { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 },
       (error, stdout) => {
         if (error || !/^[0-9a-f]+$/i.test(stdout.trim())) {

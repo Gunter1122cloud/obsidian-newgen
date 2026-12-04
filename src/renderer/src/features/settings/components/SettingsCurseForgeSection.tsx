@@ -3,11 +3,9 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Alert, Button, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import classes from "../SettingsPage.module.css";
 
-interface Props {
-  onChanged?: () => void;
-}
+export const CURSEFORGE_KEY_CHANGED = "newgen:curseforge-key-changed";
 
-export function SettingsCurseForgeSection({ onChanged }: Props): ReactElement {
+export function SettingsCurseForgeSection(): ReactElement {
   const tr = useNewGenLabel();
   const keyInput = useRef<HTMLInputElement>(null);
   const [active, setActive] = useState<boolean | null>(null);
@@ -30,7 +28,10 @@ export function SettingsCurseForgeSection({ onChanged }: Props): ReactElement {
           setEditing(true);
         }
       } catch {
-        if (alive) setError("Could not read CurseForge key status.");
+        if (alive) {
+          setError("Could not read CurseForge key status.");
+          setEditing(true);
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -55,7 +56,7 @@ export function SettingsCurseForgeSection({ onChanged }: Props): ReactElement {
       }
       setActive(result.data);
       setEditing(!result.data);
-      onChanged?.();
+      window.dispatchEvent(new Event(CURSEFORGE_KEY_CHANGED));
     } catch {
       setError("Could not update the local CurseForge credential.");
     } finally {

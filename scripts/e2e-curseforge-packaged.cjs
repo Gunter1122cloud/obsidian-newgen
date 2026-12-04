@@ -2,7 +2,6 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const { flipFuses, FuseVersion, FuseV1Options } = require("@electron/fuses");
 const { _electron: electron } = require("playwright");
@@ -20,18 +19,12 @@ async function run() {
   assert.equal(process.env.GITHUB_ACTIONS, "true", "Run only on a disposable GitHub Windows runner");
   const executable = path.resolve("dist", "win-unpacked", "Obsidian Command NewGen.exe");
   assert.ok(fs.existsSync(executable), "Packaged Windows app missing");
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "newgen-packaged-curseforge-"));
-  const local = path.join(root, "local");
-  const roaming = path.join(root, "roaming");
+  // DPAPI needs the real disposable runner's Windows profile, not fabricated AppData folders.
+  const local = process.env.LOCALAPPDATA;
+  assert.ok(local, "Windows user profile missing");
   const file = path.join(local, "ObsidianCommandNewGen", "curseforge-key.dpapi");
-  fs.mkdirSync(local);
-  fs.mkdirSync(roaming);
-  const env = {
-    ...process.env,
-    LOCALAPPDATA: local,
-    APPDATA: roaming,
-    YARK_CURSEFORGE_PROXY_URL: "https://proxy.invalid",
-  };
+  assert.ok(!fs.existsSync(file), "Refuse to overwrite any existing credential");
+  const env = { ...process.env, YARK_CURSEFORGE_PROXY_URL: "https://proxy.invalid" };
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.YARK_E2E_USER_DATA;
 
@@ -88,7 +81,10 @@ async function run() {
   const assertDirect = async (page) => {
     const result = await search(page);
     assert.equal(result.ok, true);
-    assert.deepEqual(result.data.items.map((item) => item.id), ["42"]);
+    assert.deepEqual(
+      result.data.items.map((item) => item.id),
+      ["42"],
+    );
   };
 
   try {
@@ -138,7 +134,7 @@ async function run() {
     console.log("PACKAGED_CURSEFORGE_OK: real Windows DPAPI, packaged Electron IPC, simulated HTTP");
   } finally {
     await setInspectFuse(executable, false);
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(file, { force: true });
   }
 }
 

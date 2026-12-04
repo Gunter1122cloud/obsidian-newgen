@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
-import { Button, Loader, Modal, Pagination, Text } from "@mantine/core";
-import { useNewGenLabel } from "@app/newGenLabels";
-import { SettingsCurseForgeSection } from "@features/settings/components/SettingsCurseForgeSection";
+import { Loader, Pagination, Text } from "@mantine/core";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import type {
   ModCategory,
@@ -27,6 +25,7 @@ import { buildDiscoveryRows, type ModRow } from "./serverModsModel";
 import classes from "./ServerModsPanel.module.css";
 
 interface Props {
+  keyRevision: number;
   configuredIds: string[];
   disabledIds: string[];
   passiveIds: string[];
@@ -41,9 +40,7 @@ interface Props {
 }
 
 export function ServerModsDiscoverSection(props: Props): ReactElement {
-  const tr = useNewGenLabel();
-  const [keySettingsOpen, setKeySettingsOpen] = useState(false);
-  const [keyRevision, setKeyRevision] = useState(0);
+  const { keyRevision } = props;
   const [query, setQuery] = useState("");
   const [committedQuery, setCommittedQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -170,12 +167,6 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
   return (
     <div className={classes.sectionLayout}>
       <div className={classes.sectionTop}>
-        <Button size="xs" variant="default" onClick={() => setKeySettingsOpen(true)}>
-          {tr("CurseForge settings")}
-        </Button>
-        <Modal opened={keySettingsOpen} onClose={() => setKeySettingsOpen(false)} title={tr("CurseForge settings")}>
-          {keySettingsOpen && <SettingsCurseForgeSection onChanged={() => setKeyRevision((value) => value + 1)} />}
-        </Modal>
         <ServerModsDiscoverToolbar
           query={query}
           searching={searching}
