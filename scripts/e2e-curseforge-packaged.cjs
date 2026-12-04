@@ -115,6 +115,7 @@ async function run() {
     });
 
     // Reproduce the original PowerShell provisioning script using a dummy key.
+    // Do not inherit PowerShell 7 module paths when invoking Windows PowerShell 5.1.
     fs.mkdirSync(path.dirname(file), { recursive: true });
     execFileSync(
       path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
@@ -123,7 +124,7 @@ async function run() {
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        "$ErrorActionPreference = 'Stop'; ConvertTo-SecureString 'legacy-test-key' -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Encoding ascii",
+        "$ErrorActionPreference = 'Stop'; $env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules'); Import-Module Microsoft.PowerShell.Security; ConvertTo-SecureString 'legacy-test-key' -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Encoding ascii",
       ],
       { env: { ...env, OBSIDIAN_KEY_FILE: file }, windowsHide: true, timeout: 10_000 },
     );

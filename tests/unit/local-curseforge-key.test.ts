@@ -55,6 +55,7 @@ it.skipIf(process.platform !== "win32")(
       );
 
       // Reproduce the original provisioning script's SecureString file format with a fake key.
+      // Do not inherit PowerShell 7 module paths when invoking Windows PowerShell 5.1.
       execFileSync(
         join(process.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
         [
@@ -62,7 +63,7 @@ it.skipIf(process.platform !== "win32")(
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "$ErrorActionPreference = 'Stop'; ConvertTo-SecureString 'legacy-test-key' -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Encoding ascii",
+          "$ErrorActionPreference = 'Stop'; $env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules'); Import-Module Microsoft.PowerShell.Security; ConvertTo-SecureString 'legacy-test-key' -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Encoding ascii",
         ],
         { env: { ...process.env, OBSIDIAN_KEY_FILE: file }, windowsHide: true, timeout: 10_000 },
       );

@@ -54,7 +54,15 @@ function credentialPowerShell(input: string, operation: "encrypt" | "decrypt"): 
       const valid = operation === "encrypt" ? /^(?:[0-9a-f]{2})+$/i.test(result) : /^[!-~]+$/.test(result);
       if (code !== 0 || !valid) {
         const reason =
-          code === 21 ? "input" : code === 22 ? "assembly" : code === 23 ? "DPAPI" : code === 24 ? "output" : "process/output";
+          code === 21
+            ? "input"
+            : code === 22
+              ? "assembly"
+              : code === 23
+                ? "DPAPI"
+                : code === 24
+                  ? "output"
+                  : "process/output";
         reject(failure(reason));
       } else {
         resolve(result);
