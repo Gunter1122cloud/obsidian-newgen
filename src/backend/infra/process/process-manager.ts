@@ -593,6 +593,20 @@ export class ProcessManager extends EventEmitter {
       return;
     }
     const pid = managed.child.pid;
+    if (pid !== undefined && managed.adoptedOsCreationTime !== undefined) {
+      // Reattached PID we did not spawn: if it now belongs to a different process
+      // (PID reuse after the server exited between polls), do not kill anything.
+      const live = await this.queryOsIdentity(pid);
+      if (live === null || (live.osCreationTime !== null && live.osCreationTime !== managed.adoptedOsCreationTime)) {
+        this.appendRuntimeLog(
+          serverId,
+          "warning",
+          `Not force-stopping pid ${pid}: it no longer belongs to the reattached server process`,
+        );
+        (managed.child as ChildProcess & { markGone?: () => void }).markGone?.();
+        return;
+      }
+    }
     if (process.platform === "win32" && pid !== undefined && (await killWinProcessTreeAsync(pid))) {
       return;
     }

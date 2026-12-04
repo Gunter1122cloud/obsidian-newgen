@@ -269,6 +269,7 @@ export async function reattachManagedProcess(
     asaApiLoading: false,
     loaderPid: loaderIdentity?.pid ?? null,
     loaderIdentity,
+    ...(gameRecord.osCreationTime ? { adoptedOsCreationTime: gameRecord.osCreationTime } : {}),
   };
   host.setManaged(profile.id, managed);
   host.appendRuntimeLog(profile.id, "system", `Reattached to left-running process (pid ${gameRecord.pid})`);
