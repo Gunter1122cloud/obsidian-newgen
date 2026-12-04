@@ -41,7 +41,7 @@ export type RoadmapItem = {
  * quieter operator chrome, packaged DevTools hardening.
  * Shipped on the Downloads queue branch (#201, not previously listed here): Steam-style
  * SteamCMD queue page, workspace footer teaser, Pause/Resume, Verify replace.
- * Shipped in v0.13.1 (not previously listed here): sharper getyark.com screenshot WebP,
+ * Shipped in v0.13.1 (not previously listed here): sharper website screenshot WebP,
  * fossil sidebar NewGen-update cue.
  * Shipped in v0.13.0 (not previously listed here): Max players, clone folder copy (#160),
  * first-run setup (#298), Mods drawer/chrome (#227/#238/#226), Configuration wizard (#230/#224),

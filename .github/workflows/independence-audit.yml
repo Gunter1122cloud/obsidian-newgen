@@ -43,3 +43,38 @@ jobs:
           for token, count in sorted(counts.items(), key=lambda p: (-p[1], p[0])):
               print(count, token)
           PY
+      - name: Reject active upstream destinations and inherited filenames
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, sys
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split(chr(0))
+          pattern = re.compile(r"getyark[.]com|gabomarin26[.]workers[.]dev|github[.]com/gabomarin/yark|api[.]github[.]com/repos/gabomarin/yark|DQ8nes63w7", re.I)
+          failures = []
+          for name in paths:
+              if not name or not name.startswith(("src/", "scripts/", "brand/", "website/", "workers/", ".github/workflows/")):
+                  continue
+              if re.search(r"yark|gabomarin", name, re.I):
+                  failures.append(f"Legacy path: {name}")
+              if name == ".github/workflows/independence-audit.yml" or name.endswith("package-lock.json"):
+                  continue
+              if not name.endswith((".ts", ".tsx", ".js", ".cjs", ".mjs", ".json", ".yml", ".yaml", ".css", ".html", ".astro", ".md", ".mdx", ".toml", ".py", ".txt")):
+                  continue
+              if re.search(r"(?:[.]test[.]|[.]spec[.]|/test/)", name):
+                  continue
+              try:
+                  lines = pathlib.Path(name).read_text(encoding="utf-8").splitlines()
+              except (OSError, UnicodeDecodeError):
+                  continue
+              for number, line in enumerate(lines, 1):
+                  if not pattern.search(line):
+                      continue
+                  # These exact host comparisons reject the old destinations.
+                  if name in ("src/shared/mods/curseforge-proxy-url.ts", ".github/workflows/release.yml") and ("host ===" in line or "host.endsWith(" in line):
+                      continue
+                  failures.append(f"{name}:{number}: inherited destination")
+          if failures:
+              print("\n".join(failures))
+              sys.exit(1)
+          print("No inherited active destination or legacy source path found.")
+          PY
