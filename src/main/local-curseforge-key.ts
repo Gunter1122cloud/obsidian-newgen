@@ -114,7 +114,15 @@ export function createLocalCurseForgeKeyStore(options: StoreOptions = {}) {
   let pending: Promise<string | null> | undefined;
   let mutations = Promise.resolve();
   const read = (): Promise<string | null> => {
-    pending ??= readLocalKey(file);
+    if (pending === undefined) {
+      const attempt = readLocalKey(file);
+      pending = attempt;
+      // Do not cache a failed read (locked file, transient DPAPI/PowerShell error):
+      // the next call retries instead of failing until save/remove/restart.
+      attempt.catch(() => {
+        if (pending === attempt) pending = undefined;
+      });
+    }
     return pending;
   };
   const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
