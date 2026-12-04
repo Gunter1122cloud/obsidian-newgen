@@ -1,11 +1,8 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { promisify } from "node:util";
 import { fetchDirectCurseForge } from "../backend/domains/mods/curseforge-direct";
-
-const execFileAsync = promisify(execFile);
 
 function defaultKeyFile(): string | null {
   if (process.platform !== "win32" || !process.env.LOCALAPPDATA) return null;
@@ -17,55 +14,20 @@ function powershellPath(): string {
   return join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 }
 
-/** The existing PowerShell SecureString format is Windows-user DPAPI, not Electron safeStorage. */
-async function readLocalKey(file: string | null): Promise<string | null> {
-  if (file === null) return null;
-  try {
-    await stat(file);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
-  }
-  // PowerShell requires catch/finally to follow their try without a statement separator.
+/** Use the native Windows PowerShell SecureString format for both directions. */
+function credentialPowerShell(input: string, operation: "encrypt" | "decrypt"): Promise<string> {
   const command = [
     "$ErrorActionPreference = 'Stop'",
-    "$secret = Get-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Raw | ConvertTo-SecureString",
-    "$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)",
-    "try { [Console]::Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)) }",
-    "finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); $secret.Dispose() }",
+    "$reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput())",
+    "$value = $reader.ReadToEnd()",
+    operation === "encrypt"
+      ? "$secret = ConvertTo-SecureString -String $value -AsPlainText -Force"
+      : "$secret = ConvertTo-SecureString -String $value",
+    operation === "encrypt"
+      ? "try { [Console]::Write((ConvertFrom-SecureString -SecureString $secret)) } finally { $secret.Dispose() }"
+      : "try { [Console]::Write([System.Net.NetworkCredential]::new('', $secret).Password) } finally { $secret.Dispose() }",
   ].join("\n");
-  try {
-    const { stdout } = await execFileAsync(
-      powershellPath(),
-      [
-        "-NoLogo",
-        "-NoProfile",
-        "-NonInteractive",
-        "-EncodedCommand",
-        Buffer.from(command, "utf16le").toString("base64"),
-      ],
-      {
-        env: { ...process.env, OBSIDIAN_KEY_FILE: file },
-        windowsHide: true,
-        timeout: 10_000,
-        maxBuffer: 4096,
-      },
-    );
-    return stdout.trim() || null;
-  } catch {
-    throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
-  }
-}
-
-function encryptKey(key: string): Promise<string> {
-  const command = [
-    "$ErrorActionPreference = 'Stop'",
-    "try { $reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput()); $key = $reader.ReadToEnd() } catch { exit 21 }",
-    "if ([string]::IsNullOrEmpty($key)) { exit 21 }",
-    "try { Add-Type -AssemblyName System.Security; $bytes = [Text.Encoding]::Unicode.GetBytes($key); $encrypted = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser) } catch { exit 22 }",
-    "try { [Console]::Write([BitConverter]::ToString($encrypted).Replace('-', '').ToLowerInvariant()) } catch { exit 23 }",
-    "finally { if ($bytes) { [Array]::Clear($bytes, 0, $bytes.Length) } }",
-  ].join("\n");
+  const failure = () => new Error(`Could not ${operation} the local CurseForge credential.`);
   return new Promise((resolve, reject) => {
     const child = spawn(
       powershellPath(),
@@ -84,23 +46,38 @@ function encryptKey(key: string): Promise<string> {
       stdout += chunk;
       if (stdout.length > 16_384) child.kill();
     });
-    child.on("error", () => reject(new Error("Could not encrypt the local CurseForge credential (process).")));
+    child.on("error", () => reject(failure()));
     child.on("close", (code) => {
-      if (code !== 0 || !/^[0-9a-f]+$/i.test(stdout.trim())) {
-        const reason = code === 21 ? "input" : code === 22 ? "DPAPI" : code === 23 ? "output" : "process/output";
-        reject(new Error(`Could not encrypt the local CurseForge credential (${reason}).`));
+      const result = stdout.trim();
+      const valid = operation === "encrypt" ? /^[0-9a-f]+$/i.test(result) : /^[!-~]+$/.test(result);
+      if (code !== 0 || !valid) {
+        reject(failure());
       } else {
-        resolve(stdout.trim());
+        resolve(result);
       }
     });
     // The secret travels only through the private stdin pipe, never in arguments or environment.
     child.stdin.on("error", () => undefined);
-    child.stdin.end(key);
+    child.stdin.end(input);
   });
 }
 
+async function readLocalKey(file: string | null): Promise<string | null> {
+  if (file === null) return null;
+  try {
+    const encrypted = (await readFile(file, "utf8")).trim();
+    return await credentialPowerShell(encrypted, "decrypt");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
+  }
+}
+
 async function writeLocalKey(file: string, key: string): Promise<void> {
-  const encrypted = await encryptKey(key);
+  const encrypted = await credentialPowerShell(key, "encrypt");
+  if ((await credentialPowerShell(encrypted, "decrypt")) !== key) {
+    throw new Error("Could not verify the local CurseForge credential before saving.");
+  }
   const temporary = file + "." + randomUUID() + ".tmp";
   try {
     await mkdir(dirname(file), { recursive: true });
