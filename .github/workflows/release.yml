@@ -110,37 +110,42 @@ jobs:
       - name: Validate optional CurseForge proxy URL
         shell: bash
         env:
-          YARK_CURSEFORGE_PROXY_URL: ${{ vars.YARK_CURSEFORGE_PROXY_URL }}
+          NEWGEN_CURSEFORGE_PROXY_URL: ${{ vars.NEWGEN_CURSEFORGE_PROXY_URL }}
         run: |
           set -euo pipefail
-          if [ -z "${YARK_CURSEFORGE_PROXY_URL}" ]; then
+          if [ -z "${NEWGEN_CURSEFORGE_PROXY_URL}" ]; then
             echo "::notice::No shared CurseForge proxy configured. The preview uses local configuration for mod metadata."
             exit 0
           fi
           # Same rules as normalizeCurseforgeProxyUrl (https, no credentials/query/hash).
           node <<'NODE'
-          const raw = (process.env.YARK_CURSEFORGE_PROXY_URL ?? "").trim();
+          const raw = (process.env.NEWGEN_CURSEFORGE_PROXY_URL ?? "").trim();
           let parsed;
           try {
             parsed = new URL(raw);
           } catch {
-            console.error("::error::YARK_CURSEFORGE_PROXY_URL is not a valid URL");
+            console.error("::error::NEWGEN_CURSEFORGE_PROXY_URL is not a valid URL");
             process.exit(1);
           }
           if (parsed.protocol !== "https:") {
-            console.error("::error::YARK_CURSEFORGE_PROXY_URL must use https:");
+            console.error("::error::NEWGEN_CURSEFORGE_PROXY_URL must use https:");
             process.exit(1);
           }
           if (parsed.username || parsed.password) {
-            console.error("::error::YARK_CURSEFORGE_PROXY_URL must not include credentials");
+            console.error("::error::NEWGEN_CURSEFORGE_PROXY_URL must not include credentials");
             process.exit(1);
           }
           if (parsed.search || parsed.hash) {
-            console.error("::error::YARK_CURSEFORGE_PROXY_URL must not include query or hash");
+            console.error("::error::NEWGEN_CURSEFORGE_PROXY_URL must not include query or hash");
+            process.exit(1);
+          }
+          const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
+          if (host === "getyark.com" || host.endsWith(".getyark.com") || host === "gabomarin26.workers.dev" || host.endsWith(".gabomarin26.workers.dev")) {
+            console.error("::error::The former project metadata endpoint is not supported.");
             process.exit(1);
           }
           if (!parsed.hostname) {
-            console.error("::error::YARK_CURSEFORGE_PROXY_URL is missing a hostname");
+            console.error("::error::NEWGEN_CURSEFORGE_PROXY_URL is missing a hostname");
             process.exit(1);
           }
           console.log("Official CurseForge proxy URL is set for this release build.");
@@ -155,7 +160,7 @@ jobs:
           # does not fail looking for a signing identity.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
           # Baked into main via electron-vite define (#151).
-          YARK_CURSEFORGE_PROXY_URL: ${{ vars.YARK_CURSEFORGE_PROXY_URL }}
+          NEWGEN_CURSEFORGE_PROXY_URL: ${{ vars.NEWGEN_CURSEFORGE_PROXY_URL }}
 
       - name: Verify Electron fuses
         run: npm run verify:fuses

@@ -33,7 +33,24 @@ jobs:
           npm ci --ignore-scripts --prefix website
           node brand/_build-icons.cjs
           npm run format
+          # Markdown hard breaks use two trailing spaces; remove the two inherited
+          # hard breaks from the rebranded runbooks without disabling diff checks.
+          python - <<'PY'
+          from pathlib import Path
+          for name, prefix in [
+              ("docs/decomposition-146.md", "**Issue:**"),
+              ("docs/react-compiler-spike.md", "**Branch tooling:**"),
+          ]:
+              path = Path(name)
+              lines = path.read_text().splitlines(keepends=True)
+              for i, line in enumerate(lines):
+                  if line.startswith(prefix) and line.endswith("  \n"):
+                      lines[i] = line.rstrip() + "\n\n"
+              path.write_text("".join(lines))
+          PY
+          npx prettier --write docs/decomposition-146.md docs/react-compiler-spike.md
           git diff --check
+          git diff --cached --check
       - name: Commit only to the independence draft branch
         env:
           GH_TOKEN: ${{ github.token }}

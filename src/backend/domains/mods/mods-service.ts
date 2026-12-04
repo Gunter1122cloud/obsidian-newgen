@@ -317,6 +317,7 @@ export class ModsService {
     try {
       response = await this.fetchImpl(url, {
         ...init,
+        redirect: "error",
         headers: {
           Accept: "application/json",
           "X-Yark-Client": YARK_CLIENT_ID,

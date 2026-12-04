@@ -80,7 +80,7 @@ jobs:
           path: artifacts/renderer-bundle-report.json
           if-no-files-found: error
 
-      # Electron UI gates (#12). Isolated YARK_E2E_USER_DATA; no real ASA depot.
+      # Electron UI gates (#12). Isolated NEWGEN_E2E_USER_DATA; no real ASA depot.
       # Smoke is local-only: CRUD already covers launch, Overview, and shell nav.
       - name: E2E CRUD suite
         run: npm run e2e
