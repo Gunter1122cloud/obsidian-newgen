@@ -3,11 +3,11 @@ import Default from "@astrojs/starlight/components/SocialIcons.astro";
 import { withBase } from "../../data/site";
 ---
 
-<a class="yark-site-link" href={withBase("/")} data-astro-prefetch>Product site</a>
+<a class="newgen-site-link" href={withBase("/")} data-astro-prefetch>Product site</a>
 <Default><slot /></Default>
 
 <style>
-  .yark-site-link {
+  .newgen-site-link {
     display: inline-flex;
     align-items: center;
     margin-inline-end: 0.65rem;
@@ -21,7 +21,7 @@ import { withBase } from "../../data/site";
     white-space: nowrap;
   }
 
-  .yark-site-link:hover {
+  .newgen-site-link:hover {
     background: color-mix(in srgb, var(--sl-color-accent) 16%, transparent);
     color: var(--sl-color-white);
   }

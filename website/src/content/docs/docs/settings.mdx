@@ -1,6 +1,6 @@
 ---
-title: Configure SteamCMD, updates, and desktop prefs in YARK Settings
-description: App-wide YARK Settings on Windows — SteamCMD path, self-update, default folders, appearance (theme, display size), close-to-tray, desktop alerts, and Start with Windows.
+title: Configure SteamCMD, updates, and desktop prefs in NewGen Settings
+description: App-wide NewGen Settings on Windows — SteamCMD path, self-update, default folders, appearance (theme, display size), close-to-tray, desktop alerts, and Start with Windows.
 ---
 
 import { withBase } from "../../../data/site";
@@ -26,14 +26,14 @@ Changing the SteamCMD path resets content-cache freshness tracking so the next i
 
 ## Desktop shell (Windows)
 
-- **Close window to tray** (default on) — hide to the system tray instead of quitting; tray menu and the sidebar footer **Quit YARK** control both exit for real
-- **Desktop alerts** (default on) — Windows notifications for the nested categories below. **Server crash**, **Installs and updates**, **YARK updates**, and **Hide to tray** turn each category off. Click a crash alert to open that server's log; click an install/update alert to open Downloads; click a YARK update alert to open Settings → About. **Hide to tray** only appears if **Close window to tray** is on.
-- **Start with Windows** (default off) — open YARK at sign-in; does not auto-start dedicated servers
+- **Close window to tray** (default on) — hide to the system tray instead of quitting; tray menu and the sidebar footer **Quit NewGen** control both exit for real
+- **Desktop alerts** (default on) — Windows notifications for the nested categories below. **Server crash**, **Installs and updates**, **NewGen updates**, and **Hide to tray** turn each category off. Click a crash alert to open that server's log; click an install/update alert to open Downloads; click a NewGen update alert to open Settings → About. **Hide to tray** only appears if **Close window to tray** is on.
+- **Start with Windows** (default off) — open NewGen at sign-in; does not auto-start dedicated servers
 
-When you explicitly quit while servers are active, YARK always asks you to **Stop** them or
-**Cancel** the quit. Use **Close window to tray** when you want the window hidden while YARK
+When you explicitly quit while servers are active, NewGen always asks you to **Stop** them or
+**Cancel** the quit. Use **Close window to tray** when you want the window hidden while NewGen
 and its managed servers keep running. Attach/reattach is reserved for crash recovery or forced
-closes; there is no normal “leave servers running and quit YARK” option.
+closes; there is no normal “leave servers running and quit NewGen” option.
 
 ## Default base folder
 
@@ -45,7 +45,7 @@ Optional convenience when creating new profiles (where you tend to place install
 
 **Background image**, shown only for Glassy, turns the day or night scene off. The glass panels stay. The switch is remembered, and a missing value stays on.
 
-**Windows High Contrast**: YARK follows forced-colours mode, so surfaces, text and controls take the system palette, the focus ring uses `Highlight`, and separation comes from borders instead of fills rather than from brand colour.
+**Windows High Contrast**: NewGen follows forced-colours mode, so surfaces, text and controls take the system palette, the focus ring uses `Highlight`, and separation comes from borders instead of fills rather than from brand colour.
 
 **Reduced motion**: with the Windows animation preference set to off, transitions collapse and the ambient pulses in the sidebar stop.
 
@@ -55,11 +55,11 @@ Use **Open setup assistant** under General to review SteamCMD, server-folder, an
 
 ## Log retention
 
-**Log retention** controls how long YARK keeps **YARK-owned** event history and SteamCMD update logs. Day fields accept 1–3650 days. ASA runtime logs under the install folder are not deleted by this policy. Configure retention and run a manual cleanup preview from Settings; see [Logs & diagnostics](/docs/logs/).
+**Log retention** controls how long NewGen keeps **NewGen-owned** event history and SteamCMD update logs. Day fields accept 1–3650 days. ASA runtime logs under the install folder are not deleted by this policy. Configure retention and run a manual cleanup preview from Settings; see [Logs & diagnostics](/docs/logs/).
 
 ## Server auto-start summary
 
-Settings lists profiles that opted into **Auto-start with YARK**. Turn the preference on or off on each server’s Server tab (Startup). Auto-start is separate from **Start with Windows**.
+Settings lists profiles that opted into **Auto-start with NewGen**. Turn the preference on or off on each server’s Server tab (Startup). Auto-start is separate from **Start with Windows**.
 
 ## Discord webhooks
 
@@ -69,40 +69,40 @@ user, unexpected crash, and SteamCMD job start / success / failure). Identical
 events for the same server have a two-minute cooldown.
 
 - The webhook URL is stored in local SQLite, shown as a password field, never
-  included in YARK logs or delivery errors, and sent only to
+  included in NewGen logs or delivery errors, and sent only to
   `https://discord.com/api/webhooks/...`.
 - Each event can use a custom message template with `{server}` and (for
   SteamCMD events) `{detail}` placeholders; empty templates keep the built-in
   copy. Mentions stay disabled.
 - **Send test** posts a notification using the focused field's template.
-- Delivery runs only while YARK is running; there is no bot and no remote
-  command channel — Discord cannot control YARK.
+- Delivery runs only while NewGen is running; there is no bot and no remote
+  command channel — Discord cannot control NewGen.
 
-## YARK updates
+## NewGen updates
 
-**YARK updates** checks GitHub Releases for a newer desktop build (not ASA/SteamCMD). After launch, YARK quietly checks in the background; when an update is available (or a download finishes), you get an operator toast and the sidebar version uses an accent color — click either to open Settings → About. Then **Check now** → **Download** → **Restart and install**. Install is blocked while servers or critical jobs are busy. Unpackaged/dev builds can check but cannot install. If a mid-publish race leaves `latest.yml` missing, quiet checks stay silent and **Check now** falls back to GitHub Releases or a short retry message.
+**NewGen updates** checks GitHub Releases for a newer desktop build (not ASA/SteamCMD). After launch, NewGen quietly checks in the background; when an update is available (or a download finishes), you get an operator toast and the sidebar version uses an accent color — click either to open Settings → About. Then **Check now** → **Download** → **Restart and install**. Install is blocked while servers or critical jobs are busy. Unpackaged/dev builds can check but cannot install. If a mid-publish race leaves `latest.yml` missing, quiet checks stay silent and **Check now** falls back to GitHub Releases or a short retry message.
 
 **What's new** (same notes as the public changelog) opens once after you upgrade to a version that has curated notes. Open it anytime from Settings → About, or by clicking the sidebar `vX.Y.Z` label (the update badge still opens About). This version lists the installed release; Earlier releases expands one version at a time.
 
 **Third-party notices** on About opens the GitHub `THIRD_PARTY_NOTICES.md` for Arkobat INI templates, ark.wiki.gg launch-options catalog sources, and bundled map thumbnails.
 
 **Community** on About links to the public GitHub repo and the
-[YARK Discord](https://discord.gg/DQ8nes63w7) (opens in your browser via the allowlisted host list).
+[NewGen Discord](https://discord.gg/zrrNaCc9Y) (opens in your browser via the allowlisted host list).
 
 ## What stays local
 
-Profiles, settings, events, and backup metadata live in local SQLite under the app userData folder (on Windows typically under `%APPDATA%`). There is no YARK cloud account. Server/admin credentials are local too; review the current storage and backup boundary before sharing app data or INI files.
+Profiles, settings, events, and backup metadata live in local SQLite under the app userData folder (on Windows typically under `%APPDATA%`). There is no NewGen cloud account. Server/admin credentials are local too; review the current storage and backup boundary before sharing app data or INI files.
 
 See [Security & privacy](/docs/security-privacy/).
 
 ## Profile database recovery
 
-The profile SQLite file is `yark-server-manager.db` under App data (open that folder from Settings → About). On open, YARK waits briefly for a lock so a short contention does not fail boot immediately.
+The profile SQLite file is `yark-server-manager.db` under App data (open that folder from Settings → About). On open, NewGen waits briefly for a lock so a short contention does not fail boot immediately.
 
 If the database cannot open or migrate, boot shows a recovery dialog instead of a blank window:
 
 - **Open folder** — inspect or copy the DB (and related WAL/SHM files) from App data
 - **Quit** — exit without changing files
-- **Start empty…** — YARK does not repair the file; it renames the broken DB + WAL/SHM as `*.corrupt.<timestamp>` and continues with a blank database
+- **Start empty…** — NewGen does not repair the file; it renames the broken DB + WAL/SHM as `*.corrupt.<timestamp>` and continues with a blank database
 
 ASA installs on disk are not deleted. You will need to re-add profiles if you start empty.

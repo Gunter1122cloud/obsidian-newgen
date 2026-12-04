@@ -51,7 +51,9 @@ export function normalizeCurseforgeProxyUrl(raw: string): string {
     host === "gabomarin26.workers.dev" ||
     host.endsWith(".gabomarin26.workers.dev")
   ) {
-    throw new Error("The former project's metadata endpoint is not supported. Configure your personal CurseForge API key.");
+    throw new Error(
+      "The former project's metadata endpoint is not supported. Configure your personal CurseForge API key.",
+    );
   }
   if (parsed.username.length > 0 || parsed.password.length > 0) {
     throw new Error("CurseForge proxy URL must not include credentials.");

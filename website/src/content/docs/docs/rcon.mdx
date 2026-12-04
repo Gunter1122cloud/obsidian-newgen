@@ -1,6 +1,6 @@
 ---
 title: Use the RCON console on a running ASA dedicated server
-description: Workspace RCON in YARK for a running ARK Ascended dedicated server — commands, history, survivors, BanList, and admin whitelist config.
+description: Workspace RCON in NewGen for a running ARK Ascended dedicated server — commands, history, survivors, BanList, and admin whitelist config.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -13,8 +13,8 @@ Readiness while **starting** and graceful stop still use RCON under the hood; se
 
 - Send console commands and review responses in the session history (history survives switching workspace tabs inside the app session)
 - Kick / Ban / Unban from the survivors and ban list panels
-- Configure admin whitelist with a **remote http(s) AdminListURL** or a YARK **Hosted Resources** admin-list URL (Validate, refresh interval). Save writes `GameUserSettings.ini` unless the INI Files tab has unsaved edits; Discard restores the draft.
-- When the URL is a YARK Hosted Resource, add or remove EOS ids from **Admins** or the Survivors star; third-party remote lists stay read-only (stars show membership only)
+- Configure admin whitelist with a **remote http(s) AdminListURL** or a NewGen **Hosted Resources** admin-list URL (Validate, refresh interval). Save writes `GameUserSettings.ini` unless the INI Files tab has unsaved edits; Discard restores the draft.
+- When the URL is a NewGen Hosted Resource, add or remove EOS ids from **Admins** or the Survivors star; third-party remote lists stay read-only (stars show membership only)
 - Use SidePanel **Save world** / **Broadcast**, which share the same send path
 
 Host is always `127.0.0.1`. Auth uses the profile admin password and the **runtime** RCON port for that session.
@@ -27,15 +27,15 @@ Paste a public **http(s)** list URL (one EOS id per line — for example a GitHu
 Gist raw link), or pick a typed **admin-list** Hosted Resource from the field, then
 Save. Changing the URL needs a **Restart** so ASA picks it up; after that the dedicated
 re-fetches on **UpdateAllowedCheatersInterval** (default 600 seconds; minimum 3).
-Edits to a YARK Hosted Resource body republish immediately so ASA re-fetches on the
+Edits to a NewGen Hosted Resource body republish immediately so ASA re-fetches on the
 interval without another restart.
 
-The whitelist is **not** stored in YARK’s database (only the URL and refresh interval
+The whitelist is **not** stored in NewGen’s database (only the URL and refresh interval
 are profile/INI settings). Removing an admin asks for confirmation first.
 
 <Aside type="note">
   Experimental **Hosted Resources** (sidebar, off by default) can serve the list from
-  this PC at a loopback URL. Third-party remote lists remain read-only in YARK.
+  this PC at a loopback URL. Third-party remote lists remain read-only in NewGen.
 </Aside>
 
 ## When the console is available

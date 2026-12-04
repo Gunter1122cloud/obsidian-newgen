@@ -1,0 +1,23 @@
+name: Independence audit
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Inventory remaining inherited references
+        shell: bash
+        run: |
+          echo "=== Matching source and configuration paths ==="
+          git grep -IilE 'yark|gabomarin|DQ8nes63w7' -- src scripts brand .github website workers docs package.json .env.example || true
+          echo "=== External upstream references (excluding legal provenance) ==="
+          git grep -InEi 'getyark[.]com|gabomarin|DQ8nes63w7|yark[^[:space:]"]*[.]workers[.]dev' -- src scripts brand .github website workers docs package.json .env.example ':!**/package-lock.json' | cut -c1-300 || true
+          echo "=== Names of tracked inherited paths ==="
+          git ls-files | grep -iE 'yark|gabomarin' || true
