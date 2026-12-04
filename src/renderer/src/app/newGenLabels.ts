@@ -163,7 +163,6 @@ const HU: Readonly<Record<string, string>> = {
   "Shared cluster directory": "Közös klasztermappa",
   "Folder used for Cross-ARK transfers. Must match on every server that shares this Cluster ID.":
     "A Cross-ARK átvitel mappája. Minden azonos klaszterazonosítójú szerveren egyeznie kell.",
-  "Auto-start with NewGen": "Automatikus indítás a NewGennel",
   "Start this server automatically after NewGen launches and startup checks finish. Default off.":
     "A NewGen indítása és az indítási ellenőrzések után automatikusan elindítja a szervert. Alapértelmezetten kikapcsolva.",
   "Auto-start with NewGen": "Automatikus indítás a NewGennel",
