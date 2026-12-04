@@ -22,7 +22,7 @@ import { gameUserSettingsIniPath } from "./sync-profile-ini";
 import { inspectServerInstallationAsync } from "./server-installation";
 import { isRegularFileDirent, isTraversableDirectoryDirent } from "../../infra/fs/reparse-points";
 
-/** Profile folder already tracked by YARK (for import probe uniqueness). */
+/** Profile folder already tracked by NewGen (for import probe uniqueness). */
 export type ManagedInstallRef = {
   name: string;
   installDir: string;
@@ -503,7 +503,7 @@ export function assertImportHealthAllowed(
   );
 }
 
-/** Exact install-folder match against existing YARK profiles (case-insensitive). */
+/** Exact install-folder match against existing NewGen profiles (case-insensitive). */
 export function findManagedInstallClash(
   installDir: string,
   managed: readonly ManagedInstallRef[],
@@ -532,7 +532,7 @@ function managedImportProbe(
       health: "suspicious",
       installed: true,
       reasonCodes: ["foreign_contents"],
-      guidance: `This folder is already managed by YARK as "${clash.name}". Open that server or choose a different install.`,
+      guidance: `This folder is already managed by NewGen as "${clash.name}". Open that server or choose a different install.`,
     },
     suggestions: emptySuggestions(normalized),
     canContinue: false,

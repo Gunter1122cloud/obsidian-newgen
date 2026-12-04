@@ -24,9 +24,9 @@ async function run() {
   assert.ok(local, "Windows user profile missing");
   const file = path.join(local, "ObsidianCommandNewGen", "curseforge-key.dpapi");
   assert.ok(!fs.existsSync(file), "Refuse to overwrite any existing credential");
-  const env = { ...process.env, YARK_CURSEFORGE_PROXY_URL: "https://proxy.invalid" };
+  const env = { ...process.env, NEWGEN_CURSEFORGE_PROXY_URL: "https://proxy.invalid" };
   delete env.ELECTRON_RUN_AS_NODE;
-  delete env.YARK_E2E_USER_DATA;
+  delete env.NEWGEN_E2E_USER_DATA;
 
   // Playwright requires the main-process inspector. Flip only the disposable
   // test copy, after CI has verified the normal production fuse configuration.

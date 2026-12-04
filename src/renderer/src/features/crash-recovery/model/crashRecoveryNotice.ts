@@ -17,5 +17,5 @@ export function crashRecoveryBadgeLabel(seconds: number): string {
 }
 
 export function crashRecoveryAttemptTooltip(attempt: number, maxAttempts: number): string {
-  return `The server crashed. YARK will try to start it again (attempt ${attempt} of ${maxAttempts}).`;
+  return `The server crashed. NewGen will try to start it again (attempt ${attempt} of ${maxAttempts}).`;
 }

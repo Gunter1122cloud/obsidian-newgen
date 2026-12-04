@@ -19,7 +19,7 @@ export type HostedResourceAssignmentIssue =
   "disabled" | "unpublished" | "stale-port" | "incompatible-kind" | "untyped" | "missing";
 
 export interface HostedResourceAssignment {
-  /** The YARK resource the value points at, when a token matches one. */
+  /** The NewGen resource the value points at, when a token matches one. */
   resource: HostedResourceLike | null;
   /** Null when the value is fine: empty, external, or a compatible resource. */
   issue: HostedResourceAssignmentIssue | null;
@@ -77,7 +77,7 @@ export function assignmentIssueMessage(
   if (issue === null) return null;
   // "missing" is the only issue without a resource; every other issue carries one.
   if (issue === "missing" || resource === null) {
-    return "This looks like a YARK Hosted Resource URL, but no current resource serves it. It may have been deleted.";
+    return "This looks like a NewGen Hosted Resource URL, but no current resource serves it. It may have been deleted.";
   }
   const name = `"${resource.displayName}"`;
   switch (issue) {

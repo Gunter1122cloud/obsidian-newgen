@@ -88,7 +88,7 @@ export function resolveHeaderAlert(input: {
     return {
       color: "red",
       title: "Hosted Resources is unavailable",
-      message: "Check that the configured port is free and that YARK is still running before using these URLs.",
+      message: "Check that the configured port is free and that NewGen is still running before using these URLs.",
     };
   }
   if (input.portChanged) {

@@ -1,6 +1,6 @@
 /**
  * Hosted Resources (#577): which settings accept a resource URL, and what kind/format
- * they are compatible with. Every ASA URL consumer YARK knows — `AdminListURL`,
+ * they are compatible with. Every ASA URL consumer NewGen knows — `AdminListURL`,
  * `BanListURL`, `BadWordListURL`, `BadWordWhiteListURL`, `CustomLiveTuningUrl`,
  * `CustomDynamicConfigUrl` and `CustomNotificationURL` — is wired to the selector.
  *

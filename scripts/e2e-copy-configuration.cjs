@@ -9,7 +9,7 @@ const { SERVER_CARD, serverCardByName } = require("./e2e-dom-hooks.cjs");
  *   npm run build
  *   npm run e2e:copy-configuration
  *
- * Isolates SQLite via YARK_E2E_USER_DATA under os.tmpdir().
+ * Isolates SQLite via NEWGEN_E2E_USER_DATA under os.tmpdir().
  * Unset ELECTRON_RUN_AS_NODE before running.
  */
 const assert = require("node:assert/strict");
@@ -87,7 +87,7 @@ async function launchApp() {
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: profileDir },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: profileDir },
   });
 }
 

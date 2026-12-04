@@ -7,12 +7,12 @@ import {
   DEFAULT_OS_NOTIFY_CRASH,
   DEFAULT_OS_NOTIFY_ENABLED,
   DEFAULT_OS_NOTIFY_STEAMCMD,
-  DEFAULT_OS_NOTIFY_YARK_UPDATE,
+  DEFAULT_OS_NOTIFY_NEWGEN_UPDATE,
   DEFAULT_START_WITH_WINDOWS,
   OS_NOTIFY_CRASH_SETTING_KEY,
   OS_NOTIFY_ENABLED_SETTING_KEY,
   OS_NOTIFY_STEAMCMD_SETTING_KEY,
-  OS_NOTIFY_YARK_UPDATE_SETTING_KEY,
+  OS_NOTIFY_NEWGEN_UPDATE_SETTING_KEY,
   START_WITH_WINDOWS_SETTING_KEY,
   TRAY_CLOSE_HINT_DISMISSED_SETTING_KEY,
   parseStoredBoolean,
@@ -24,7 +24,7 @@ import {
   setOsNotifyCrash,
   setOsNotifyEnabled,
   setOsNotifySteamCmd,
-  setOsNotifyYarkUpdate,
+  setOsNotifyNewGenUpdate,
   setTrayCloseHintDismissed,
 } from "../../src/main/desktop-shell-settings";
 import type { DatabaseSync } from "node:sqlite";
@@ -57,7 +57,7 @@ describe("desktop shell preferences (#54 / #59)", () => {
     expect(prefs.osNotifyEnabled).toBe(DEFAULT_OS_NOTIFY_ENABLED);
     expect(prefs.osNotifyCrash).toBe(DEFAULT_OS_NOTIFY_CRASH);
     expect(prefs.osNotifySteamCmd).toBe(DEFAULT_OS_NOTIFY_STEAMCMD);
-    expect(prefs.osNotifyYarkUpdate).toBe(DEFAULT_OS_NOTIFY_YARK_UPDATE);
+    expect(prefs.osNotifyNewGenUpdate).toBe(DEFAULT_OS_NOTIFY_NEWGEN_UPDATE);
     expect(settings.get(CLOSE_WINDOW_TO_TRAY_SETTING_KEY)).toBeNull();
     expect(settings.get(START_WITH_WINDOWS_SETTING_KEY)).toBeNull();
     expect(settings.get(OS_NOTIFY_ENABLED_SETTING_KEY)).toBeNull();
@@ -95,8 +95,8 @@ describe("desktop shell preferences (#54 / #59)", () => {
     expect(settings.get(OS_NOTIFY_STEAMCMD_SETTING_KEY)).toBe("false");
     expect(readDesktopShellPreferences(settings).osNotifySteamCmd).toBe(false);
 
-    setOsNotifyYarkUpdate(settings, false);
-    expect(settings.get(OS_NOTIFY_YARK_UPDATE_SETTING_KEY)).toBe("false");
-    expect(readDesktopShellPreferences(settings).osNotifyYarkUpdate).toBe(false);
+    setOsNotifyNewGenUpdate(settings, false);
+    expect(settings.get(OS_NOTIFY_NEWGEN_UPDATE_SETTING_KEY)).toBe("false");
+    expect(readDesktopShellPreferences(settings).osNotifyNewGenUpdate).toBe(false);
   });
 });

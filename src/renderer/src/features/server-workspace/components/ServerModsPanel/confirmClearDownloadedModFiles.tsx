@@ -22,8 +22,8 @@ export function confirmClearDownloadedModFiles(
     title,
     children: dangerConfirmBody(
       <>
-        YARK will delete this mod&apos;s files in the server install. ARK downloads them again the next time this server
-        starts. The mod stays on this list.
+        NewGen will delete this mod&apos;s files in the server install. ARK downloads them again the next time this
+        server starts. The mod stays on this list.
       </>,
     ),
     confirmLabel: CLEAR_DOWNLOADED_FILES_LABEL,

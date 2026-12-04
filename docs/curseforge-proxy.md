@@ -2,7 +2,7 @@
 
 Operator runbook for the Cloudflare Worker in
 [`workers/curseforge-proxy`](../workers/curseforge-proxy/). Tracks
-[#70](https://github.com/gabomarin/yark/issues/70). Setup and route shapes:
+#70 (upstream history). Setup and route shapes:
 [Worker README](../workers/curseforge-proxy/README.md). Electron Mods
 workspace (inventory, IPC, `-mods=`): [mods.md](mods.md).
 
@@ -13,7 +13,7 @@ lives only as a Worker secret. Anyone who can reach the `workers.dev` URL can
 call the same routes the Electron app uses.
 
 A desktop `installId` or Worker-minted JWT would be **copyable** and cannot prove
-a caller is a genuine YARK install. Treat any future token as a **quota handle**,
+a caller is a genuine NewGen install. Treat any future token as a **quota handle**,
 never identity or attestation.
 
 ### What abuse looks like
@@ -38,7 +38,7 @@ never identity or attestation.
 | Body limit       | POST body ≤ 16 KiB → `413` / `body_too_large`                                           |
 | Upstream timeout | 10s abort → `504` / `upstream_timeout`                                                  |
 | Rate limits      | Route-class IP limits via Workers Rate Limiting bindings (below)                        |
-| Cache            | Cache API on successful GET read (10 min) and search (60s); `X-Yark-Cache: HIT\|MISS`   |
+| Cache            | Cache API on successful GET read (10 min) and search (60s); `X-NewGen-Cache: HIT\|MISS` |
 | Errors           | Sanitized envelope; API key / bearer redacted; wrong method → `405`                     |
 
 ### Rate-limit defaults (assumptions — tune after measurement)
@@ -61,7 +61,7 @@ Normal Mods workspace use (per install / short session), **assumptions**:
 - Profile open / metadata refresh: one POST batch (≤ enabled+disabled IDs, capped
   at 50 by the Worker).
 - **GET** `/v1/mods/:id` may trigger an extra upstream `/description` on cache
-  MISS for **any** ASA mod (drawer long description, #342). YARK calls this
+  MISS for **any** ASA mod (drawer long description, #342). NewGen calls this
   route only on explicit inspect/add flows — not on batch profile refresh.
 - **POST** batch may trigger `/description` only for **Maps-category** mods
   (map-token heuristics, #195) — not for every id in the batch.
@@ -83,11 +83,11 @@ Each request (including denials) emits one structured log event via `console.log
 
 ```json
 {
-  "service": "yark-curseforge-proxy",
+  "service": "newgen-curseforge-proxy",
   "routeClass": "search",
   "method": "GET",
   "country": "US",
-  "client": "yark-desktop",
+  "client": "newgen-desktop",
   "clientVersion": "0.22.0",
   "status": 200,
   "latencyMs": 42,
@@ -101,7 +101,7 @@ Each request (including denials) emits one structured log event via `console.log
 client IPs, or request bodies. `country` is only Cloudflare's two-letter
 country code derived from the client IP; it is `null` when unavailable and is
 not a precise location. The Worker records `client` only when the client sends
-the exact `X-Yark-Client: yark-desktop` value, and accepts `clientVersion` only
+the exact `X-NewGen-Client: newgen-desktop` value, and accepts `clientVersion` only
 as a short SemVer value. These headers are self-reported labels and do not
 authenticate or attest the desktop app.
 
@@ -116,7 +116,7 @@ npm run tail
 ```
 
 Also use the Cloudflare dashboard Workers analytics for request volume and
-errors. Correlate with `X-Yark-Cache` when debugging upstream exposure.
+errors. Correlate with `X-NewGen-Cache` when debugging upstream exposure.
 
 ## Cache rules
 
@@ -129,7 +129,7 @@ errors. Correlate with `X-Yark-Cache` when debugging upstream exposure.
 | Errors / rate limits  | No                  | —    | —                                                 |
 
 Edge `Cache-Control` is for Cache API TTL only. Client responses always get
-`Cache-Control: no-store` plus `X-Yark-Cache: HIT|MISS` (HIT and MISS behave the
+`Cache-Control: no-store` plus `X-NewGen-Cache: HIT|MISS` (HIT and MISS behave the
 same for clients).
 
 ## Emergency procedures
@@ -139,13 +139,13 @@ same for clients).
 1. **Tighten limits** — edit `[[ratelimits]]` in
    [`wrangler.toml`](../workers/curseforge-proxy/wrangler.toml) (lower `limit`
    or shorten via `period` 10/60 only), then `npm run deploy`.
-2. **Kill traffic** — Cloudflare dashboard → Workers → `yark-curseforge-proxy` →
+2. **Kill traffic** — Cloudflare dashboard → Workers → `newgen-curseforge-proxy` →
    pause/disable the Worker, or deploy a stub that returns `503` for `/v1/*`
    while keeping `/health`.
 3. **Rollback** — redeploy the previous known-good Worker version from the
    dashboard version history or git tag.
 
-Electron can use a different base URL via runtime `YARK_CURSEFORGE_PROXY_URL`
+Electron can use a different base URL via runtime `NEWGEN_CURSEFORGE_PROXY_URL`
 or a rebuilt package with a different baked URL; see
 [Electron endpoint ownership](#electron-endpoint-ownership-151) below.
 
@@ -156,9 +156,9 @@ appear as a committed runtime fallback in source.
 
 ### Precedence
 
-1. Runtime `YARK_CURSEFORGE_PROXY_URL` (maintainer/dev automation).
+1. Runtime `NEWGEN_CURSEFORGE_PROXY_URL` (maintainer/dev automation).
 2. Official URL baked at `electron-vite build` from Actions
-   `vars.YARK_CURSEFORGE_PROXY_URL` (release packages).
+   `vars.NEWGEN_CURSEFORGE_PROXY_URL` (release packages).
 3. **None** — metadata search / refresh / new-ID validation fail closed with an
    actionable “metadata service is not configured” message. Existing mod IDs and
    launch `-mods=` still work; cached metadata may remain visible.
@@ -168,12 +168,12 @@ The Electron client never accepts a CurseForge API key.
 ### Official release injection
 
 1. Repo **Settings → Secrets and variables → Actions → Variables**: set
-   `YARK_CURSEFORGE_PROXY_URL` to the Worker base URL (no trailing slash required).
+   `NEWGEN_CURSEFORGE_PROXY_URL` to the Worker base URL (no trailing slash required).
 2. `.github/workflows/release.yml` fails the package job if the variable is empty
    or not `https://…`, then passes it into `npm run build` so main embeds
-   `__YARK_CURSEFORGE_PROXY_URL__`.
+   `__NEWGEN_CURSEFORGE_PROXY_URL__`.
 3. Local/`npm run build` without that env leaves an empty bake (fail closed unless
-   runtime `YARK_CURSEFORGE_PROXY_URL` is set).
+   runtime `NEWGEN_CURSEFORGE_PROXY_URL` is set).
 
 ### Local / Cursor development
 
@@ -184,7 +184,7 @@ until you fully quit and reopen Cursor (or set the var in that shell).
 Preferred local setup:
 
 1. Copy [`.env.example`](../.env.example) → `.env.local` (gitignored).
-2. Set `YARK_CURSEFORGE_PROXY_URL` to your Worker base URL (same value as the
+2. Set `NEWGEN_CURSEFORGE_PROXY_URL` to your Worker base URL (same value as the
    Actions variable is fine).
 3. Restart `npm run dev` or `npm run start` — `electron.vite.config.ts` loads
    `.env` / `.env.local` into `process.env` before bake and before Electron starts.
@@ -194,7 +194,7 @@ Preferred local setup:
 Keep the legacy Worker that **0.5.1** embeds while older installs remain in use.
 
 1. Ensure #70 abuse controls are live on the Worker that will become “official”.
-2. Set `vars.YARK_CURSEFORGE_PROXY_URL` (same hostname first is fine) and ship a
+2. Set `vars.NEWGEN_CURSEFORGE_PROXY_URL` (same hostname first is fine) and ship a
    release that bakes it — confirm the installer has no silent source fallback.
 3. When ready, point the variable at a replacement hostname and cut a release.
 4. On the legacy Worker: tighten rate limits, then return an actionable upgrade

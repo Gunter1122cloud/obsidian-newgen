@@ -45,11 +45,7 @@ async function main() {
     .png()
     .toFile(path.join(ROOT, "src", "renderer", "src", "assets", "brand", "newgen-logo.png"));
   fs.copyFileSync(logo, path.join(web, "assets", "newgen-logo.svg"));
-  for (const old of [
-    "brand/yark-icon.png",
-    "brand/yark-logo.png",
-    "src/renderer/src/assets/brand/yark-logo.png",
-  ]) {
+  for (const old of ["brand/yark-icon.png", "brand/yark-logo.png", "src/renderer/src/assets/brand/yark-logo.png"]) {
     fs.rmSync(path.join(ROOT, old), { force: true });
   }
   console.log("NewGen icon and logo assets rebuilt");

@@ -26,7 +26,7 @@ export function ServerLaunchPreview(props: Props): ReactElement {
       {props.open ? (
         <AppSurfaceCard tone="flat" radius={0}>
           <Text size="xs" c="dimmed" mb={6} data-testid="launch-preview-legend">
-            <span className={classes.previewYark}>NewGen-managed</span>
+            <span className={classes.previewNewGen}>NewGen-managed</span>
             {" · "}
             <span className={classes.previewStructured}>Structured</span>
             {" · "}
@@ -44,7 +44,7 @@ export function ServerLaunchPreview(props: Props): ReactElement {
               &quot;{" "}
             </span>
             {props.yark.map((t) => (
-              <span key={`y-${t}`} className={classes.previewYark}>
+              <span key={`y-${t}`} className={classes.previewNewGen}>
                 {t}{" "}
               </span>
             ))}

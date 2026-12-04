@@ -29,7 +29,7 @@ export interface RconExecOptions {
 
 export class InstanceRcon {
   private sessions = new RconSessionManager();
-  private readonly e2eMock = process.env["YARK_E2E_RCON_MOCK"] === "1";
+  private readonly e2eMock = process.env["NEWGEN_E2E_RCON_MOCK"] === "1";
 
   constructor(
     private readonly repo: ServerRepository,

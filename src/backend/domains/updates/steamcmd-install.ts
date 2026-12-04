@@ -13,7 +13,7 @@ import {
   resolveSteamCmdExecutableCached,
   updateJobNeedsSteamCmdExecutable,
 } from "./steamcmd-path";
-import { isYarkE2eShortcutsActive } from "@shared/settings/os-notification-events";
+import { isNewGenE2eShortcutsActive } from "@shared/settings/os-notification-events";
 import { STEAMCMD_ENGLISH_ARGS, steamCmdSpawnEnv, resolveSteamCmdHome } from "./steamcmd-content-cache";
 import type { UpdateCriticalJob } from "./update-critical-jobs";
 import { STEAMCMD_PATH_SETTING_KEY } from "@shared/settings/steamcmd-path-setting";
@@ -191,7 +191,7 @@ export class SteamCmdInstall {
       configured: this.host.settings.get(STEAMCMD_PATH_SETTING_KEY),
       envPath: process.env["STEAMCMD_PATH"],
       steamcmdDir: this.host.steamcmdDir,
-      isolated: isYarkE2eShortcutsActive(),
+      isolated: isNewGenE2eShortcutsActive(),
       programFilesX86: process.env["ProgramFiles(x86)"],
       programFiles: process.env["ProgramFiles"],
       localAppData: process.env["LOCALAPPDATA"],
@@ -209,7 +209,7 @@ export class SteamCmdInstall {
       }
     }
 
-    if (isYarkE2eShortcutsActive()) {
+    if (isNewGenE2eShortcutsActive()) {
       return null;
     }
 

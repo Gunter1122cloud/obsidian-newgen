@@ -1,7 +1,7 @@
 /**
- * YARK CurseForge proxy — keeps the Overwolf API key off the Electron client.
+ * NewGen CurseForge proxy — keeps the Overwolf API key off the Electron client.
  *
- * Returns a normalized YARK envelope suitable for caching / UI.
+ * Returns a normalized NewGen envelope suitable for caching / UI.
  * Never echoes the API key (or upstream auth headers) to clients.
  *
  * Abuse controls (#70): route-class IP rate limits, body/time bounds,
@@ -9,13 +9,13 @@
  */
 
 import { decodeHtmlEntities } from "../../../src/shared/mods/decode-html-entities";
-import { YARK_CLIENT_ID } from "../../../src/shared/mods/curseforge-proxy-headers";
+import { NEWGEN_CLIENT_ID } from "../../../src/shared/mods/curseforge-proxy-headers";
 import { resolveWorkerConfig, type Env, type RateLimiter } from "./config";
 
 export type { Env };
 
 /** Cached / UI-facing mod row (aligned with Electron `ModMetadata`). */
-export interface YarkModMetadata {
+export interface NewGenModMetadata {
   id: string;
   name: string;
   summary: string;
@@ -40,7 +40,7 @@ const MAX_DESCRIPTION_CHARS = 8_000;
 /** Cap screenshot URLs forwarded from CurseForge Get Mod (#342). */
 const MAX_SCREENSHOT_URLS = 8;
 
-export interface YarkApiErrorBody {
+export interface NewGenApiErrorBody {
   ok: false;
   error: {
     code: string;
@@ -48,7 +48,7 @@ export interface YarkApiErrorBody {
   };
 }
 
-export type YarkApiSuccess<T> = {
+export type NewGenApiSuccess<T> = {
   ok: true;
   data: T;
 };
@@ -73,7 +73,7 @@ const CACHE_TTL_SEARCH_SECONDS = 60;
 /** Edge cache TTL for GET /v1/categories (classes/categories change rarely). */
 const CACHE_TTL_CATEGORIES_SECONDS = 21_600;
 /** Synthetic origin for Cache API keys (stable across workers.dev hostnames). */
-const CACHE_KEY_ORIGIN = "https://yark-curseforge-proxy.cache";
+const CACHE_KEY_ORIGIN = "https://newgen-curseforge-proxy.cache";
 /** Query params forwarded upstream and used for search cache keys (single-valued). */
 const SEARCH_FORWARD_PARAMS = [
   "searchFilter",
@@ -95,7 +95,7 @@ interface RequestMetrics {
   routeClass: RouteClass;
   method: string;
   country: string | null;
-  client: typeof YARK_CLIENT_ID | null;
+  client: typeof NEWGEN_CLIENT_ID | null;
   clientVersion: string | null;
   cache: CacheOutcome;
   upstreamStatus: number | null;
@@ -107,8 +107,8 @@ export default {
     const started = Date.now();
     const country = (request as CloudflareRequest).cf?.country;
     const client =
-      request.headers.get("X-Yark-Client")?.trim() === YARK_CLIENT_ID ? YARK_CLIENT_ID : null;
-    const rawClientVersion = request.headers.get("X-Yark-Version")?.trim();
+      request.headers.get("X-NewGen-Client")?.trim() === NEWGEN_CLIENT_ID ? NEWGEN_CLIENT_ID : null;
+    const rawClientVersion = request.headers.get("X-NewGen-Version")?.trim();
     const clientVersion =
       client !== null &&
       rawClientVersion !== undefined &&
@@ -161,7 +161,7 @@ export default {
         if (request.method !== "GET") {
           return respond(methodNotAllowed(corsHeaders, "GET"));
         }
-        return respond(okJson(corsHeaders, { service: "yark-curseforge-proxy" }));
+        return respond(okJson(corsHeaders, { service: "newgen-curseforge-proxy" }));
       }
 
       const apiKey = (env.CURSEFORGE_API_KEY ?? "").trim();
@@ -329,7 +329,7 @@ async function handleGetMod(
   // Inspect drawer needs plain description for all mods (#342). Search stays
   // null; batch stays Maps-only to avoid N+1 quota burn on profile refresh.
   const description = await fetchModDescription(modId, apiKey, metrics);
-  const response = okJson(corsHeaders, toYarkMod(rawMod, description));
+  const response = okJson(corsHeaders, toNewGenMod(rawMod, description));
   await putCachedResponse(cacheKeyUrl, response, CACHE_TTL_READ_SECONDS);
   return withCacheHeader(response, "MISS", corsHeaders);
 }
@@ -391,7 +391,7 @@ async function handleGetMods(
 
   if (modIds.length === 0) {
     return okJson(corsHeaders, {
-      items: [] as YarkModMetadata[],
+      items: [] as NewGenModMetadata[],
       skipped: [] as Array<{ id: string; reason: string }>,
     });
   }
@@ -452,8 +452,8 @@ async function handleGetMods(
     },
   );
   await Promise.all(descriptionWorkers);
-  const items: YarkModMetadata[] = asaMods.map(({ id, raw }) =>
-    toYarkMod(raw, descriptions.get(id) ?? null),
+  const items: NewGenModMetadata[] = asaMods.map(({ id, raw }) =>
+    toNewGenMod(raw, descriptions.get(id) ?? null),
   );
 
   return okJson(corsHeaders, { items, skipped });
@@ -540,10 +540,10 @@ async function handleSearch(
   }
 
   const rawMods = extractModList(upstream.json);
-  const items: YarkModMetadata[] = [];
+  const items: NewGenModMetadata[] = [];
   for (const mod of rawMods) {
     if (isAsaMod(mod, asaGameId)) {
-      items.push(toYarkMod(mod, null));
+      items.push(toNewGenMod(mod, null));
     }
   }
 
@@ -683,10 +683,10 @@ function extractScreenshotUrls(mod: Record<string, unknown>): string[] {
   return out;
 }
 
-function toYarkMod(
+function toNewGenMod(
   mod: Record<string, unknown>,
   description: string | null,
-): YarkModMetadata {
+): NewGenModMetadata {
   const id = String(mod["id"] ?? "");
   const slug = String(mod["slug"] ?? id);
   const links = asRecord(mod["links"]);
@@ -1031,7 +1031,7 @@ function buildCategoriesCacheKey(clientUrl: URL, asaGameId: number): string {
   return `${CACHE_KEY_ORIGIN}/v1/categories?${params.toString()}`;
 }
 
-interface YarkModCategory {
+interface NewGenModCategory {
   id: number;
   name: string;
   slug: string;
@@ -1042,11 +1042,11 @@ interface YarkModCategory {
   gameId: number;
 }
 
-function extractCategories(json: unknown): YarkModCategory[] {
+function extractCategories(json: unknown): NewGenModCategory[] {
   const root = asRecord(json);
   const data = root?.["data"];
   if (!Array.isArray(data)) return [];
-  const out: YarkModCategory[] = [];
+  const out: NewGenModCategory[] = [];
   for (const entry of data) {
     const row = asRecord(entry);
     if (row === null) continue;
@@ -1145,7 +1145,7 @@ function withCacheHeader(
   headers.delete("Cache-Control");
   headers.delete("Expires");
   headers.set("Cache-Control", "no-store");
-  headers.set("X-Yark-Cache", outcome);
+  headers.set("X-NewGen-Cache", outcome);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -1162,7 +1162,7 @@ function methodNotAllowed(corsHeaders: CorsHeaders, allow: string): Response {
 }
 
 function okJson<T>(corsHeaders: CorsHeaders, data: T, status = 200): Response {
-  const body: YarkApiSuccess<T> = { ok: true, data };
+  const body: NewGenApiSuccess<T> = { ok: true, data };
   return Response.json(body, { status, headers: corsHeaders });
 }
 
@@ -1172,7 +1172,7 @@ function errorJson(
   code: string,
   message: string,
 ): Response {
-  const body: YarkApiErrorBody = {
+  const body: NewGenApiErrorBody = {
     ok: false,
     error: {
       code,
@@ -1189,7 +1189,7 @@ function logRequest(
 ): void {
   // Privacy: never log API keys, bearer tokens, searchFilter text, full IPs, or bodies.
   console.log({
-    service: "yark-curseforge-proxy",
+    service: "newgen-curseforge-proxy",
     routeClass: metrics.routeClass,
     method: metrics.method,
     country: metrics.country,

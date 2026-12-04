@@ -1,6 +1,6 @@
 # SteamCMD and server updates
 
-How YARK installs, updates, and verifies ASA dedicated-server files via SteamCMD,
+How NewGen installs, updates, and verifies ASA dedicated-server files via SteamCMD,
 and how “update available” is decided.
 
 ## Intent
@@ -176,7 +176,7 @@ UI entry points: **Downloads** page (queue + one-line status; **Advanced log** f
 
 Queued install/update/verify rows can **Move up in queue** / **Move down in queue**. The displayed queue order is the execution order; those rows slide past each other when you reorder. Arrows hide when only one queued files job exists.
 
-If SteamCMD is not installed, Install/Update/Verify **do not queue**. Pending leftovers from a previous session **block** with Retry so they cannot fail into pre-update backup leftovers. When SteamCMD **is** ready, pending leftovers **resume on launch** unless a **Paused** job or a **Retry**-held interrupt (YARK closed mid-job) is still in the queue.
+If SteamCMD is not installed, Install/Update/Verify **do not queue**. Pending leftovers from a previous session **block** with Retry so they cannot fail into pre-update backup leftovers. When SteamCMD **is** ready, pending leftovers **resume on launch** unless a **Paused** job or a **Retry**-held interrupt (NewGen closed mid-job) is still in the queue.
 
 The SteamCMD console stays collapsed until **Advanced log** (or a new Needs attention / interrupted job auto-opens it once this session; hiding it keeps those leftovers collapsed). When open, it follows the **Active** job while one is running and keeps the last output when that job is **Paused**; it clears when you **Resume**. The one-line status under the queue is enough for progress (`Verifying integrity · 38%`).
 
@@ -203,7 +203,7 @@ Creating or importing a **profile** does not require SteamCMD. The record
 (map, ports, install path) is saved even when Settings shows **Needs setup**.
 
 **Install files**, **Update**, and **Verify** do. Discovery order: Settings
-`steamcmdPath`, `STEAMCMD_PATH`, YARK’s bundled SteamCMD dir, well-known
+`steamcmdPath`, `STEAMCMD_PATH`, NewGen’s bundled SteamCMD dir, well-known
 install paths, then `where.exe steamcmd.exe`. If none exist, queued file jobs
 **block** with Retry instead of starting SteamCMD or a pre-update backup.
 Pending leftovers resume on launch when that probe finds `steamcmd.exe`. Install
@@ -256,7 +256,7 @@ Requires: Node 22.12+ (`node:sqlite` and the current Electron toolchain), Playwr
 
 ### Prerequisites
 
-- Windows host with a working SteamCMD path configured in YARK Settings.
+- Windows host with a working SteamCMD path configured in NewGen Settings.
 - A **test-owned or disposable** ASA server profile (unique game/query/RCON ports;
   admin password ≥ 4 characters). Do not use an operator production world unless you
   accept snapshot/rollback risk.
@@ -296,12 +296,12 @@ Link the filled evidence from GitHub **#12** when used as part of 1.0 readiness.
 [`scripts/validation/validate-safe-update.cjs`](../scripts/validation/validate-safe-update.cjs)
 is an **interactive manual** runner (Windows + display). It is not part of CI.
 
-| Flag / env                | Purpose                                     |
-| ------------------------- | ------------------------------------------- |
-| `--confirm` / `--force`   | Required for a real run (refuses otherwise) |
-| `--dry-run`               | Prereq checks only; no Electron launch      |
-| `YARK_VALIDATE_SERVER_ID` | Override target server id                   |
-| `YARK_VALIDATE_SCENARIOS` | e.g. `C,E,B,A,F,D`                          |
+| Flag / env                  | Purpose                                     |
+| --------------------------- | ------------------------------------------- |
+| `--confirm` / `--force`     | Required for a real run (refuses otherwise) |
+| `--dry-run`                 | Prereq checks only; no Electron launch      |
+| `NEWGEN_VALIDATE_SERVER_ID` | Override target server id                   |
+| `NEWGEN_VALIDATE_SCENARIOS` | e.g. `C,E,B,A,F,D`                          |
 
 **Safety:** the script never renames the operator’s real `steamcmd.exe`. Scenario C
 compiles a failing stub under `os.tmpdir()`, temporarily sets `steamcmdPath` to that

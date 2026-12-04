@@ -97,8 +97,8 @@ async function run() {
     );
     assert.equal(await page.getByRole("radio", { name: "Leave" }).count(), 0);
 
-    const trayHelp = page.getByText(/Closing the window hides YARK in the tray/i);
-    assert.ok((await trayHelp.count()) > 0, "Close-to-tray help should describe hiding YARK in the tray");
+    const trayHelp = page.getByText(/Closing the window hides NewGen in the tray/i);
+    assert.ok((await trayHelp.count()) > 0, "Close-to-tray help should describe hiding NewGen in the tray");
 
     const traySwitch = page.getByRole("switch", {
       name: "Close window to system tray",

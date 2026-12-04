@@ -6,7 +6,9 @@
   "homepage": "https://github.com/Gunter1122cloud/obsidian-newgen",
   "main": "out/main/index.js",
   "author": "Gunter1122cloud",
-  "contributors": ["gabomarin26 (original project)"],
+  "contributors": [
+    "gabomarin26 (original project)"
+  ],
   "license": "GPL-3.0-only",
   "private": true,
   "engines": {

@@ -1,7 +1,7 @@
 import type { AppUpdateStatus } from "@shared/settings/app-update";
 
 /** Stable key so we toast once per phase+version (quiet check + Settings Check now). */
-export function yarkUpdateToastDedupeKey(status: AppUpdateStatus): string | null {
+export function newGenUpdateToastDedupeKey(status: AppUpdateStatus): string | null {
   const version = status.availableVersion?.trim() ?? "";
   if (version.length === 0) return null;
   if (status.phase === "available") return `available:${version}`;
@@ -9,7 +9,7 @@ export function yarkUpdateToastDedupeKey(status: AppUpdateStatus): string | null
   return null;
 }
 
-export function yarkUpdateToastCopy(status: AppUpdateStatus): { title: string; message: string } | null {
+export function newGenUpdateToastCopy(status: AppUpdateStatus): { title: string; message: string } | null {
   const version = status.availableVersion?.trim() ?? "";
   if (version.length === 0) return null;
   if (status.phase === "available") {

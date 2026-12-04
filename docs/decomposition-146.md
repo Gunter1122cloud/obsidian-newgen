@@ -1,6 +1,7 @@
 # Decomposition map (#146)
 
-**Issue:** [#146](https://github.com/gabomarin/yark/issues/146) — Decompose oversized backend services and renderer pages  
+**Issue:** #146 (upstream history) — Decompose oversized backend services and renderer pages
+
 **Status:** Complete for ticket scope — renderer feature baselines empty; backend line gate live with empty grandfathered map (≤800); `App.tsx` shrunk via shell hooks
 **Policy:** `scripts/component-structure-baseline.json`, `scripts/backend-structure-baseline.json`, [component-structure.md](component-structure.md)
 
@@ -257,11 +258,11 @@ Not in the feature size gate. Entry is thin; coupling lives in `AppShell`.
 | **`AppShell.tsx` size**  | After Phase C, Overview owns search/filter and update-all state. Further growth → split into `AppShellOrchestration.ts` / `AppShellChrome.tsx` / thin compositor.                                                                                                |
 | **Router slices**        | `AppShell` builds `AppMainRouter` slices inline in JSX. Fine today (no `React.memo` on router children). If memoization is added downstream, wrap each slice in `useMemo` with stable deps.                                                                      |
 | **Lifecycle callbacks**  | Patterns like `startServer: (id) => void startServer(id)` predate slices; they create new closures each render. Pass hook callbacks directly when signatures match, or stabilize with `useCallback` in the shell if memoization depends on referential equality. |
-| **Settings focus flags** | `focusYarkUpdates` / `focusSteamCmd` stay in `AppShell` — set from chrome (Yark update toast, Downloads → SteamCMD settings, lifecycle). Not page-local.                                                                                                         |
+| **Settings focus flags** | `focusNewGenUpdates` / `focusSteamCmd` stay in `AppShell` — set from chrome (NewGen update toast, Downloads → SteamCMD settings, lifecycle). Not page-local.                                                                                                     |
 | **Overview search**      | Semantic owner stays Overview; `AppRouterPages` holds the query in session state and passes controlled `search` / `onSearchChange` so it survives sidebar route changes without remounting Overview or using prefs (#438).                                       |
 | **Tests**                | Overview page-local behavior: `OverviewPage.test.tsx` (exercises `useOverviewServerUpdates` indirectly). Add direct hook tests if update-check / update-all edge cases grow.                                                                                     |
 
-**Phase C (#433):** Overview owns search UI + `useOverviewServerUpdates`. Search string is session-held in `AppRouterPages` (#438). Fleet poll / `installScan` stay in `useAppFleetRefresh`. See [#433](https://github.com/gabomarin/yark/issues/433).
+**Phase C (#433):** Overview owns search UI + `useOverviewServerUpdates`. Search string is session-held in `AppRouterPages` (#438). Fleet poll / `installScan` stay in `useAppFleetRefresh`. See #433 (upstream history).
 
 ## Renderer: grandfathered feature pages
 
@@ -288,6 +289,6 @@ Suggested order (compiler + React Doctor friendly):
 
 ## Related
 
-- [#404](https://github.com/gabomarin/yark/issues/404) React Compiler — postpone default; giant files are top skip reason
-- [#403](https://github.com/gabomarin/yark/issues/403) React Doctor baseline
+- #404 (upstream history) React Compiler — postpone default; giant files are top skip reason
+- #403 (upstream history) React Doctor baseline
 - Notion **ADR-007** — React Compiler postponed; reconsider after #146 renderer splits

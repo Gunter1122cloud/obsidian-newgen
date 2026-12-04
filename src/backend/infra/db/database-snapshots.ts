@@ -83,7 +83,7 @@ function listProfileDatabaseSnapshots(dbPath: string): ProfileDatabaseSnapshotIn
 }
 
 /**
- * Choose which snapshot YARK should offer first:
+ * Choose which snapshot NewGen should offer first:
  * - migrate failure → newest `pre-migrate`, else newest anything
  * - open failure → newest `healthy-boot`, else newest anything
  */

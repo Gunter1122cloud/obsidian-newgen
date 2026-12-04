@@ -173,24 +173,24 @@ describe("createClusterModel", () => {
     expect(input.name).toBe("Island");
   });
 
-  it("suggests yark-cluster- plus 8 hex digits and skips a taken suffix", () => {
+  it("suggests newgen-cluster- plus 8 hex digits and skips a taken suffix", () => {
     const sequence = ["a1b2c3d4", "aaaaaaaa", "bbbbbbbb"];
     let index = 0;
     const next = (): string => sequence[index++] ?? "c0ffee00";
 
-    expect(suggestClusterId([], next)).toBe("yark-cluster-a1b2c3d4");
-    expect(suggestClusterId(["yark-cluster-aaaaaaaa"], next)).toBe("yark-cluster-bbbbbbbb");
+    expect(suggestClusterId([], next)).toBe("newgen-cluster-a1b2c3d4");
+    expect(suggestClusterId(["newgen-cluster-aaaaaaaa"], next)).toBe("newgen-cluster-bbbbbbbb");
 
     const caseSequence = ["AAAAAAAA", "bbbbbbbb"];
     let caseIndex = 0;
-    expect(suggestClusterId(["YARK-CLUSTER-AAAAAAAA"], () => caseSequence[caseIndex++] ?? "c0ffee00")).toBe(
-      "yark-cluster-bbbbbbbb",
+    expect(suggestClusterId(["NewGen-CLUSTER-AAAAAAAA"], () => caseSequence[caseIndex++] ?? "c0ffee00")).toBe(
+      "newgen-cluster-bbbbbbbb",
     );
-    expect(suggestClusterId()).toMatch(/^yark-cluster-[0-9a-f]{8}$/);
+    expect(suggestClusterId()).toMatch(/^newgen-cluster-[0-9a-f]{8}$/);
 
-    const exhausted = suggestClusterId(["yark-cluster-aaaaaaaa"], () => "AAAAAAAA");
-    expect(exhausted).toMatch(/^yark-cluster-[0-9a-f]{8}$/);
-    expect(exhausted).not.toBe("yark-cluster-aaaaaaaa");
+    const exhausted = suggestClusterId(["newgen-cluster-aaaaaaaa"], () => "AAAAAAAA");
+    expect(exhausted).toMatch(/^newgen-cluster-[0-9a-f]{8}$/);
+    expect(exhausted).not.toBe("newgen-cluster-aaaaaaaa");
     expect(
       listKnownClusterIds([
         makeServer({ id: "a", name: "A", clusterId: "ember" }),

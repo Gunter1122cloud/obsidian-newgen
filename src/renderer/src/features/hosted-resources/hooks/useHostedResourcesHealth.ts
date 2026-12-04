@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { HostedResourcesDiagnosticsDto } from "@shared/ipc";
 import { summarizeHostedResourcesHealth, type HostedResourcesHealthSummary } from "../model/hostedResourcesHealth";
 
-export const HOSTED_RESOURCES_DIAGNOSTICS_UPDATED_EVENT = "yark:hosted-resources-diagnostics-updated";
-export const HOSTED_RESOURCES_DIAGNOSTICS_LOADED_EVENT = "yark:hosted-resources-diagnostics-loaded";
+export const HOSTED_RESOURCES_DIAGNOSTICS_UPDATED_EVENT = "newgen:hosted-resources-diagnostics-updated";
+export const HOSTED_RESOURCES_DIAGNOSTICS_LOADED_EVENT = "newgen:hosted-resources-diagnostics-loaded";
 
 let cachedDiagnostics: HostedResourcesDiagnosticsDto | null = null;
 let inflightDiagnostics: Promise<HostedResourcesDiagnosticsDto | null> | null = null;

@@ -2,7 +2,7 @@
   "version": "1",
   "generatedAt": "2026-10-24",
   "source": {
-    "note": "Supply and loot crate classes from the ARK wiki Beacon IDs list. Mission loot, fishing inventories, element nodes, and boss drop inventories are omitted. Empty maps means that list does not tie the crate to a map YARK knows. The Center uses the Island beacon classes because that list has no Center IDs."
+    "note": "Supply and loot crate classes from the ARK wiki Beacon IDs list. Mission loot, fishing inventories, element nodes, and boss drop inventories are omitted. Empty maps means that list does not tie the crate to a map NewGen knows. The Center uses the Island beacon classes because that list has no Center IDs."
   },
   "count": 143,
   "entries": [

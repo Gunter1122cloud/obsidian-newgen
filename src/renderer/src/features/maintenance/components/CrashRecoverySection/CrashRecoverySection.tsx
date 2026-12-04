@@ -126,7 +126,7 @@ export function CrashRecoverySection({ serverId }: { serverId: string }): ReactE
                 </Group>
 
                 <Text size="xs" c="dimmed">
-                  After an unexpected crash, YARK retries the server up to the configured limit. The counter resets
+                  After an unexpected crash, NewGen retries the server up to the configured limit. The counter resets
                   after a stable run. Normal stops, manual restarts, maintenance windows, and disabled servers are
                   excluded.
                 </Text>

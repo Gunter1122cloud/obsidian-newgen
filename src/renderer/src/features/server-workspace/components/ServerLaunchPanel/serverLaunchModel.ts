@@ -12,12 +12,12 @@ import {
   resolveLaunchModLists,
   structuredLaunchGroupLabel,
   STRUCTURED_LAUNCH_GROUP_ORDER,
-  YARK_DEFAULT_SERVER_PLATFORM_ARG,
-  yarkClusterArgs,
-  yarkModsArg,
-  yarkPassiveModsArg,
-  yarkPortArg,
-  yarkWinLiveMaxPlayersArg,
+  NEWGEN_DEFAULT_SERVER_PLATFORM_ARG,
+  newGenClusterArgs,
+  newGenModsArg,
+  newGenPassiveModsArg,
+  newGenPortArg,
+  newGenWinLiveMaxPlayersArg,
   type StructuredLaunchArgs,
   type StructuredLaunchGroupId,
   type StructuredLaunchUiOption,
@@ -75,24 +75,24 @@ export function joinRawExtraArgs(args: string[]): string {
   return args.join(" ");
 }
 
-export function yarkOwnedPreviewTokens(server: ServerProfile): string[] {
-  const parts = [buildMapUrlArg(server.map, server.sessionName), yarkPortArg(server.gamePort)];
+export function newGenOwnedPreviewTokens(server: ServerProfile): string[] {
+  const parts = [buildMapUrlArg(server.map, server.sessionName), newGenPortArg(server.gamePort)];
   if (server.maxPlayers > 0) {
-    parts.push(yarkWinLiveMaxPlayersArg(server.maxPlayers));
+    parts.push(newGenWinLiveMaxPlayersArg(server.maxPlayers));
   }
   const trailing = [...buildStructuredLaunchArgList(server.structuredLaunchArgs), ...server.extraArgs].filter(
     (arg) => !isWinLiveMaxPlayersArg(arg),
   );
   if (!argsIncludeServerPlatform(trailing)) {
-    parts.push(YARK_DEFAULT_SERVER_PLATFORM_ARG);
+    parts.push(NEWGEN_DEFAULT_SERVER_PLATFORM_ARG);
   }
   const { mods, passive } = resolveLaunchModLists(server, trailing);
   const mapModLaunchId = linkedOfficialMapModLaunchId(server);
   if (mapModLaunchId !== null && mods.includes(mapModLaunchId)) parts.push(`-MapModID=${mapModLaunchId}`);
-  if (mods.length > 0) parts.push(yarkModsArg(mods));
-  if (passive.length > 0) parts.push(yarkPassiveModsArg(passive));
+  if (mods.length > 0) parts.push(newGenModsArg(mods));
+  if (passive.length > 0) parts.push(newGenPassiveModsArg(passive));
   if (server.clusterId && server.clusterDir) {
-    parts.push(...yarkClusterArgs(server.clusterId, server.clusterDir));
+    parts.push(...newGenClusterArgs(server.clusterId, server.clusterDir));
   }
   return parts;
 }
@@ -114,7 +114,7 @@ export function buildLaunchPreviewParts(input: {
   // The backend and preview share the same managed mod-list composition.
   const keep = (token: string) => !isManagedModListArg(token) && !isWinLiveMaxPlayersArg(token);
   return {
-    yark: yarkOwnedPreviewTokens(draft),
+    yark: newGenOwnedPreviewTokens(draft),
     structured: buildStructuredLaunchArgList(input.structured).map(redactLaunchArgForPreview).filter(keep),
     raw: input.extraArgs.map(redactLaunchArgForPreview).filter(keep),
   };

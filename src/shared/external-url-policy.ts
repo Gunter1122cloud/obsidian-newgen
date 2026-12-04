@@ -26,7 +26,7 @@ function hostAllowed(hostname: string): boolean {
   return false;
 }
 
-/** True when `url` is http(s) and the host is on the YARK external allowlist. */
+/** True when `url` is http(s) and the host is on the NewGen external allowlist. */
 export function isAllowedExternalUrl(url: string): boolean {
   try {
     const parsed = new URL(url);

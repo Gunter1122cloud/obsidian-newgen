@@ -3,16 +3,16 @@ import {
   OS_NOTIFY_CRASH_COOLDOWN_MS,
   formatCrashOsToastBody,
   formatSteamCmdOsToastBody,
-  formatYarkUpdateOsToastBody,
-  isYarkE2eShortcutsActive,
+  formatNewGenUpdateOsToastBody,
+  isNewGenE2eShortcutsActive,
   shouldShowFleetOsNotification,
   shouldSkipNativeNotification,
   steamCmdOsToastSilent,
-  yarkUpdateOsToastDedupeKey,
-  yarkUpdateOsToastSilent,
+  newGenUpdateOsToastDedupeKey,
+  newGenUpdateOsToastSilent,
   type ServerCrashedNotifyPayload,
   type SteamCmdJobTerminalPayload,
-  type YarkUpdateNotifyPayload,
+  type NewGenUpdateNotifyPayload,
 } from "../shared/settings/os-notification-events";
 import type { DesktopShellPreferences } from "../shared/settings/desktop-shell";
 import { IPC_PUSH, type OsNotificationOpenPush } from "../shared/ipc";
@@ -36,7 +36,7 @@ export function showNativeOsNotification(options: {
   if (
     shouldSkipNativeNotification({
       isSupported: Notification.isSupported(),
-      isE2e: isYarkE2eShortcutsActive(),
+      isE2e: isNewGenE2eShortcutsActive(),
     })
   ) {
     return false;
@@ -64,8 +64,8 @@ export class FleetOsNotifier {
   private readonly lastCrashShownAtMs = new Map<string, number>();
   /** One OS toast per SteamCMD jobId for the session. */
   private readonly notifiedSteamCmdJobIds = new Set<string>();
-  /** One OS toast per YARK update phase+version for the session. */
-  private readonly notifiedYarkUpdateKeys = new Set<string>();
+  /** One OS toast per NewGen update phase+version for the session. */
+  private readonly notifiedNewGenUpdateKeys = new Set<string>();
 
   constructor(private readonly deps: FleetOsNotifierDeps) {}
 
@@ -139,36 +139,36 @@ export class FleetOsNotifier {
     return shown;
   }
 
-  notifyYarkUpdate(payload: YarkUpdateNotifyPayload): boolean {
-    const key = yarkUpdateOsToastDedupeKey(payload.phase, payload.version);
+  notifyNewGenUpdate(payload: NewGenUpdateNotifyPayload): boolean {
+    const key = newGenUpdateOsToastDedupeKey(payload.phase, payload.version);
     if (key === null) {
       return false;
     }
     if (
       !shouldShowFleetOsNotification({
-        category: "yarkUpdate",
+        category: "newGenUpdate",
         prefs: this.deps.readPrefs(),
         windowFocusedVisible: isBrowserWindowFocusedVisible(this.deps.getMainWindow()),
         nowMs: this.now(),
         lastShownAtMs: undefined,
         cooldownMs: 0,
-        alreadyNotifiedForJob: this.notifiedYarkUpdateKeys.has(key),
+        alreadyNotifiedForJob: this.notifiedNewGenUpdateKeys.has(key),
       })
     ) {
       return false;
     }
     const shown = showNativeOsNotification({
-      title: payload.phase === "ready" ? "YARK update ready to install" : "YARK update available",
-      body: formatYarkUpdateOsToastBody(payload.phase, payload.version),
-      silent: yarkUpdateOsToastSilent(payload.phase),
+      title: payload.phase === "ready" ? "NewGen update ready to install" : "NewGen update available",
+      body: formatNewGenUpdateOsToastBody(payload.phase, payload.version),
+      silent: newGenUpdateOsToastSilent(payload.phase),
       onClick: () => {
         this.deps.revealMainWindow();
-        const open: OsNotificationOpenPush = { kind: "yarkUpdate" };
+        const open: OsNotificationOpenPush = { kind: "newGenUpdate" };
         this.deps.sendToRenderer(IPC_PUSH.osNotificationOpen, open);
       },
     });
     if (shown) {
-      this.notifiedYarkUpdateKeys.add(key);
+      this.notifiedNewGenUpdateKeys.add(key);
     }
     return shown;
   }

@@ -12,7 +12,7 @@ import { isAsaIgnoredIniMaxPlayers, isCatalogOwnedIniKey } from "../ini/ini-sett
  * - `profileSync` — rewritten from ServerProfile by `syncProfileSettingsToIni`
  * - `aseLegacy` — ASE-era INI / Steam Workshop keys (`ActiveMods`, etc.). ASA
  *   dedicated servers use CurseForge Project IDs on the CLI (`-mods=` from
- *   `profile.mods`); YARK does not read these INI values at launch.
+ *   `profile.mods`); NewGen does not read these INI values at launch.
  *
  * After template apply (#89/#90), profileSync keys are recomposed from the
  * profile; aseLegacy keys stay absent so operators manage mods on the Mods
@@ -20,20 +20,20 @@ import { isAsaIgnoredIniMaxPlayers, isCatalogOwnedIniKey } from "../ini/ini-sett
  * ASA ignores it and uses `-WinLiveMaxPlayers` from the Server form. Cluster
  * templates still strip MaxPlayers so they cannot author a decoy slot limit.
  */
-type YarkOwnedIniReason = "profileSync" | "aseLegacy";
+type NewGenOwnedIniReason = "profileSync" | "aseLegacy";
 
-export interface YarkOwnedIniKey {
+export interface NewGenOwnedIniKey {
   /** INI file — owned keys today are GameUserSettings only. */
   file: "gameUserSettings";
   section: string;
   key: string;
-  reason: YarkOwnedIniReason;
+  reason: NewGenOwnedIniReason;
 }
 
 export { isAsaIgnoredIniMaxPlayers };
 
-function parseSeedOwnedKeys(): YarkOwnedIniKey[] {
-  const out: YarkOwnedIniKey[] = [];
+function parseSeedOwnedKeys(): NewGenOwnedIniKey[] {
+  const out: NewGenOwnedIniKey[] = [];
   for (const [id, raw] of Object.entries(ownershipSeed)) {
     if (id.startsWith("$")) continue;
     if (!raw || typeof raw !== "object") continue;
@@ -51,14 +51,14 @@ function parseSeedOwnedKeys(): YarkOwnedIniKey[] {
   return out;
 }
 
-export const YARK_OWNED_INI_KEYS: readonly YarkOwnedIniKey[] = parseSeedOwnedKeys();
+export const NEWGEN_OWNED_INI_KEYS: readonly NewGenOwnedIniKey[] = parseSeedOwnedKeys();
 
 const OWNED_KEY_SET: ReadonlySet<string> = new Set(
-  YARK_OWNED_INI_KEYS.map((entry) => `${entry.section.toLowerCase()}\u001f${entry.key.toLowerCase()}`),
+  NEWGEN_OWNED_INI_KEYS.map((entry) => `${entry.section.toLowerCase()}\u001f${entry.key.toLowerCase()}`),
 );
 
-/** True when this GameUserSettings section/key is YARK-owned (case-insensitive). */
-export function isYarkOwnedIniKey(section: string, key: string): boolean {
+/** True when this GameUserSettings section/key is NewGen-owned (case-insensitive). */
+export function isNewGenOwnedIniKey(section: string, key: string): boolean {
   // Prefer catalog ownership when present; fall back to seed set for parity.
   if (isCatalogOwnedIniKey(section, key)) {
     return true;
@@ -67,11 +67,11 @@ export function isYarkOwnedIniKey(section: string, key: string): boolean {
 }
 
 /**
- * Removes YARK-owned assignments from INI text while preserving other lines,
+ * Removes NewGen-owned assignments from INI text while preserving other lines,
  * comments, and unknown keys. Empty sections are dropped. Also drops INI
  * MaxPlayers (ASA ignores it; the live cap is `-WinLiveMaxPlayers`).
  */
-export function stripYarkOwnedIniKeys(text: string): string {
+export function stripNewGenOwnedIniKeys(text: string): string {
   const owned = OWNED_KEY_SET;
   const lines = text.split(/\r?\n/);
   const kept: string[] = [];
@@ -139,9 +139,9 @@ export function stripYarkOwnedIniKeys(text: string): string {
 }
 
 /** Strip owned keys from both template INI files (Game.ini is a no-op today). */
-export function stripYarkOwnedFromPayload(payload: ServerIniPayload): ServerIniPayload {
+export function stripNewGenOwnedFromPayload(payload: ServerIniPayload): ServerIniPayload {
   return {
-    gameUserSettings: stripYarkOwnedIniKeys(payload.gameUserSettings),
+    gameUserSettings: stripNewGenOwnedIniKeys(payload.gameUserSettings),
     game: payload.game,
   };
 }

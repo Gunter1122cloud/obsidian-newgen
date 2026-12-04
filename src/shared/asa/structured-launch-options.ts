@@ -320,7 +320,7 @@ export function buildStructuredLaunchArgList(structured: StructuredLaunchArgs | 
   return tokens;
 }
 
-const YARK_OWNED_STEMS = new Set([
+const NEWGEN_OWNED_STEMS = new Set([
   "port",
   "winlivemaxplayers",
   "mods",
@@ -329,21 +329,21 @@ const YARK_OWNED_STEMS = new Set([
   "notransferfromfiltering",
 ]);
 
-/** `-port=N` — YARK-owned game port (#458). */
-export function yarkPortArg(gamePort: number): string {
+/** `-port=N` — NewGen-owned game port (#458). */
+export function newGenPortArg(gamePort: number): string {
   return `-port=${gamePort}`;
 }
 
 /** `-WinLiveMaxPlayers=N` when slots &gt; 0. */
-export function yarkWinLiveMaxPlayersArg(maxPlayers: number): string {
+export function newGenWinLiveMaxPlayersArg(maxPlayers: number): string {
   return `-WinLiveMaxPlayers=${maxPlayers}`;
 }
 
 /** Default platform when neither structured nor raw supply `-ServerPlatform`. */
-export const YARK_DEFAULT_SERVER_PLATFORM_ARG = "-ServerPlatform=ALL";
+export const NEWGEN_DEFAULT_SERVER_PLATFORM_ARG = "-ServerPlatform=ALL";
 
 /** `-mods=a,b,c` for enabled CurseForge project IDs. */
-export function yarkModsArg(modIds: readonly string[]): string {
+export function newGenModsArg(modIds: readonly string[]): string {
   return `-mods=${modIds.join(",")}`;
 }
 
@@ -354,7 +354,7 @@ export function yarkModsArg(modIds: readonly string[]): string {
 export const LEGACY_PASSIVE_MODS_OPTION_ID = "passivemods-modid1-[-modid2-[...]]";
 
 /** `-passivemods=a,b,c` for enabled passive CurseForge project IDs. */
-export function yarkPassiveModsArg(modIds: readonly string[]): string {
+export function newGenPassiveModsArg(modIds: readonly string[]): string {
   return `-passivemods=${modIds.join(",")}`;
 }
 
@@ -466,12 +466,12 @@ export function takeLegacyPassiveMods(input: {
 }
 
 /** Cluster trio when both id and dir are set. */
-export function yarkClusterArgs(clusterId: string, clusterDir: string): string[] {
+export function newGenClusterArgs(clusterId: string, clusterDir: string): string[] {
   return [`-clusterid=${clusterId}`, `-ClusterDirOverride=${clusterDir}`, "-NoTransferFromFiltering"];
 }
 
 /**
- * Case-insensitive conflicts across structured + raw (+ YARK-owned stems in raw).
+ * Case-insensitive conflicts across structured + raw (+ NewGen-owned stems in raw).
  */
 export function findLaunchArgConflicts(input: {
   structured?: StructuredLaunchArgs | null;
@@ -492,10 +492,10 @@ export function findLaunchArgConflicts(input: {
         message: `Raw “${trimmed}” duplicates a structured option.`,
       });
     }
-    if (YARK_OWNED_STEMS.has(stem) || /sessionname=/i.test(trimmed)) {
+    if (NEWGEN_OWNED_STEMS.has(stem) || /sessionname=/i.test(trimmed)) {
       issues.push({
         field: "extraArgs",
-        message: `Raw “${trimmed}” conflicts with a YARK-owned argument.`,
+        message: `Raw “${trimmed}” conflicts with a NewGen-owned argument.`,
       });
     }
   }

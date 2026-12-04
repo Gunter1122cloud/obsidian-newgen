@@ -1,6 +1,6 @@
 # IPC runtime validation (#143)
 
-YARK validates renderer→main `ipcMain.handle` arguments with Zod before domain code runs. Schema checks are **not** authorization: existence, ownership, install-dir safety, and stop-in-progress guards still live in services.
+NewGen validates renderer→main `ipcMain.handle` arguments with Zod before domain code runs. Schema checks are **not** authorization: existence, ownership, install-dir safety, and stop-in-progress guards still live in services.
 
 ## How it works
 

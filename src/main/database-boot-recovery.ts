@@ -133,12 +133,12 @@ export function createElectronDatabaseRecoveryUi(deps: {
       const preferred = pickSnapshot(error.dbPath, error.kind);
       const reason = operatorFacingDatabaseBootReason(error);
       const headline =
-        error.kind === "migrate" ? "YARK couldn't update its save file." : "YARK can't open its save file.";
+        error.kind === "migrate" ? "NewGen couldn't update its save file." : "NewGen can't open its save file.";
 
       if (preferred) {
         const result = await deps.showMessageBox({
           type: "error",
-          title: "Can't open YARK data",
+          title: "Can't open NewGen data",
           message: headline,
           detail: [
             reason,
@@ -146,7 +146,7 @@ export function createElectronDatabaseRecoveryUi(deps: {
             "",
             `Recommended: restore ${describeProfileDatabaseSnapshot(preferred)}.`,
             "The broken file is kept beside it as *.corrupt.*. ARK server folders on disk are fine.",
-            "You can also open the folder, quit, or start with an empty YARK database.",
+            "You can also open the folder, quit, or start with an empty NewGen database.",
           ].join("\n"),
           buttons: ["Restore snapshot", "Quit", "Open folder", "Start empty…"],
           defaultId: 0,
@@ -161,15 +161,15 @@ export function createElectronDatabaseRecoveryUi(deps: {
 
       const result = await deps.showMessageBox({
         type: "error",
-        title: "Can't open YARK data",
+        title: "Can't open NewGen data",
         message: headline,
         detail: [
           reason,
           error.dbPath,
           "",
-          "No recent YARK snapshot is available to restore automatically.",
-          "YARK can't repair this file. ARK server folders on disk are fine.",
-          "Quit, copy the file from the folder, or start with an empty YARK database.",
+          "No recent NewGen snapshot is available to restore automatically.",
+          "NewGen can't repair this file. ARK server folders on disk are fine.",
+          "Quit, copy the file from the folder, or start with an empty NewGen database.",
         ].join("\n"),
         buttons: ["Quit", "Open folder", "Start empty…"],
         defaultId: 0,

@@ -11,7 +11,7 @@ export interface SupplyCrateCatalogEntry {
   label: string;
   /** Island colored drops, their ring drops, and the shared cave tiers keep their own sentences. */
   kind: "level" | "ring" | "cave" | "drop";
-  /** YARK map tokens where this crate is used. Empty means the beacon list does not tie it to one. */
+  /** NewGen map tokens where this crate is used. Empty means the beacon list does not tie it to one. */
   maps: string[];
 }
 
@@ -101,7 +101,7 @@ export function supplyCrateFitHint(className: string, map: string): string {
   }
   if (fit === "active" && kind === "cave") return `Cave crate used on ${place}.`;
   if (entry !== undefined && entry.maps.length === 0) {
-    return `${entry.label} is not tied to a map YARK knows. This override stays until you remove it.`;
+    return `${entry.label} is not tied to a map NewGen knows. This override stays until you remove it.`;
   }
   if (fit === "unused" && kind === "ring") {
     return `Ring drops are not used on ${place}. This override stays until you remove it.`;
@@ -113,7 +113,7 @@ export function supplyCrateFitHint(className: string, map: string): string {
     return `This cave crate is not used on ${place}. This override stays until you remove it.`;
   }
   if (entry === undefined || fit === "unknown") {
-    return `This class is not in the crate list, or ${place} is not a map YARK knows. You can still edit it.`;
+    return `This class is not in the crate list, or ${place} is not a map NewGen knows. You can still edit it.`;
   }
   if (fit === "unused") {
     return `${entry.label} is not used on ${place}. This override stays until you remove it.`;

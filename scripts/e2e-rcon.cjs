@@ -2,7 +2,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
 /**
  * E2E: RCON console + Players/BanList UI (no live ASA dedicated).
  *
- * Uses YARK_E2E_RCON_MOCK=1 so InstanceService reports servers as running and
+ * Uses NEWGEN_E2E_RCON_MOCK=1 so InstanceService reports servers as running and
  * answers console commands deterministically (success / empty / failure).
  *
  * Covers:
@@ -119,8 +119,8 @@ async function launchApp() {
     cwd: projectRoot,
     env: {
       ...process.env,
-      YARK_E2E_USER_DATA: profileDir,
-      YARK_E2E_RCON_MOCK: "1",
+      NEWGEN_E2E_USER_DATA: profileDir,
+      NEWGEN_E2E_RCON_MOCK: "1",
     },
   });
 }

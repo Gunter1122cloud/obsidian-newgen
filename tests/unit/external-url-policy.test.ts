@@ -5,8 +5,8 @@ describe("isAllowedExternalUrl", () => {
   it("allows wiki, CurseForge, GitHub, and Discord invite https links", () => {
     expect(isAllowedExternalUrl("https://ark.wiki.gg/wiki/Server_configuration#Command_line_options")).toBe(true);
     expect(isAllowedExternalUrl("https://www.curseforge.com/ark-survival-ascended/mods/awesomespyglass")).toBe(true);
-    expect(isAllowedExternalUrl("https://github.com/gabomarin/yark/releases")).toBe(true);
-    expect(isAllowedExternalUrl("https://discord.gg/DQ8nes63w7")).toBe(true);
+    expect(isAllowedExternalUrl("https://github.com/Gunter1122cloud/obsidian-newgen/releases")).toBe(true);
+    expect(isAllowedExternalUrl("https://discord.gg/zrrNaCc9Y")).toBe(true);
   });
 
   it("rejects non-http schemes and unknown hosts", () => {
@@ -29,8 +29,8 @@ describe("isAllowedExternalUrl", () => {
 
 describe("requireAllowedExternalUrl", () => {
   it("returns legitimate GitHub release / notes URLs", () => {
-    const releases = "https://github.com/gabomarin/yark/releases";
-    const tag = "https://github.com/gabomarin/yark/releases/tag/v0.8.1";
+    const releases = "https://github.com/Gunter1122cloud/obsidian-newgen/releases";
+    const tag = "https://github.com/Gunter1122cloud/obsidian-newgen/releases/tag/v0.8.1";
     expect(requireAllowedExternalUrl(releases)).toBe(releases);
     expect(requireAllowedExternalUrl(tag)).toBe(tag);
     expect(requireAllowedExternalUrl(`  ${releases}  `)).toBe(releases);

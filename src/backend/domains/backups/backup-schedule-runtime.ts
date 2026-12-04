@@ -106,12 +106,12 @@ export class BackupScheduleRuntime {
           server.id,
           "error",
           "error",
-          `World schedule paused for \"${server.name}\" after ${SCHEDULED_WORLD_FAIL_LIMIT} consecutive scheduled failures (this YARK session only)`,
+          `World schedule paused for \"${server.name}\" after ${SCHEDULED_WORLD_FAIL_LIMIT} consecutive scheduled failures (this NewGen session only)`,
           {
-            what: "Scheduled world backups are paused until YARK restarts.",
+            what: "Scheduled world backups are paused until NewGen restarts.",
             cause: err instanceof Error ? err.message : String(err),
             suggestion:
-              "Fix the failure cause (destination, map folder, disk space), then restart YARK to resume the schedule. Policy.enabled is unchanged.",
+              "Fix the failure cause (destination, map folder, disk space), then restart NewGen to resume the schedule. Policy.enabled is unchanged.",
             context: {
               trigger: "scheduled",
               kind: "world",

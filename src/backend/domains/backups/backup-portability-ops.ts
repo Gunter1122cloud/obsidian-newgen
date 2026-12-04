@@ -76,7 +76,7 @@ export class BackupPortabilityOps {
   }
 
   /**
-   * Validate a portable YARK ZIP and copy it into the managed catalog.
+   * Validate a portable NewGen ZIP and copy it into the managed catalog.
    * Never restores live server files.
    */
   async importBackup(serverId: string, kind: BackupKind, sourcePath: string): Promise<BackupRecord> {

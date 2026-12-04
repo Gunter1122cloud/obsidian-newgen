@@ -1,8 +1,8 @@
 # ASA launch-options catalog (#92)
 
 Versioned metadata for Ark Ascended dedicated-server **command-line** options.
-Child of epic [#69](https://github.com/gabomarin/yark/issues/69); feeds structured
-controls in [#93](https://github.com/gabomarin/yark/issues/93).
+Child of epic #69 (upstream history); feeds structured
+controls in #93 (upstream history).
 
 ## Source of truth
 
@@ -24,21 +24,21 @@ field `inASA` (`Yes` / `No` / `Unknown`).
 
 ## Status rules
 
-| Wiki `inASA`        | Catalog `status`                    | Selectable later (#93)             |
-| ------------------- | ----------------------------------- | ---------------------------------- |
-| Yes (Check)         | `supported`                         | Yes (unless YARK-owned)            |
-| No (Missing)        | `unsupported` (ASE-only / rejected) | No — omitted from the browse modal |
-| Unknown             | `uncertain`                         | No                                 |
-| `status=deprecated` | `unsupported`                       | No — omitted from the browse modal |
-| YARK composer token | `yarkOwned`                         | No                                 |
+| Wiki `inASA`          | Catalog `status`                    | Selectable later (#93)             |
+| --------------------- | ----------------------------------- | ---------------------------------- |
+| Yes (Check)           | `supported`                         | Yes (unless NewGen-owned)          |
+| No (Missing)          | `unsupported` (ASE-only / rejected) | No — omitted from the browse modal |
+| Unknown               | `uncertain`                         | No                                 |
+| `status=deprecated`   | `unsupported`                       | No — omitted from the browse modal |
+| NewGen composer token | `newGenOwned`                       | No                                 |
 
 The create/edit **Browse ASA catalog** modal lists ASA-relevant rows only
-(`supported`, `uncertain`, `yarkOwned`). ASE-only `unsupported` entries remain in
+(`supported`, `uncertain`, `newGenOwned`). ASE-only `unsupported` entries remain in
 the committed JSON for audit/regeneration but are not shown in the UI.
 
-YARK-owned tokens (map URL / `-port=` / `-WinLiveMaxPlayers=` / `-mods=` / cluster trio) are always
-`yarkOwned`, even when the wiki marks ASA Check. `-ServerPlatform=` is
-**supported** and curated on the Launch tab (YARK still defaults to `ALL` when
+NewGen-owned tokens (map URL / `-port=` / `-WinLiveMaxPlayers=` / `-mods=` / cluster trio) are always
+`newGenOwned`, even when the wiki marks ASA Check. `-ServerPlatform=` is
+**supported** and curated on the Launch tab (NewGen still defaults to `ALL` when
 unset). See [`launch-args.ts`](../src/backend/domains/instances/launch-args.ts).
 
 ## Uncertain / deprecated handling
@@ -68,7 +68,7 @@ configure after create (Extra arguments remain available on Launch).
 
 The Launch grid shows **all curated options in two columns**. Descriptions live
 in a **tooltip on the flag name** (no inline summary, no “Show more options”).
-Only `supported` entries are eligible; remaining YARK-owned tokens (map / port /
+Only `supported` entries are eligible; remaining NewGen-owned tokens (map / port /
 max players / mods / cluster) never appear as toggles.
 
 Use the tab **search field** to filter curated rows by flag token, tooltip text,

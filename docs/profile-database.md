@@ -1,6 +1,6 @@
 # Profile database (SQLite boot + recovery)
 
-YARK persists server profiles, settings, backups metadata, maintenance policies,
+NewGen persists server profiles, settings, backups metadata, maintenance policies,
 and related state in a local SQLite file under Electron `userData`:
 
 `yark-server-manager.db`
@@ -66,7 +66,7 @@ Migrations are forward-only and keyed on `PRAGMA user_version`: only rows with
   lower that profile's `user_version` so the pending migration runs. Migration **31**
   repairs Protected-backup columns (`is_protected` / notes / policy flags) when version
   30 was recorded without those `ALTER`s. Migration **32** ensures `backups.disk_missing`
-  so history rows stay when the ZIP was deleted outside YARK. Both ensures also run
+  so history rows stay when the ZIP was deleted outside NewGen. Both ensures also run
   idempotently on every open, so a profile already at version ≥ 31/32 without the
   columns is repaired without lowering `user_version`.
 
@@ -83,7 +83,7 @@ without a naive mid-write copy of `.db` alone.
 | Retention      | Last **3** files per kind (oldest deleted after each write)                                                                                                                                                    |
 | Triggers       | Pre-migrate when pending migrations + existing file; healthy-boot after every successful open of an existing file                                                                                              |
 | In-app restore | Boot recovery dialog offers **Restore snapshot** when copies exist (default). Prefer `pre-migrate` after migrate failures, else newest `healthy-boot`. Broken live file is quarantined as `*.corrupt.*` first. |
-| Manual restore | Still possible: copy a snapshot over `yark-server-manager.db` (remove stale `-wal`/`-shm`) while YARK is quit.                                                                                                 |
+| Manual restore | Still possible: copy a snapshot over `yark-server-manager.db` (remove stale `-wal`/`-shm`) while NewGen is quit.                                                                                               |
 
 #218 **Start empty** remains available when no snapshot exists or the operator declines restore.
 
@@ -102,8 +102,8 @@ offers:
 Start empty renames the main DB and `-wal` / `-shm` sidecars to
 `*.corrupt.<timestamp>` next to the original path (no silent delete), then
 creates a new empty database. That keeps a copy of the broken file on disk, but
-YARK does **not** repair or reload profiles from it. ASA game install directories
-are untouched — the operator re-adds servers in YARK if needed. Prefer
+NewGen does **not** repair or reload profiles from it. ASA game install directories
+are untouched — the operator re-adds servers in NewGen if needed. Prefer
 **Import install** (Overview / workspace split button) to point at an existing
 ASA dedicated root when #252 snapshots are missing or Start empty cleared the
 profile DB — see [server-lifecycle.md](server-lifecycle.md#import-existing-asa-install-254--283).

@@ -1,7 +1,7 @@
 import catalogJson from "./asa-launch-options-catalog.json";
 
 /** Support classification for ASA CLI catalog entries (#92). */
-export type AsaLaunchOptionStatus = "supported" | "unsupported" | "uncertain" | "yarkOwned";
+export type AsaLaunchOptionStatus = "supported" | "unsupported" | "uncertain" | "newGenOwned";
 
 type AsaLaunchOptionValueType = "flag" | "string" | "number" | "enum" | "csv";
 
@@ -46,7 +46,7 @@ export interface AsaLaunchOptionsCatalog {
     note: string;
   };
   ownershipRules: {
-    yarkOwnedExcludedFromSelectable: boolean;
+    newGenOwnedExcludedFromSelectable: boolean;
     uncertainNotSelectable: boolean;
     unsupportedNotSelectable: boolean;
     composerOrder: string[];
@@ -103,14 +103,14 @@ export function filterLaunchOptions(args: {
 }
 
 /** Counts for the ASA browse modal (excludes unsupported / ASE-only). */
-export function countAsaBrowseLaunchOptions(): Record<"all" | "supported" | "uncertain" | "yarkOwned", number> {
-  const counts = { all: 0, supported: 0, uncertain: 0, yarkOwned: 0 };
+export function countAsaBrowseLaunchOptions(): Record<"all" | "supported" | "uncertain" | "newGenOwned", number> {
+  const counts = { all: 0, supported: 0, uncertain: 0, newGenOwned: 0 };
   for (const entry of asaLaunchOptionEntries) {
     if (entry.status === "unsupported") continue;
     counts.all += 1;
     if (entry.status === "supported") counts.supported += 1;
     if (entry.status === "uncertain") counts.uncertain += 1;
-    if (entry.status === "yarkOwned") counts.yarkOwned += 1;
+    if (entry.status === "newGenOwned") counts.newGenOwned += 1;
   }
   return counts;
 }

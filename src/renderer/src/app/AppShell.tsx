@@ -4,7 +4,7 @@ import type { AppUpdateStatus } from "@shared/settings/app-update";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { showOperatorError, showOperatorToast } from "@ui/operatorToast";
-import { yarkUpdateToastCopy, yarkUpdateToastDedupeKey } from "@ui/yarkUpdateOperatorToast";
+import { newGenUpdateToastCopy, newGenUpdateToastDedupeKey } from "@ui/newGenUpdateOperatorToast";
 import { EMPTY_WIPE_STALE_MESSAGE } from "@shared/types";
 import { AppProviders } from "@app/AppProviders";
 import { AppMainRouter } from "@app/AppMainRouter";
@@ -135,7 +135,7 @@ export function AppShell({
   const appearanceRef = useRef(initialAppearance);
   const [defaultBaseFolder, setDefaultBaseFolder] = useState<string | null>(readDefaultBaseFolderPref);
   const [appUpdateStatus, setAppUpdateStatus] = useState<AppUpdateStatus | null>(null);
-  const [focusYarkUpdates, setFocusYarkUpdates] = useState(false);
+  const [focusNewGenUpdates, setFocusNewGenUpdates] = useState(false);
   const [focusSteamCmd, setFocusSteamCmd] = useState(false);
   const [settingsLandOnGeneralToken, setSettingsLandOnGeneralToken] = useState(0);
   const landSettingsOnGeneral = useCallback(() => {
@@ -280,7 +280,7 @@ export function AppShell({
     };
   }, []);
 
-  const yarkUpdateAvailableVersion =
+  const newGenUpdateAvailableVersion =
     appUpdateStatus !== null &&
     (appUpdateStatus.phase === "available" ||
       appUpdateStatus.phase === "downloading" ||
@@ -290,11 +290,11 @@ export function AppShell({
       ? appUpdateStatus.availableVersion
       : null;
 
-  const openYarkUpdateSettings = useCallback(() => {
+  const openNewGenUpdateSettings = useCallback(() => {
     runWithOverlayLeaveGuard(() => {
       setOverlay(null);
       setRoute("settings");
-      setFocusYarkUpdates(true);
+      setFocusNewGenUpdates(true);
     });
   }, [runWithOverlayLeaveGuard]);
 
@@ -333,27 +333,27 @@ export function AppShell({
     runAction,
     setOverlay,
     setRoute,
-    openYarkUpdateSettings,
+    openNewGenUpdateSettings,
   });
 
   /** Quiet check (~60s) and Settings Check now only accented the sidebar before — toast once. */
-  const yarkUpdateToastKeyRef = useRef<string | null>(null);
+  const newGenUpdateToastKeyRef = useRef<string | null>(null);
   useEffect(() => {
     if (appUpdateStatus === null) return;
-    const key = yarkUpdateToastDedupeKey(appUpdateStatus);
-    const copy = yarkUpdateToastCopy(appUpdateStatus);
+    const key = newGenUpdateToastDedupeKey(appUpdateStatus);
+    const copy = newGenUpdateToastCopy(appUpdateStatus);
     if (key === null || copy === null) return;
-    if (yarkUpdateToastKeyRef.current === key) return;
-    yarkUpdateToastKeyRef.current = key;
+    if (newGenUpdateToastKeyRef.current === key) return;
+    newGenUpdateToastKeyRef.current = key;
     showOperatorToast({
-      id: "yark-update-operator",
+      id: "newgen-update-operator",
       title: copy.title,
       message: copy.message,
       color: "attention",
       autoClose: 12_000,
-      onClick: openYarkUpdateSettings,
+      onClick: openNewGenUpdateSettings,
     });
-  }, [appUpdateStatus, openYarkUpdateSettings]);
+  }, [appUpdateStatus, openNewGenUpdateSettings]);
 
   const downloadRows = useMemo(
     () =>
@@ -590,8 +590,8 @@ export function AppShell({
           setSearch: setOverviewSearch,
         }}
         settings={{
-          focusYarkUpdates,
-          setFocusYarkUpdates,
+          focusNewGenUpdates,
+          setFocusNewGenUpdates,
           focusSteamCmd,
           setFocusSteamCmd,
           openNativeTerminalOnStart,
@@ -616,9 +616,9 @@ export function AppShell({
         chrome={{
           officialVersion,
           officialNetworkStatus,
-          yarkUpdateAvailableVersion,
+          newGenUpdateAvailableVersion,
           onWhatsNewClick,
-          onYarkUpdateClick: openYarkUpdateSettings,
+          onNewGenUpdateClick: openNewGenUpdateSettings,
           stopBusyOverlay,
           downloadCount,
           downloadsWorkspaceFooter,

@@ -34,7 +34,7 @@ const FLEET = [
 ];
 
 function launchEnv(userData, extra = {}) {
-  const env = { ...process.env, YARK_E2E_USER_DATA: userData, ...extra };
+  const env = { ...process.env, NEWGEN_E2E_USER_DATA: userData, ...extra };
   if (typeof extra.STEAMCMD_PATH !== "string" || extra.STEAMCMD_PATH.trim() === "") {
     delete env.STEAMCMD_PATH;
   }

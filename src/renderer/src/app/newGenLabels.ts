@@ -166,7 +166,7 @@ const HU: Readonly<Record<string, string>> = {
   "Auto-start with NewGen": "Automatikus indítás a NewGennel",
   "Start this server automatically after NewGen launches and startup checks finish. Default off.":
     "A NewGen indítása és az indítási ellenőrzések után automatikusan elindítja a szervert. Alapértelmezetten kikapcsolva.",
-  "Auto-start with YARK": "Automatikus indítás a NewGennel",
+  "Auto-start with NewGen": "Automatikus indítás a NewGennel",
   "Preference is saved, but Inactive servers never auto-start. Enable the server first.":
     "A beállítás mentve, de az inaktív szerverek nem indulnak automatikusan. Előbb engedélyezd a szervert.",
   "Share connection details": "Csatlakozási adatok megosztása",

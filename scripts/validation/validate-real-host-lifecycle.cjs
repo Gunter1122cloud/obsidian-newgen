@@ -1,22 +1,22 @@
 /**
  * Manual prepared-host validation for #12.
  *
- * This runner intentionally targets an existing, test-owned YARK profile. It
+ * This runner intentionally targets an existing, test-owned NewGen profile. It
  * never creates or deletes a server, install directory, or world. The target
- * must be explicitly selected with YARK_VALIDATE_SERVER_ID and its install
- * directory must be below YARK_REAL_HOST_ROOT.
+ * must be explicitly selected with NEWGEN_VALIDATE_SERVER_ID and its install
+ * directory must be below NEWGEN_REAL_HOST_ROOT.
  *
  * Usage:
  *   npm run build
  *   Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
- *   $env:YARK_VALIDATE_USER_DATA = "C:\yark_dev_profile"
- *   $env:YARK_VALIDATE_SERVER_ID = "<test-owned-profile-id>"
- *   $env:YARK_REAL_HOST_ROOT = "C:\asa-validation"
+ *   $env:NEWGEN_VALIDATE_USER_DATA = "C:\yark_dev_profile"
+ *   $env:NEWGEN_VALIDATE_SERVER_ID = "<test-owned-profile-id>"
+ *   $env:NEWGEN_REAL_HOST_ROOT = "C:\asa-validation"
  *   node scripts/validation/validate-real-host-lifecycle.cjs --confirm
  *
  * Optional:
- *   YARK_REAL_HOST_SCENARIOS=lifecycle,backup-restore
- *   YARK_REAL_HOST_EVIDENCE=C:\asa-validation\evidence.json
+ *   NEWGEN_REAL_HOST_SCENARIOS=lifecycle,backup-restore
+ *   NEWGEN_REAL_HOST_EVIDENCE=C:\asa-validation\evidence.json
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -31,12 +31,12 @@ const args = new Set(process.argv.slice(2));
 const CONFIRM = args.has("--confirm") || args.has("--force");
 const DRY_RUN = args.has("--dry-run");
 const PROJECT_ROOT = path.resolve(__dirname, "..", "..");
-const USER_DATA = process.env.YARK_VALIDATE_USER_DATA?.trim() || "";
-const SERVER_ID = process.env.YARK_VALIDATE_SERVER_ID?.trim() || "";
-const REAL_HOST_ROOT = process.env.YARK_REAL_HOST_ROOT?.trim() || "";
+const USER_DATA = process.env.NEWGEN_VALIDATE_USER_DATA?.trim() || "";
+const SERVER_ID = process.env.NEWGEN_VALIDATE_SERVER_ID?.trim() || "";
+const REAL_HOST_ROOT = process.env.NEWGEN_REAL_HOST_ROOT?.trim() || "";
 const EVIDENCE_PATH =
-  process.env.YARK_REAL_HOST_EVIDENCE?.trim() || path.join(REAL_HOST_ROOT, "real-host-evidence.json");
-const SCENARIOS = parseScenarioList(process.env.YARK_REAL_HOST_SCENARIOS);
+  process.env.NEWGEN_REAL_HOST_EVIDENCE?.trim() || path.join(REAL_HOST_ROOT, "real-host-evidence.json");
+const SCENARIOS = parseScenarioList(process.env.NEWGEN_REAL_HOST_SCENARIOS);
 const evidence = {
   date: new Date().toISOString(),
   commit: process.env.GITHUB_SHA || null,
@@ -52,13 +52,13 @@ function requireConfiguration() {
     throw new Error("This validation only runs on Windows.");
   }
   if (!SERVER_ID) {
-    throw new Error("Set YARK_VALIDATE_SERVER_ID to a test-owned YARK profile id.");
+    throw new Error("Set NEWGEN_VALIDATE_SERVER_ID to a test-owned NewGen profile id.");
   }
   if (!USER_DATA) {
-    throw new Error("Set YARK_VALIDATE_USER_DATA to the YARK userData directory.");
+    throw new Error("Set NEWGEN_VALIDATE_USER_DATA to the NewGen userData directory.");
   }
   if (!REAL_HOST_ROOT) {
-    throw new Error("Set YARK_REAL_HOST_ROOT to the disposable validation root.");
+    throw new Error("Set NEWGEN_REAL_HOST_ROOT to the disposable validation root.");
   }
   if (!CONFIRM && !DRY_RUN) {
     throw new Error("Pass --confirm to acknowledge mutation of the selected test-owned profile.");
@@ -89,7 +89,7 @@ async function waitForStatus(page, expected, timeoutMs = 180_000) {
 }
 
 async function launch() {
-  const env = { ...process.env, YARK_E2E_USER_DATA: USER_DATA, YARK_VALIDATE_SERVER_ID: SERVER_ID };
+  const env = { ...process.env, NEWGEN_E2E_USER_DATA: USER_DATA, NEWGEN_VALIDATE_SERVER_ID: SERVER_ID };
   delete env.ELECTRON_RUN_AS_NODE;
   return electron.launch({ args: ["."], cwd: PROJECT_ROOT, env });
 }
@@ -97,7 +97,7 @@ async function launch() {
 async function validateTarget(page) {
   const servers = await api(page, "listServers");
   const profile = servers.find((server) => server.id === SERVER_ID);
-  assert.ok(profile, `No YARK profile found for YARK_VALIDATE_SERVER_ID=${SERVER_ID}`);
+  assert.ok(profile, `No NewGen profile found for NEWGEN_VALIDATE_SERVER_ID=${SERVER_ID}`);
   knownSecretProfiles = [profile];
   const installDir = assertDisposablePath(profile.installDir, REAL_HOST_ROOT);
   evidence.installDir = installDir;
@@ -107,7 +107,7 @@ async function validateTarget(page) {
       .toLowerCase()
       .startsWith(`${path.resolve(REAL_HOST_ROOT).toLowerCase()}${path.sep}`),
     true,
-    "Selected install directory must be below YARK_REAL_HOST_ROOT",
+    "Selected install directory must be below NEWGEN_REAL_HOST_ROOT",
   );
   const status = (await api(page, "getStatuses")).find((row) => row.serverId === SERVER_ID);
   assert.equal(status?.status, "stopped", `Target must start stopped; got ${status?.status ?? "missing"}`);

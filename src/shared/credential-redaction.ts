@@ -5,7 +5,7 @@
  * Diagnostic-only: omit password fields from dumps and redact leftovers.
  * Do not reuse {@link sanitizeDiagnosticValue} on live profile writes.
  *
- * YARK does not encrypt the SQLite copy: ASA still needs plaintext passwords in
+ * NewGen does not encrypt the SQLite copy: ASA still needs plaintext passwords in
  * GameUserSettings.ini.
  */
 

@@ -10,7 +10,7 @@ export function applyWindowsLoginItem(openAtLogin: boolean): void {
     return;
   }
 
-  // Packaged: process.execPath is YARK.exe.
+  // Packaged: process.execPath is NewGen.exe.
   // Dev (`electron .`): open the Electron binary with the app path as argv.
   if (app.isPackaged) {
     app.setLoginItemSettings({

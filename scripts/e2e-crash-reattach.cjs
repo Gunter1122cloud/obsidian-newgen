@@ -2,7 +2,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
 /**
  * E2E: temp profile → create → SteamCMD install → start → kill UI → reattach (#59).
  *
- * - Isolated Electron userData via `YARK_E2E_USER_DATA` (temp profile/DB;
+ * - Isolated Electron userData via `NEWGEN_E2E_USER_DATA` (temp profile/DB;
  *   skips splash and the first-run wizard). Launch `cwd` is the repo root.
  * - Server installDir under a temp folder
  * - Real install via window.api.installServerFiles (reuses host SteamCMD +
@@ -11,7 +11,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  * - Cleanup: kill processes + delete temp trees
  *
  * Usage: node scripts/e2e-crash-reattach.cjs
- * Optional: YARK_E2E_STEAMCMD = full path to steamcmd.exe
+ * Optional: NEWGEN_E2E_STEAMCMD = full path to steamcmd.exe
  * Requires: prior npm run build, Windows, SteamCMD + ASA content cache (or time
  * to download). Robocopy of a warm cache can take many minutes.
  */
@@ -96,12 +96,12 @@ function listPidsMatchingEnv(envName, matchValue, filterScript) {
 
 /** Kill leftover Electron helpers for this userData without touching ASA. */
 function listElectronPidsForUserData(userData) {
-  const envName = "YARK_E2E_USER_DATA_MATCH";
+  const envName = "NEWGEN_E2E_USER_DATA_MATCH";
   const script = [
     `$ud = [Environment]::GetEnvironmentVariable('${envName}')`,
     `if ([string]::IsNullOrEmpty($ud)) { return }`,
     `Get-CimInstance Win32_Process | Where-Object {`,
-    `  $_.Name -match '^(electron|YARK)\\.exe$' -and $null -ne $_.CommandLine -and $_.CommandLine.Contains($ud)`,
+    `  $_.Name -match '^(electron|NewGen)\\.exe$' -and $null -ne $_.CommandLine -and $_.CommandLine.Contains($ud)`,
     `} | ForEach-Object { $_.ProcessId }`,
   ].join("; ");
   return listPidsMatchingEnv(envName, userData, script);
@@ -128,7 +128,7 @@ async function waitForElectronExit(userData, timeoutMs = 45_000) {
 
 /** Kill any process whose ExecutablePath is under rootDir. */
 function killProcessesUnderRoot(rootDir) {
-  const envName = "YARK_E2E_ROOT_MATCH";
+  const envName = "NEWGEN_E2E_ROOT_MATCH";
   const script = [
     `$root = [Environment]::GetEnvironmentVariable('${envName}')`,
     `if ([string]::IsNullOrEmpty($root)) { return }`,
@@ -142,7 +142,7 @@ function killProcessesUnderRoot(rootDir) {
 }
 
 function resolveHostSteamCmdExe() {
-  const override = process.env.YARK_E2E_STEAMCMD?.trim();
+  const override = process.env.NEWGEN_E2E_STEAMCMD?.trim();
   if (override && existsSync(override)) {
     return path.resolve(override);
   }
@@ -172,7 +172,7 @@ async function launchApp(projectRoot, userData, steamCmdExe) {
   delete env.ELECTRON_RUN_AS_NODE;
   env.STEAMCMD_PATH = steamCmdExe;
   env.ARK_STEAMCMD_DIR = path.dirname(steamCmdExe);
-  env.YARK_E2E_USER_DATA = userData;
+  env.NEWGEN_E2E_USER_DATA = userData;
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
@@ -262,7 +262,7 @@ async function run() {
   const steamCmdExe = resolveHostSteamCmdExe();
   if (steamCmdExe === null) {
     console.log("E2E_CRASH_REATTACH_SKIP");
-    console.log("steamcmd.exe not found. Install SteamCMD or set YARK_E2E_STEAMCMD.");
+    console.log("steamcmd.exe not found. Install SteamCMD or set NEWGEN_E2E_STEAMCMD.");
     return;
   }
   console.log(`E2E_CRASH_STEAMCMD=${steamCmdExe}`);
@@ -346,7 +346,7 @@ async function run() {
     assert.ok(liveBeforeKill, "OS process missing right after Start");
 
     // Let the dedicated console window appear before killing the manager UI.
-    const settleMs = Number(process.env.YARK_E2E_ASA_SETTLE_MS ?? 12000);
+    const settleMs = Number(process.env.NEWGEN_E2E_ASA_SETTLE_MS ?? 12000);
     console.log(`E2E_CRASH_WAIT_CONSOLE_MS=${settleMs}`);
     await new Promise((r) => setTimeout(r, settleMs));
     assert.ok(queryOsIdentity(managedPid), `server pid ${managedPid} exited during console settle wait`);
@@ -387,7 +387,7 @@ async function run() {
     console.log("E2E_CRASH_REATTACH_OK");
   } finally {
     // Stop the detached ASA process before quit — otherwise app.quit() opens the
-    // native "Quit YARK?" dialog and hangs unattended E2E runs.
+    // native "Quit NewGen?" dialog and hangs unattended E2E runs.
     if (managedPid !== null) {
       forceKillPid(managedPid, { tree: true });
     }

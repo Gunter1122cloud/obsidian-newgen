@@ -2,7 +2,7 @@
  * Shared Electron E2E launch helpers (#12).
  *
  * - Clears ELECTRON_RUN_AS_NODE (Playwright `_electron` otherwise misbehaves).
- * - Isolates app data under a disposable YARK_E2E_USER_DATA directory
+ * - Isolates app data under a disposable NEWGEN_E2E_USER_DATA directory
  *   (skips splash and the first-run setup wizard).
  * - Emits launch diagnostics when firstWindow / overview never appears.
  */
@@ -101,7 +101,7 @@ async function launchElectronApp(options) {
       cwd: projectRoot,
       env: {
         ...process.env,
-        YARK_E2E_USER_DATA: profileDir,
+        NEWGEN_E2E_USER_DATA: profileDir,
         ...extraEnv,
       },
     });
@@ -119,7 +119,7 @@ async function launchElectronApp(options) {
  */
 async function pageLooksLikeSplash(page) {
   try {
-    return (await page.locator("[data-yark-splash]").count()) > 0;
+    return (await page.locator("[data-newgen-splash]").count()) > 0;
   } catch {
     return false;
   }
@@ -337,7 +337,7 @@ function listPidsMatchingEnv(envName, matchValue, filterScript) {
 }
 
 /**
- * Kill leftover Electron/YARK processes from E2E runs (isolated userData or
+ * Kill leftover Electron/NewGen processes from E2E runs (isolated userData or
  * fixture trees). Uses process trees so renderer/GPU helpers do not linger.
  * @param {{ quiet?: boolean }} [options]
  * @returns {number[]}
@@ -352,17 +352,17 @@ function killStrayElectronApps(options = {}) {
   const electronScript = [
     "Get-CimInstance Win32_Process | Where-Object {",
     "$p = $_;",
-    "$p.Name -match '^(electron|YARK)\\.exe$'",
+    "$p.Name -match '^(electron|NewGen)\\.exe$'",
     "-and $null -ne $p.CommandLine",
     "-and (",
-    "$p.CommandLine.Contains('YARK_E2E_USER_DATA')",
+    "$p.CommandLine.Contains('NEWGEN_E2E_USER_DATA')",
     "-or $p.CommandLine.Contains('asa-e2e\\\\profiles')",
     "-or $p.CommandLine.Contains('yark-e2e\\\\profiles')",
     ")",
     "} | ForEach-Object { $_.ProcessId }",
   ].join(" ");
 
-  for (const pid of listPidsMatchingEnv("YARK_E2E_KILL_UNUSED", "1", electronScript)) {
+  for (const pid of listPidsMatchingEnv("NEWGEN_E2E_KILL_UNUSED", "1", electronScript)) {
     forceKillPid(pid, { tree: true });
     killed.add(pid);
   }

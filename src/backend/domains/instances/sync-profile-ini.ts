@@ -18,7 +18,7 @@ export function gameUserSettingsIniPath(installDir: string): string {
  * the file. Prefer {@link applyProfileOwnedIni} / `IniService.syncProfileOwnedKeys`
  * so running servers queue into the pending INI draft (#530).
  *
- * Keys (must stay aligned with `@shared/asa/yark-owned-ini-keys` `profileSync`):
+ * Keys (must stay aligned with `@shared/asa/newgen-owned-ini-keys` `profileSync`):
  * - `[ServerSettings]` RCONEnabled, RCONPort, ServerAdminPassword, ServerPassword
  * - `[SessionSettings]` SessionName, Port, QueryPort
  * - UE 5.8 / ASA v97+ shell stubs + `Version=5` on ShooterGameUserSettings
@@ -27,7 +27,7 @@ export function gameUserSettingsIniPath(installDir: string): string {
  *
  * Mods are **not** written here — ASA launches with `-mods=` from `profile.mods`
  * (CurseForge). ASE-era INI keys such as ActiveMods stay out of templates
- * (`aseLegacy` in `@shared/asa/yark-owned-ini-keys`).
+ * (`aseLegacy` in `@shared/asa/newgen-owned-ini-keys`).
  */
 export async function syncProfileSettingsToIni(profile: ServerProfile): Promise<void> {
   const path = gameUserSettingsIniPath(profile.installDir);

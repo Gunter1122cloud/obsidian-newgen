@@ -6,7 +6,7 @@ import { asaWin64Dir } from "./asa-api-paths";
 import { readAsaApiStatus } from "./asa-api-status";
 
 /**
- * Root files shipped by AsaApi / VersionLoader extracts (and YARK’s parked DLL).
+ * Root files shipped by AsaApi / VersionLoader extracts (and NewGen’s parked DLL).
  * Never include game binaries (ArkAscendedServer.exe, etc.).
  */
 const ASA_API_UNINSTALL_ROOT_FILES = [

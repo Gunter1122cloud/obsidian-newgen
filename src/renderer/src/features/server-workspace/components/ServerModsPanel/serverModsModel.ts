@@ -55,7 +55,7 @@ export function isUnresolvedProjectStub(item: ModMetadata): boolean {
 
 export const NO_CURSEFORGE_PAGE_BADGE = "No page";
 export const NO_CURSEFORGE_PAGE_TOOLTIP =
-  "CurseForge has no page YARK can use yet. The Project ID is still sent on Start when this mod is enabled.";
+  "CurseForge has no page NewGen can use yet. The Project ID is still sent on Start when this mod is enabled.";
 export const NO_CURSEFORGE_PAGE_SUBLINE = "No CurseForge page yet";
 
 export type ModRowSortAccessor = "name" | "downloadCount" | "updatedAt";

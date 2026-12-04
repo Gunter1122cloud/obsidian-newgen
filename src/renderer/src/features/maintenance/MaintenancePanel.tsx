@@ -42,7 +42,7 @@ export function MaintenancePanel(props: Props): ReactElement {
     <AppSurfaceCard tone="flat" fill padding={0} radius={0} className={classes.shell} data-maintenance-panel>
       <WorkspaceSectionHeader
         title="Schedules"
-        subtitle="Jobs run only while YARK is open (tray is fine). Everything defaults off."
+        subtitle="Jobs run only while NewGen is open (tray is fine). Everything defaults off."
       />
       <Stack gap="sm" className={classes.panel}>
         {panel.error !== null && (
@@ -55,7 +55,7 @@ export function MaintenancePanel(props: Props): ReactElement {
           <AppAlert className={classes.alert} color="red" title="Paused after repeated failures">
             <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
               <Text size="sm" c="dimmed">
-                Automatic runs are paused for this YARK session. Policy stays enabled — resume when ready.
+                Automatic runs are paused for this NewGen session. Policy stays enabled — resume when ready.
               </Text>
               <Button size="xs" variant="default" loading={panel.busy} onClick={() => void panel.resumeSchedules()}>
                 Resume schedules

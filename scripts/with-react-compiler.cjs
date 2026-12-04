@@ -1,5 +1,5 @@
 /**
- * Run a child command with YARK_REACT_COMPILER=1 (Windows-friendly; #404).
+ * Run a child command with NEWGEN_REACT_COMPILER=1 (Windows-friendly; #404).
  * Usage: node scripts/with-react-compiler.cjs <command> [args...]
  */
 const { spawnSync } = require("node:child_process");
@@ -12,7 +12,7 @@ if (args.length === 0) {
 
 const result = spawnSync(args[0], args.slice(1), {
   stdio: "inherit",
-  env: { ...process.env, YARK_REACT_COMPILER: "1" },
+  env: { ...process.env, NEWGEN_REACT_COMPILER: "1" },
   shell: true,
 });
 

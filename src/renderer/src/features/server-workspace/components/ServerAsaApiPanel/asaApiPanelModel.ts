@@ -45,7 +45,7 @@ export function asaApiConfirmCopy(confirm: AsaApiConfirm | null): {
   if (confirm.kind === "clearCache") {
     return {
       title: "Clear download cache?",
-      meta: "YARK app data only – not this server’s files",
+      meta: "NewGen app data only – not this server’s files",
       confirmLabel: "Clear cache",
       busyKind: "clearCache",
     };

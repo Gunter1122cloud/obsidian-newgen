@@ -56,11 +56,11 @@ describe("createInstallPathWarning", () => {
     expect(fleetCreateInstallWarning("C:\\ark\\Ragnarok", fleet)).toBeNull();
   });
 
-  it("rejects a path inside another YARK install", () => {
+  it("rejects a path inside another NewGen install", () => {
     expect(fleetCreateInstallWarning("C:\\ark\\Island\\Nested", fleet)).toMatch(/inside "The Island"/i);
   });
 
-  it("rejects a path that would contain another YARK install", () => {
+  it("rejects a path that would contain another NewGen install", () => {
     expect(fleetCreateInstallWarning("C:\\ark", fleet)).toMatch(/contain "The Island"/i);
   });
 

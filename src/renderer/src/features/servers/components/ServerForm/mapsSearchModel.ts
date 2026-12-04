@@ -28,7 +28,7 @@ export interface MapsSearchRow {
 }
 
 /** Sentinel Select value — opens the CurseForge Maps search modal (#295). */
-export const SEARCH_MAPS_SELECT_VALUE = "__yark_search_maps__";
+export const SEARCH_MAPS_SELECT_VALUE = "__newgen_search_maps__";
 
 /** Operator copy when ASA Maps class/category ids are missing from CurseForge. */
 export const MAPS_CATEGORY_UNAVAILABLE_COPY =

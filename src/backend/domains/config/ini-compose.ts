@@ -1,6 +1,6 @@
 import { flattenIniText, INI_FLAT_SEP, setIniTextValue } from "@shared/ini/ini-text";
 import { ensureAsaGameUserSettingsSkeleton } from "@shared/ini/asa-gus-skeleton";
-import { isAsaIgnoredIniMaxPlayers, isYarkOwnedIniKey } from "@shared/asa/yark-owned-ini-keys";
+import { isAsaIgnoredIniMaxPlayers, isNewGenOwnedIniKey } from "@shared/asa/newgen-owned-ini-keys";
 import type { IniDiffEntry, IniPreview, ServerIniPayload, ServerProfile } from "@shared/types";
 import { prepareClusterIniTemplatePayload } from "./cluster-ini-template-service";
 
@@ -64,8 +64,8 @@ export function resolveMemberIdentity(
 }
 
 /**
- * Applies YARK profileSync keys into GameUserSettings text (in memory).
- * Must stay aligned with `syncProfileSettingsToIni` / `yark-owned-ini-keys`.
+ * Applies NewGen profileSync keys into GameUserSettings text (in memory).
+ * Must stay aligned with `syncProfileSettingsToIni` / `newgen-owned-ini-keys`.
  *
  * Also seeds UE 5.8 / ASA v97+ shell sections and ensures ShooterGameUserSettings
  * `Version=5` when missing (see `ensureAsaGameUserSettingsSkeleton`).
@@ -99,7 +99,7 @@ export function composeMemberPayloadFromTemplate(
   };
 }
 
-/** Member → template: sanitize and strip YARK-owned keys. */
+/** Member → template: sanitize and strip NewGen-owned keys. */
 export function composeTemplatePayloadFromMember(member: ServerIniPayload): ServerIniPayload {
   return prepareClusterIniTemplatePayload(member);
 }
@@ -115,12 +115,12 @@ function redactDiffEntry(entry: IniDiffEntry): IniDiffEntry {
   };
 }
 
-/** Drop YARK-owned keys from operator previews — they are never template-authored. */
-export function omitYarkOwnedFromIniPreview(preview: IniPreview): IniPreview {
+/** Drop NewGen-owned keys from operator previews — they are never template-authored. */
+export function omitNewGenOwnedFromIniPreview(preview: IniPreview): IniPreview {
   const diff = preview.diff.filter(
     (entry) =>
       entry.fileKey !== "gameUserSettings" ||
-      (!isYarkOwnedIniKey(entry.section, entry.key) && !isAsaIgnoredIniMaxPlayers(entry.key)),
+      (!isNewGenOwnedIniKey(entry.section, entry.key) && !isAsaIgnoredIniMaxPlayers(entry.key)),
   );
   return {
     ...preview,
@@ -139,5 +139,5 @@ export function redactIniPreviewSecrets(preview: IniPreview): IniPreview {
 
 /** Operator-facing preview: hide owned keys, redact remaining secrets. */
 export function finalizeClusterIniApplyPreview(preview: IniPreview): IniPreview {
-  return redactIniPreviewSecrets(omitYarkOwnedFromIniPreview(preview));
+  return redactIniPreviewSecrets(omitNewGenOwnedFromIniPreview(preview));
 }

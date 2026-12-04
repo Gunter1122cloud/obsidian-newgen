@@ -51,7 +51,7 @@ section when those stories change. Details:
 
 ## Cursor Cloud specific instructions
 
-YARK server manager is a single Electron + React + TypeScript desktop app (no separate
+NewGen server manager is a single Electron + React + TypeScript desktop app (no separate
 backend service; persistence is embedded SQLite via Node's built-in `node:sqlite`).
 Standard commands live in `package.json`, `README.md`, and `docs/agent-context.md`.
 Vulnerability reporting: [SECURITY.md](SECURITY.md)
@@ -84,7 +84,7 @@ controls, alerts, modals, layout primitives). Theme/tokens live under
 
 Examples already in the app: `CreateClusterModal` / `AddServersModal` use
 Mantine `Stepper`; INI/cluster apply flows use `Modal`, `Checkbox`, `Alert`,
-`Tooltip`. Shared YARK atoms (`AppSurfaceCard`, `EmptyState`, `PathField`, …)
+`Tooltip`. Shared NewGen atoms (`AppSurfaceCard`, `EmptyState`, `PathField`, …)
 still take precedence when the design system defines that surface.
 
 First-run setup wizard: when changing Settings, SteamCMD, desktop shell, create/
@@ -131,7 +131,7 @@ to the bus` and `viz_main_impl.cc ... Exiting GPU process` errors on launch. The
   `path` module cannot reproduce off Windows. This is a platform limitation, not a
   regression; these pass on Windows / via `cmd.exe /c` per the README.
 - `npm run e2e:smoke` / `npm run e2e` launch the compiled app via Playwright's
-  `_electron` and need a display. They use isolated `YARK_E2E_USER_DATA` and assert
+  `_electron` and need a display. They use isolated `NEWGEN_E2E_USER_DATA` and assert
   `[data-overview-page]` / `[data-server-card]` (see [docs/e2e-validation.md](docs/e2e-validation.md)).
 - Creating a server requires a Windows-style absolute install path (e.g. `C:\ARK`) and an
   admin password of at least 4 chars, and each server needs unique game/query/RCON ports.

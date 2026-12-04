@@ -6,7 +6,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -17,7 +17,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -28,7 +28,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -39,7 +39,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -50,7 +50,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -61,7 +61,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -72,7 +72,7 @@
     "enforcement": "blocking",
     "legacyReason": "profileSync",
     "provenance": {
-      "source": "yark-profile-sync",
+      "source": "newgen-profile-sync",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -83,7 +83,7 @@
     "enforcement": "warning",
     "legacyReason": "aseLegacy",
     "provenance": {
-      "source": "yark-ase-legacy",
+      "source": "newgen-ase-legacy",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -94,7 +94,7 @@
     "enforcement": "warning",
     "legacyReason": "aseLegacy",
     "provenance": {
-      "source": "yark-ase-legacy",
+      "source": "newgen-ase-legacy",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }
@@ -105,7 +105,7 @@
     "enforcement": "warning",
     "legacyReason": "aseLegacy",
     "provenance": {
-      "source": "yark-ase-legacy",
+      "source": "newgen-ase-legacy",
       "reviewedAt": "2026-08-13",
       "confidence": "verified"
     }

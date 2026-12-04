@@ -6,9 +6,9 @@ import {
   catalogStatusFilterTooltip,
   catalogStatusLabel,
   shouldShowCatalogNotes,
-  YARK_OWNED_CATALOG_IDS,
-  yarkManagedLaunchCopy,
-  yarkManagedSurfaceForCatalogId,
+  NEWGEN_OWNED_CATALOG_IDS,
+  newGenManagedLaunchCopy,
+  newGenManagedSurfaceForCatalogId,
 } from "@features/servers/components/LaunchOptionsCatalogModal/launchOptionsCatalogModel";
 
 describe("launchOptionsCatalogModel (#381)", () => {
@@ -22,39 +22,39 @@ describe("launchOptionsCatalogModel (#381)", () => {
     expect(catalogStatusFilterTooltip("all")).toMatch(/unsupported/i);
     expect(catalogStatusFilterTooltip("supported")).toMatch(/Launch tab/);
     expect(catalogStatusFilterTooltip("uncertain")).toMatch(/not sure/i);
-    expect(catalogStatusFilterTooltip("yarkOwned")).toMatch(/Extra arguments/);
+    expect(catalogStatusFilterTooltip("newGenOwned")).toMatch(/Extra arguments/);
   });
 
-  it("maps every catalog yarkOwned id to managed-in copy", () => {
-    const catalogYarkOwnedIds = asaLaunchOptionEntries
-      .filter((entry) => entry.status === "yarkOwned")
+  it("maps every catalog newGenOwned id to managed-in copy", () => {
+    const catalogNewGenOwnedIds = asaLaunchOptionEntries
+      .filter((entry) => entry.status === "newGenOwned")
       .map((entry) => entry.id)
       .sort();
-    expect(catalogYarkOwnedIds).toEqual([...YARK_OWNED_CATALOG_IDS].sort());
-    expect(yarkManagedSurfaceForCatalogId("mods")).toBe("Mods");
-    expect(yarkManagedSurfaceForCatalogId("port")).toBe("Server settings");
-    expect(yarkManagedLaunchCopy("port")).toBe(
+    expect(catalogNewGenOwnedIds).toEqual([...NEWGEN_OWNED_CATALOG_IDS].sort());
+    expect(newGenManagedSurfaceForCatalogId("mods")).toBe("Mods");
+    expect(newGenManagedSurfaceForCatalogId("port")).toBe("Server settings");
+    expect(newGenManagedLaunchCopy("port")).toBe(
       "NewGen already manages this from Server settings. Do not add it in Extra arguments.",
     );
-    expect(yarkManagedLaunchCopy("mods")).toBe(
+    expect(newGenManagedLaunchCopy("mods")).toBe(
       "NewGen already manages this from Mods. Do not add it in Extra arguments.",
     );
 
-    for (const id of YARK_OWNED_CATALOG_IDS) {
+    for (const id of NEWGEN_OWNED_CATALOG_IDS) {
       const entry = lookupLaunchOptionById(id);
       expect(entry, id).toBeDefined();
-      expect(entry!.status).toBe("yarkOwned");
+      expect(entry!.status).toBe("newGenOwned");
       const secondary = catalogBrowseSecondary(entry!);
       expect(secondary?.kind).toBe("managed");
       if (secondary?.kind !== "managed") return;
-      expect(secondary.text).toBe(yarkManagedLaunchCopy(id));
+      expect(secondary.text).toBe(newGenManagedLaunchCopy(id));
       expect(secondary.text).not.toMatch(/extraArgs:/);
       expect(shouldShowCatalogNotes(entry!)).toBe(false);
     }
   });
 
   it("throws when a NewGen-managed id has no managed-surface mapping", () => {
-    expect(() => yarkManagedSurfaceForCatalogId("not-a-mapped-yark-owned")).toThrow(/no managed-surface mapping/i);
+    expect(() => newGenManagedSurfaceForCatalogId("not-a-mapped-yark-owned")).toThrow(/no managed-surface mapping/i);
   });
 
   it("keeps Conflicts metadata for non–NewGen-managed rows", () => {

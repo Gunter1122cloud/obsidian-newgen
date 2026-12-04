@@ -43,7 +43,7 @@ interface GitHubRelease {
 
 export interface InstallAsaApiOptions {
   serverId: string;
-  /** YARK userData cache root for AsaApi zips (`…/cache/asa-api`). */
+  /** NewGen userData cache root for AsaApi zips (`…/cache/asa-api`). */
   cacheDir: string;
   onProgress?: (payload: AsaApiInstallProgress) => void;
 }
@@ -61,7 +61,7 @@ async function fetchLatestRelease(url: string, repoLabel: string): Promise<GitHu
   const releaseResponse = await fetch(url, {
     headers: {
       Accept: "application/vnd.github+json",
-      "User-Agent": "YARK-server-manager",
+      "User-Agent": "Obsidian-NewGen",
     },
   });
   if (!releaseResponse.ok) {
@@ -84,7 +84,7 @@ async function downloadToFile(
   const response = await fetch(url, {
     headers: {
       Accept: "application/octet-stream",
-      "User-Agent": "YARK-server-manager",
+      "User-Agent": "Obsidian-NewGen",
     },
     redirect: "follow",
   });
@@ -189,7 +189,7 @@ async function obtainZip(options: {
 
 /**
  * Download latest AsaApi + Version.dll into install Win64 (zips cached under
- * YARK userData). Does not enable profile Start flags.
+ * NewGen userData). Does not enable profile Start flags.
  */
 export async function installAsaApiIntoInstall(
   installDir: string,
@@ -293,7 +293,7 @@ export async function installAsaApiIntoInstall(
   });
   await extractZip(versionZip.zipPath, win64);
 
-  // VersionLoader always writes Version.dll. Drop any parked YARK-off copy so
+  // VersionLoader always writes Version.dll. Drop any parked NewGen-off copy so
   // syncAsaApiVersionDll cannot prefer a stale park over this extract.
   const parkedVersionDll = asaApiVersionDllDisabledPath(installDir);
   if (existsSync(parkedVersionDll)) {

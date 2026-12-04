@@ -42,9 +42,9 @@ interface Props {
   steamCmdDetected: boolean;
   steamCmdRunning: boolean;
   onNavigate: (route: Route) => void;
-  yarkUpdateAvailableVersion?: string | null;
+  newGenUpdateAvailableVersion?: string | null;
   onWhatsNewClick?: () => void;
-  onYarkUpdateClick?: () => void;
+  onNewGenUpdateClick?: () => void;
   overview: OverviewSlot | null;
   downloads: DownloadsSlot | null;
   clusters: ClustersSlot | null;
@@ -91,9 +91,9 @@ export function AppRouter(props: Props): ReactElement {
       officialVersion={props.officialVersion}
       officialNetworkStatus={props.officialNetworkStatus}
       appVersion={props.appVersion}
-      yarkUpdateAvailableVersion={props.yarkUpdateAvailableVersion}
+      newGenUpdateAvailableVersion={props.newGenUpdateAvailableVersion}
       onWhatsNewClick={props.onWhatsNewClick}
-      onYarkUpdateClick={props.onYarkUpdateClick}
+      onNewGenUpdateClick={props.onNewGenUpdateClick}
       error={props.error}
       onDismissError={props.onDismissError}
       busyOverlay={props.busyOverlay}

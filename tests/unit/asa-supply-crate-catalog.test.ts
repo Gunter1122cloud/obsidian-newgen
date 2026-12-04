@@ -50,10 +50,10 @@ describe("supply crate map fit", () => {
     expect(supplyCrateFit("SupplyCrate_Level03_C", "ScorchedEarth_WP")).toBe("unused");
   });
 
-  it("keeps a crate with no YARK map unknown", () => {
+  it("keeps a crate with no NewGen map unknown", () => {
     expect(supplyCrateFit("Fjo_SupplyCrate_Level15_C", "TheIsland_WP")).toBe("unknown");
     expect(supplyCrateFitHint("Fjo_SupplyCrate_Level15_C", "TheIsland_WP")).toBe(
-      "Fjordur green supply crate is not tied to a map YARK knows. This override stays until you remove it.",
+      "Fjordur green supply crate is not tied to a map NewGen knows. This override stays until you remove it.",
     );
     expect(supplyCrateFit("SupplyCrate_Gift_C", "TheIsland_WP")).toBe("unknown");
   });
@@ -65,7 +65,7 @@ describe("supply crate map fit", () => {
     );
   });
 
-  it("lists each beacon class once, with a map YARK knows", () => {
+  it("lists each beacon class once, with a map NewGen knows", () => {
     const entries = supplyCrateCatalog();
     const classes = new Set(entries.map((entry) => entry.className.toLowerCase()));
     const labels = new Set(entries.map((entry) => entry.label.toLowerCase()));
@@ -80,7 +80,7 @@ describe("supply crate map fit", () => {
 
   it("explains a class outside the list", () => {
     expect(supplyCrateFitHint("SupplyCrate_Custom_C", "TheIsland_WP")).toBe(
-      "This class is not in the crate list, or The Island is not a map YARK knows. You can still edit it.",
+      "This class is not in the crate list, or The Island is not a map NewGen knows. You can still edit it.",
     );
   });
 });

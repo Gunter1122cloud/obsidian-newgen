@@ -279,7 +279,7 @@ export function applyIniSemanticOps(payload: ServerIniPayload, ops: readonly Ini
     const first = conflicts[0];
     throw new IniSemanticPatchError(
       INI_SEMANTIC_CONFLICT_CODE,
-      `${first?.key ?? "INI"} changed outside YARK since this editor loaded. Reload or resolve the conflict before saving.`,
+      `${first?.key ?? "INI"} changed outside NewGen since this editor loaded. Reload or resolve the conflict before saving.`,
       { actualValue: first?.disk ?? null, conflicts },
     );
   }

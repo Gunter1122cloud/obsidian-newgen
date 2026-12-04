@@ -26,7 +26,7 @@ import {
  * - status: negative `#da4453`, neutral `#f67400`, positive `#27ae60`.
  *
  * Breeze does not ship 12-step ramps, so the steps between the anchors are
- * authored here to satisfy YARK's role map and its contrast floors. Where YARK's
+ * authored here to satisfy NewGen's role map and its contrast floors. Where NewGen's
  * AA floors force a value away from Breeze (muted copy, status text) the
  * deviation is recorded in `docs/design-system.md`. The two
  * variants are authored independently - Breeze Light is not an inversion of

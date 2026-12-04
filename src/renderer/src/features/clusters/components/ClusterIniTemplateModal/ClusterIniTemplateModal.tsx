@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
 import { Badge, Group, Text, Title } from "@mantine/core";
 import type { IniFileKey, IniPreview, ServerIniPayload } from "@shared/types";
-import { stripYarkOwnedFromPayload } from "@shared/asa/yark-owned-ini-keys";
+import { stripNewGenOwnedFromPayload } from "@shared/asa/newgen-owned-ini-keys";
 import { sanitizeServerIniPayload } from "@features/server-workspace/iniModel";
 import { runWithFinally } from "@renderer/shared/async/runWithFinally";
 import { dangerConfirmBody, openDangerConfirmModal } from "@ui/DangerConfirmModal/openDangerConfirmModal";
@@ -52,7 +52,7 @@ export function ClusterIniTemplateModal(props: Props): ReactElement {
       return;
     }
     setExists(stored.data !== null);
-    const next = stripYarkOwnedFromPayload(sanitizeServerIniPayload(draft.data.payload));
+    const next = stripNewGenOwnedFromPayload(sanitizeServerIniPayload(draft.data.payload));
     setPayload(next);
     setBaseline(next);
   };
@@ -115,7 +115,7 @@ export function ClusterIniTemplateModal(props: Props): ReactElement {
           setError(result.error ?? "Could not save cluster INI template");
           return;
         }
-        const saved = stripYarkOwnedFromPayload(sanitizeServerIniPayload(result.data.template.payload));
+        const saved = stripNewGenOwnedFromPayload(sanitizeServerIniPayload(result.data.template.payload));
         setPayload(saved);
         setBaseline(saved);
         setExists(true);

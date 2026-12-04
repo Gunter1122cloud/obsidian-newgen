@@ -269,7 +269,7 @@ function isBackupLayoutZipEntry(entryName: string): boolean {
 }
 
 /**
- * True when the zip looks like a YARK/legacy backup (manifest or known layout
+ * True when the zip looks like a NewGen/legacy backup (manifest or known layout
  * roots). Unrelated archives under the backup tree must not be imported.
  */
 export async function zipHasBackupLayout(zipPath: string): Promise<boolean> {
@@ -302,7 +302,7 @@ export async function zipHasBackupLayout(zipPath: string): Promise<boolean> {
   });
 }
 
-/** Kind payload root expected inside a portable YARK ZIP. */
+/** Kind payload root expected inside a portable NewGen ZIP. */
 function kindPayloadPrefix(kind: BackupKind): string {
   if (kind === "world") return "SavedArks";
   if (kind === "players") return "PlayerProfiles";
@@ -335,7 +335,7 @@ export interface PortableZipValidation {
 }
 
 /**
- * Validate a portable YARK ZIP before cataloging.
+ * Validate a portable NewGen ZIP before cataloging.
  * Rejects corrupt archives, zip-slip / absolute paths, symlinks, and kind mismatch.
  */
 export async function validatePortableZip(zipPath: string, expectedKind: BackupKind): Promise<PortableZipValidation> {

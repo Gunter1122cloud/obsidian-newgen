@@ -237,11 +237,11 @@ describe("buildMapUrlArg / buildWindowsVerbatimSpawnArgs", () => {
 
   it("keeps the map URL literal and quotes other spaced arguments", () => {
     const args = buildWindowsVerbatimSpawnArgs([
-      ...buildLaunchArgs(profile({ sessionName: "Yark Aberration" })),
+      ...buildLaunchArgs(profile({ sessionName: "NewGen Aberration" })),
       "-ClusterDirOverride=C:\\ARK Cluster",
     ]);
 
-    expect(args[0]).toBe('"TheIsland_WP"?SessionName="Yark Aberration"');
+    expect(args[0]).toBe('"TheIsland_WP"?SessionName="NewGen Aberration"');
     expect(args.at(-1)).toBe('"-ClusterDirOverride=C:\\ARK Cluster"');
   });
 });
@@ -252,7 +252,7 @@ describe("buildWindowsCreateProcessCommandLine", () => {
     const args = buildLaunchArgs(
       profile({
         map: "Aberration_WP",
-        sessionName: "Yark Aberration",
+        sessionName: "NewGen Aberration",
         clusterId: "yark",
         clusterDir: "C:\\ARK\\Cluster",
       }),
@@ -260,9 +260,9 @@ describe("buildWindowsCreateProcessCommandLine", () => {
     const line = buildWindowsCreateProcessCommandLine(binary, args);
 
     expect(line).toBe(
-      'C:\\asa\\island\\ShooterGame\\Binaries\\Win64\\ArkAscendedServer.exe "Aberration_WP"?SessionName="Yark Aberration" -port=7777 -WinLiveMaxPlayers=70 -ServerPlatform=ALL -clusterid=yark -ClusterDirOverride=C:\\ARK\\Cluster -NoTransferFromFiltering',
+      'C:\\asa\\island\\ShooterGame\\Binaries\\Win64\\ArkAscendedServer.exe "Aberration_WP"?SessionName="NewGen Aberration" -port=7777 -WinLiveMaxPlayers=70 -ServerPlatform=ALL -clusterid=yark -ClusterDirOverride=C:\\ARK\\Cluster -NoTransferFromFiltering',
     );
-    expect(line).not.toContain('""Aberration_WP"?SessionName="Yark Aberration""');
+    expect(line).not.toContain('""Aberration_WP"?SessionName="NewGen Aberration""');
   });
 
   it("quotes exe paths that contain spaces without wrapping the map token", () => {

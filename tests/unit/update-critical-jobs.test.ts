@@ -221,7 +221,7 @@ describe("updateLogFileNameForJob", () => {
           id: "1",
           status: "cancelled",
           phase: "cancelled",
-          context: { updateLogPath: "C:\\YARK\\update-logs\\srv-1-2026-10-19T16-20-00-000Z.log" },
+          context: { updateLogPath: "C:\\NewGen\\update-logs\\srv-1-2026-10-19T16-20-00-000Z.log" },
         }),
       ),
     ).toBe("srv-1-2026-10-19T16-20-00-000Z.log");
@@ -231,7 +231,7 @@ describe("updateLogFileNameForJob", () => {
           id: "2",
           status: "cancelled",
           phase: "cancelled",
-          context: { updateLogPath: "C:\\YARK\\update-logs\\other-server.log" },
+          context: { updateLogPath: "C:\\NewGen\\update-logs\\other-server.log" },
         }),
       ),
     ).toBeNull();

@@ -15,7 +15,7 @@ expect an HTTP URL body (for example `AdminListURL`, `BanListURL`). The experime
 
 - The listener binds **only** to `127.0.0.1`. There is no LAN, WAN, HTTPS, or
   reverse-proxy mode in this experiment.
-- URLs stop working the moment YARK exits, even if ASA keeps running. A URL is also
+- URLs stop working the moment NewGen exits, even if ASA keeps running. A URL is also
   invalid after a port change or when another process owns the port.
 - Disabled resources are never served; only the single saved version of an
   enabled resource is reachable.
@@ -26,7 +26,7 @@ expect an HTTP URL body (for example `AdminListURL`, `BanListURL`). The experime
 
 1. Open **Hosted Resources** in the sidebar and turn the host on.
 2. Set one port (default `8935`) and **Apply port**. If the port is busy, the host
-   fails closed and shows an error — YARK never assumes an open port belongs to it.
+   fails closed and shows an error — NewGen never assumes an open port belongs to it.
 3. **New resource**: pick a display name, a **type** (Admin list, Ban list, or Dynamic
    config) when the body is for a known ASA setting, and the format that type implies,
    then paste the body and **Create resource**. Add optional operator notes and tags.
@@ -48,17 +48,17 @@ expect an HTTP URL body (for example `AdminListURL`, `BanListURL`). The experime
 **Healthy**, **Attention needed**, or **Unavailable**. They are intentionally
 separate — none of them proves the game accepted the resource:
 
-| Check                 | What it proves                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Loopback ownership    | A loopback request answered with YARK's marker header, so the port is ours                   |
-| Served bytes          | A loopback GET of each resource hashes to the declared SHA-256                               |
-| Discovered references | A managed server INI contains a YARK URL, with stale-port and disabled references identified |
+| Check                 | What it proves                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| Loopback ownership    | A loopback request answered with NewGen's marker header, so the port is ours                   |
+| Served bytes          | A loopback GET of each resource hashes to the declared SHA-256                                 |
+| Discovered references | A managed server INI contains a NewGen URL, with stale-port and disabled references identified |
 
 Each resource is reported as **Verified**, **Content changed**, **Unreachable**,
 **Disabled**, or **Nothing published**. Request counts are external requests since
-YARK started; Diagnostics' own verification requests are excluded. A served match
-only means YARK returned those bytes; it does not mean ASA loaded them. References
-cover YARK-managed `GameUserSettings.ini` files and each server's launch arguments — a
+NewGen started; Diagnostics' own verification requests are excluded. A served match
+only means NewGen returned those bytes; it does not mean ASA loaded them. References
+cover NewGen-managed `GameUserSettings.ini` files and each server's launch arguments — a
 consumer can take its URL from a flag, and a mod may embed one in its own argument.
 A URL using a previous serving port is recognized
 by its resource token and marked **Previous port**; it still needs to be updated manually.
@@ -76,7 +76,7 @@ by its resource token and marked **Previous port**; it still needs to be updated
 
 `CustomDynamicConfigUrl` only accepts **HTTP** (HTTPS is unsupported), which is exactly
 what the loopback host provides. ASA re-reads the dynamic config on world (auto)save or
-after `ForceUpdateDynamicConfig`, so the YARK-exit availability caveat applies there too.
+after `ForceUpdateDynamicConfig`, so the NewGen-exit availability caveat applies there too.
 
 Mod settings are a different story: ASA mods read their options from local
 `[ModSettings]` / per-mod sections of `GameUserSettings.ini`, and Ark Server API plugins
@@ -120,7 +120,7 @@ field warns when its value points at:
   a port change leaves behind until the field is updated — pick the resource again;
 - a resource typed for a **different setting**, or left **untyped** — it still serves, but it
   is not offered for that field;
-- a YARK-shaped URL that **no current resource serves** — the resource was deleted.
+- a NewGen-shaped URL that **no current resource serves** — the resource was deleted.
 
 Resources created before types existed stay **untyped** and are not offered anywhere until
 a type is set in the resource editor.
@@ -141,13 +141,13 @@ Admins-tab membership edit. Full Admins UI: [rcon.md](rcon.md#administrator-whit
 
 ### BanList body contract
 
-Typed `ban-list` resources are **opaque bodies** YARK serves on `BanListURL`.
+Typed `ban-list` resources are **opaque bodies** NewGen serves on `BanListURL`.
 There is no Admins-style membership edit path for ban lists. ASA (and the local
 Win64 `BanList.txt` helpers) treat **one line as one ban**:
 
 - Prefer LF, one entry per line: either a bare id or ASA’s `id,name,flags`
   (commonly `eosId,playerName,0`).
-- Blank and `#` comment lines are ignored by YARK’s disk parser
+- Blank and `#` comment lines are ignored by NewGen’s disk parser
   (`parseBanListEntries` in `ban-list.ts`).
 - **Commas are not multi-id CSV.** On a BanList line they separate name/flags
   from the id. Pasting Discord-style comma-separated **ids** onto one line is
@@ -157,13 +157,13 @@ Win64 `BanList.txt` helpers) treat **one line as one ban**:
 
 ### AdminListURL + loopback mode
 
-When `AdminListURL` points at `127.0.0.1` / `localhost`, YARK classifies it as **loopback**
+When `AdminListURL` points at `127.0.0.1` / `localhost`, NewGen classifies it as **loopback**
 mode (not `local`): the URL is written to `GameUserSettings.ini` **verbatim** and the
 Admins tab shows it and reads `Current ids` by fetching it, exactly like a remote list.
 Only blank / `file://` values use the legacy local rewrite. This also means a loopback URL
 is **not** clobbered to a `file://` pointer on save or on the before-start pointer refresh.
 
-**`Current ids` is not proof ASA applied the list.** YARK reads whatever the configured
+**`Current ids` is not proof ASA applied the list.** NewGen reads whatever the configured
 source returns — it never confirms ASA parsed or honored it. In `local` mode (`AdminListURL`
 blank or `file://`) `Current ids` reads `ShooterGame/Saved/AllowedCheaterAccountIDs.txt`
 from disk, and community reports (Procmon traces) indicate current ASA does not read that
@@ -181,8 +181,8 @@ can get, and do not treat "I am admin in game" as proof — that can come from
 | ------------------------------------------------------------------ | ------------------- | ------------------------------------------------------- |
 | `ForceUpdateDynamicConfig` changes a rate in game (taming/harvest) | In game, admin/RCON | **Unambiguous** — the INI body was applied              |
 | RCON cheat-id query returns your EOS id                            | RCON console        | Strong — ASA parsed the fetched body                    |
-| Admins tab shows the URL + `Current ids`                           | YARK UI             | Shows YARK read the served body                         |
-| Diagnostics request count rising                                   | YARK UI             | ASA is polling your host (not that it applied the list) |
+| Admins tab shows the URL + `Current ids`                           | NewGen UI           | Shows NewGen read the served body                       |
+| Diagnostics request count rising                                   | NewGen UI           | ASA is polling your host (not that it applied the list) |
 
 Recommended smoke test:
 
@@ -208,12 +208,12 @@ Recommended smoke test:
   `[Section]` would reject the primary ASA consumer.
 - **Plain text**: no format to check.
 - Size (512 KB, UTF-8 bytes) is enforced for every format.
-- **Syntax only**: YARK does not validate ASA's supported-key schema and does not bind
-  heuristics to setting names. An unknown key is ignored by ASA, not a YARK error.
+- **Syntax only**: NewGen does not validate ASA's supported-key schema and does not bind
+  heuristics to setting names. An unknown key is ignored by ASA, not a NewGen error.
 
 ## Notes and tags
 
-Notes and tags are YARK-only metadata; they never change the body served at the URL.
+Notes and tags are NewGen-only metadata; they never change the body served at the URL.
 Tags are normalized to lowercase, deduplicated, and limited to 12 labels of 32
 characters each. The editor suggests the ASA URL consumers `admin-list`, `ban-list`,
 and `dynamic-config`, and operators can create custom tags for mods, maps, or local
@@ -233,24 +233,24 @@ manually. Never trust a stale URL after a port change or a failed ownership chec
   resource URL. A loopback URL is invisible to the internet, adds no inbound port to an
   exposed host, and needs no firewall rule — it is safer than a public Gist/Pastebin
   URL, not riskier.
-- Each host needs its own YARK listener. A server on another machine, or ASA running
-  inside a container, cannot read the YARK host's `127.0.0.1`; run YARK (or keep a
+- Each host needs its own NewGen listener. A server on another machine, or ASA running
+  inside a container, cannot read the NewGen host's `127.0.0.1`; run NewGen (or keep a
   public URL) on each host that serves the list.
-- **Availability is the real caveat for 24/7 communities**: if YARK is closed, the URL
+- **Availability is the real caveat for 24/7 communities**: if NewGen is closed, the URL
   stops answering even though ASA keeps running, and admin grants stop refreshing. Keep
-  YARK open (close-to-tray) or keep using a public URL. A helper that outlives YARK is
+  NewGen open (close-to-tray) or keep using a public URL. A helper that outlives NewGen is
   out of scope for this experiment.
 - The token lives in `GameUserSettings.ini` and in any backup ZIP, so treat exported
   INIs and backups as sensitive. Because the listener is loopback-only, a leaked token
   is only usable from that machine; still, disable the resource or change the port if a
   secret-bearing URL was shared.
 
-## Surviving YARK quit (deferred)
+## Surviving NewGen quit (deferred)
 
-The listener lives in the YARK main process, so it stops when YARK exits. This is not a
+The listener lives in the NewGen main process, so it stops when NewGen exits. This is not a
 file-lock problem: ASA **polls** `AdminListURL` on `UpdateAllowedCheatersInterval`
 (default 600s, minimum 3s), so a closed host means failed refreshes and no new admin
-grants. Close-to-tray is the supported answer; a helper process that outlives YARK is
+grants. Close-to-tray is the supported answer; a helper process that outlives NewGen is
 explicitly out of scope for the experiment.
 
 A detached host is technically possible, but it is not a trivial child process:
@@ -265,9 +265,9 @@ A detached host is technically possible, but it is not a trivial child process:
   multiple readers plus one writer).
 
 Do **not** re-enable the `RunAsNode` fuse to get a lighter child: it turns the signed
-`YARK.exe` into a general-purpose Node interpreter (allowlisting / code-signing abuse,
+`NewGen.exe` into a general-purpose Node interpreter (allowlisting / code-signing abuse,
 and ASAR integrity does not cover node mode). If the helper is ever built, prefer a
-host-only YARK relaunch or a bundled minimal Node runtime. Fuse rationale:
+host-only NewGen relaunch or a bundled minimal Node runtime. Fuse rationale:
 [docs/versioning.md](versioning.md).
 
 ## Security posture
@@ -278,7 +278,7 @@ host-only YARK relaunch or a bundled minimal Node runtime. Fuse rationale:
 - Fixed MIME types with `X-Content-Type-Options: nosniff`, no CORS, no cookies, no
   directory listings, and no URL-proxy / import-from-URL path.
 - Each **Save** appends an immutable version and makes it the served body atomically.
-- Resource bodies are never rendered as HTML or executed: YARK stores them as text,
+- Resource bodies are never rendered as HTML or executed: NewGen stores them as text,
   serves fixed non-HTML MIME types with `nosniff`, and the UI only shows a body in an
   editable text field. The body crosses main/preload/renderer only to populate that
   plain editor; it is never interpreted, injected into the DOM, or executed. A
@@ -288,7 +288,7 @@ host-only YARK relaunch or a bundled minimal Node runtime. Fuse rationale:
 - Bodies, full tokens, admin IDs, and secret-bearing URLs are never logged.
 
 See [`SECURITY.md`](../SECURITY.md) and
-[Security & privacy](https://getyark.com/docs/security-privacy/) for the trust-boundary
+[Security & privacy](https://gunter1122cloud.github.io/obsidian-newgen/docs/security-privacy/) for the trust-boundary
 policy.
 
 ## Module map

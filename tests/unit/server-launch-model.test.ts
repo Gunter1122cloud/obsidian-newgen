@@ -4,7 +4,7 @@ import type { ServerProfile } from "@shared/types";
 import {
   joinRawExtraArgs,
   parseRawExtraArgs,
-  yarkOwnedPreviewTokens,
+  newGenOwnedPreviewTokens,
 } from "@features/server-workspace/components/ServerLaunchPanel/serverLaunchModel";
 
 function profile(partial: Partial<ServerProfile> = {}): ServerProfile {
@@ -57,16 +57,16 @@ describe("parseRawExtraArgs", () => {
   });
 });
 
-describe("yarkOwnedPreviewTokens", () => {
+describe("newGenOwnedPreviewTokens", () => {
   it("escapes sessionName the same way as buildMapUrlArg / spawn", () => {
     const server = profile({ sessionName: 'Gabo "server"\\path' });
-    const tokens = yarkOwnedPreviewTokens(server);
+    const tokens = newGenOwnedPreviewTokens(server);
     expect(tokens[0]).toBe(buildMapUrlArg(server.map, server.sessionName));
     expect(tokens[0]).toBe('"TheIsland_WP"?SessionName="Gabo \\"server\\"\\\\path"');
   });
 
   it("omits -WinLiveMaxPlayers when maxPlayers is 0", () => {
-    const tokens = yarkOwnedPreviewTokens(profile({ maxPlayers: 0 }));
+    const tokens = newGenOwnedPreviewTokens(profile({ maxPlayers: 0 }));
     expect(tokens.some((token) => /WinLiveMaxPlayers/i.test(token))).toBe(false);
   });
 });

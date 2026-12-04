@@ -13,7 +13,7 @@ export function cloneCopyCheckboxDescription(health: InstallationHealthStatus | 
     return "This server has no install files yet. Clone uses default INIs plus this form. Use Install on the new server.";
   }
   if (health === "inaccessible" || health === "unknown") {
-    return "YARK cannot read this install folder, so it cannot copy it. Clone the profile only.";
+    return "NewGen cannot read this install folder, so it cannot copy it. Clone the profile only.";
   }
   return DEFAULT_COPY_DESCRIPTION;
 }

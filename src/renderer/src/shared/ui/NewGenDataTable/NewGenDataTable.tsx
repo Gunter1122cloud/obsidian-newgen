@@ -1,18 +1,18 @@
 import type { ReactElement } from "react";
 import { DataTable, type DataTableProps } from "mantine-datatable";
 import { useUiDensity } from "@app/AppProviders";
-import classes from "./YarkDataTable.module.css";
+import classes from "./NewGenDataTable.module.css";
 
-export type YarkDataTableProps<T> = DataTableProps<T> & {
+export type NewGenDataTableProps<T> = DataTableProps<T> & {
   /** Extra class on the outer table wrapper. */
   className?: string;
 };
 
 /**
- * YARK density-aware thin wrapper around `mantine-datatable`.
+ * NewGen density-aware thin wrapper around `mantine-datatable`.
  * Prefer this over raw `DataTable` so compact/comfortable spacing stays consistent.
  */
-export function YarkDataTable<T>(props: YarkDataTableProps<T>): ReactElement {
+export function NewGenDataTable<T>(props: NewGenDataTableProps<T>): ReactElement {
   const density = useUiDensity();
   const compact = density === "compact";
   const {

@@ -77,8 +77,8 @@ export function AppRouterPages(props: AppRouterPagesProps): ReactElement {
   } = steamCmd;
   const { overviewLoading, setImportWizardKey, setImportInstallOpen, installScan, runInstallHealthScan } = overview;
   const {
-    focusYarkUpdates,
-    setFocusYarkUpdates,
+    focusNewGenUpdates,
+    setFocusNewGenUpdates,
     focusSteamCmd,
     setFocusSteamCmd,
     openNativeTerminalOnStart,
@@ -109,9 +109,9 @@ export function AppRouterPages(props: AppRouterPagesProps): ReactElement {
       steamCmdDetected={shell.steamCmdDetected}
       steamCmdRunning={shell.steamCmdRunning}
       onNavigate={shell.navigate}
-      yarkUpdateAvailableVersion={shell.yarkUpdateAvailableVersion}
+      newGenUpdateAvailableVersion={shell.newGenUpdateAvailableVersion}
       onWhatsNewClick={shell.onWhatsNewClick}
-      onYarkUpdateClick={shell.onYarkUpdateClick}
+      onNewGenUpdateClick={shell.onNewGenUpdateClick}
       busyOverlay={shell.busyOverlay}
       downloadCount={shell.downloadCount}
       hostedResourcesHealth={shell.hostedResourcesHealth}
@@ -258,8 +258,8 @@ export function AppRouterPages(props: AppRouterPagesProps): ReactElement {
         page: (
           <SettingsPage
             appVersion={APP_VERSION}
-            focusYarkUpdates={focusYarkUpdates}
-            onYarkUpdatesFocused={() => setFocusYarkUpdates(false)}
+            focusNewGenUpdates={focusNewGenUpdates}
+            onNewGenUpdatesFocused={() => setFocusNewGenUpdates(false)}
             focusSteamCmd={focusSteamCmd}
             onSteamCmdFocused={() => setFocusSteamCmd(false)}
             steamCmdStatus={steamCmdStatus}

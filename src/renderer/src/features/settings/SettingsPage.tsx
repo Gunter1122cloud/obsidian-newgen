@@ -18,7 +18,7 @@ import { SettingsServersSection } from "./components/SettingsServersSection";
 import { SettingsSteamCmdSection } from "./components/SettingsSteamCmdSection";
 import { SettingsDiscordSection } from "./components/SettingsDiscordSection";
 import { SettingsCurseForgeSection } from "./components/SettingsCurseForgeSection";
-import { SettingsYarkUpdateSection } from "./components/SettingsYarkUpdateSection";
+import { SettingsNewGenUpdateSection } from "./components/SettingsNewGenUpdateSection";
 import {
   readSettingsCategoryPref,
   writeSettingsCategoryPref,
@@ -34,9 +34,9 @@ import classes from "./SettingsPage.module.css";
 
 interface Props {
   appVersion: string;
-  /** Open About (YARK updates) from the app-shell update icon. */
-  focusYarkUpdates?: boolean;
-  onYarkUpdatesFocused?: () => void;
+  /** Open About (NewGen updates) from the app-shell update icon. */
+  focusNewGenUpdates?: boolean;
+  onNewGenUpdatesFocused?: () => void;
   /** Open the SteamCMD category (Downloads missing-SteamCMD CTA). */
   focusSteamCmd?: boolean;
   onSteamCmdFocused?: () => void;
@@ -74,10 +74,16 @@ interface Props {
 
 export function SettingsPage(props: Props): ReactElement {
   const tr = useNewGenLabel();
-  const { focusYarkUpdates, onYarkUpdatesFocused, focusSteamCmd, onSteamCmdFocused, landOnGeneralToken = 0 } = props;
+  const {
+    focusNewGenUpdates,
+    onNewGenUpdatesFocused,
+    focusSteamCmd,
+    onSteamCmdFocused,
+    landOnGeneralToken = 0,
+  } = props;
   const desktopShell = props.desktopShell;
   const [category, setCategory] = useState<SettingsCategory>(() =>
-    props.focusYarkUpdates === true
+    props.focusNewGenUpdates === true
       ? "about"
       : props.focusSteamCmd === true
         ? "steamcmd"
@@ -95,27 +101,27 @@ export function SettingsPage(props: Props): ReactElement {
       return;
     }
     seenLandOnGeneralToken.current = landOnGeneralToken;
-    if (focusYarkUpdates === true || focusSteamCmd === true) {
+    if (focusNewGenUpdates === true || focusSteamCmd === true) {
       return;
     }
     setCategory("general");
-  }, [landOnGeneralToken, focusYarkUpdates, focusSteamCmd]);
+  }, [landOnGeneralToken, focusNewGenUpdates, focusSteamCmd]);
 
   useEffect(() => {
-    if (focusYarkUpdates !== true) {
+    if (focusNewGenUpdates !== true) {
       return;
     }
     setCategory("about");
-    onYarkUpdatesFocused?.();
-  }, [focusYarkUpdates, onYarkUpdatesFocused]);
+    onNewGenUpdatesFocused?.();
+  }, [focusNewGenUpdates, onNewGenUpdatesFocused]);
 
   useEffect(() => {
-    if (focusYarkUpdates === true || focusSteamCmd !== true) {
+    if (focusNewGenUpdates === true || focusSteamCmd !== true) {
       return;
     }
     setCategory("steamcmd");
     onSteamCmdFocused?.();
-  }, [focusSteamCmd, focusYarkUpdates, onSteamCmdFocused]);
+  }, [focusSteamCmd, focusNewGenUpdates, onSteamCmdFocused]);
 
   useEffect(() => {
     if (panelScrollRef.current !== null) {
@@ -158,8 +164,8 @@ export function SettingsPage(props: Props): ReactElement {
                 onOsNotifyCrashChange={desktopShell.onOsNotifyCrashChange}
                 osNotifySteamCmd={desktopShell.osNotifySteamCmd}
                 onOsNotifySteamCmdChange={desktopShell.onOsNotifySteamCmdChange}
-                osNotifyYarkUpdate={desktopShell.osNotifyYarkUpdate}
-                onOsNotifyYarkUpdateChange={desktopShell.onOsNotifyYarkUpdateChange}
+                osNotifyNewGenUpdate={desktopShell.osNotifyNewGenUpdate}
+                onOsNotifyNewGenUpdateChange={desktopShell.onOsNotifyNewGenUpdateChange}
                 desktopShellReady={desktopShell.desktopShellReady}
                 onRunSetupAgain={props.onRunSetupAgain}
               />
@@ -212,10 +218,10 @@ export function SettingsPage(props: Props): ReactElement {
                 <Title order={3} size="h4" className={classes.sectionTitle}>
                   {tr("About")}
                 </Title>
-                <SettingsYarkUpdateSection
+                <SettingsNewGenUpdateSection
                   appVersion={props.appVersion}
-                  focusSection={props.focusYarkUpdates === true}
-                  onFocused={props.onYarkUpdatesFocused}
+                  focusSection={props.focusNewGenUpdates === true}
+                  onFocused={props.onNewGenUpdatesFocused}
                 />
                 <SettingsAppDataSection
                   shellError={desktopShell.shellError}

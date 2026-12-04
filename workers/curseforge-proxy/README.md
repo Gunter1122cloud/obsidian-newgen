@@ -1,11 +1,11 @@
-# YARK CurseForge proxy (Cloudflare Worker)
+# NewGen CurseForge proxy (Cloudflare Worker)
 
 Holds `CURSEFORGE_API_KEY` on Cloudflare and proxies the official CurseForge Core
 API for Ark: Survival Ascended (`gameId` **83374**). The Electron app must call
 this Worker — never embed the API key in the client.
 
-Tracked by [#16](https://github.com/gabomarin/yark/issues/16). Abuse controls,
-rate limits, caching, and the operator runbook: [#70](https://github.com/gabomarin/yark/issues/70)
+Tracked by #16 (upstream history). Abuse controls,
+rate limits, caching, and the operator runbook: #70 (upstream history)
 and [docs/curseforge-proxy.md](../../docs/curseforge-proxy.md).
 
 ## Routes
@@ -19,7 +19,7 @@ and [docs/curseforge-proxy.md](../../docs/curseforge-proxy.md).
 | `GET` | `/v1/categories?...` | Forces `gameId=83374`; optional `classId` / `classesOnly`; edge-cached ~6h |
 
 Wrong methods on known paths return `405`. Route-class IP rate limits return
-`429` / `rate_limited`. Successful GET responses include `X-Yark-Cache: HIT|MISS`.
+`429` / `rate_limited`. Successful GET responses include `X-NewGen-Cache: HIT|MISS`.
 
 ## Response envelope
 
@@ -52,7 +52,7 @@ Non-ASA projects → `404` / `not_asa_mod`.
 
 ```json
 {
-  "items": [ /* YarkModMetadata[] */ ],
+  "items": [ /* NewGenModMetadata[] */ ],
   "skipped": [{ "id": "123", "reason": "not_asa_mod" }]
 }
 ```
@@ -61,7 +61,7 @@ Non-ASA projects → `404` / `not_asa_mod`.
 
 ```json
 {
-  "items": [ /* YarkModMetadata[] ASA-only */ ],
+  "items": [ /* NewGenModMetadata[] ASA-only */ ],
   "pagination": { "index": 0, "pageSize": 50, "resultCount": 10, "totalCount": 100 }
 }
 ```
@@ -114,7 +114,7 @@ then `npm run dev`.
 ## Electron
 
 `ModsService` resolves the Worker base URL from runtime
-`YARK_CURSEFORGE_PROXY_URL`, then the build-injected official URL (release
+`NEWGEN_CURSEFORGE_PROXY_URL`, then the build-injected official URL (release
 packages), then **none** (fail closed). There is no committed project-owned
 `workers.dev` fallback (#151). Do not commit secrets. Expect `{ ok, data }` /
 `{ ok: false, error }` — map into `ModMetadata` cache as-is.

@@ -186,8 +186,8 @@ export function conflictLineResyncPlan(choices: readonly ConflictChoice[]): {
   resetEngrams: boolean;
   resetLoot: boolean;
 } {
-  let yarkEngram = false;
-  let yarkLoot = false;
+  let newGenEngram = false;
+  let newGenLoot = false;
   let otherEngram = false;
   let otherLoot = false;
   for (const choice of choices) {
@@ -195,14 +195,14 @@ export function conflictLineResyncPlan(choices: readonly ConflictChoice[]): {
     if (choice.conflict.fileKey !== "game" || kind === "scalar") continue;
     const loot = kind === "crate";
     if (choice.side === "yark") {
-      if (loot) yarkLoot = true;
-      else yarkEngram = true;
+      if (loot) newGenLoot = true;
+      else newGenEngram = true;
     } else if (loot) otherLoot = true;
     else otherEngram = true;
   }
   return {
-    holdEngram: yarkEngram && !otherEngram,
-    holdLoot: yarkLoot && !otherLoot,
+    holdEngram: newGenEngram && !otherEngram,
+    holdLoot: newGenLoot && !otherLoot,
     resetEngrams: otherEngram,
     resetLoot: otherLoot,
   };

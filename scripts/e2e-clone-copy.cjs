@@ -9,7 +9,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  *
  * Usage: npm run build && npm run e2e:clone-copy
  *
- * Always deletes the disposable YARK_E2E_USER_DATA + install dirs (even on fail).
+ * Always deletes the disposable NEWGEN_E2E_USER_DATA + install dirs (even on fail).
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -192,7 +192,7 @@ async function run() {
   assertUnderFixtureRoot(path.join(root, "servers"), serversDir);
 
   const dbPath = path.join(profileDir, "yark-server-manager.db");
-  const worldMarker = `YARK_E2E_CLONE_WORLD_${runId}`;
+  const worldMarker = `NEWGEN_E2E_CLONE_WORLD_${runId}`;
   const readyPorts = {
     game: 30101,
     query: 30102,

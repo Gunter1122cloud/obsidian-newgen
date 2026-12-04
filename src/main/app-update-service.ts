@@ -12,8 +12,8 @@ import {
   pickNewestAllowedRelease,
   restorePhaseAfterQuietFeedFailure,
   shouldPreserveAppUpdateProgress,
-  YARK_RELEASES_API,
-  YARK_RELEASES_URL,
+  NEWGEN_RELEASES_API,
+  NEWGEN_RELEASES_URL,
   type AppUpdateInstallBlockReason,
   type AppUpdateStatus,
   type GithubReleaseRef,
@@ -374,7 +374,7 @@ export class AppUpdateService {
   }
 
   private async checkViaGitHubApi(): Promise<void> {
-    const response = await fetch(`${YARK_RELEASES_API}?per_page=20`, {
+    const response = await fetch(`${NEWGEN_RELEASES_API}?per_page=20`, {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": `Obsidian-server-manager/${this.currentVersion}`,
@@ -475,7 +475,7 @@ export class AppUpdateService {
 function releaseNotesUrlFor(version: string): string {
   const parsed = parseReleaseVersion(version);
   if (parsed === null) {
-    return YARK_RELEASES_URL;
+    return NEWGEN_RELEASES_URL;
   }
-  return `${YARK_RELEASES_URL}/tag/v${parsed}`;
+  return `${NEWGEN_RELEASES_URL}/tag/v${parsed}`;
 }

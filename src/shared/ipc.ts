@@ -175,7 +175,7 @@ export const IPC = {
   appSetOsNotifyEnabled: "app:set-os-notify-enabled",
   appSetOsNotifyCrash: "app:set-os-notify-crash",
   appSetOsNotifySteamCmd: "app:set-os-notify-steamcmd",
-  appSetOsNotifyYarkUpdate: "app:set-os-notify-yark-update",
+  appSetOsNotifyNewGenUpdate: "app:set-os-notify-newgen-update",
   appGetDiscordWebhook: "app:get-discord-webhook",
   appSetDiscordWebhook: "app:set-discord-webhook",
   appTestDiscordWebhook: "app:test-discord-webhook",
@@ -183,8 +183,8 @@ export const IPC = {
   appCheckForUpdate: "app:check-for-update",
   appDownloadUpdate: "app:download-update",
   appInstallUpdate: "app:install-update",
-  appOpenYarkReleaseNotes: "app:open-yark-release-notes",
-  /** Real quit (same path as tray Quit YARK) — not hide-to-tray. */
+  appOpenNewGenReleaseNotes: "app:open-newgen-release-notes",
+  /** Real quit (same path as tray Quit NewGen) — not hide-to-tray. */
   appQuit: "app:quit",
   iniRead: "ini:read",
   iniPreview: "ini:preview",
@@ -380,7 +380,7 @@ export interface HostedResourceDto {
   format: HostedResourceFormat;
   /** Typed ASA consumer (#577), used for setting compatibility; null when undeclared. */
   kind: HostedResourceKind | null;
-  /** Canonical URL for the current port. Unavailable while YARK is closed. */
+  /** Canonical URL for the current port. Unavailable while NewGen is closed. */
   url: string;
   /** Disabled resources keep their data but are never served. */
   enabled: boolean;
@@ -435,7 +435,7 @@ export interface HostedResourceReferenceDto {
   resourceId: string | null;
   serverId: string;
   serverName: string;
-  /** INI key or launch flag where a YARK resource URL was found (no name heuristics). */
+  /** INI key or launch flag where a NewGen resource URL was found (no name heuristics). */
   key: string;
   url: string;
   status: "current" | "stale-port" | "disabled" | "unpublished" | "missing";
@@ -445,7 +445,7 @@ export interface HostedResourceReferenceDto {
 
 export interface HostedResourcesDiagnosticsDto {
   state: HostedResourcesStateDto;
-  /** Loopback ownership probe: only YARK's listener answers with its marker. */
+  /** Loopback ownership probe: only NewGen's listener answers with its marker. */
   ownership: { ok: boolean; message: string };
   resources: HostedResourceDiagnosticDto[];
   references: HostedResourceReferenceDto[];
@@ -469,11 +469,11 @@ export interface ProcessMetricsUpdatedPush {
   error: string | null;
 }
 
-/** Click a Windows OS toast: reveal YARK and jump to a useful surface (#331). */
+/** Click a Windows OS toast: reveal NewGen and jump to a useful surface (#331). */
 export type OsNotificationOpenPush =
   | { kind: "crash"; serverId: string; eventId: number }
   | { kind: "steamcmd"; serverId: string | null }
-  | { kind: "yarkUpdate" };
+  | { kind: "newGenUpdate" };
 
 /** Normalized result of IPC operations. Optional `code` for UI branching (#665). */
 export type IpcResult<T> =
@@ -625,7 +625,7 @@ export interface RendererApi {
   setOsNotifyEnabled(enabled: boolean): Promise<IpcResult<boolean>>;
   setOsNotifyCrash(enabled: boolean): Promise<IpcResult<boolean>>;
   setOsNotifySteamCmd(enabled: boolean): Promise<IpcResult<boolean>>;
-  setOsNotifyYarkUpdate(enabled: boolean): Promise<IpcResult<boolean>>;
+  setOsNotifyNewGenUpdate(enabled: boolean): Promise<IpcResult<boolean>>;
   getDiscordWebhook(): Promise<IpcResult<DiscordWebhookPreferences>>;
   setDiscordWebhook(preferences: DiscordWebhookPreferences): Promise<IpcResult<DiscordWebhookPreferences>>;
   testDiscordWebhook(webhookUrl: string, description?: string): Promise<IpcResult<void>>;
@@ -633,8 +633,8 @@ export interface RendererApi {
   checkForAppUpdate(): Promise<IpcResult<AppUpdateStatus>>;
   downloadAppUpdate(): Promise<IpcResult<AppUpdateStatus>>;
   installAppUpdate(): Promise<IpcResult<void>>;
-  openYarkReleaseNotes(): Promise<IpcResult<void>>;
-  /** Same path as tray Quit YARK (confirm + graceful stop when servers are active). */
+  openNewGenReleaseNotes(): Promise<IpcResult<void>>;
+  /** Same path as tray Quit NewGen (confirm + graceful stop when servers are active). */
   quitApp(): Promise<IpcResult<void>>;
   readServerIni(serverId: string): Promise<IpcResult<ServerIniSnapshot>>;
   openServerIniInEditor(serverId: string, fileKey: "gameUserSettings" | "game"): Promise<IpcResult<void>>;
@@ -755,7 +755,7 @@ export interface RendererApi {
   openBackupRoot(serverId: string): Promise<IpcResult<void>>;
   /** Copy a completed managed archive to a user-chosen path (ZIP). */
   exportBackup(serverId: string, backupId: string, destinationPath: string): Promise<IpcResult<string>>;
-  /** Validate and catalog a YARK ZIP under the server backup root (no restore). */
+  /** Validate and catalog a NewGen ZIP under the server backup root (no restore). */
   importBackup(serverId: string, kind: BackupKind, sourcePath: string): Promise<IpcResult<BackupRecord>>;
   getBackupFleetSummary(): Promise<IpcResult<BackupFleetSummary>>;
   dismissBackupFleetAlert(alertId: string, fingerprint: string): Promise<IpcResult<void>>;

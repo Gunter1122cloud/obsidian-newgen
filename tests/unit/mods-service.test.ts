@@ -45,7 +45,7 @@ function profileInput(mods: string[]): ServerProfileInput {
 }
 
 afterEach(() => {
-  delete process.env.YARK_CURSEFORGE_PROXY_URL;
+  delete process.env.NEWGEN_CURSEFORGE_PROXY_URL;
 });
 
 describe("normalizeCurseforgeProxyUrl", () => {
@@ -142,7 +142,7 @@ describe("ModsService (mock catalog)", () => {
 
 describe("ModsService proxy URL precedence (#151)", () => {
   it("prefers env over build", () => {
-    process.env.YARK_CURSEFORGE_PROXY_URL = "https://env.example/";
+    process.env.NEWGEN_CURSEFORGE_PROXY_URL = "https://env.example/";
     const service = new ModsService({
       buildDefaultUrl: "https://build.example",
     });
@@ -162,7 +162,7 @@ describe("ModsService proxy URL precedence (#151)", () => {
   });
 
   it("rejects a malformed env URL instead of falling through to build", () => {
-    process.env.YARK_CURSEFORGE_PROXY_URL = "http://example.com";
+    process.env.NEWGEN_CURSEFORGE_PROXY_URL = "http://example.com";
     const service = new ModsService({
       buildDefaultUrl: "https://build.example",
     });

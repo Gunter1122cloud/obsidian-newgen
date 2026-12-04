@@ -3,7 +3,7 @@ const { SERVER_CARD, STEAMCMD_PATH, probeSwitchMotion, assertSwitchMotion } = re
  * Keyboard smoke: Spotlight, Overview card menu, dismissible modal (#476),
  * search Escape, fleet strip, workspace tabs, Settings categories (#477).
  *
- * Local (not PR CI). Isolated YARK_E2E_USER_DATA.
+ * Local (not PR CI). Isolated NEWGEN_E2E_USER_DATA.
  *
  * Usage: npm run build && npm run e2e:keyboard
  */

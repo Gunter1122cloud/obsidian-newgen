@@ -24,9 +24,9 @@ export function useAppServerLifecycle(options: {
   runAction: RunAction;
   setOverlay: Dispatch<SetStateAction<Overlay>>;
   setRoute: Dispatch<SetStateAction<Route>>;
-  openYarkUpdateSettings: () => void;
+  openNewGenUpdateSettings: () => void;
 }) {
-  const { servers, openNativeTerminalOnStart, refresh, runAction, setOverlay, setRoute, openYarkUpdateSettings } =
+  const { servers, openNativeTerminalOnStart, refresh, runAction, setOverlay, setRoute, openNewGenUpdateSettings } =
     options;
   const [startBusyByServerId, setStartBusyByServerId] = useState<Set<string>>(() => new Set());
   const startBusyByServerIdRef = useRef<Set<string>>(new Set());
@@ -226,14 +226,14 @@ export function useAppServerLifecycle(options: {
         });
         return;
       }
-      if (payload.kind === "yarkUpdate") {
-        openYarkUpdateSettings();
+      if (payload.kind === "newGenUpdate") {
+        openNewGenUpdateSettings();
         return;
       }
       setOverlay(null);
       setRoute("downloads");
     });
-  }, [openServerLogs, openYarkUpdateSettings, setOverlay, setRoute]);
+  }, [openServerLogs, openNewGenUpdateSettings, setOverlay, setRoute]);
 
   const openServerBackups = useCallback(
     (serverId: string) => {

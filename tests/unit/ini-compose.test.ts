@@ -4,7 +4,7 @@ import {
   composeMemberPayloadFromTemplate,
   composeTemplatePayloadFromMember,
   finalizeClusterIniApplyPreview,
-  omitYarkOwnedFromIniPreview,
+  omitNewGenOwnedFromIniPreview,
   redactIniPreviewSecrets,
   resolveMemberIdentity,
 } from "@backend/domains/config/ini-compose";
@@ -193,7 +193,7 @@ describe("ini-compose", () => {
         game: "",
       },
     );
-    const filtered = omitYarkOwnedFromIniPreview(preview);
+    const filtered = omitNewGenOwnedFromIniPreview(preview);
     expect(filtered.diff.some((row) => row.key === "RCONPort")).toBe(false);
     expect(filtered.diff.some((row) => row.key === "XPMultiplier")).toBe(true);
     expect(filtered.changedCount).toBe(1);
@@ -210,7 +210,7 @@ describe("ini-compose", () => {
         game: "",
       },
     );
-    const filtered = omitYarkOwnedFromIniPreview(preview);
+    const filtered = omitNewGenOwnedFromIniPreview(preview);
     expect(filtered.diff.some((row) => row.section === "ServerSettings" && row.key === "MaxPlayers")).toBe(false);
     expect(filtered.diff.some((row) => row.section === "/Script/Engine.GameSession" && row.key === "MaxPlayers")).toBe(
       false,

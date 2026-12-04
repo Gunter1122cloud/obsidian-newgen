@@ -61,7 +61,7 @@ runElectronSuite("hosted-resources", async ({ app, page, serversDir, runId }) =>
   await openWorkspaceTab(page, "INI Files");
   await page.locator("[data-configuration-editor]").waitFor({ state: "visible", timeout: 15000 });
   await page.getByRole("textbox", { name: "Search settings" }).fill("BanListURL");
-  const choose = page.getByRole("button", { name: "Choose a YARK Hosted Resource" });
+  const choose = page.getByRole("button", { name: "Choose a NewGen Hosted Resource" });
   await choose.waitFor({ state: "visible", timeout: 15000 });
   await choose.click();
   await page.getByRole("option", { name: `${RESOURCE_NAME} ${runId}` }).click();

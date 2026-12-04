@@ -86,12 +86,12 @@ describe("discord-issue-notify message", () => {
     const message = call("mod.build_message(data['number'], data['title'], data['url'], data['author'])", {
       number: 42,
       title: "Crash on boot\n@everyone <https://evil.example>",
-      url: "https://github.com/gabomarin/yark/issues/42",
+      url: "https://github.com/Gunter1122cloud/obsidian-newgen/issues/42",
       author: "ada",
     }) as string;
 
     expect(message).toContain("**Issue #42** opened by ada");
-    expect(message).toContain("<https://github.com/gabomarin/yark/issues/42>");
+    expect(message).toContain("<https://github.com/Gunter1122cloud/obsidian-newgen/issues/42>");
     expect(message).not.toContain("\n@everyone");
     expect(message).not.toContain("<https://evil.example>");
     expect(message.split("\n")[1]).not.toContain("\n");
@@ -99,7 +99,7 @@ describe("discord-issue-notify message", () => {
 
   it("replaces a foreign html_url with the repo issue link", () => {
     const message = call("mod.build_message(7, 'Title', data, 'ada')", "https://github.com/other/repo/issues/7");
-    expect(message).toContain("<https://github.com/gabomarin/yark/issues/7>");
+    expect(message).toContain("<https://github.com/Gunter1122cloud/obsidian-newgen/issues/7>");
   });
 });
 
@@ -108,7 +108,7 @@ describe("discord-issue-notify main", () => {
     const result = runScript({
       ISSUE_NUMBER: "9",
       ISSUE_TITLE: "Mine",
-      ISSUE_URL: "https://github.com/gabomarin/yark/issues/9",
+      ISSUE_URL: "https://github.com/Gunter1122cloud/obsidian-newgen/issues/9",
       ISSUE_AUTHOR: "gabomarin",
       ISSUE_USER_TYPE: "User",
       DISCORD_BOT_TOKEN: "",
@@ -123,7 +123,7 @@ describe("discord-issue-notify main", () => {
     const result = runScript({
       ISSUE_NUMBER: "10",
       ISSUE_TITLE: "Help",
-      ISSUE_URL: "https://github.com/gabomarin/yark/issues/10",
+      ISSUE_URL: "https://github.com/Gunter1122cloud/obsidian-newgen/issues/10",
       ISSUE_AUTHOR: "ada",
       ISSUE_USER_TYPE: "User",
       DISCORD_BOT_TOKEN: "",
@@ -143,8 +143,8 @@ describe("discord-issue-notify main", () => {
       JSON.stringify({
         number: 11,
         title: "Actually a PR",
-        html_url: "https://github.com/gabomarin/yark/pull/11",
-        pull_request: { url: "https://api.github.com/repos/gabomarin/yark/pulls/11" },
+        html_url: "https://github.com/Gunter1122cloud/obsidian-newgen/pull/11",
+        pull_request: { url: "https://api.github.com/repos/Gunter1122cloud/obsidian-newgen/pulls/11" },
         user: { login: "ada", type: "User" },
       }),
     );

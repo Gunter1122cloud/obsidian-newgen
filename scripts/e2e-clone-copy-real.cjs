@@ -3,9 +3,9 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  * Real-host E2E (#160): SteamCMD install a disposable ASA server, then clone
  * profile/INI only and clone with full folder copy.
  *
- * Reuses the host SteamCMD + asa_content_cache (set YARK_E2E_STEAMCMD to override).
- * Isolated YARK_E2E_USER_DATA under C:\asa-e2e. Always deletes those fixtures
- * unless YARK_E2E_KEEP=1.
+ * Reuses the host SteamCMD + asa_content_cache (set NEWGEN_E2E_STEAMCMD to override).
+ * Isolated NEWGEN_E2E_USER_DATA under C:\asa-e2e. Always deletes those fixtures
+ * unless NEWGEN_E2E_KEEP=1.
  *
  * Usage: npm run build && npm run e2e:clone-copy-real
  *
@@ -34,7 +34,7 @@ const GUS_RATE_MARKER = "HarvestAmountMultiplier=7.77";
 const SOURCE_SESSION = "RealCloneSourceSession";
 
 function resolveHostSteamCmdExe() {
-  const override = process.env.YARK_E2E_STEAMCMD?.trim();
+  const override = process.env.NEWGEN_E2E_STEAMCMD?.trim();
   if (override && fs.existsSync(override)) {
     return path.resolve(override);
   }
@@ -233,21 +233,21 @@ async function run() {
   assert.equal(process.platform, "win32", "Real clone-copy E2E requires Windows");
 
   const steamCmdExe = resolveHostSteamCmdExe();
-  assert.ok(steamCmdExe, "steamcmd.exe not found. Install SteamCMD or set YARK_E2E_STEAMCMD.");
+  assert.ok(steamCmdExe, "steamcmd.exe not found. Install SteamCMD or set NEWGEN_E2E_STEAMCMD.");
   console.log(`E2E_CLONE_REAL_STEAMCMD=${steamCmdExe}`);
 
   const { profileDir, serversDir, runId, fixtureName, root } = createE2eFixtureRoots("clone-real");
   assertUnderFixtureRoot(path.join(root, "profiles"), profileDir);
   assertUnderFixtureRoot(path.join(root, "servers"), serversDir);
 
-  const keep = process.env.YARK_E2E_KEEP === "1";
+  const keep = process.env.NEWGEN_E2E_KEEP === "1";
   const sourceName = `RSrc-${process.pid}`;
   const configCloneName = `${sourceName}-copy`;
   const fullCloneName = `RFull-${process.pid}`;
   const sourceInstall = path.join(serversDir, sourceName);
   const configCloneDir = path.join(serversDir, configCloneName);
   const fullCloneDir = path.join(serversDir, fullCloneName);
-  const worldMarker = `YARK_E2E_REAL_WORLD_${runId}`;
+  const worldMarker = `NEWGEN_E2E_REAL_WORLD_${runId}`;
   const ports = {
     game: 30401,
     query: 30402,

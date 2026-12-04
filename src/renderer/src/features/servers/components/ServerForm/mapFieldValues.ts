@@ -1,5 +1,5 @@
 /** Sentinel for free-form ASA Map Name (#65 / #191). */
-export const CUSTOM_MAP_SELECT_VALUE = "__yark_custom_map__";
+export const CUSTOM_MAP_SELECT_VALUE = "__newgen_custom_map__";
 
 /** Select value prefix for an enabled Maps-category mod (#192). */
 const MAP_MOD_SELECT_PREFIX = "mapmod:";

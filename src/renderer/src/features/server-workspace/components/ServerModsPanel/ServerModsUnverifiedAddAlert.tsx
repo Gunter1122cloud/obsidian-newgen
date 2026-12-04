@@ -4,10 +4,10 @@ import { AppAlert } from "@ui/AppAlert/AppAlert";
 import classes from "./ServerModsPanel.module.css";
 
 export const UNVERIFIED_ADD_BODY =
-  "YARK can still add this Project ID. It stays off until you enable it. Start will load that ID.";
+  "NewGen can still add this Project ID. It stays off until you enable it. Start will load that ID.";
 
 const UNVERIFIED_ADD_BODY_PLURAL =
-  "YARK can still add these Project IDs. They stay off until you enable them. Start will load those IDs.";
+  "NewGen can still add these Project IDs. They stay off until you enable them. Start will load those IDs.";
 
 const UNVERIFIED_ADD_ACTION_LABEL = "Add Project ID";
 

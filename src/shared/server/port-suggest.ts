@@ -26,7 +26,7 @@ export type SuggestedPortTriplet = PortTriplet & {
 };
 
 /**
- * Next game/query/RCON triplet that does not conflict with saved YARK profiles.
+ * Next game/query/RCON triplet that does not conflict with saved NewGen profiles.
  * Starts at `bases` (offset 0), then +10, +20, … up to {@link PORT_SUGGEST_MAX_OFFSET}.
  * Returns null when the search is exhausted.
  */

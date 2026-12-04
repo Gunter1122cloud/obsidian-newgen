@@ -48,7 +48,7 @@ export function LogRetentionCleanupModal(props: Props): ReactElement {
     >
       <Stack gap="md">
         <Text size="sm" c="dimmed">
-          Finds outdated YARK events and update logs based on your retention limits. ASA server console logs are not
+          Finds outdated NewGen events and update logs based on your retention limits. ASA server console logs are not
           touched.
         </Text>
 

@@ -91,7 +91,7 @@ export function planOperatorClosedServerEvent(input: {
     summary: `Server "${input.serverName}" ${input.notice.toLowerCase()}`,
     details: {
       what: "The server console window was closed by the operator.",
-      cause: "Console close, Ctrl+C/Break, or Task Manager End task while YARK still managed the process.",
+      cause: "Console close, Ctrl+C/Break, or Task Manager End task while NewGen still managed the process.",
       suggestion: "Start the server again from Overview when you are ready.",
       context: {
         phase: input.phase,

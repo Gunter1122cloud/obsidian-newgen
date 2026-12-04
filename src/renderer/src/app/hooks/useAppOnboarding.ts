@@ -23,7 +23,7 @@ export function useAppOnboarding(options: { overviewLoading: boolean; serverCoun
   const persistOnboardingStatus = useCallback(
     async (status: "completed" | "skipped", cluster: PendingSetupCluster | null): Promise<boolean> => {
       if (typeof window.api.setOnboarding !== "function") {
-        showOperatorError("Onboarding settings are unavailable. Try restarting YARK.");
+        showOperatorError("Onboarding settings are unavailable. Try restarting NewGen.");
         return false;
       }
       const record = createOnboardingRecord(status, new Date(), cluster);
@@ -202,7 +202,7 @@ export function useAppOnboarding(options: { overviewLoading: boolean; serverCoun
     if (serverCount === 0) {
       void (async () => {
         if (typeof window.api.setOnboarding !== "function") {
-          showOperatorError("Onboarding settings are unavailable. Try restarting YARK.");
+          showOperatorError("Onboarding settings are unavailable. Try restarting NewGen.");
           return;
         }
         try {

@@ -13,9 +13,9 @@ export interface AppShellChromeProps {
   steamCmdRunning: boolean;
   officialVersion: string | null;
   officialNetworkStatus: OfficialNetworkStatus;
-  yarkUpdateAvailableVersion: string | null;
+  newGenUpdateAvailableVersion: string | null;
   onWhatsNewClick: () => void;
-  onYarkUpdateClick: () => void;
+  onNewGenUpdateClick: () => void;
   busyOverlay: AppBusyOverlayContent | null;
   downloadCount: number;
   workspaceFooter: ReactNode;
@@ -34,9 +34,9 @@ export function AppShellWithChrome(props: { shell: AppShellChromeProps; children
       officialVersion={shell.officialVersion}
       officialNetworkStatus={shell.officialNetworkStatus}
       appVersion={APP_VERSION}
-      yarkUpdateAvailableVersion={shell.yarkUpdateAvailableVersion}
+      newGenUpdateAvailableVersion={shell.newGenUpdateAvailableVersion}
       onWhatsNewClick={shell.onWhatsNewClick}
-      onYarkUpdateClick={shell.onYarkUpdateClick}
+      onNewGenUpdateClick={shell.onNewGenUpdateClick}
       busyOverlay={shell.busyOverlay}
       downloadCount={shell.downloadCount}
       workspaceFooter={shell.workspaceFooter}

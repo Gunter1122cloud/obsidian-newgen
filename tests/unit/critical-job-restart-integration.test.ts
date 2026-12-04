@@ -153,7 +153,7 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
         expect.objectContaining({
           id: "update-1",
           status: "failed",
-          recoveryReason: expect.stringMatching(/YARK closed during phase/i),
+          recoveryReason: expect.stringMatching(/NewGen closed during phase/i),
           nextActions: ["retry", "dismiss"],
         }),
       ]),
@@ -476,7 +476,7 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
         phase: "applying-files",
         updatedAt: "2026-08-01T00:01:00.000Z",
         operatorRetryAllowed: true,
-        recoveryReason: 'YARK closed during phase "applying-files". Retry to continue.',
+        recoveryReason: 'NewGen closed during phase "applying-files". Retry to continue.',
         context: { wasRunning: true, restartInterrupted: true },
       }),
       persistedJob({
@@ -706,7 +706,7 @@ describe("UpdateService restart simulation at durable phase boundaries", () => {
     expect(service.getSteamCmdStatus().criticalJobs[0]).toMatchObject({
       id: "job-interrupted",
       status: "failed",
-      recoveryReason: expect.stringMatching(/YARK closed during phase/i),
+      recoveryReason: expect.stringMatching(/NewGen closed during phase/i),
     });
 
     await service.resumeQueuedFileJobsOnLaunch();

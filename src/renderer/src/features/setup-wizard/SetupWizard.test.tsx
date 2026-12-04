@@ -33,7 +33,7 @@ const desktopShell = {
   osNotifyEnabled: true,
   osNotifyCrash: true,
   osNotifySteamCmd: true,
-  osNotifyYarkUpdate: true,
+  osNotifyNewGenUpdate: true,
   desktopShellReady: true,
   onCloseWindowToTrayChange: vi.fn(),
   onStartWithWindowsChange: vi.fn(),
@@ -41,7 +41,7 @@ const desktopShell = {
   onOsNotifyEnabledChange: vi.fn(),
   onOsNotifyCrashChange: vi.fn(),
   onOsNotifySteamCmdChange: vi.fn(),
-  onOsNotifyYarkUpdateChange: vi.fn(),
+  onOsNotifyNewGenUpdateChange: vi.fn(),
   shellError: null,
   clearShellError: vi.fn(),
 };
@@ -58,7 +58,7 @@ function stubWizardApi(): void {
         osNotifyEnabled: true,
         osNotifyCrash: true,
         osNotifySteamCmd: true,
-        osNotifyYarkUpdate: true,
+        osNotifyNewGenUpdate: true,
       },
     }),
     setCloseWindowToTray: vi.fn().mockResolvedValue({ ok: true, data: true }),
@@ -67,7 +67,7 @@ function stubWizardApi(): void {
     setOsNotifyEnabled: vi.fn().mockResolvedValue({ ok: true, data: true }),
     setOsNotifyCrash: vi.fn().mockResolvedValue({ ok: true, data: true }),
     setOsNotifySteamCmd: vi.fn().mockResolvedValue({ ok: true, data: true }),
-    setOsNotifyYarkUpdate: vi.fn().mockResolvedValue({ ok: true, data: true }),
+    setOsNotifyNewGenUpdate: vi.fn().mockResolvedValue({ ok: true, data: true }),
   });
 }
 

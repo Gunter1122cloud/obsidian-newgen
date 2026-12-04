@@ -1,10 +1,10 @@
 /** Obsidian desktop self-update status (distinct from ASA/SteamCMD updates). */
 
-const YARK_GITHUB_OWNER = "Gunter1122cloud";
-const YARK_GITHUB_REPO = "obsidian-newgen";
-export const YARK_RELEASES_URL = `https://github.com/${YARK_GITHUB_OWNER}/${YARK_GITHUB_REPO}/releases`;
+const NEWGEN_GITHUB_OWNER = "Gunter1122cloud";
+const NEWGEN_GITHUB_REPO = "obsidian-newgen";
+export const NEWGEN_RELEASES_URL = `https://github.com/${NEWGEN_GITHUB_OWNER}/${NEWGEN_GITHUB_REPO}/releases`;
 /** List endpoint — `/releases/latest` 404s while every published tag is a GitHub prerelease (0.x). */
-export const YARK_RELEASES_API = `https://api.github.com/repos/${YARK_GITHUB_OWNER}/${YARK_GITHUB_REPO}/releases`;
+export const NEWGEN_RELEASES_API = `https://api.github.com/repos/${NEWGEN_GITHUB_OWNER}/${NEWGEN_GITHUB_REPO}/releases`;
 
 export interface GithubReleaseRef {
   tag_name?: string;
@@ -182,7 +182,7 @@ export function createIdleAppUpdateStatus(currentVersion: string, isPackaged: bo
     percent: null,
     error: null,
     isPackaged,
-    releasePageUrl: YARK_RELEASES_URL,
+    releasePageUrl: NEWGEN_RELEASES_URL,
     releaseNotesUrl: null,
     installBlockedReason: isPackaged ? "not-ready" : "dev",
     installBlockedMessage: installBlockMessage(isPackaged ? "not-ready" : "dev"),

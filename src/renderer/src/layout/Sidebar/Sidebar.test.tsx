@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "@app/AppProviders";
-import { QUIT_YARK_TOOLTIP, Sidebar } from "@layout/Sidebar/Sidebar";
+import { QUIT_NEWGEN_TOOLTIP, Sidebar } from "@layout/Sidebar/Sidebar";
 
 afterEach(() => {
   cleanup();
@@ -54,7 +54,7 @@ describe("Sidebar Obsidian version update affordance", () => {
     const button = screen.getByRole("button", {
       name: /what's new in obsidian v0\.5\.2/i,
     });
-    expect(button).toHaveAttribute("data-yark-app-version");
+    expect(button).toHaveAttribute("data-newgen-app-version");
     await user.click(button);
     expect(onWhatsNewClick).toHaveBeenCalledTimes(1);
   });
@@ -87,7 +87,7 @@ describe("Sidebar Obsidian version update affordance", () => {
   it("keeps update icon and version label as separate actions", async () => {
     const user = userEvent.setup();
     const onWhatsNewClick = vi.fn();
-    const onYarkUpdateClick = vi.fn();
+    const onNewGenUpdateClick = vi.fn();
 
     render(
       <AppProviders>
@@ -99,9 +99,9 @@ describe("Sidebar Obsidian version update affordance", () => {
           officialVersion="1.0"
           officialNetworkStatus="online"
           appVersion="0.5.2"
-          yarkUpdateAvailableVersion="0.6.0"
+          newGenUpdateAvailableVersion="0.6.0"
           onWhatsNewClick={onWhatsNewClick}
-          onYarkUpdateClick={onYarkUpdateClick}
+          onNewGenUpdateClick={onNewGenUpdateClick}
         />
       </AppProviders>,
     );
@@ -109,15 +109,15 @@ describe("Sidebar Obsidian version update affordance", () => {
     const updateButton = screen.getByRole("button", {
       name: /obsidian update available, version 0\.6\.0/i,
     });
-    expect(updateButton).toHaveAttribute("data-yark-update-version");
+    expect(updateButton).toHaveAttribute("data-newgen-update-version");
     expect(updateButton.querySelector("svg")).not.toBeNull();
     await user.click(updateButton);
-    expect(onYarkUpdateClick).toHaveBeenCalledTimes(1);
+    expect(onNewGenUpdateClick).toHaveBeenCalledTimes(1);
     expect(onWhatsNewClick).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: /what's new in obsidian v0\.5\.2/i }));
     expect(onWhatsNewClick).toHaveBeenCalledTimes(1);
-    expect(onYarkUpdateClick).toHaveBeenCalledTimes(1);
+    expect(onNewGenUpdateClick).toHaveBeenCalledTimes(1);
   });
 
   it("sizes SteamCMD controls by UI density (#233)", () => {
@@ -239,12 +239,12 @@ describe("Sidebar Quit Obsidian (#532)", () => {
     );
 
     const quitButton = screen.getByRole("button", { name: "Quit Obsidian" });
-    expect(quitButton).toHaveAttribute("data-yark-quit");
+    expect(quitButton).toHaveAttribute("data-newgen-quit");
 
     await user.hover(quitButton);
     expect(
       await screen.findByRole("tooltip", {
-        name: QUIT_YARK_TOOLTIP,
+        name: QUIT_NEWGEN_TOOLTIP,
       }),
     ).toBeInTheDocument();
 

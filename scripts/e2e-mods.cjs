@@ -3,7 +3,7 @@ const { SERVER_CARD, probeSwitchMotion, assertSwitchMotion } = require("./e2e-do
  * E2E: Server Workspace Mods tab (add Project ID, enable/disable, cleanup).
  *
  * Isolates SQLite + install dirs via `createE2eFixtureRoots` /
- * `launchElectronApp` (`cwd` is the repo root; `YARK_E2E_USER_DATA` skips
+ * `launchElectronApp` (`cwd` is the repo root; `NEWGEN_E2E_USER_DATA` skips
  * splash and the first-run wizard). Default install parent is
  * `C:\asa-e2e\servers\mods-*` on Windows (`os.tmpdir()/yark-e2e/...` elsewhere).
  *

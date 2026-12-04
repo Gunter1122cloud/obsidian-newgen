@@ -63,8 +63,8 @@ export function ServerBackupPanel(props: Props): ReactElement {
 
       {panel.policy?.schedulePaused === true && (
         <AppAlert color="red" variant="light" title="World schedule paused" data-backup-schedule-paused>
-          Scheduled world backups are paused for this YARK session after repeated failures. Policy stays enabled;
-          restart YARK to resume after fixing the cause (destination, map folder, or disk space).
+          Scheduled world backups are paused for this NewGen session after repeated failures. Policy stays enabled;
+          restart NewGen to resume after fixing the cause (destination, map folder, or disk space).
         </AppAlert>
       )}
 

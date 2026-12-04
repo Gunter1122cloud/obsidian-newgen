@@ -141,7 +141,7 @@ describe("asa-api inject mode", () => {
     expect(existsSync(disabled)).toBe(true);
   });
 
-  it("prefers a fresh Version.dll over a stale YARK-off park when both exist", async () => {
+  it("prefers a fresh Version.dll over a stale NewGen-off park when both exist", async () => {
     root = await mkdtemp(join(tmpdir(), "yark-asaapi-dual-"));
     const win64 = join(root, "ShooterGame", "Binaries", "Win64");
     await mkdir(win64, { recursive: true });

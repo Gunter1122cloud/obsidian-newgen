@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Button, Group, Text, Title } from "@mantine/core";
-import { YARK_DISCORD_INVITE_URL, YARK_GITHUB_URL } from "@shared/yark-community";
+import { NEWGEN_DISCORD_INVITE_URL, NEWGEN_GITHUB_URL } from "@shared/newgen-community";
 import { DiscordMarkIcon, GithubMarkIcon } from "@ui/BrandMarkIcons/BrandMarkIcons";
 import classes from "../SettingsPage.module.css";
 
@@ -16,7 +16,7 @@ export function SettingsAboutCommunitySection(): ReactElement {
       <Group gap="sm" align="center" mt="xs">
         <Button
           component="a"
-          href={YARK_GITHUB_URL}
+          href={NEWGEN_GITHUB_URL}
           target="_blank"
           rel="noreferrer"
           size="sm"
@@ -29,7 +29,7 @@ export function SettingsAboutCommunitySection(): ReactElement {
         </Button>
         <Button
           component="a"
-          href={YARK_DISCORD_INVITE_URL}
+          href={NEWGEN_DISCORD_INVITE_URL}
           target="_blank"
           rel="noreferrer"
           size="sm"

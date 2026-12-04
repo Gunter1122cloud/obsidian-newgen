@@ -25,27 +25,27 @@ Triggers are separated on purpose:
 
 ## Module map
 
-| Role                         | Path                                                                         |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| Service                      | `src/backend/domains/backups/backup-service.ts`                              |
-| Cleanup planner              | `src/backend/domains/backups/backup-cleanup-plan.ts`                         |
-| Fleet health helpers         | `src/backend/domains/backups/backup-fleet.ts`                                |
-| Restore planning helpers     | `src/backend/domains/backups/backup-restore.ts`                              |
-| Import/export naming helpers | `src/backend/domains/backups/backup-portability.ts`                          |
-| Critical-job helpers         | `src/backend/domains/backups/backup-critical-jobs.ts`                        |
-| ZIP helpers                  | `src/backend/domains/backups/backup-archive.ts`                              |
-| Portable UI helpers          | `src/renderer/src/features/backups/backupPortability.ts`                     |
-| Disk / volume helpers        | `src/backend/domains/backups/backup-disk.ts`                                 |
-| Scheduler (60s tick)         | `src/backend/domains/backups/backup-scheduler.ts`                            |
-| Player sessions              | `src/backend/domains/backups/player-session-watcher.ts`                      |
-| `ListPlayers` parse          | `src/backend/domains/backups/list-players.ts`                                |
-| Persistence                  | `src/backend/infra/db/backup-repository.ts`                                  |
-| Player note helpers          | `src/shared/backups/backup-player-meta.ts`                                   |
-| Contracts                    | `src/shared/types.ts`, `src/shared/ipc.ts`                                   |
-| IPC                          | `src/main/ipc-handlers.ts`, `src/preload/index.ts`                           |
-| UI (all servers / sidebar)   | `src/renderer/src/features/backups/BackupsPage.tsx`                          |
-| UI (per-server)              | `src/renderer/src/features/backups/ServerBackupPanel.tsx`                    |
-| UI (history table)           | `src/renderer/src/features/backups/BackupHistoryTable.tsx` (`YarkDataTable`) |
+| Role                         | Path                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Service                      | `src/backend/domains/backups/backup-service.ts`                                |
+| Cleanup planner              | `src/backend/domains/backups/backup-cleanup-plan.ts`                           |
+| Fleet health helpers         | `src/backend/domains/backups/backup-fleet.ts`                                  |
+| Restore planning helpers     | `src/backend/domains/backups/backup-restore.ts`                                |
+| Import/export naming helpers | `src/backend/domains/backups/backup-portability.ts`                            |
+| Critical-job helpers         | `src/backend/domains/backups/backup-critical-jobs.ts`                          |
+| ZIP helpers                  | `src/backend/domains/backups/backup-archive.ts`                                |
+| Portable UI helpers          | `src/renderer/src/features/backups/backupPortability.ts`                       |
+| Disk / volume helpers        | `src/backend/domains/backups/backup-disk.ts`                                   |
+| Scheduler (60s tick)         | `src/backend/domains/backups/backup-scheduler.ts`                              |
+| Player sessions              | `src/backend/domains/backups/player-session-watcher.ts`                        |
+| `ListPlayers` parse          | `src/backend/domains/backups/list-players.ts`                                  |
+| Persistence                  | `src/backend/infra/db/backup-repository.ts`                                    |
+| Player note helpers          | `src/shared/backups/backup-player-meta.ts`                                     |
+| Contracts                    | `src/shared/types.ts`, `src/shared/ipc.ts`                                     |
+| IPC                          | `src/main/ipc-handlers.ts`, `src/preload/index.ts`                             |
+| UI (all servers / sidebar)   | `src/renderer/src/features/backups/BackupsPage.tsx`                            |
+| UI (per-server)              | `src/renderer/src/features/backups/ServerBackupPanel.tsx`                      |
+| UI (history table)           | `src/renderer/src/features/backups/BackupHistoryTable.tsx` (`NewGenDataTable`) |
 
 Bootstrap wires the scheduler and watcher in `src/main/index.ts`.
 
@@ -254,14 +254,14 @@ after a real ASA start/stop cycle; see [e2e-validation.md](e2e-validation.md).
   every ~60s tick), process is active, and at least `intervalMinutes` have
   passed since the process **became active** (fresh starts do not backup on the
   first scheduler tick).
-- After **3 consecutive** scheduled world failures in this YARK process, further
+- After **3 consecutive** scheduled world failures in this NewGen process, further
   scheduled creates for that server are **paused for the session only**
   (`policy.enabled` is unchanged). Pause clears on app restart; fleet alert
   `schedule_paused` and the server Backups tab banner surface the state.
 - Creates **world only** for the profile’s active `server.map`.
 - World packaging resolves the live SavedArks folder by name:
   optional profile `mapSaveFolder` override → `{MapToken}` → strip trailing `_WP`
-  (no sibling `.ark` hunt). A configured override is authoritative: YARK fails
+  (no sibling `.ark` hunt). A configured override is authoritative: NewGen fails
   instead of falling back to an automatic folder. Custom/mod maps can set
   **World save folder** on the server form when the disk folder differs from the
   launch token.
@@ -374,7 +374,7 @@ After a successful `ini:save`, `createIniSaveBackup` debounces **2s** per server
 - **Sidebar → Backups** — cross-server health, schedule / destination / retention, disk alerts, cleanup; “Open in server” jumps to the workspace tab.
 - **Server Workspace → Backups** — kind subtabs (**World save** | **Player profiles** | **INI**). History titles use a friendly map name plus why the archive exists (zip name stays secondary). Embedded chrome includes a short header, a shared **Destination** `PathField` (default root for all three kinds), and per-kind policy disclosure open by default (collapsible; collapse persists within a kind tab but resets when switching kinds). World/INI support **Backup now** + import from the history toolbar; Players is join/leave history (export/delete/restore) with no manual create or import.
 - Destination is shared across kinds; schedule controls live on the World subtab; Players/INI keep compact retain controls near history.
-- **Backup history** uses shared **`YarkDataTable`** (`mantine-datatable`) for selection, density, and empty/loading; row actions and right-click menus stay on `backupHistoryRowActionModel` (#94).
+- **Backup history** uses shared **`NewGenDataTable`** (`mantine-datatable`) for selection, density, and empty/loading; row actions and right-click menus stay on `backupHistoryRowActionModel` (#94).
 - **Date column (#517):** `formatWhenLabel` (`src/shared/format-log-datetime.ts`) — English relative time when the row is younger than **24h** (`WHEN_RECENT_MS`); local `YYYY-MM-DD HH:MM:SS` when older. Tooltip shows the other form. English-only until app i18n (#358); do not use the OS locale.
 - Visual protocol for the workspace tab: `scripts/visual-backups.cjs` (asserts header/shared destination, policy open by default, HD list height).
 

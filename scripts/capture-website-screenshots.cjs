@@ -7,7 +7,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  * Requires: prior `npm run build`, Playwright as a project `devDependency`, Windows GUI preferred.
  * Unset ELECTRON_RUN_AS_NODE before running.
  *
- * Always launches with an isolated `YARK_E2E_USER_DATA` profile so private operator
+ * Always launches with an isolated `NEWGEN_E2E_USER_DATA` profile so private operator
  * fleets never appear in marketing screenshots.
  *
  * Demo fleet seeding is SQL (`seedGalleryFleetSql` + `applyDemoMapsInDb`) after the
@@ -444,7 +444,7 @@ function seedDemoReadyInstall(installDir) {
   fs.mkdirSync(engine, { recursive: true });
   fs.writeFileSync(path.join(win64, "ArkAscendedServer.exe"), "fake-asa-binary\n");
   fs.writeFileSync(path.join(win64, "version.txt"), "93.19\n");
-  // Copy shared defaults (hundreds of keys). A minimal stub only has YARK-owned
+  // Copy shared defaults (hundreds of keys). A minimal stub only has NewGen-owned
   // keys, which the visual editor hides → "All settings (0)".
   fs.copyFileSync(path.join(defaultsDir, "GameUserSettings.ini"), path.join(config, "GameUserSettings.ini"));
   fs.copyFileSync(path.join(defaultsDir, "Game.ini"), path.join(config, "Game.ini"));
@@ -875,7 +875,7 @@ async function captureDownloadsPage(page, outDir) {
 }
 
 async function launchIsolatedApp(userData, extraEnv = {}) {
-  const env = { ...process.env, YARK_E2E_USER_DATA: userData, ...extraEnv };
+  const env = { ...process.env, NEWGEN_E2E_USER_DATA: userData, ...extraEnv };
   if (typeof extraEnv.STEAMCMD_PATH === "string" && extraEnv.STEAMCMD_PATH.trim() !== "") {
     env.STEAMCMD_PATH = extraEnv.STEAMCMD_PATH;
   }
@@ -1132,9 +1132,9 @@ async function run() {
         await settle(page, 400);
       }
       await redactPrivatePaths(page);
-      const yarkUpdates = page.locator("[data-settings-yark-updates]");
-      if ((await yarkUpdates.count()) > 0) {
-        await yarkUpdates.first().scrollIntoViewIfNeeded();
+      const newGenUpdates = page.locator("[data-settings-newgen-updates]");
+      if ((await newGenUpdates.count()) > 0) {
+        await newGenUpdates.first().scrollIntoViewIfNeeded();
         await settle(page, 250);
       }
       await settle(page, 200);
@@ -1269,7 +1269,7 @@ async function run() {
 
       await page.getByRole("tab", { name: "INI Files" }).click();
       await settle(page, 1200);
-      // Defaults seed → catalogued keys visible (not YARK-owned-only stub → 0 rows).
+      // Defaults seed → catalogued keys visible (not NewGen-owned-only stub → 0 rows).
       // The visual editor shows humanized keys ("Admin Logging", not "AdminLogging").
       await page.getByText("Admin Logging", { exact: true }).first().waitFor({
         state: "visible",

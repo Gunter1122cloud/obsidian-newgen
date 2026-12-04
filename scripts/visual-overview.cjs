@@ -4,7 +4,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  * Captures empty / small / populated fleet fixtures, Compact + Comfortable
  * density, and install-check toolbar cohesion at HD / Full HD / QHD.
  *
- * Uses an isolated YARK_E2E_USER_DATA profile and SQLite seeds (no UI create).
+ * Uses an isolated NEWGEN_E2E_USER_DATA profile and SQLite seeds (no UI create).
  *
  * Usage: npm run build && node scripts/visual-overview.cjs
  */
@@ -22,7 +22,7 @@ delete process.env.ELECTRON_RUN_AS_NODE;
 const projectRoot = path.resolve(__dirname, "..");
 
 /** Family axis (#PUX-005-B): default Fluent, or the Plasma Breeze family. */
-const FAMILY = process.env.YARK_VISUAL_FAMILY === "plasma-breeze" ? "plasma-breeze" : "fluent";
+const FAMILY = process.env.NEWGEN_VISUAL_FAMILY === "plasma-breeze" ? "plasma-breeze" : "fluent";
 
 const sizes = [
   { name: "hd", width: 1280, height: 720 },
@@ -40,7 +40,7 @@ async function launchApp(userData) {
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: userData },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: userData },
   });
 }
 

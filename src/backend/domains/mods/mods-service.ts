@@ -4,7 +4,7 @@ import {
   isCurseForgeAsaModSlug,
 } from "@shared/mods/curseforge-url";
 import { BUILD_CURSEFORGE_PROXY_URL } from "@shared/mods/curseforge-proxy-build-url";
-import { YARK_CLIENT_ID } from "@shared/mods/curseforge-proxy-headers";
+import { NEWGEN_CLIENT_ID } from "@shared/mods/curseforge-proxy-headers";
 import { MetadataServiceNotConfiguredError, normalizeCurseforgeProxyUrl } from "@shared/mods/curseforge-proxy-url";
 import { normalizeModScreenshotUrls } from "@shared/mods/mod-screenshot-urls";
 import { APP_VERSION } from "@shared/app-version";
@@ -74,7 +74,7 @@ export class ModsService {
    * Non-empty but malformed env/build values throw (no silent fallback).
    */
   getBaseUrl(): string | null {
-    const envRaw = process.env.YARK_CURSEFORGE_PROXY_URL?.trim() ?? "";
+    const envRaw = process.env.NEWGEN_CURSEFORGE_PROXY_URL?.trim() ?? "";
     if (envRaw.length > 0) {
       return normalizeCurseforgeProxyUrl(envRaw);
     }
@@ -320,8 +320,8 @@ export class ModsService {
         redirect: "error",
         headers: {
           Accept: "application/json",
-          "X-Yark-Client": YARK_CLIENT_ID,
-          "X-Yark-Version": APP_VERSION,
+          "X-NewGen-Client": NEWGEN_CLIENT_ID,
+          "X-NewGen-Version": APP_VERSION,
           ...(init?.headers ?? {}),
         },
       });

@@ -108,7 +108,7 @@ export function DeleteServerModal(props: Props): ReactElement {
               void handleConfirm();
             }}
           >
-            {wipe ? "Delete everything" : "Remove from YARK"}
+            {wipe ? "Delete everything" : "Remove from NewGen"}
           </Button>
         </>
       }
@@ -116,7 +116,7 @@ export function DeleteServerModal(props: Props): ReactElement {
       <Stack gap="sm">
         {forcedWipe ? (
           <AppAlert title="Empty install folder" variant="light" className={classes.dangerAlert} color="gray">
-            This profile never received ASA files (empty folder). YARK will remove the server and delete the empty
+            This profile never received ASA files (empty folder). NewGen will remove the server and delete the empty
             install path. Import cannot adopt an empty folder later. The folder is rechecked before wipe.
           </AppAlert>
         ) : (
@@ -144,7 +144,7 @@ export function DeleteServerModal(props: Props): ReactElement {
                       <Radio.Indicator className={classes.indicator} />
                       <div className={classes.titleText}>
                         <Text size="sm" fw={600} lh={1.35}>
-                          Remove from YARK only
+                          Remove from NewGen only
                         </Text>
                       </div>
                     </div>
@@ -177,13 +177,13 @@ export function DeleteServerModal(props: Props): ReactElement {
 
             {wipe ? (
               <AppAlert title="Everything will be deleted" variant="light" className={classes.dangerAlert} color="gray">
-                This server in YARK and all on-disk content (world, configs, mods, and binaries) will be deleted. This
+                This server in NewGen and all on-disk content (world, configs, mods, and binaries) will be deleted. This
                 cannot be undone.
               </AppAlert>
             ) : (
               <AppAlert color="blue" title="Install folder will be kept" variant="light">
-                YARK stops managing this server. The ASA folder stays on disk for manual launch or a later Import (ready
-                trees, or incomplete with opt-in).
+                NewGen stops managing this server. The ASA folder stays on disk for manual launch or a later Import
+                (ready trees, or incomplete with opt-in).
               </AppAlert>
             )}
           </>

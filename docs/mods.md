@@ -37,7 +37,7 @@ Research archive: [spikes/65-modded-asa-maps.md](spikes/65-modded-asa-maps.md).
 | Map-mod category / token heuristics        | `src/shared/asa/map-token-suggest.ts`, `src/shared/asa/map-identity.ts`                                                    |
 | Profile patch merge                        | `src/shared/server/server-profile.ts`                                                                                      |
 | Workspace UI                               | `…/ServerModsPanel/*` (`AppSurfaceCard` shell, Discover `SearchField`, `serverModsModel.ts`, `serverModsListMutations.ts`) |
-| Load-order table                           | `ServerModsTable.tsx` via [YarkDataTable](datatable.md)                                                                    |
+| Load-order table                           | `ServerModsTable.tsx` via [NewGenDataTable](datatable.md)                                                                  |
 | Local `{projectId}_{fileId}` folders       | `src/backend/domains/mods/asa-mod-local-files.ts` (list / delete; Explorer open in IPC)                                    |
 | Enrich on create / full update / patch     | `src/main/ipc-handlers.ts` → `ModsService.enrichNewServerMods`                                                             |
 | IPC                                        | `mods:*` channels in `src/shared/ipc.ts` (+ Zod in `channel-schemas.ts`)                                                   |
@@ -63,7 +63,7 @@ Workspace → **Mods** has two views (`SegmentedControl`):
 
 ### Server (inventory)
 
-1. Rows follow profile load order (`YarkDataTable` + drag handle).
+1. Rows follow profile load order (`NewGenDataTable` + drag handle).
 2. **Header quick actions** (Server view): **IDs** menu copies All / Enabled
    (`-mods=`) / Disabled Project IDs (comma-separated, load order). Paste a list
    into **Add** (same field). **Enable all** clears `disabledMods`, **Disable
@@ -106,7 +106,7 @@ Workspace → **Mods** has two views (`SegmentedControl`):
 7. **Open local folder** (row **More actions** kebab, context menu, and detail
    drawer) opens every matching `{projectId}_{fileId}` directory under both ASA
    `Mods/83374` trees in File Explorer (`mods:open-local-folder`). Disabled until
-   `mods:list-local-presence` finds folders for that Project ID. YARK never
+   `mods:list-local-presence` finds folders for that Project ID. NewGen never
    downloads mod bytes (#702).
 8. **Clear downloaded files** (kebab, context menu, and detail drawer) deletes
    those local folders after confirm so the next Start lets ASA fetch them again
@@ -129,7 +129,7 @@ Workspace → **Mods** has two views (`SegmentedControl`):
     enabled/disabled, marked passive/active, opened locally, cleared on disk, and
     removed from the drawer (same persist as the table). Discover inspect can
     **Add to this server** (same persist as table Add; starts disabled). Maps packs
-    show a launch-token hint in the drawer; YARK does not change `map` /
+    show a launch-token hint in the drawer; NewGen does not change `map` /
     `mapModId` from that surface.
 
 ### Discover
@@ -138,7 +138,7 @@ Workspace → **Mods** has two views (`SegmentedControl`):
    sort) via `mods:search`. Category / sort / page use the same IPC with
    `classId` / `categoryId` / `sortField` / `sortOrder` / `index` / `pageSize`.
 2. Categories load from `mods:list-categories` (Worker `GET /v1/categories`).
-   IDs come from CurseForge — YARK does not invent them. If the Worker is older
+   IDs come from CurseForge — NewGen does not invent them. If the Worker is older
    than this route, Discover still browses/searches; Category stays **All** only.
 3. Text search stays a **Submit** flow (`SearchField` in-field search icon /
    Enter), not live-as-you-type.
@@ -165,7 +165,7 @@ newlines (`parseModAddInput` / `prepareModAddApply`). URLs resolve in batches of
 **5** (`MOD_ADD_URL_BATCH_SIZE`) with progress UI; each successful batch
 persists immediately so a partial import is not lost.
 
-**New IDs start disabled.** After Add, YARK toasts **Mod Added** (at most two of
+**New IDs start disabled.** After Add, NewGen toasts **Mod Added** (at most two of
 those toasts stay on screen; a third add dismisses the oldest). Re-adding an
 already-configured ID keeps its enable state and refreshes cache when metadata
 is returned.
@@ -197,7 +197,7 @@ map is **unchanged**; pick under Server Information → Map → **Mod Maps**,
 **Search Maps…**, or **Custom…** when inference failed. The detail drawer
 shows the same guidance (and the inferred token when
 `suggestMapTokenFromMetadata` finds one) without writing `map` / `mapModId`.
-If no launch token can be inferred, YARK may re-fetch metadata
+If no launch token can be inferred, NewGen may re-fetch metadata
 (Worker description) to enrich the cache, then still leave map selection to the
 operator. Operator copy says **map mod** (singular), not “pack”.
 
@@ -226,7 +226,7 @@ every mod, so browsing the table without opening the drawer does not burn quota.
 Order matches the `mods` array in both buckets. Empty set → no flag. Any ID
 marked passive is emitted **only** on `-passivemods=`; it is removed from
 `-mods=` even when a legacy/manual `-passivemods=` or extra arg would also list
-it. Once the profile declares passive mods, YARK strips conflicting manual
+it. Once the profile declares passive mods, NewGen strips conflicting manual
 `-passivemods=` tokens from structured Launch / extra args so the Mods tab is the
 single source of truth (#509).
 
@@ -248,7 +248,7 @@ Example (logical argv fragment):
 `ModsService.getBaseUrl()` precedence (no silent fallback to a committed Worker
 URL in source):
 
-1. `process.env.YARK_CURSEFORGE_PROXY_URL` (non-empty → normalize or throw)
+1. `process.env.NEWGEN_CURSEFORGE_PROXY_URL` (non-empty → normalize or throw)
 2. Constructor `baseUrl` (tests / DI)
 3. Build-injected `BUILD_CURSEFORGE_PROXY_URL` (release bake; empty in local
    source builds without env)
@@ -331,7 +331,7 @@ Args are Zod-validated — [ipc-validation.md](ipc-validation.md).
 ## Pitfalls
 
 - **No key in the desktop app.** Point local/dev builds at a Worker with
-  `YARK_CURSEFORGE_PROXY_URL`; do not embed Overwolf secrets in Electron.
+  `NEWGEN_CURSEFORGE_PROXY_URL`; do not embed Overwolf secrets in Electron.
 - **New mods are disabled** until the operator enables them — easy to miss when
   checking the Launch command preview.
 - **Column sort or inventory filter blocks drag.** Clear sort / Clear filter to

@@ -1,8 +1,8 @@
 # INI setting metadata and ownership
 
-PINI-016 / [#659](https://github.com/gabomarin/yark/issues/659).
+PINI-016 / #659 (upstream history).
 
-YARK keeps one generated catalog for GameUserSettings / Game setting metadata.
+NewGen keeps one generated catalog for GameUserSettings / Game setting metadata.
 Ownership, absence policy, enforcement, and provenance live on that catalog so
 visual editors, compose/strip, and future import work share one decision path.
 
@@ -23,18 +23,18 @@ thin compatibility facade.
 
 ## Ownership
 
-| `owner`          | Meaning                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `serverProfile`  | Authoritative on the server profile (identity, ports, RCON, credentials). Excluded from visual INI editing.  |
-| `iniVisual`      | Supported in the Configuration / template visual editors.                                                    |
-| `externalManual` | Reserved for tools/mods that own a key; not used by the seed today.                                          |
-| `system`         | YARK policy surface other than Server Settings (e.g. ASE-legacy mod INI keys). Excluded from visual editing. |
+| `owner`          | Meaning                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `serverProfile`  | Authoritative on the server profile (identity, ports, RCON, credentials). Excluded from visual INI editing.    |
+| `iniVisual`      | Supported in the Configuration / template visual editors.                                                      |
+| `externalManual` | Reserved for tools/mods that own a key; not used by the seed today.                                            |
+| `system`         | NewGen policy surface other than Server Settings (e.g. ASE-legacy mod INI keys). Excluded from visual editing. |
 
 Unknown runtime keys (not in the catalog) stay **unknown**. The parser and Raw
 editor still see them; the visual editor may show them as custom rows, but
 metadata lookups must not invent an owner or default.
 
-[`yark-owned-ini-keys.ts`](../src/shared/asa/yark-owned-ini-keys.ts) is a
+[`newgen-owned-ini-keys.ts`](../src/shared/asa/newgen-owned-ini-keys.ts) is a
 compatibility facade over the ownership seed / catalog for strip and sync call
 sites. New code should use `isVisuallyEditableIniSetting` /
 `isCatalogOwnedIniKey` from `ini-setting-decisions`.
@@ -56,11 +56,11 @@ catalog entry exists.
 
 ## Enforcement
 
-| Level      | Intent                                                                               |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `blocking` | Structural / YARK invariant (metadata only here; save validators may consume later). |
-| `warning`  | Documented but uncertain compatibility.                                              |
-| `advisory` | Heuristics and soft guidance.                                                        |
+| Level      | Intent                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `blocking` | Structural / NewGen invariant (metadata only here; save validators may consume later). |
+| `warning`  | Documented but uncertain compatibility.                                                |
+| `advisory` | Heuristics and soft guidance.                                                          |
 
 This ticket stores and looks up enforcement levels. It does not add new save-time
 validators.
@@ -108,7 +108,7 @@ Reading complex tuple and list lines without rewriting them is PINI-010 (#680). 
 
 `buildIniImportCompatibilityReport` compares the Server form with the current INI. The only replacements are the seven identity fields Start already writes (`applyProfileOwnedKeysToGameUserSettings`): session name, game port, query port, RCON port, RCON enabled (always `True`), admin password, and server password. A field is a replacement only when the file value differs. An empty join password matches an absent or blank file value. Missing rates and other keys are not filled from catalog defaults.
 
-Complex lines are classified with `parseIniComplexEntries` and are not rewritten. The Server tab lists the differing identity values from `GameUserSettings.ini` and from YARK. **Use file values** copies the INI into the profile after `planAdoptExternalIni` rejects a port clash with another server, a non-distinct port trio, a blank session name, or an admin password shorter than 4 characters. A missing or blank admin password, or a blank game/query/RCON port, keeps the value already in YARK so the rest of the file identity can still be adopted. A missing join password clears that password. The clash message names the port this server would take. RCON enabled is not copied. YARK keeps RCON on. **Keep YARK values** writes the current profile back into the INI. Password lines name the field and omit both values. The banner is hidden when nothing will change. It does not block Start, and import still does not write INI.
+Complex lines are classified with `parseIniComplexEntries` and are not rewritten. The Server tab lists the differing identity values from `GameUserSettings.ini` and from NewGen. **Use file values** copies the INI into the profile after `planAdoptExternalIni` rejects a port clash with another server, a non-distinct port trio, a blank session name, or an admin password shorter than 4 characters. A missing or blank admin password, or a blank game/query/RCON port, keeps the value already in NewGen so the rest of the file identity can still be adopted. A missing join password clears that password. The clash message names the port this server would take. RCON enabled is not copied. NewGen keeps RCON on. **Keep NewGen values** writes the current profile back into the INI. Password lines name the field and omit both values. The banner is hidden when nothing will change. It does not block Start, and import still does not write INI.
 
 ## Semantic visual Save (PINI-004 / #667)
 
@@ -122,7 +122,7 @@ nothing (PINI-005 / #696). The attention **INI conflict** alert lists **Last sav
 **Your edit**, and **On disk**. Last save is the last successful save, which
 stays at the editor load until the next save, and that value is muted. A missing
 assignment reads **Not in the file**. A blank assignment reads **Empty**. A row
-that differs from the last save says **Changed in YARK** or **Changed in the file**.
+that differs from the last save says **Changed in NewGen** or **Changed in the file**.
 Each value is a radio. **Your edit** starts selected. **Accept** writes every row
 at once. **Use my value** or **Revert to last save** writes that occurrence onto
 the file value just shown. **Use the file's value** adopts that value into the
@@ -130,7 +130,7 @@ open draft and does not write. The alert stays open until **Accept** and has no
 close button. Up to four short settings stay in the alert. A longer list, or a
 long line, opens the same table from **Review conflicts**. Resolving the overlap
 closes the blue
-**INI updated outside YARK** notice. Engram and supply-crate line mismatches
+**INI updated outside NewGen** notice. Engram and supply-crate line mismatches
 use the same review. Profile/system-owned keys and
 forbidden Unset policies are rejected (`INI_SEMANTIC_OWNERSHIP` /
 `INI_SEMANTIC_UNSET_FORBIDDEN`). Per-row **Revert** stays draft-only against the
@@ -138,7 +138,7 @@ editor baseline. The Raw/text editor and other full-buffer writers still use
 `ini:save` with fingerprints (PINI-003 / #665).
 
 **Operator chrome:** while dirty, a fingerprint mismatch on focus shows an
-**info** banner in visual mode (“INI updated outside YARK”) with a short count
+**info** banner in visual mode (“INI updated outside NewGen”) with a short count
 of outside setting changes, a compact **View outside changes** text link that
 opens a Needs-attention-style detail popover, and copy to click Save to merge
 when edits do not overlap (no Reload button in that banner). Text mode keeps an
@@ -163,7 +163,7 @@ Game.ini Visual has an Engrams view on its own row under the file toolbar, besid
 
 Official ASA class names, display names, and the game's default level and point cost are in `src/shared/asa/asa-engram-catalog.json`. The blank row at the end of the Engrams list adds one `OverrideNamedEngramEntries` line at the end of ShooterGameMode, creating the section when it is missing. Choosing a catalog match writes that class. Entering a class name with no spaces writes a custom engram. The class box on a saved line searches the same list. The line is saved only after a point cost, a level, Hidden, or Remove prerequisite is set. A new line does not add `EngramHidden` unless Hidden is turned on. Clearing a saved line back to an empty cost, an empty level, and Hidden off is refused the same way. A class alone is not written. Empty points and level stay off the new line. A class that is not in the catalog stays as the class name from the file.
 
-Game.ini Visual also has a Loot view on that row, beside Engrams, for `ConfigOverrideSupplyCrateItems` (PINI-013 / #686). It edits the crate class, set counts and weights, item classes and weights, quantity, quality, and blueprint chance. A blank row adds a listed or custom crate class, and the line is saved only after one set has an item with a weight and a quantity. Removing a row removes that override. The crate in the game stays and uses the game's loot. Lines with a field this view does not understand, and broken or class-only lines, stay as loaded and are counted. Save rewrites only the changed loot lines. The crate list in `src/shared/asa/asa-supply-crate-catalog.json` names the supply and loot crates from the beacon ID list and the maps that use each one. The editor notes a crate only when this map does not use it, when the beacon list does not tie it to a map, or when the class is outside the list. Ring drops are a separate class from the crate without a ring. Mission loot, fishing inventories, element nodes, and boss drops stay off the list. The Center uses the Island beacon classes. A crate the list does not tie to a map YARK knows stays Unused. A weight is a share of its list, not a percent. A set says how many of its entries drop, and a set whose item count matches its entries includes every entry. Several items on one entry share that quantity, and each of those items has its own weight. A class with no catalog name is marked as not in the item list. Changing the server map asks before unused or unknown lines are removed, and Keep all is the default. The Simulator tab can open one crate for the current seed, or repeat that open and list how often each item appears. It does not edit the crate and does not write the file. An append line is marked incomplete. `NumItemSetsPower` and `NumItemsPower` stay on the line. The item box searches official item names in `src/shared/asa/asa-item-catalog.json` and writes the class. A pasted class is kept. A display name alone does not replace the class. A missing quantity is marked on the quantity fields. An entry with no item says to add one, and save stays off until that entry has an item or is removed. Clearing a quantity already saved on that crate empties the field and marks it until another number is entered.
+Game.ini Visual also has a Loot view on that row, beside Engrams, for `ConfigOverrideSupplyCrateItems` (PINI-013 / #686). It edits the crate class, set counts and weights, item classes and weights, quantity, quality, and blueprint chance. A blank row adds a listed or custom crate class, and the line is saved only after one set has an item with a weight and a quantity. Removing a row removes that override. The crate in the game stays and uses the game's loot. Lines with a field this view does not understand, and broken or class-only lines, stay as loaded and are counted. Save rewrites only the changed loot lines. The crate list in `src/shared/asa/asa-supply-crate-catalog.json` names the supply and loot crates from the beacon ID list and the maps that use each one. The editor notes a crate only when this map does not use it, when the beacon list does not tie it to a map, or when the class is outside the list. Ring drops are a separate class from the crate without a ring. Mission loot, fishing inventories, element nodes, and boss drops stay off the list. The Center uses the Island beacon classes. A crate the list does not tie to a map NewGen knows stays Unused. A weight is a share of its list, not a percent. A set says how many of its entries drop, and a set whose item count matches its entries includes every entry. Several items on one entry share that quantity, and each of those items has its own weight. A class with no catalog name is marked as not in the item list. Changing the server map asks before unused or unknown lines are removed, and Keep all is the default. The Simulator tab can open one crate for the current seed, or repeat that open and list how often each item appears. It does not edit the crate and does not write the file. An append line is marked incomplete. `NumItemSetsPower` and `NumItemsPower` stay on the line. The item box searches official item names in `src/shared/asa/asa-item-catalog.json` and writes the class. A pasted class is kept. A display name alone does not replace the class. A missing quantity is marked on the quantity fields. An entry with no item says to add one, and save stays off until that entry has an item or is removed. Clearing a quantity already saved on that crate empties the field and marks it until another number is entered.
 **Points per level** is the other control inside Engrams. It edits `OverridePlayerLevelEngramPoints` in ShooterGameMode: one integer per line, and the first line is level 1. Any line can be removed, and the later levels move up. Those lines, and named engram lines, stay out of the Settings table so they are not edited twice. The same points key in GameUserSettings.ini stays on that file. Save still uses the visual Set/Unset path and rewrites only the lines that changed.
 
 Save follows the open view. An error on an override blocks Save only while Overrides is open. Settings writes the other Game.ini keys, Points per level writes `OverridePlayerLevelEngramPoints`, and GameUserSettings.ini writes that file. A dot on another view means that view still has unsaved lines.

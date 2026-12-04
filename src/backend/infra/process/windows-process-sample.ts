@@ -88,7 +88,7 @@ export async function queryWindowsProcessResources(
     }
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
-    console.warn(`[yark] queryWindowsProcessResources failed: ${detail}`);
+    console.warn(`[newgen] queryWindowsProcessResources failed: ${detail}`);
   }
   return out;
 }

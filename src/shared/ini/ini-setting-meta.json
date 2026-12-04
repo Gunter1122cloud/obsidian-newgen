@@ -2645,7 +2645,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-ase-legacy",
+        "source": "newgen-ase-legacy",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -2668,7 +2668,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-ase-legacy",
+        "source": "newgen-ase-legacy",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -2680,7 +2680,7 @@
       "key": "ActiveTotalConversion",
       "defaultValue": "",
       "valueType": "string",
-      "description": "YARK-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
+      "description": "NewGen-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
       "input": {
         "type": "text"
       },
@@ -2691,7 +2691,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-ase-legacy",
+        "source": "newgen-ase-legacy",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -6304,7 +6304,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -6329,7 +6329,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -6389,7 +6389,7 @@
       "key": "ServerAdminPassword",
       "defaultValue": "",
       "valueType": "string",
-      "description": "YARK-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
+      "description": "NewGen-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
       "input": {
         "type": "text"
       },
@@ -6400,7 +6400,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -6528,7 +6528,7 @@
       "key": "ServerPassword",
       "defaultValue": "",
       "valueType": "string",
-      "description": "YARK-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
+      "description": "NewGen-owned setting; managed outside the visual INI catalog (Server Settings / Mods).",
       "input": {
         "type": "text"
       },
@@ -6539,7 +6539,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -7183,7 +7183,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -7208,7 +7208,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }
@@ -7231,7 +7231,7 @@
         "game": "asa"
       },
       "provenance": {
-        "source": "yark-profile-sync",
+        "source": "newgen-profile-sync",
         "reviewedAt": "2026-08-13",
         "confidence": "verified"
       }

@@ -5,50 +5,50 @@ import {
   OS_NOTIFY_STEAMCMD_EVENT_TYPES,
   formatCrashOsToastBody,
   formatSteamCmdOsToastBody,
-  formatYarkUpdateOsToastBody,
-  isYarkE2eFullUiEnv,
-  isYarkE2eUserDataEnv,
-  isYarkE2eShortcutsActive,
+  formatNewGenUpdateOsToastBody,
+  isNewGenE2eFullUiEnv,
+  isNewGenE2eUserDataEnv,
+  isNewGenE2eShortcutsActive,
   shouldNotifySteamCmdJobEvent,
   shouldShowFleetOsNotification,
   shouldSkipNativeNotification,
   shouldSkipOsToastForFocus,
   steamCmdOsToastSilent,
   truncateToastBody,
-  yarkUpdateOsToastDedupeKey,
-  yarkUpdateOsToastSilent,
+  newGenUpdateOsToastDedupeKey,
+  newGenUpdateOsToastSilent,
 } from "@shared/settings/os-notification-events";
 
 const prefsOn = {
   osNotifyEnabled: true,
   osNotifyCrash: true,
   osNotifySteamCmd: true,
-  osNotifyYarkUpdate: true,
+  osNotifyNewGenUpdate: true,
 };
 
 describe("os-notification policy (#331)", () => {
   it("skips native toasts when E2E shortcuts are active", () => {
-    expect(isYarkE2eUserDataEnv({ YARK_E2E_USER_DATA: "C:\\tmp\\e2e" })).toBe(true);
-    expect(isYarkE2eUserDataEnv({ YARK_E2E_USER_DATA: "  " })).toBe(false);
+    expect(isNewGenE2eUserDataEnv({ NEWGEN_E2E_USER_DATA: "C:\\tmp\\e2e" })).toBe(true);
+    expect(isNewGenE2eUserDataEnv({ NEWGEN_E2E_USER_DATA: "  " })).toBe(false);
     expect(
-      isYarkE2eFullUiEnv({
-        YARK_E2E_FULL_UI: "true",
+      isNewGenE2eFullUiEnv({
+        NEWGEN_E2E_FULL_UI: "true",
       }),
     ).toBe(true);
     expect(
-      isYarkE2eFullUiEnv({
-        YARK_E2E_FULL_UI: "false",
+      isNewGenE2eFullUiEnv({
+        NEWGEN_E2E_FULL_UI: "false",
       }),
     ).toBe(false);
-    expect(isYarkE2eFullUiEnv({ YARK_E2E_FULL_UI: "yes" })).toBe(true);
-    expect(isYarkE2eFullUiEnv({ YARK_E2E_FULL_UI: "" })).toBe(false);
-    expect(isYarkE2eFullUiEnv({ YARK_E2E_FULL_UI: "2" })).toBe(false);
-    expect(isYarkE2eFullUiEnv({ YARK_E2E_FULL_UI: "truee" })).toBe(false);
-    expect(isYarkE2eShortcutsActive({ YARK_E2E_USER_DATA: "C:\\tmp\\e2e" })).toBe(true);
+    expect(isNewGenE2eFullUiEnv({ NEWGEN_E2E_FULL_UI: "yes" })).toBe(true);
+    expect(isNewGenE2eFullUiEnv({ NEWGEN_E2E_FULL_UI: "" })).toBe(false);
+    expect(isNewGenE2eFullUiEnv({ NEWGEN_E2E_FULL_UI: "2" })).toBe(false);
+    expect(isNewGenE2eFullUiEnv({ NEWGEN_E2E_FULL_UI: "truee" })).toBe(false);
+    expect(isNewGenE2eShortcutsActive({ NEWGEN_E2E_USER_DATA: "C:\\tmp\\e2e" })).toBe(true);
     expect(
-      isYarkE2eShortcutsActive({
-        YARK_E2E_USER_DATA: "C:\\tmp\\e2e",
-        YARK_E2E_FULL_UI: "true",
+      isNewGenE2eShortcutsActive({
+        NEWGEN_E2E_USER_DATA: "C:\\tmp\\e2e",
+        NEWGEN_E2E_FULL_UI: "true",
       }),
     ).toBe(false);
     expect(shouldSkipNativeNotification({ isSupported: true, isE2e: true })).toBe(true);
@@ -89,8 +89,8 @@ describe("os-notification policy (#331)", () => {
     ).toBe(false);
     expect(
       shouldShowFleetOsNotification({
-        category: "yarkUpdate",
-        prefs: { ...prefsOn, osNotifyYarkUpdate: false },
+        category: "newGenUpdate",
+        prefs: { ...prefsOn, osNotifyNewGenUpdate: false },
         windowFocusedVisible: false,
         nowMs: 1_000,
         lastShownAtMs: undefined,
@@ -109,7 +109,7 @@ describe("os-notification policy (#331)", () => {
     ).toBe(true);
     expect(
       shouldSkipOsToastForFocus({
-        category: "yarkUpdate",
+        category: "newGenUpdate",
         windowFocusedVisible: true,
         operatorAwaited: false,
       }),
@@ -218,11 +218,11 @@ describe("os-notification policy (#331)", () => {
     expect(steamCmdOsToastSilent("update_completed")).toBe(true);
     expect(steamCmdOsToastSilent("update_failed")).toBe(false);
     expect(steamCmdOsToastSilent("update_rolled_back")).toBe(false);
-    expect(formatYarkUpdateOsToastBody("available", "0.15.0")).toContain("0.15.0");
-    expect(formatYarkUpdateOsToastBody("ready", "0.15.0")).toContain("downloaded");
-    expect(yarkUpdateOsToastSilent("available")).toBe(true);
-    expect(yarkUpdateOsToastSilent("ready")).toBe(false);
-    expect(yarkUpdateOsToastDedupeKey("available", "0.15.0")).toBe("available:0.15.0");
+    expect(formatNewGenUpdateOsToastBody("available", "0.15.0")).toContain("0.15.0");
+    expect(formatNewGenUpdateOsToastBody("ready", "0.15.0")).toContain("downloaded");
+    expect(newGenUpdateOsToastSilent("available")).toBe(true);
+    expect(newGenUpdateOsToastSilent("ready")).toBe(false);
+    expect(newGenUpdateOsToastDedupeKey("available", "0.15.0")).toBe("available:0.15.0");
   });
 
   it("truncates long toast bodies", () => {

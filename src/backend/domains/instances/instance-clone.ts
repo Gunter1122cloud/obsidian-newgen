@@ -240,7 +240,7 @@ export class InstanceClone {
           const copyMessage = error instanceof Error ? error.message : String(error);
           const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : String(cleanupError);
           throw new Error(
-            `Could not copy the server folder (${copyMessage}). The new profile "${created.name}" may still exist and files may remain at ${created.installDir}. Remove that incomplete server in YARK if it is still listed. Cleanup: ${cleanupMessage}`,
+            `Could not copy the server folder (${copyMessage}). The new profile "${created.name}" may still exist and files may remain at ${created.installDir}. Remove that incomplete server in NewGen if it is still listed. Cleanup: ${cleanupMessage}`,
           );
         }
         throw this.copyFailure(error, true);

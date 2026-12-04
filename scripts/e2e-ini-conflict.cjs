@@ -1,7 +1,7 @@
 /**
  * E2E: INI Save conflict review on settings, engrams, and loot (#696).
  *
- * Each view edits a line, then the file changes outside YARK. Accept keeps the
+ * Each view edits a line, then the file changes outside NewGen. Accept keeps the
  * file value and an unrelated key that was already on disk.
  *
  * Usage: npm run build && npm run e2e:ini-conflict

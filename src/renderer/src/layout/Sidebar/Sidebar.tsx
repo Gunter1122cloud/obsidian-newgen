@@ -60,7 +60,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Operator-facing hover copy for sidebar Quit (#532). */
-export const QUIT_YARK_TOOLTIP = "Close Obsidian and choose whether to leave servers running.";
+export const QUIT_NEWGEN_TOOLTIP = "Close Obsidian and choose whether to leave servers running.";
 
 interface Props {
   route: Route;
@@ -71,11 +71,11 @@ interface Props {
   officialNetworkStatus: OfficialNetworkStatus;
   appVersion: string;
   /** When set, show the update icon next to the version label. */
-  yarkUpdateAvailableVersion?: string | null;
+  newGenUpdateAvailableVersion?: string | null;
   /** Opens What's new — wired only to the `vX.Y.Z` text, not the full row. */
   onWhatsNewClick?: () => void;
   /** Opens Settings → About — wired only to the update icon. */
-  onYarkUpdateClick?: () => void;
+  onNewGenUpdateClick?: () => void;
   /** Icon-only chrome rail (#107 recipe). */
   iconMode?: boolean;
   horizontal?: boolean;
@@ -117,7 +117,7 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
   const steamCmdButtonSize = compact ? "sm" : "md";
 
   const versionTooltip = officialVersionTooltip(props.officialVersion, props.officialNetworkStatus);
-  const updateAvailable = props.yarkUpdateAvailableVersion != null && props.yarkUpdateAvailableVersion !== "";
+  const updateAvailable = props.newGenUpdateAvailableVersion != null && props.newGenUpdateAvailableVersion !== "";
   const versionLabel = (
     <Text
       size={metadataTextSize}
@@ -201,17 +201,17 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
       <div className={classes.sidebarFooter}>
         {iconMode ? (
           <Group gap={4} wrap="nowrap" justify="center" className={classes.appVersionRow}>
-            {updateAvailable && props.onYarkUpdateClick !== undefined && (
+            {updateAvailable && props.onNewGenUpdateClick !== undefined && (
               <Tooltip
-                label={`Update ${props.yarkUpdateAvailableVersion} available – open Settings`}
+                label={`Update ${props.newGenUpdateAvailableVersion} available – open Settings`}
                 position="right"
                 withArrow
               >
                 <UnstyledButton
                   className={classes.appVersionUpdateIconBtn}
-                  onClick={props.onYarkUpdateClick}
-                  aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
-                  data-yark-update-version
+                  onClick={props.onNewGenUpdateClick}
+                  aria-label={`Obsidian update available, version ${props.newGenUpdateAvailableVersion}`}
+                  data-newgen-update-version
                 >
                   <ArrowCircleUp
                     size={compact ? 12 : 14}
@@ -228,31 +228,31 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
                   className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabelRail}
                   onClick={props.onWhatsNewClick}
                   aria-label={`What's new in Obsidian v${props.appVersion}`}
-                  data-yark-app-version
+                  data-newgen-app-version
                 >
                   {versionLabel}
                 </UnstyledButton>
               </Tooltip>
             ) : (
-              <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabelRail}>
+              <Text size={metadataTextSize} c="dimmed" data-newgen-app-version className={classes.appVersionLabelRail}>
                 v{props.appVersion}
               </Text>
             )}
           </Group>
         ) : (
           <Group gap={5} wrap="nowrap" justify="center" className={classes.appVersionRow}>
-            {updateAvailable && props.onYarkUpdateClick !== undefined && (
+            {updateAvailable && props.onNewGenUpdateClick !== undefined && (
               <Tooltip
-                label={`Obsidian update available (v${props.yarkUpdateAvailableVersion}) – open Settings to update`}
+                label={`Obsidian update available (v${props.newGenUpdateAvailableVersion}) – open Settings to update`}
                 multiline
                 w={220}
                 position="right"
               >
                 <UnstyledButton
                   className={classes.appVersionUpdateIconBtn}
-                  onClick={props.onYarkUpdateClick}
-                  aria-label={`Obsidian update available, version ${props.yarkUpdateAvailableVersion}`}
-                  data-yark-update-version
+                  onClick={props.onNewGenUpdateClick}
+                  aria-label={`Obsidian update available, version ${props.newGenUpdateAvailableVersion}`}
+                  data-newgen-update-version
                 >
                   <ArrowCircleUp
                     size={compact ? 13 : 15}
@@ -269,13 +269,13 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
                   className={updateAvailable ? classes.appVersionLabelUpdate : classes.appVersionLabel}
                   onClick={props.onWhatsNewClick}
                   aria-label={`What's new in Obsidian v${props.appVersion}`}
-                  data-yark-app-version
+                  data-newgen-app-version
                 >
                   {versionLabel}
                 </UnstyledButton>
               </Tooltip>
             ) : (
-              <Text size={metadataTextSize} c="dimmed" data-yark-app-version className={classes.appVersionLabel}>
+              <Text size={metadataTextSize} c="dimmed" data-newgen-app-version className={classes.appVersionLabel}>
                 v{props.appVersion}
               </Text>
             )}
@@ -283,14 +283,14 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
         )}
 
         <div className={classes.quitControl}>
-          <Tooltip label={QUIT_YARK_TOOLTIP} multiline w={260} position="right" withArrow openDelay={200}>
+          <Tooltip label={QUIT_NEWGEN_TOOLTIP} multiline w={260} position="right" withArrow openDelay={200}>
             {iconMode ? (
               <ActionIcon
                 variant="subtle"
                 size={steamCmdIconSize}
                 aria-label={text("Quit Obsidian", "Kilépés a NewGenből")}
                 className={classes.quitIcon}
-                data-yark-quit
+                data-newgen-quit
                 onClick={() => {
                   void window.api.quitApp();
                 }}
@@ -305,7 +305,7 @@ function SidebarStatusContent({ props, steamCmdLabel }: { props: Props; steamCmd
                 fullWidth
                 leftSection={<SignOut size={compact ? 14 : 16} weight="regular" aria-hidden />}
                 className={classes.quitButton}
-                data-yark-quit
+                data-newgen-quit
                 onClick={() => {
                   void window.api.quitApp();
                 }}

@@ -93,7 +93,7 @@ export function ServerAsaApiInstalledSection(props: Props): ReactElement {
             />
             <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
               <Tooltip
-                label="Loads the API with this server. YARK keeps tracking the normal game process so Start / Stop / Leave work as usual."
+                label="Loads the API with this server. NewGen keeps tracking the normal game process so Start / Stop / Leave work as usual."
                 multiline
                 maw={360}
                 withArrow
