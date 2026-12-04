@@ -1,0 +1,54 @@
+name: One-off independence source refactor
+
+on:
+  push:
+    branches: [newgen/independence-update]
+    paths:
+      - ".github/workflows/independence-refactor.yml"
+      - "scripts/independence-refactor.py"
+
+permissions:
+  contents: read
+
+jobs:
+  refactor:
+    if: github.repository == 'Gunter1122cloud/obsidian-newgen' && github.ref == 'refs/heads/newgen/independence-update'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Apply exact internal-name migration
+        run: python scripts/independence-refactor.py
+      - name: Build assets and format changed source
+        run: |
+          npm ci --ignore-scripts
+          npm ci --ignore-scripts --prefix website
+          node brand/_build-icons.cjs
+          npm run format
+          git diff --check
+      - name: Commit only to the independence draft branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --name-only | grep -Eq '^(.github/workflows/|LICENSE$|THIRD_PARTY_NOTICES.md$|README.md$|CHANGELOG.md$)'; then
+            echo "Unexpected change to protected file"
+            exit 1
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebrand internal symbols and regenerate Obsidian identity assets"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/newgen/independence-update
