@@ -19,10 +19,10 @@ export function faqAnswerPlainText(html: string): string {
 
 export const faqItems: FaqItem[] = [
   {
-    question: "What is YARK?",
+    question: "What is NewGen?",
     answerHtml: `
       <p>
-        YARK is a Windows desktop app for managing <strong>local</strong>
+        NewGen is a Windows desktop app for managing <strong>local</strong>
         ARK: Survival Ascended dedicated servers — profiles, SteamCMD install/update
         on the <strong>Downloads</strong> queue, CurseForge mod IDs, backups, logs,
         clusters, and INI configuration in one place.
@@ -42,15 +42,15 @@ export const faqItems: FaqItem[] = [
     answerHtml: `
       <p>
         A Windows PC that can run ASA dedicated servers, enough disk for installs and backups,
-        and <strong>SteamCMD</strong> pointed in Settings. YARK itself is a desktop manager —
+        and <strong>SteamCMD</strong> pointed in Settings. NewGen itself is a desktop manager —
         it does not replace SteamCMD or the ASA server binaries.
       </p>`,
   },
   {
-    question: "Does YARK host my servers in the cloud?",
+    question: "Does NewGen host my servers in the cloud?",
     answerHtml: `
       <p>
-        No. YARK is not a cloud host and not an official Wildcard product. You run dedicated
+        No. NewGen is not a cloud host and not an official Wildcard product. You run dedicated
         server binaries on your own Windows machine; the app manages them locally.
       </p>`,
   },
@@ -66,7 +66,7 @@ export const faqItems: FaqItem[] = [
     question: "Where is my data stored?",
     answerHtml: `
       <p>
-        Server profiles and app settings stay on your PC (local SQLite). There is no YARK cloud
+        Server profiles and app settings stay on your PC (local SQLite). There is no NewGen cloud
         account. Network use covers SteamCMD, Wildcard’s public status CDN for the displayed
         network version, and CurseForge metadata via a small Cloudflare Worker proxy.
       </p>`,
@@ -82,21 +82,21 @@ export const faqItems: FaqItem[] = [
       </p>`,
   },
   {
-    question: "Can YARK schedule restarts or auto-updates?",
+    question: "Can NewGen schedule restarts or auto-updates?",
     answerHtml: `
       <p>
         Yes — the per-server <strong>Maintenance</strong> tab (off by default) can schedule
         restarts with in-game chat warnings, an optional wild dino wipe after restart, and
         opt-in auto-update when a newer dedicated build is available. Jobs only run while
-        YARK is open (same honesty as scheduled world backups).
+        NewGen is open (same honesty as scheduled world backups).
       </p>`,
   },
   {
-    question: "Does YARK download CurseForge mods for me?",
+    question: "Does NewGen download CurseForge mods for me?",
     answerHtml: `
       <p>
         No. The Mods tab manages CurseForge Project IDs and enable/disable state. Enabled IDs
-        are passed at launch as <code>-mods=</code>. YARK wires launch IDs and metadata — it does
+        are passed at launch as <code>-mods=</code>. NewGen wires launch IDs and metadata — it does
         not download or install mod files for you.
       </p>`,
   },
@@ -138,7 +138,7 @@ export const faqItems: FaqItem[] = [
     question: "How do I update the app vs the ASA server files?",
     answerHtml: `
       <p>
-        <strong>YARK itself:</strong> Settings → <strong>About</strong> (or click the
+        <strong>NewGen itself:</strong> Settings → <strong>About</strong> (or click the
         accented sidebar version when an update is waiting). Check, download, then restart to
         install. Packaged builds use GitHub Releases; you can still grab the installer from
         Releases manually if needed.
@@ -157,7 +157,7 @@ export const faqItems: FaqItem[] = [
       </p>`,
   },
   {
-    question: "How do clusters work in YARK?",
+    question: "How do clusters work in NewGen?",
     answerHtml: `
       <p>
         Members share a Cluster ID and shared directory. The Clusters page can create a cluster,
@@ -171,10 +171,10 @@ export const faqItems: FaqItem[] = [
     answerHtml: `
       <p>
         Open an issue on
-        <a href="https://github.com/gabomarin/yark/issues">GitHub Issues</a>
+        <a href="https://github.com/Gunter1122cloud/obsidian-newgen/issues">GitHub Issues</a>
         or join the
-        <a href="https://discord.gg/DQ8nes63w7">YARK Discord</a>.
-        Include the YARK version, what you tried, and relevant logs (avoid pasting admin/RCON
+        <a href="https://discord.gg/zrrNaCc9Y">NewGen Discord</a>.
+        Include the NewGen version, what you tried, and relevant logs (avoid pasting admin/RCON
         passwords). Operator guides live under <a href="${import.meta.env.BASE_URL}docs/">Docs</a>.
       </p>`,
   },

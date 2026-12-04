@@ -79,7 +79,7 @@ function fetchText(url) {
       url,
       {
         headers: {
-          "User-Agent": "YARK-server-manager-catalog-builder/0.1 (+https://github.com/gabomarin/yark)",
+          "User-Agent": "NewGen-catalog-builder/0.1 (+https://github.com/Gunter1122cloud/obsidian-newgen)",
           Accept: "application/json",
         },
       },
@@ -483,7 +483,7 @@ function buildEntries(rows, reviewedAt) {
       ],
       reviewedAt,
       notes: owned
-        ? "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+        ? "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
         : status === "uncertain"
           ? "Wiki ASA column is Unknown (neither Check nor Missing) — keep for audit only."
           : status === "unsupported" && String(fields.inASA) === "No"
@@ -520,12 +520,12 @@ function buildEntries(rows, reviewedAt) {
       wikiSincePatch: null,
       sources: [
         {
-          label: "YARK launch-args.ts",
-          url: "https://github.com/gabomarin/yark/blob/main/src/backend/domains/instances/launch-args.ts",
+          label: "NewGen launch-args.ts",
+          url: "https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/src/backend/domains/instances/launch-args.ts",
         },
       ],
       reviewedAt,
-      notes: "Synthetic YARK-owned entry — not sourced from the wiki Argument table.",
+      notes: "Synthetic NewGen-owned entry — not sourced from the wiki Argument table.",
     });
   }
 

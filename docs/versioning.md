@@ -1,6 +1,6 @@
 # Versioning
 
-YARK server manager uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`) and a
+NewGen server manager uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`) and a
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) file at the repo root.
 
 ## Source of truth
@@ -64,14 +64,14 @@ Workflow: [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 - **Output:** GitHub Release with `dist/*.exe` (and `*.yml` metadata). Tags that are
   `0.x` or include a SemVer prerelease label (`-alpha`, `-beta.1`, …) are marked
   **prerelease**.
-- **Artifact name:** `build.artifactName` pins `YARK-server-manager-Setup-${version}.${ext}`.
+- **Artifact name:** `build.artifactName` pins `Obsidian-NewGen-Setup-${version}.${ext}`.
   Keep it space-free: GitHub rewrites spaces in uploaded asset names to dots, while
   electron-updater's `latest.yml` uses dashes, and the mismatch makes in-app updates
   fail with a 404. `website/src/data/site.ts` builds the download CTA from this same name.
 - **Signing:** builds are currently **unsigned** (`CSC_IDENTITY_AUTO_DISCOVERY=false`).
   Windows SmartScreen may warn until Authenticode signing and RFC 3161 timestamp verification
   are implemented in #142.
-- **In-app updater (#165):** `package.json` `build.publish` points at `gabomarin/yark` so
+- **In-app updater (#165):** `package.json` `build.publish` points at `Gunter1122cloud/obsidian-newgen` so
   packaged apps resolve release metadata even though CI still packages with `--publish never`.
   Operators use Settings → **About** (or the accented sidebar version). Install is
   blocked while ASA servers or critical jobs are busy. Dev/unpackaged builds can check
@@ -101,7 +101,7 @@ Workflow: [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 
 Unpackaged `npm run dev` / `npm start` still use Electron’s default fuse wire. E2E/visual helpers unset `ELECTRON_RUN_AS_NODE` for those workflows; that env escape is disabled only on packaged binaries.
 
-`runAsNode` stays off even though a future detached [Hosted Resources](hosted-resources.md) host could spawn a lighter Node child with it. Flipping it would turn the signed `YARK.exe` into a general-purpose Node interpreter (allowlisting / code-signing abuse; ASAR integrity does not cover node mode), paid by every install for one optional feature. Prefer a host-only YARK relaunch or a bundled Node runtime if that helper is ever built.
+`runAsNode` stays off even though a future detached [Hosted Resources](hosted-resources.md) host could spawn a lighter Node child with it. Flipping it would turn the signed `NewGen.exe` into a general-purpose Node interpreter (allowlisting / code-signing abuse; ASAR integrity does not cover node mode), paid by every install for one optional feature. Prefer a host-only NewGen relaunch or a bundled Node runtime if that helper is ever built.
 
 ### Local `npm run package` on Windows
 
@@ -248,10 +248,8 @@ must pass; a failure blocks the release until fixed.
     digest, and confirm the public site's release-trust copy matches reality.
     Once #142 lands, also verify Authenticode, publisher identity, and
     timestamp before considering the release complete.
-19. Confirm `https://getyark.com/` reflects the new version (hero pill,
-    download CTA) and the changelog page shows the new entry.
-20. Submit `https://getyark.com/sitemap-index.xml` in Search Console if SEO
-    indexing is a concern for this release.
+19. Confirm the GitHub release assets and website build artifact identify the new version.
+20. The website is not externally deployed by CI.
 
 ## What belongs in the changelog
 

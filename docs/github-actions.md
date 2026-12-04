@@ -1,6 +1,6 @@
 # GitHub Actions supply chain
 
-YARK pins every third-party Action to a full **immutable commit SHA** and keeps a
+NewGen pins every third-party Action to a full **immutable commit SHA** and keeps a
 human-readable version comment on the line above each `uses:` entry. Mutable tags
 (`@v4`, `@v2.3.2`, `@main`) are rejected by `npm run lint` via
 [`scripts/lint-actions-pins.cjs`](../scripts/lint-actions-pins.cjs) (#148).
@@ -12,14 +12,12 @@ human-readable version comment on the line above each `uses:` entry. Mutable tag
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)                                         | Parallel `windows-latest` jobs: typecheck + lint + knip + test; build + Electron E2E CRUD / install-health / host-port-probe (#12) | `contents: read`                                                          |
 | [`.github/workflows/website-ci.yml`](../.github/workflows/website-ci.yml)                         | Astro site build                                                                                                                   | `contents: read`                                                          |
 | [`.github/workflows/changelog.yml`](../.github/workflows/changelog.yml)                           | Require Unreleased changelog                                                                                                       | `contents: read`, `pull-requests: read`                                   |
-| [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)                                   | Deploy site to Cloudflare Pages (`getyark`)                                                                                        | `contents: read`                                                          |
+| [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)                                   | Build and retain a GitHub website artifact                                                                                        | `contents: read`                                                          |
 | [`.github/workflows/release.yml`](../.github/workflows/release.yml)                               | Windows NSIS → GitHub Release; Discord `#releases` notify after assets upload                                                      | workflow `contents: read`; job elevates `contents: write` only to publish |
 | [`.github/workflows/open-code-review.yml`](../.github/workflows/open-code-review.yml)             | On-demand AI review for a PR with primary/fallback model selection; no automatic run on pushes                                     | `contents: read`, `pull-requests: write`                                  |
-| [`.github/workflows/discord-release-notify.yml`](../.github/workflows/discord-release-notify.yml) | Manual Discord re-announce for an existing tag (`workflow_dispatch`)                                                               | `contents: read`                                                          |
-| [`.github/workflows/discord-issue-notify.yml`](../.github/workflows/discord-issue-notify.yml)     | New issue → Discord, skipping the owner and bots                                                                                   | `contents: read`, `issues: read`                                          |
 | [`.github/workflows/real-host-validation.yml`](../.github/workflows/real-host-validation.yml)     | Manual `workflow_dispatch` real-ASA lifecycle + safe-update on a prepared self-hosted Windows runner (`yark-asa`); not PR CI (#12) | `contents: read`                                                          |
 
-Release runs only when `github.repository == 'gabomarin/yark'` (tag push or
+Release runs only when `github.repository == 'Gunter1122cloud/obsidian-newgen'` (tag push or
 `workflow_dispatch`). It does not run on pull requests, so fork PRs cannot publish
 releases or consume release write tokens.
 
@@ -93,7 +91,7 @@ incremental re-review of a small follow-up push on a large PR still uses `medium
 
 After **Release Windows** finishes creating the GitHub Release **with installer
 assets**, the same job posts the tag and release-notes body to Discord
-(`scripts/ci/discord-release-notify.py`) **as the Yark Bot Discord application**.
+(`scripts/ci/discord-release-notify.py`) **as the NewGen bot Discord application**.
 It refuses to post if the release has no assets yet.
 
 The body is the curated entry for the released version from the in-app What's new
@@ -105,20 +103,16 @@ back to the GitHub release notes body. If repo variable
 `DISCORD_RELEASES_CHANNEL_ID` is unset, Discord notify is **skipped** (no
 hardcoded channel fallback).
 
-1. Discord Developer Portal → your **Yark Bot** application → Bot → copy the
-   token. Ensure the bot is invited to the YARK server with **Send Messages** in
+1. Discord Developer Portal → your **NewGen bot** application → Bot → copy the
+   token. Ensure the bot is invited to the NewGen server with **Send Messages** in
    `#releases`.
 2. In GitHub: repo **Settings → Secrets and variables → Actions**:
    - Secret `DISCORD_BOT_TOKEN` → bot token
    - Variable `DISCORD_RELEASES_CHANNEL_ID` → `#releases` channel snowflake
      (Developer Mode → right-click channel → Copy Channel ID)
-3. Preview without posting: Actions → **Discord release notify** → Run workflow →
-   enter a tag that already has assets (e.g. `v0.20.0`) and set **dry_run** to
-   `true`. The job prints the rendered message in its log and posts nothing; a
-   real post needs `dry_run` off. The workflow job is skipped when
-   `DISCORD_RELEASES_CHANNEL_ID` is unset.
+3. The notifier supports a local dry run using a release JSON fixture; do not send a live message during validation.
 4. Legacy fallback: secret `DISCORD_RELEASES_WEBHOOK_URL` still works if the bot
-   token is unset (posts under the webhook’s own name, not Yark Bot) — only when
+   token is unset (posts under the webhook’s own name, not NewGen bot) — only when
    the channel variable is also set.
 
 The notifier uses Python + the Discord HTTP API only (no third-party Discord
@@ -132,36 +126,11 @@ GitHub release page. On **Release Windows**, Discord notify uses
 `continue-on-error` so a Discord outage does not fail the packaging job after
 assets are already published.
 
-### Discord issue notify
+### Issue notifications
 
-[`.github/workflows/discord-issue-notify.yml`](../.github/workflows/discord-issue-notify.yml)
-posts to Discord when someone opens an issue on `gabomarin/yark`. The message is
-the issue number, title, author login, and link. The issue body is not posted.
-[`scripts/ci/discord-issue-notify.py`](../scripts/ci/discord-issue-notify.py)
-posts as **Yark Bot**, using the same secret `DISCORD_BOT_TOKEN` as release notify.
+The inherited upstream issue notifier has been removed. No issue is sent to another project.
 
-The job does not post when:
-
-- repository variable `DISCORD_ISSUES_CHANNEL_ID` is unset (no hardcoded channel id)
-- the author login is `gabomarin` (any case)
-- `user.type` is `Bot`, or the login ends with `[bot]`
-- the payload is a pull request (manual dispatch only; the `issues` event does not fire for pull requests)
-
-1. Invite **Yark Bot** to the channel with **Send Messages** (the release-notify
-   bot token is reused).
-2. In GitHub: repo **Settings → Secrets and variables → Actions → Variables**,
-   set `DISCORD_ISSUES_CHANNEL_ID` to that channel’s snowflake
-   (Developer Mode → right-click channel → Copy Channel ID).
-3. Preview without posting: Actions → **Discord issue notify** → Run workflow →
-   enter an existing issue number and set **dry_run** to `true`. Owner and bot
-   issues print `Skip` and post nothing.
-
-Requests set an explicit `User-Agent` (Cloudflare returns `403` / error `1010`
-for Python-urllib’s default UA). Message `flags` include `SUPPRESS_EMBEDS`, and
-`allowed_mentions` is empty, so the issue link does not expand and the title
-cannot ping `@everyone` or a user.
-
-Official Windows packages require repository variable
+Official Windows packages may optionally use repository variable
 `YARK_CURSEFORGE_PROXY_URL` (baked into main at build time; see
 [curseforge-proxy.md](curseforge-proxy.md)). The package job fails if that variable
 is empty.

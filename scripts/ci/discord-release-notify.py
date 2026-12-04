@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Post a GitHub Release changelog to Discord as Yark Bot (no link embeds).
+"""Post a GitHub Release changelog to Discord as configured NewGen bot (no link embeds).
 
-Preferred env (posts as the Discord application "Yark Bot"):
+Preferred env (posts as the Discord application "configured NewGen bot"):
   DISCORD_BOT_TOKEN — bot token from the Discord Developer Portal
   DISCORD_RELEASES_CHANNEL_ID — snowflake for #releases
   RELEASE_JSON — path to gh api release JSON (required)
@@ -34,9 +34,9 @@ _RELEASE_CUT_PR_LINE = re.compile(
     re.IGNORECASE,
 )
 
-_USER_AGENT = "YARK-release-notify/1.0 (+https://github.com/gabomarin/yark)"
+_USER_AGENT = "NewGen-release-notify/1.0 (+https://github.com/Gunter1122cloud/obsidian-newgen)"
 
-# Curated in-app What's new (same text as the app + getyark.com changelog).
+# Curated in-app What's new (same text as the app + NewGen changelog).
 _CHANGELOG_TS_DEFAULT = "src/shared/settings/changelog.ts"
 _TS_VERSION_RE = re.compile(r'^\s*version:\s*"((?:[^"\\]|\\.)*)"')
 _TS_TITLE_RE = re.compile(r'^\s*title:\s*"((?:[^"\\]|\\.)*)"')
@@ -149,14 +149,14 @@ def build_message_content(data: dict, sections: list[dict] | None = None) -> str
     if not body:
         body = filter_release_notes_body((data.get("body") or "").strip())
 
-    title = f"**{name}**" if name.startswith("YARK") or name == tag else f"**YARK {tag}**"
+    title = f"**{name}**" if name.startswith("Obsidian") else f"**Obsidian NewGen {tag}**"
     if prerelease:
         title += " _(prerelease)_"
 
     header = (
         f"{title} is available.\n"
         f"\n"
-        f"Download: <https://getyark.com>\n"
+        f"Download: <{html_url}>\n"
         f"Release notes: <{html_url}>\n"
     )
 
@@ -205,7 +205,7 @@ def main() -> int:
     if not use_bot and not webhook and not dry_run:
         print(
             "::error::Set DISCORD_BOT_TOKEN + DISCORD_RELEASES_CHANNEL_ID "
-            "(preferred, posts as Yark Bot) or WEBHOOK_URL (legacy).",
+            "(preferred, posts as configured NewGen bot) or WEBHOOK_URL (legacy).",
             file=sys.stderr,
         )
         return 1
