@@ -113,8 +113,8 @@ export interface AppOverviewSlice {
 }
 
 export interface AppSettingsSlice {
-  focusYarkUpdates: boolean;
-  setFocusYarkUpdates: Dispatch<SetStateAction<boolean>>;
+  focusNewGenUpdates: boolean;
+  setFocusNewGenUpdates: Dispatch<SetStateAction<boolean>>;
   focusSteamCmd: boolean;
   setFocusSteamCmd: Dispatch<SetStateAction<boolean>>;
   openNativeTerminalOnStart: boolean;
@@ -142,9 +142,9 @@ export interface AppSettingsSlice {
 export interface AppShellChromeInputs {
   officialVersion: string | null;
   officialNetworkStatus: OfficialNetworkStatus;
-  yarkUpdateAvailableVersion: string | null;
+  newGenUpdateAvailableVersion: string | null;
   onWhatsNewClick: () => void;
-  onYarkUpdateClick: () => void;
+  onNewGenUpdateClick: () => void;
   stopBusyOverlay: AppBusyOverlayContent | null;
   downloadCount: number;
   downloadsWorkspaceFooter: ReactNode;

@@ -32,7 +32,7 @@ describe("AppChangelogModal", () => {
     const onClose = vi.fn();
     const onDismiss = vi.fn();
     vi.stubGlobal("api", {
-      openYarkReleaseNotes: vi.fn().mockResolvedValue({ ok: true }),
+      openNewGenReleaseNotes: vi.fn().mockResolvedValue({ ok: true }),
     });
 
     render(
@@ -66,7 +66,7 @@ describe("AppChangelogModal", () => {
 
   it("shows empty current notes without falling back to another version", () => {
     vi.stubGlobal("api", {
-      openYarkReleaseNotes: vi.fn().mockResolvedValue({ ok: true }),
+      openNewGenReleaseNotes: vi.fn().mockResolvedValue({ ok: true }),
     });
 
     render(

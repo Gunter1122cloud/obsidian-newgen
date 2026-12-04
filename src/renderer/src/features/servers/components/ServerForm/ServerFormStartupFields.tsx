@@ -26,7 +26,7 @@ export function ServerFormStartupFields(props: Props): ReactElement {
         <Switch
           checked={props.autoStart}
           onChange={(event) => props.onAutoStartChange(event.currentTarget.checked)}
-          aria-label={tr("Auto-start with YARK")}
+          aria-label={tr("Auto-start with NewGen")}
         />
       </div>
       {props.showInactiveWarning && (

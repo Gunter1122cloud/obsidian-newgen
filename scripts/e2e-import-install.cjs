@@ -44,8 +44,8 @@ const PORTS = {
 const installName = `ImportReady${runId}`;
 const installDir = path.join(serversDir, installName);
 const nestedWin64 = path.join(installDir, "ShooterGame", "Binaries", "Win64");
-const gusMarker = `YARK_E2E_IMPORT_GUS_${runId}`;
-const gameMarker = `YARK_E2E_IMPORT_GAME_${runId}`;
+const gusMarker = `NEWGEN_E2E_IMPORT_GUS_${runId}`;
+const gameMarker = `NEWGEN_E2E_IMPORT_GAME_${runId}`;
 const MOD_ID = "928837";
 
 function assertFixturePath(root, target) {
@@ -109,7 +109,7 @@ async function launchApp() {
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: profileDir },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: profileDir },
   });
 }
 

@@ -32,7 +32,7 @@ describe("AppErrorBoundary", () => {
 
     const alert = screen.getByRole("alert");
     expect(alert).toHaveAttribute("data-app-error-boundary");
-    expect(alert).toHaveTextContent(/YARK hit an error/i);
+    expect(alert).toHaveTextContent(/NewGen hit an error/i);
     expect(alert).toHaveTextContent(/renderer exploded/i);
     expect(screen.getByRole("button", { name: /reload yark/i })).toBeInTheDocument();
     spy.mockRestore();

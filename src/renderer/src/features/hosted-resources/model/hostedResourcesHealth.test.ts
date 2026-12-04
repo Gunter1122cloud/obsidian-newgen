@@ -5,7 +5,7 @@ import { summarizeHostedResourcesHealth } from "./hostedResourcesHealth";
 function diagnostics(overrides: Partial<HostedResourcesDiagnosticsDto> = {}): HostedResourcesDiagnosticsDto {
   return {
     state: { enabled: true, port: 8935, bindHost: "127.0.0.1", listening: true, error: null },
-    ownership: { ok: true, message: "YARK is listening." },
+    ownership: { ok: true, message: "NewGen is listening." },
     resources: [],
     references: [],
     ...overrides,

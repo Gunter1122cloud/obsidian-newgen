@@ -5,7 +5,7 @@
  * covers launch, Overview, and shell nav.
  *
  * Usage: npm run build && npm run e2e:smoke
- * Isolates SQLite via YARK_E2E_USER_DATA. Clears ELECTRON_RUN_AS_NODE.
+ * Isolates SQLite via NEWGEN_E2E_USER_DATA. Clears ELECTRON_RUN_AS_NODE.
  */
 const assert = require("node:assert/strict");
 const path = require("node:path");

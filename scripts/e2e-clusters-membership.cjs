@@ -6,7 +6,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  *   npm run build
  *   npm run e2e:clusters-membership
  *
- * Isolates SQLite via YARK_E2E_USER_DATA under os.tmpdir().
+ * Isolates SQLite via NEWGEN_E2E_USER_DATA under os.tmpdir().
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -44,7 +44,7 @@ async function launchApp() {
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: profileDir },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: profileDir },
   });
 }
 
@@ -277,7 +277,7 @@ async function run() {
     } else {
       console.error(`E2E_CLUSTERS_MEMBERSHIP_PROFILE_PRESERVED ${profileDir}`);
     }
-    if (process.env.YARK_E2E_KEEP_VISUALS !== "1") {
+    if (process.env.NEWGEN_E2E_KEEP_VISUALS !== "1") {
       fs.rmSync(visualDir, { recursive: true, force: true });
     }
   }

@@ -171,7 +171,7 @@ describe("host-port-probe", () => {
     ).rejects.toThrow(/^HOST_PORT_BUSY:/);
   });
 
-  it("suggests a free set skipping reserved YARK ports", async () => {
+  it("suggests a free set skipping reserved NewGen ports", async () => {
     const reserved = collectReservedPorts([
       { gamePort: 7777, queryPort: 27015, rconPort: 27020 },
       { gamePort: 7787, queryPort: 27025, rconPort: 27030 },

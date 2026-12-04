@@ -2,23 +2,23 @@
 import { withBase } from "../../data/site";
 ---
 
-<span class="yark-docs-brand">
-  <a class="yark-docs-brand__home" href={withBase("/")} data-astro-prefetch>
+<span class="newgen-docs-brand">
+  <a class="newgen-docs-brand__home" href={withBase("/")} data-astro-prefetch>
     <img src={withBase("/favicon-32x32.png")} alt="" width="28" height="28" />
-    <span>YARK</span>
+    <span>NewGen</span>
   </a>
-  <a class="yark-docs-brand__docs" href={withBase("/docs/")} data-astro-prefetch>Docs</a>
+  <a class="newgen-docs-brand__docs" href={withBase("/docs/")} data-astro-prefetch>Docs</a>
 </span>
 
 <style>
-  .yark-docs-brand {
+  .newgen-docs-brand {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
     min-height: 2rem;
   }
 
-  .yark-docs-brand__home {
+  .newgen-docs-brand__home {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -28,17 +28,17 @@ import { withBase } from "../../data/site";
     text-decoration: none;
   }
 
-  .yark-docs-brand__home:hover {
+  .newgen-docs-brand__home:hover {
     color: var(--sl-color-accent-high);
   }
 
-  .yark-docs-brand__home img {
+  .newgen-docs-brand__home img {
     width: 1.75rem;
     height: 1.75rem;
     object-fit: contain;
   }
 
-  .yark-docs-brand__docs {
+  .newgen-docs-brand__docs {
     display: inline-flex;
     align-items: center;
     padding: 0.15rem 0.5rem;
@@ -52,7 +52,7 @@ import { withBase } from "../../data/site";
     text-decoration: none;
   }
 
-  .yark-docs-brand__docs:hover {
+  .newgen-docs-brand__docs:hover {
     background: color-mix(in srgb, var(--sl-color-accent) 16%, transparent);
   }
 </style>

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * ESLint 9 flat config for YARK (Electron main/preload + React renderer + Vitest).
+ * ESLint 9 flat config for NewGen (Electron main/preload + React renderer + Vitest).
  *
  * Complements `scripts/lint.cjs` (feature file size + Actions pins). Does not
  * replace `tsc --noEmit`. React Compiler stays opt-in (#404); do not enable

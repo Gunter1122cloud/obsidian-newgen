@@ -343,7 +343,7 @@ describe("IniService fingerprints (#665)", () => {
       service.saveServerIni(
         profile.id,
         {
-          gameUserSettings: "[ServerSettings]\nRCONPort=27020\nFromYark=1\n",
+          gameUserSettings: "[ServerSettings]\nRCONPort=27020\nFromNewGen=1\n",
           game: "",
         },
         baseline.fingerprints,
@@ -352,7 +352,7 @@ describe("IniService fingerprints (#665)", () => {
 
     expect(addEvent).not.toHaveBeenCalled();
     expect(readFileSync(gameUserSettingsPath(installDir), "utf8")).toContain("ExternalEdit=1");
-    expect(readFileSync(gameUserSettingsPath(installDir), "utf8")).not.toContain("FromYark=1");
+    expect(readFileSync(gameUserSettingsPath(installDir), "utf8")).not.toContain("FromNewGen=1");
   });
 
   it("returns fresh fingerprints after a successful save", async () => {

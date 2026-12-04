@@ -26,15 +26,15 @@ describe("asa-launch-options-catalog (#92)", () => {
     expect(active?.details.toLowerCase()).toContain("obsolete");
   });
 
-  it("classifies ASA Check / Missing / Unknown and YARK-owned rows", () => {
+  it("classifies ASA Check / Missing / Unknown and NewGen-owned rows", () => {
     const { counts } = asaLaunchOptionsCatalog;
     expect(counts.supported).toBeGreaterThan(0);
     expect(counts.unsupported).toBeGreaterThan(0);
     expect(counts.uncertain).toBeGreaterThan(0);
-    expect(counts.yarkOwned).toBeGreaterThanOrEqual(6);
+    expect(counts.newGenOwned).toBeGreaterThanOrEqual(6);
 
     for (const entry of asaLaunchOptionEntries) {
-      expect(["supported", "unsupported", "uncertain", "yarkOwned"]).toContain(entry.status);
+      expect(["supported", "unsupported", "uncertain", "newGenOwned"]).toContain(entry.status);
       expect(entry.token.length).toBeGreaterThan(0);
       expect(entry.sources.length).toBeGreaterThan(0);
       expect(entry.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -45,7 +45,7 @@ describe("asa-launch-options-catalog (#92)", () => {
     }
   });
 
-  it("keeps remaining YARK-owned composer tokens non-selectable", () => {
+  it("keeps remaining NewGen-owned composer tokens non-selectable", () => {
     for (const id of [
       "port",
       "mods",
@@ -57,7 +57,7 @@ describe("asa-launch-options-catalog (#92)", () => {
     ]) {
       const entry = lookupLaunchOptionById(id);
       expect(entry, id).toBeDefined();
-      expect(entry!.status).toBe("yarkOwned");
+      expect(entry!.status).toBe("newGenOwned");
       expect(isSelectableLaunchOption(entry!)).toBe(false);
     }
 
@@ -73,7 +73,7 @@ describe("asa-launch-options-catalog (#92)", () => {
 
   it("rejects empty tokens and unknown statuses in committed data", () => {
     const statuses = new Set(asaLaunchOptionEntries.map((e) => e.status));
-    expect([...statuses].sort()).toEqual(["supported", "uncertain", "unsupported", "yarkOwned"].sort());
+    expect([...statuses].sort()).toEqual(["supported", "uncertain", "unsupported", "newGenOwned"].sort());
     expect(asaLaunchOptionEntries.every((e) => e.token.trim().length > 0)).toBe(true);
   });
 

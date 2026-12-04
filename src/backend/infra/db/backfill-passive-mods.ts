@@ -36,7 +36,7 @@ function tableHasColumn(db: DatabaseSync, table: string, column: string): boolea
  * server loses its passive mods when the option leaves the Launch tab (#509).
  *
  * Hand-typed `-passivemods=` extra args are intentionally left alone: they keep
- * working while the profile owns no passive mods, and YARK has few enough
+ * working while the profile owns no passive mods, and NewGen has few enough
  * operators that migrating them is not worth losing the raw-config escape hatch.
  *
  * Call once from schema version {@link PASSIVE_MODS_BACKFILL_SCHEMA_VERSION},

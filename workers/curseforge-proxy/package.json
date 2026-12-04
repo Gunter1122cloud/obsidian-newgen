@@ -1,5 +1,5 @@
 {
-  "name": "yark-curseforge-proxy",
+  "name": "newgen-curseforge-proxy",
   "private": true,
   "version": "0.1.0",
   "description": "Cloudflare Worker proxy for CurseForge Core API (ASA). Holds CURSEFORGE_API_KEY server-side.",

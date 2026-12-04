@@ -143,20 +143,20 @@ export const changelog: ChangelogEntry[] = [
           "On Server Mods, IDs copies All, Enabled, or Disabled Project IDs. Paste a list into Add. Find and Status narrow the list without changing load order.",
           "Mark a completed backup Protected so Cleanup and Keep last leave it alone. You can still delete it, and World or INI can protect a new Backup now.",
           "On Configuration → INI Files, sort the list or add a setting from the form above the table. The new row stays a draft until Save.",
-          "When Save overlaps a change made outside YARK, pick your edit, the file value, or the last save for each setting.",
+          "When Save overlaps a change made outside the manager, pick your edit, the file value, or the last save for each setting.",
         ],
       },
       {
         title: "Changed",
         items: [
           "Backup history puts status, map, and type on the File title, with those filters on the File header.",
-          "A backup whose ZIP was deleted outside YARK stays in history as missing on disk. Restore and export stay off until the file is back or you delete the row.",
+          "A backup whose ZIP was deleted outside the manager stays in history as missing on disk. Restore and export stay off until the file is back or you delete the row.",
         ],
       },
       {
         title: "Fixed",
         items: [
-          "Create cluster and the setup assistant suggest an ID like yark-cluster-7f3a9c2e, so the in-game transfer list does not include other hosts that reused yark-cluster-1.",
+          "Create cluster and the setup assistant suggest an ID like newgen-cluster-7f3a9c2e, so the in-game transfer list does not include other hosts that reused newgen-cluster-1.",
           "Transfer Save re-reads each member's INI when the cluster template is empty or only has tribute keys, so a later Apply INI template does not restore a stale snapshot.",
           "Overrides and Loot Save no longer replay a stale draft after the file was already written.",
         ],
@@ -170,9 +170,9 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Fixed",
         items: [
-          "After ASA v97, a missing Version=5 in GameUserSettings.ini could wipe rates, RCON, and other settings on Start. YARK now seeds that marker and keeps the required shells so a later boot should not regenerate the file.",
+          "After ASA v97, a missing Version=5 in GameUserSettings.ini could wipe rates, RCON, and other settings on Start. the manager now seeds that marker and keeps the required shells so a later boot should not regenerate the file.",
           "If a Start already wiped your rates or RCON, this build cannot put those values back. Open the server Backups tab, choose INI, and restore a backup from before the wipe (or copy GameUserSettings.ini from that archive into the WindowsServer config folder), then Start again.",
-          "New servers write your session name, ports, and passwords into GameUserSettings.ini instead of the template defaults, and YARK re-applies them if ASA rewrites the file near ready.",
+          "New servers write your session name, ports, and passwords into GameUserSettings.ini instead of the template defaults, and the manager re-applies them if ASA rewrites the file near ready.",
           "Stop no longer sits on Waiting for server to finish starting for up to 10 minutes when RCON never answers.",
         ],
       },
@@ -212,7 +212,7 @@ export const changelog: ChangelogEntry[] = [
           "Glassy joins Fluent and Plasma Breeze in Settings → Appearance and the setup assistant.",
           "Open Game.ini and choose Engrams to set an engram's cost, level, and points per level, or to add an official or custom engram.",
           "Open Game.ini and choose Loot to change a supply crate by name, see if this map uses it, and roll the drop in the Simulator.",
-          "When GameUserSettings.ini differs from the Server form, copy the file values into YARK or keep YARK's values.",
+          "When GameUserSettings.ini differs from the Server form, copy the file values into the manager or keep the manager's values.",
         ],
       },
     ],
@@ -255,7 +255,7 @@ export const changelog: ChangelogEntry[] = [
         title: "Highlights",
         items: [
           "Clusters now have a Transfer section for tribute expiration and upload/download slot settings, with a safe preview and per-member apply.",
-          "Mark mods as Passive to load their data without spawning content; YARK owns the -passivemods= launch argument and migrates existing selections.",
+          "Mark mods as Passive to load their data without spawning content; the manager owns the -passivemods= launch argument and migrates existing selections.",
           "Hosted Resource URL fields offer a searchable picker, and hosted AdminList edits preserve existing list formatting.",
         ],
       },
@@ -283,8 +283,8 @@ export const changelog: ChangelogEntry[] = [
         title: "Highlights",
         items: [
           "Plasma Breeze joins Fluent as a second theme family: pick the family and its light or dark color scheme in Settings → Appearance.",
-          "Hosted Resources (experimental) can be typed for the ASA URL settings YARK knows, with a searchable picker on each setting and health badges that show Listening / Serving after a real probe.",
-          "When AdminListURL points at a YARK Hosted Resource, add or remove admins from RCON → Admins or the Survivors star; ASA re-fetches on the interval without a restart. Third-party remote lists stay read-only, with stars that only show membership.",
+          "Hosted Resources (experimental) can be typed for the ASA URL settings the manager knows, with a searchable picker on each setting and health badges that show Listening / Serving after a real probe.",
+          "When AdminListURL points at a the manager Hosted Resource, add or remove admins from RCON → Admins or the Survivors star; ASA re-fetches on the interval without a restart. Third-party remote lists stay read-only, with stars that only show membership.",
           "Share connection details: a copyable Join: open IP:port in the workspace header, plus IP, ports, and a masked join password. Port forwarding is still yours.",
           "Delete server is available from workspace Quick actions, with the same confirmation as the server card menu.",
         ],
@@ -316,8 +316,8 @@ export const changelog: ChangelogEntry[] = [
           "A light theme for bright rooms, with its own surfaces and contrast, next to the dark shell you already had.",
           "The whole interface follows Fluent 2: one chrome surface, one depth ladder, and one colour language for status.",
           "Hosted Resources (experimental, off by default) serves text, INI or JSON from this PC at a URL, so an ASA setting that takes a URL - an admin whitelist, a dynamic config - can point at it instead of at a public pastebin. Each resource carries operator notes and tags.",
-          "Crash recovery (off by default): after an unexpected exit YARK can restart the server, with an attempt budget, backoff and a stability window.",
-          "Accessibility: YARK follows Windows High Contrast, and it stops animating when Windows asks for reduced motion.",
+          "Crash recovery (off by default): after an unexpected exit the manager can restart the server, with an attempt budget, backoff and a stability window.",
+          "Accessibility: the manager follows Windows High Contrast, and it stops animating when Windows asks for reduced motion.",
         ],
       },
       {
@@ -386,7 +386,7 @@ export const changelog: ChangelogEntry[] = [
         title: "Added",
         items: [
           "Workspace Ark Server API tab: install community API + Version.dll, Load on Start, and plugin zip enable/disable (experimental).",
-          "Settings → About Community links for GitHub and the YARK Discord.",
+          "Settings → About Community links for GitHub and the the manager Discord.",
           "Published GitHub releases can announce to Discord #releases after installer assets upload.",
         ],
       },
@@ -394,7 +394,7 @@ export const changelog: ChangelogEntry[] = [
         title: "Changed",
         items: [
           "RCON quick commands no longer include DoExit — use Stop for a safe shutdown.",
-          "Ark Server API confirmations use the same panel chrome as What's new / Quit YARK.",
+          "Ark Server API confirmations use the same panel chrome as What's new / Quit the manager.",
         ],
       },
     ],
@@ -407,21 +407,21 @@ export const changelog: ChangelogEntry[] = [
         title: "Added",
         items: [
           "Visual INI editor keeps custom mod sections under Other, nested by INI section, with expand/collapse on the Other header.",
-          "Sidebar footer Quit YARK (tooltip + confirm) uses the same safe quit path as the tray menu.",
+          "Sidebar footer Quit the manager (tooltip + confirm) uses the same safe quit path as the tray menu.",
         ],
       },
       {
         title: "Changed",
         items: [
           "INI visual editor: clearer category headers, Other subgroups, and Collapse/Expand controls.",
-          "Unpackaged / npm run dev no longer takes the single-instance lock, so a local build can run beside an installed YARK.",
+          "Unpackaged / npm run dev no longer takes the single-instance lock, so a local build can run beside an installed the manager.",
         ],
       },
       {
         title: "Fixed",
         items: [
           "Saving GameUserSettings.ini / Game.ini while a server is running queues a durable draft and flushes after Stop or before the next Start.",
-          "YARK self-update no longer shows a raw latest.yml error during a mid-publish race; Check now falls back to GitHub Releases or a short retry message.",
+          "the manager self-update no longer shows a raw latest.yml error during a mid-publish race; Check now falls back to GitHub Releases or a short retry message.",
         ],
       },
     ],
@@ -458,7 +458,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "Per-server Maintenance tab (off by default): Up next, schedules, and player warning presets while YARK is open.",
+          "Per-server Maintenance tab (off by default): Up next, schedules, and player warning presets while the manager is open.",
           "Scheduled restart with in-game chat countdown, weekdays + local time, Run now / Cancel, and graceful restart with backup.",
           "Optional wild dino wipe right after a successful maintenance restart.",
           "Opt-in auto-update when a newer dedicated build is available — warn players, stop at countdown end, update, then start again (skipped while Downloads is paused).",
@@ -496,7 +496,7 @@ export const changelog: ChangelogEntry[] = [
         title: "Added",
         items: [
           "RCON Admins: configure ASA admin whitelist via remote http(s) AdminListURL (Validate, interval, Current ids).",
-          "Create and Clone suggest the next free game/query/RCON ports across your YARK fleet.",
+          "Create and Clone suggest the next free game/query/RCON ports across your the manager fleet.",
           "Search Maps… on Server Information: CurseForge Maps grid, details with screenshots, and one-step map + mod link.",
           "Mods detail drawer: CurseForge screenshot carousel and clamped plain-text description on inspect.",
         ],
@@ -556,7 +556,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "Desktop alerts: optional Windows toasts for server crashes, SteamCMD install/update/verify results, and YARK updates (even from the tray).",
+          "Desktop alerts: optional Windows toasts for server crashes, SteamCMD install/update/verify results, and the manager updates (even from the tray).",
           "Discover mods browses CurseForge with category filter, pagination, and table-column catalog sort.",
         ],
       },
@@ -592,7 +592,7 @@ export const changelog: ChangelogEntry[] = [
         title: "Fixed",
         items: [
           "Compact Overview server cards stay denser when the window narrows.",
-          "ASA launch catalog uses one list scrollbar, explains browse filters, and points operators to where YARK already manages a command.",
+          "ASA launch catalog uses one list scrollbar, explains browse filters, and points operators to where the manager already manages a command.",
           "Completed actions use toasts instead of lingering success banners; leftover-folder and failure Alerts stay.",
         ],
       },
@@ -623,7 +623,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Security",
         items: [
-          "Packaged builds no longer honor a YARK_DEVTOOLS env override; DevTools stay off until an unpackaged dev/preview run.",
+          "Packaged builds no longer honor a NEWGEN_DEVTOOLS env override; DevTools stay off until an unpackaged dev/preview run.",
         ],
       },
       {
@@ -631,7 +631,7 @@ export const changelog: ChangelogEntry[] = [
         items: [
           "Downloads queue ordering, cancel/retry/resume, SteamCMD-missing blocked jobs, and recovered restart-interrupted jobs behave consistently across restarts.",
           "Overview Update All enqueues without waiting for SteamCMD and closes the confirm modal as soon as queueing finishes.",
-          "Show server console on start applies to Auto-start with YARK and waits until the main window is shown.",
+          "Show server console on start applies to Auto-start with the manager and waits until the main window is shown.",
         ],
       },
     ],
@@ -643,7 +643,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Changed",
         items: [
-          "Sidebar YARK update icon and version text use fossil amber so the available-update cue matches other warn accents.",
+          "Sidebar the manager update icon and version text use fossil amber so the available-update cue matches other warn accents.",
         ],
       },
       {
@@ -673,7 +673,7 @@ export const changelog: ChangelogEntry[] = [
           "Workspace Mods uses the same panel shell as Server Settings and Launch; Discover uses the shared search field.",
           "Configuration wizard: profile cards, Pace/World/QoL/Breeding polish, Match cluster defaults, and Use default configuration on first-run create.",
           "Settings uses a category sidebar (General, Servers, SteamCMD, Logs, About).",
-          "getyark.com serves responsive WebP screenshots and loads faster on phones.",
+          "The original public site serves responsive WebP screenshots and loads faster on phones.",
         ],
       },
       {
@@ -702,7 +702,7 @@ export const changelog: ChangelogEntry[] = [
         items: [
           "Animated startup splash (brand SVG, 1.5s min until the main window is ready); honors reduced motion; skipped in E2E.",
           "In-app What's new from the curated notes shared with the public site (Settings, sidebar version, one-shot after upgrade).",
-          "Create/clone install folders must be empty (or missing) and must not sit inside or wrap another YARK or ASA server.",
+          "Create/clone install folders must be empty (or missing) and must not sit inside or wrap another the manager or ASA server.",
         ],
       },
       {
@@ -712,15 +712,15 @@ export const changelog: ChangelogEntry[] = [
           "Compact UI density and shared EmptyState on workspace, Settings auto-start, and Logs fleet empties.",
           "Runtime keeps the ShooterGame.log tail with native console on; the buffer survives a crash until the next Start; unexpected exits record server_crashed with a log excerpt.",
           "Log retention day fields accept a minimum of 1 day (was 7).",
-          "YARK updates Download and Restart and install use fossil amber instead of teal.",
+          "the manager updates Download and Restart and install use fossil amber instead of teal.",
         ],
       },
       {
         title: "Fixed",
         items: [
-          "Move installation dest preview matches create (empty folder, not another YARK or ASA tree); same-drive rename restores the source if cancel or commit fails.",
+          "Move installation dest preview matches create (empty folder, not another the manager or ASA tree); same-drive rename restores the source if cancel or commit fails.",
           "Workspace Server/INI and create/edit server forms confirm before navigation discards unsaved edits.",
-          "Create/Move install-path checks walk ASA ancestors on disk and stay async so a slow UNC folder cannot freeze YARK.",
+          "Create/Move install-path checks walk ASA ancestors on disk and stay async so a slow UNC folder cannot freeze the manager.",
         ],
       },
     ],
@@ -732,7 +732,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "Remove a server from YARK only (keep the ASA folder) or wipe everything; empty never-installed folders always wipe after a live emptiness check.",
+          "Remove a server from the manager only (keep the ASA folder) or wipe everything; empty never-installed folders always wipe after a live emptiness check.",
           "Import incomplete ASA folders with an explicit Import anyway opt-in, then finish with Install/Verify; empty folders stay blocked.",
         ],
       },
@@ -759,7 +759,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "Import an existing ASA dedicated folder as a YARK profile (mods discovered disabled; no SteamCMD until you choose).",
+          "Import an existing ASA dedicated folder as a the manager profile (mods discovered disabled; no SteamCMD until you choose).",
           "Profile database snapshots before migrations and on healthy reopen; boot recovery can restore a snapshot.",
           "Windows CI Electron E2E gates for smoke, CRUD, install-health, and host-port-probe.",
         ],
@@ -784,8 +784,8 @@ export const changelog: ChangelogEntry[] = [
           "Packaged builds keep grantFileProtocolExtraPrivileges enabled so the renderer loads (blank window / ERR_FILE_NOT_FOUND when the fuse was off).",
           "World restore after a wipe recreates the live map folder from the backup (mod maps like Svartalfheim/), not a mistaken MapToken directory; empty live maps skip the pre-restore safeguard.",
           "Import install map detection finds nested SavedArks folders even when the folder name is not a MapToken.",
-          "Safe Update backup progress/cancel and large world snapshot packaging; YARK update Ready state survives re-checks.",
-          "Native Electron menu bar hidden; Windows publisher/author shows gabomarin26.",
+          "Safe Update backup progress/cancel and large world snapshot packaging; the manager update Ready state survives re-checks.",
+          "Native Electron menu bar hidden; the original Windows publisher metadata is displayed.",
         ],
       },
     ],
@@ -797,8 +797,8 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Changed",
         items: [
-          "Sidebar shows an update icon next to the YARK version when an app update is available, and centers the SteamCMD status label.",
-          "Public site serves at https://getyark.com with SEO and operator-facing roadmap updates after v0.9.0.",
+          "Sidebar shows an update icon next to the the manager version when an app update is available, and centers the SteamCMD status label.",
+          "The original public site with SEO and operator-facing roadmap updates after v0.9.0.",
         ],
       },
       {
@@ -836,7 +836,7 @@ export const changelog: ChangelogEntry[] = [
           "Main-process fleet/SteamCMD/stop hot paths use bounded async I/O instead of blocking sync calls.",
           "Overview/Logs/Backups quiet polls no longer wipe UI from host refresh identity churn.",
           "Website build keeps a single GitHub Pages 404.html without a duplicate /404 route warning.",
-          "Settings YARK updates and Log retention clear busy state when IPC fails.",
+          "Settings the manager updates and Log retention clear busy state when IPC fails.",
         ],
       },
       {
@@ -857,7 +857,7 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "Quiet YARK updates check (and Settings Check now) shows an operator toast when a new desktop build is available or ready to install.",
+          "Quiet the manager updates check (and Settings Check now) shows an operator toast when a new desktop build is available or ready to install.",
         ],
       },
       {
@@ -876,7 +876,7 @@ export const changelog: ChangelogEntry[] = [
           "Workspace Launch tab with curated ASA flags, Extra arguments, command preview, and a browsable launch-options catalog.",
           "Quick jump (Ctrl+K) to pages and servers, with a small Recent list.",
           "Custom / CurseForge Maps launch tokens with map-mod linking, Start/Launch alerts, and CurseForge logos as map art.",
-          "Shared YarkDataTable for backup history and Mods load order, plus right-click context menus on cards and table rows.",
+          "Shared NewGenDataTable for backup history and Mods load order, plus right-click context menus on cards and table rows.",
           "Sidebar and workspace icon-rail chrome with remembered Full ↔ rail modes.",
         ],
       },
@@ -930,7 +930,7 @@ export const changelog: ChangelogEntry[] = [
           "INI editors ignore stale loads when switching server or cluster mid-fetch; dirty leave-guards stay accurate.",
           "Cluster and Copy configuration wizards remount cleanly when reopened.",
           "Copy configuration category toggles, GameUserSettings rates with mods/launch args, and Replace blocked-key handling.",
-          "YARK in-app updates no longer 404 on space-rewritten installer asset names.",
+          "the manager in-app updates no longer 404 on space-rewritten installer asset names.",
         ],
       },
     ],
@@ -942,11 +942,11 @@ export const changelog: ChangelogEntry[] = [
       {
         title: "Added",
         items: [
-          "In-app YARK updates from GitHub Releases (Settings + accented sidebar version), with safe busy-state blocking and an assisted Windows installer.",
-          "Log retention for YARK-owned events and SteamCMD update logs, with Settings controls and manual cleanup preview.",
+          "In-app the manager updates from GitHub Releases (Settings + accented sidebar version), with safe busy-state blocking and an assisted Windows installer.",
+          "Log retention for the manager-owned events and SteamCMD update logs, with Settings controls and manual cleanup preview.",
           "Portable backup export/import and per-archive delete, with compact local date stamps on managed filenames.",
           "Move installation for same-drive rename or cross-drive copy with progress, then profile path commit.",
-          "Opt-in Auto-start with YARK per server profile after leave-running reattach.",
+          "Opt-in Auto-start with the manager per server profile after leave-running reattach.",
           "Map artwork thumbs for known ASA maps on the server list and workspace header.",
         ],
       },

@@ -82,7 +82,7 @@ export function formatUnrealLogBody(body: string): string | null {
 }
 
 /**
- * Viewer-facing line: never show the YARK capture ISO. For server (`log`) lines,
+ * Viewer-facing line: never show the NewGen capture ISO. For server (`log`) lines,
  * keep only the Unreal wall-clock stamp; other sources keep `[source] body`.
  */
 export function formatRuntimeLogLineForDisplay(line: string): string {

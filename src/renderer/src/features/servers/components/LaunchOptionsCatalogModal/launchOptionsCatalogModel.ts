@@ -1,13 +1,13 @@
 import type { AsaLaunchOptionEntry, AsaLaunchOptionStatus } from "@shared/asa/asa-launch-options-catalog";
 
 /** Filters shown in the browse modal (`unsupported` rows omitted). */
-export type CatalogStatusFilter = "all" | "supported" | "uncertain" | "yarkOwned";
+export type CatalogStatusFilter = "all" | "supported" | "uncertain" | "newGenOwned";
 
 export const CATALOG_STATUS_FILTERS: readonly CatalogStatusFilter[] = [
   "all",
   "supported",
   "uncertain",
-  "yarkOwned",
+  "newGenOwned",
 ] as const;
 
 export function catalogStatusLabel(status: CatalogStatusFilter | "unsupported"): string {
@@ -20,7 +20,7 @@ export function catalogStatusLabel(status: CatalogStatusFilter | "unsupported"):
       return "Unsupported";
     case "uncertain":
       return "Uncertain";
-    case "yarkOwned":
+    case "newGenOwned":
       return "NewGen-managed";
   }
 }
@@ -31,7 +31,7 @@ export function catalogStatusToneClass(status: Exclude<AsaLaunchOptionStatus, "u
       return "toneOk";
     case "uncertain":
       return "toneWarn";
-    case "yarkOwned":
+    case "newGenOwned":
       return "toneCryo";
   }
 }
@@ -44,15 +44,15 @@ export function catalogStatusFilterTooltip(filter: CatalogStatusFilter): string 
       return "These work on ASA. You can turn them on from the Launch tab.";
     case "uncertain":
       return "The wiki is not sure these work on ASA. They stay here for reference, not on the Launch tab.";
-    case "yarkOwned":
+    case "newGenOwned":
       return "NewGen already manages these values through Server settings, Mods, or cluster. Do not add them again in Extra arguments.";
   }
 }
 
 /** Operator-facing surface that already manages this launch token. */
-export type YarkManagedSurface = "Server settings" | "Mods" | "GameUserSettings (GUS) INI" | "Game INI" | "Launch";
+export type NewGenManagedSurface = "Server settings" | "Mods" | "GameUserSettings (GUS) INI" | "Game INI" | "Launch";
 
-export const YARK_OWNED_CATALOG_IDS = [
+export const NEWGEN_OWNED_CATALOG_IDS = [
   "map-session",
   "port",
   "winlivemaxplayers-integer",
@@ -62,9 +62,9 @@ export const YARK_OWNED_CATALOG_IDS = [
   "no-transfer-from-filtering",
 ] as const;
 
-type YarkOwnedCatalogId = (typeof YARK_OWNED_CATALOG_IDS)[number];
+type NewGenOwnedCatalogId = (typeof NEWGEN_OWNED_CATALOG_IDS)[number];
 
-const YARK_MANAGED_SURFACE_BY_ID: Record<YarkOwnedCatalogId, YarkManagedSurface> = {
+const NEWGEN_MANAGED_SURFACE_BY_ID: Record<NewGenOwnedCatalogId, NewGenManagedSurface> = {
   "map-session": "Server settings",
   port: "Server settings",
   "winlivemaxplayers-integer": "Server settings",
@@ -74,32 +74,32 @@ const YARK_MANAGED_SURFACE_BY_ID: Record<YarkOwnedCatalogId, YarkManagedSurface>
   "no-transfer-from-filtering": "Server settings",
 };
 
-function isYarkOwnedCatalogId(id: string): id is YarkOwnedCatalogId {
-  return (YARK_OWNED_CATALOG_IDS as readonly string[]).includes(id);
+function isNewGenOwnedCatalogId(id: string): id is NewGenOwnedCatalogId {
+  return (NEWGEN_OWNED_CATALOG_IDS as readonly string[]).includes(id);
 }
 
-export function yarkManagedSurfaceForCatalogId(id: string): YarkManagedSurface {
-  if (!isYarkOwnedCatalogId(id)) {
+export function newGenManagedSurfaceForCatalogId(id: string): NewGenManagedSurface {
+  if (!isNewGenOwnedCatalogId(id)) {
     throw new Error(
       `NewGen-managed catalog id "${id}" has no managed-surface mapping; add it to the managed-surface map.`,
     );
   }
-  return YARK_MANAGED_SURFACE_BY_ID[id];
+  return NEWGEN_MANAGED_SURFACE_BY_ID[id];
 }
 
-export function yarkManagedLaunchCopy(id: string): string {
-  return `NewGen already manages this from ${yarkManagedSurfaceForCatalogId(id)}. Do not add it in Extra arguments.`;
+export function newGenManagedLaunchCopy(id: string): string {
+  return `NewGen already manages this from ${newGenManagedSurfaceForCatalogId(id)}. Do not add it in Extra arguments.`;
 }
 
 export type CatalogBrowseSecondary =
   { kind: "managed"; text: string } | { kind: "conflicts"; items: readonly string[] };
 
-/** List/detail secondary line: hide extraArgs audit tokens on YARK-owned rows. */
+/** List/detail secondary line: hide extraArgs audit tokens on NewGen-owned rows. */
 export function catalogBrowseSecondary(
   entry: Pick<AsaLaunchOptionEntry, "id" | "status" | "conflicts">,
 ): CatalogBrowseSecondary | null {
-  if (entry.status === "yarkOwned") {
-    return { kind: "managed", text: yarkManagedLaunchCopy(entry.id) };
+  if (entry.status === "newGenOwned") {
+    return { kind: "managed", text: newGenManagedLaunchCopy(entry.id) };
   }
   if (entry.conflicts.length > 0) {
     return { kind: "conflicts", items: entry.conflicts };
@@ -109,7 +109,7 @@ export function catalogBrowseSecondary(
 
 /** Internal manager-owned notes stay out of the browse UI; Managed copy covers them. */
 export function shouldShowCatalogNotes(entry: Pick<AsaLaunchOptionEntry, "status" | "notes">): boolean {
-  if (entry.status === "yarkOwned") return false;
+  if (entry.status === "newGenOwned") return false;
   return Boolean(entry.notes?.trim());
 }
 

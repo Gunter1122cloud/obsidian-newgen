@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, dialog, screen, shell, type Tray } from "electron";
 import { existsSync, readFileSync } from "node:fs";
+import { resolveExistingProfileDirectory } from "./profile-directory-compat";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { AppSettingsRepository } from "../backend/infra/db/app-settings-repository";
@@ -104,16 +105,21 @@ import type { BackupChangedPush } from "../backend/domains/backups/backup-servic
 import type { ServerRuntimeInfo } from "../shared/types";
 import type { DiscordClosedByUserPayload, DiscordUpdateEventPayload } from "../shared/settings/discord-webhook";
 
-const e2eUserData = process.env["YARK_E2E_USER_DATA"]?.trim();
+const e2eUserData = (process.env["NEWGEN_E2E_USER_DATA"] ?? process.env["YARK_E2E_USER_DATA"])?.trim();
 if (!app.isPackaged && e2eUserData) {
   // Functional Electron tests use a disposable profile so they never mutate the
   // developer's real %APPDATA% database, preferences, or browser storage.
   app.setPath("userData", e2eUserData);
+} else {
+  // Renaming the npm package must not open an empty profile over an existing installation.
+  const current = app.getPath("userData");
+  const existing = resolveExistingProfileDirectory(current, app.getPath("appData"));
+  if (existing !== current) app.setPath("userData", existing);
 }
 
 // Packaged installs stay single-instance (focus existing window). Unpackaged
 // (`npm run dev` / `electron .`) skips the lock so a local build can run beside
-// an installed Obsidian. Without `YARK_E2E_USER_DATA`, unpackaged shares the
+// an installed Obsidian. Without `NEWGEN_E2E_USER_DATA`, unpackaged shares the
 // packaged AppData SQLite profile — concurrent writes can corrupt it; set the
 // env whenever both may be open (see docs/server-lifecycle.md / `.env.example`).
 let isPrimaryInstance = true;
@@ -920,7 +926,7 @@ if (isPrimaryInstance) {
         status.availableVersion !== null &&
         status.availableVersion.trim().length > 0
       ) {
-        fleetOsNotifier.notifyYarkUpdate({
+        fleetOsNotifier.notifyNewGenUpdate({
           phase: status.phase,
           version: status.availableVersion,
         });

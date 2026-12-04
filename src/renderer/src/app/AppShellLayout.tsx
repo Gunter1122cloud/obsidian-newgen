@@ -20,9 +20,9 @@ interface Props extends PropsWithChildren {
   officialVersion: string | null;
   officialNetworkStatus: OfficialNetworkStatus;
   appVersion: string;
-  yarkUpdateAvailableVersion?: string | null;
+  newGenUpdateAvailableVersion?: string | null;
   onWhatsNewClick?: () => void;
-  onYarkUpdateClick?: () => void;
+  onNewGenUpdateClick?: () => void;
   /** Rare app-wide hard failure only — prefer operator toasts for action results. */
   error?: string | null;
   onDismissError?: () => void;

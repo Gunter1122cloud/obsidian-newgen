@@ -9,7 +9,7 @@ thumb from mod logo (#193). Operator docs: website **Mods → Maps / custom worl
 **Profiles & ports → Map field**, **Start, stop, restart → Map identity checks**.
 Engineering SoT: [server-lifecycle.md](../server-lifecycle.md) (Custom / modded maps).
 
-## Launch contract (current ASA / YARK)
+## Launch contract (current ASA / NewGen)
 
 | Concern                           | Where                                                                                  |
 | --------------------------------- | -------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ Engineering SoT: [server-lifecycle.md](../server-lifecycle.md) (Custom / modded 
 | ASE `ActiveMapMod` / `ActiveMods` | **Not used** — stripped as `aseLegacy`                                                 |
 | Obsolete `-MapModID=`             | Catalogued **unsupported**; live checklist must confirm map token + `-mods=` is enough |
 
-YARK accepts any non-empty `profile.map` string in validation. Server Information groups
+NewGen accepts any non-empty `profile.map` string in validation. Server Information groups
 **Official / Map mods / Custom…**; optional `mapModId` links a custom token to its pack.
 Worker returns truncated plain-text `description` for **Maps**-category mods only (not search
 rows; not every batch item).
@@ -77,7 +77,7 @@ For a **custom** map, a correct dedicated boot needs **both**:
 1. `profile.map` = author launch token (e.g. `Svartalfheim_WP` via Custom…), and
 2. The map’s CurseForge Project ID **enabled** in Mods → present on `-mods=`.
 
-If either side is missing or the linked `mapModId` is disabled / not on the mods list, YARK should **surface an explicit operator alert** (Launch tab + start path). Soft-warn is the minimum; blocking start is acceptable once `mapModId` is persisted (#190 / #194).
+If either side is missing or the linked `mapModId` is disabled / not on the mods list, NewGen should **surface an explicit operator alert** (Launch tab + start path). Soft-warn is the minimum; blocking start is acceptable once `mapModId` is persisted (#190 / #194).
 
 `validateMapIdentity` already returns warnings for “not on mods list” / “disabled”; wire those into UI/start in #194.
 
@@ -96,7 +96,7 @@ Enable Maps mod → toast (map unchanged) → Map → Map mods | Custom…
 
 ## Live validation (operator-owned Svartalfheim Premium)
 
-Date: 2026-08-07. Install with Premium content; YARK profile on spike branch.
+Date: 2026-08-07. Install with Premium content; NewGen profile on spike branch.
 
 | Step                                                       | Result                                                                                                    |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -111,7 +111,7 @@ Date: 2026-08-07. Install with Premium content; YARK profile on spike branch.
 **Findings:**
 
 1. Svartalfheim Premium boots with **`Svartalfheim_WP` + enabled `-mods=962796`** only — no `ActiveMapMod` / `-MapModID=`.
-2. **Both** custom map token and enabled map mod are required for a correct custom-map server; YARK should alert on inconsistency (#194).
+2. **Both** custom map token and enabled map mod are required for a correct custom-map server; NewGen should alert on inconsistency (#194).
 3. Join failures with `-exclusivejoin` and an empty whitelist are operator/config issues, not map-mod failures.
 
 ## Prototype / Phase 1 status
@@ -132,9 +132,9 @@ Do **not** revive `ActiveMapMod` / `-MapModID=` unless a later map fails the tok
 
 ## Follow-up issues
 
-1. ~~[#190](https://github.com/gabomarin/yark/issues/190) — Persist `mapModId`~~ (shipped)
-2. ~~[#191](https://github.com/gabomarin/yark/issues/191) — ServerForm Custom map~~ (closed; Map mods + Custom… shipped)
-3. ~~[#192](https://github.com/gabomarin/yark/issues/192) — Mods enable → Map select path~~ (toast + Map mods group; no confirm dialog)
-4. ~~[#193](https://github.com/gabomarin/yark/issues/193) — Mod logo thumbnails for custom maps~~ (shipped)
-5. ~~[#194](https://github.com/gabomarin/yark/issues/194) — Launch/start when map mod disabled/missing~~ (shipped)
-6. ~~[#195](https://github.com/gabomarin/yark/issues/195) — CurseForge Worker description for heuristics~~ (shipped; Maps-category only on batch)
+1. ~~#190 (upstream history) — Persist `mapModId`~~ (shipped)
+2. ~~#191 (upstream history) — ServerForm Custom map~~ (closed; Map mods + Custom… shipped)
+3. ~~#192 (upstream history) — Mods enable → Map select path~~ (toast + Map mods group; no confirm dialog)
+4. ~~#193 (upstream history) — Mod logo thumbnails for custom maps~~ (shipped)
+5. ~~#194 (upstream history) — Launch/start when map mod disabled/missing~~ (shipped)
+6. ~~#195 (upstream history) — CurseForge Worker description for heuristics~~ (shipped; Maps-category only on batch)

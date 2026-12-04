@@ -1,11 +1,11 @@
 # Critical job crash recovery
 
-YARK persists destructive or expensive work in two app-setting queues:
+NewGen persists destructive or expensive work in two app-setting queues:
 
 - `criticalJobsQueue.v1`: install files, update, and verify files.
 - `backupCriticalJobsQueue.v1`: pre-update backup and restore.
 
-The versioned keys remain compatible with older queue rows. On load, YARK adds
+The versioned keys remain compatible with older queue rows. On load, NewGen adds
 the durable phase, idempotency key, recovery reason, and operator-action state.
 Active locks remain process-local and are never restored after a crash.
 
@@ -35,7 +35,7 @@ Cancel remain on Downloads — the workspace notice is status only (#630 / #645)
 | Install, update, or verify after the `files-applied` checkpoint                                | Reconcile as complete when runtime already matches; otherwise perform only the remaining restart transition                                                                                                                                        |
 | Install or verify while stopping/restarting ASA                                                | Block; process state may be ambiguous (still **Needs attention** on restart)                                                                                                                                                                       |
 | Update during validation                                                                       | Replay; no material side effect has started                                                                                                                                                                                                        |
-| Update during stop, backup, file application without completion evidence, restart, or rollback | Hold under **Active** with **Retry** after YARK closes; move to **Needs attention** only if Retry fails                                                                                                                                            |
+| Update during stop, backup, file application without completion evidence, restart, or rollback | Hold under **Active** with **Retry** after NewGen closes; move to **Needs attention** only if Retry fails                                                                                                                                          |
 | Update after `rollback-complete`                                                               | Keep as failed with completed rollback evidence and allow an explicit retry                                                                                                                                                                        |
 | Pre-update backup after execution began                                                        | Reconcile backup rows/ZIPs, reuse completed kind checkpoints marked with the job ID, and continue with the next missing kind                                                                                                                       |
 | Restore before application                                                                     | Reuse its restore-history row and marked safeguard backup, then continue                                                                                                                                                                           |

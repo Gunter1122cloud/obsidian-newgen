@@ -207,7 +207,7 @@ async function launchApp(projectRoot, userData) {
     cwd: projectRoot,
     env: {
       ...process.env,
-      YARK_E2E_USER_DATA: userData,
+      NEWGEN_E2E_USER_DATA: userData,
     },
   });
 }

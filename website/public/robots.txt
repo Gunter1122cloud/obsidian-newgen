@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://getyark.com/sitemap-index.xml
+Sitemap: https://gunter1122cloud.github.io/obsidian-newgen/sitemap-index.xml

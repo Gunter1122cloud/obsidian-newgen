@@ -237,7 +237,7 @@ jobs:
             -X POST "$LLM_URL" \
             -H "Authorization: Bearer $LLM_TOKEN" \
             -H "x-opencode-session: $LLM_SESSION" \
-            -H 'User-Agent: YARK-OpenCodeReview/1.0' \
+            -H 'User-Agent: NewGen-OpenCodeReview/1.0' \
             -H 'Content-Type: application/json' \
             --data "$(jq -cn \
               --arg model "$LLM_MODEL" \
@@ -353,7 +353,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const marker = '<!-- yark-ocr-enriched-summary -->';
+            const marker = '<!-- newgen-ocr-enriched-summary -->';
             const prNumber = Number(process.env.PR_NUMBER);
             if (!Number.isInteger(prNumber) || prNumber < 1) {
               core.warning(`Invalid pull request number: ${process.env.PR_NUMBER}`);
@@ -438,7 +438,7 @@ jobs:
                     authorization: `Bearer ${process.env.OCR_LLM_TOKEN}`,
                     'content-type': 'application/json',
                     'x-opencode-session': process.env.OCR_LLM_SESSION,
-                    'user-agent': 'YARK-OpenCodeReview/1.0',
+                    'user-agent': 'NewGen-OpenCodeReview/1.0',
                   },
                   body: JSON.stringify(requestBody),
                 });

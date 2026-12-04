@@ -1,6 +1,6 @@
 ---
 title: Serve local ASA configuration with Hosted Resources
-description: Publish text, INI, or JSON from YARK for ASA URL settings and diagnose stale or unavailable references.
+description: Publish text, INI, or JSON from NewGen for ASA URL settings and diagnose stale or unavailable references.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -9,14 +9,14 @@ import { withBase } from "../../../data/site";
 ## What Hosted Resources does
 
 Hosted Resources is an experimental, opt-in loopback server. It publishes text,
-INI, or JSON from this PC at a YARK URL such as `http://127.0.0.1:8935/r/...`.
+INI, or JSON from this PC at a NewGen URL such as `http://127.0.0.1:8935/r/...`.
 Use it for ASA settings that accept a URL, including admin lists and dynamic
 configuration, when you do not want to maintain a public paste.
 
 <figure class="doc-shot">
   <img
     src={withBase("/screenshots/hosted-resources.png")}
-    alt="YARK Hosted Resources page showing published resources and diagnostics"
+    alt="NewGen Hosted Resources page showing published resources and diagnostics"
     width="1440"
     height="900"
     loading="lazy"
@@ -31,7 +31,7 @@ configuration, when you do not want to maintain a public paste.
 3. Copy the generated URL into the ASA setting that accepts it. The URL picker
    is available in supported fields, including the AdminListURL and dynamic
    configuration fields.
-4. Keep YARK running while ASA needs to fetch the URL. The host binds to
+4. Keep NewGen running while ASA needs to fetch the URL. The host binds to
    loopback only, so it is intended for a server running on this PC.
 
 Changing the serving port changes every resource URL. Existing values then show
@@ -40,7 +40,7 @@ as stale references until you select or paste the current URL.
 ## Diagnostics and repair
 
 Use **Check health** to verify loopback ownership, compare the published bytes,
-and scan managed server INIs and launch arguments for YARK URLs. Diagnostics
+and scan managed server INIs and launch arguments for NewGen URLs. Diagnostics
 distinguish content mismatches, unreachable content, disabled resources, and
 resources with nothing published yet.
 
@@ -50,6 +50,6 @@ jump to the server workspace surface where you can remove the stale URL or
 choose a replacement.
 
 <Aside type="caution">
-  Hosted Resource URLs stop working when YARK exits. Do not treat them as public
+  Hosted Resource URLs stop working when NewGen exits. Do not treat them as public
   hosting, and do not put secrets in content that is exposed to a game server.
 </Aside>

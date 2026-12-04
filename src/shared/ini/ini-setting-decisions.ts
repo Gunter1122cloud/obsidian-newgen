@@ -71,7 +71,7 @@ export function lookupProvenance(file: IniMetaFileKey, section: string, key: str
 }
 
 /**
- * True when the GameUserSettings section/key is YARK-owned for strip/sync
+ * True when the GameUserSettings section/key is NewGen-owned for strip/sync
  * (profileSync or aseLegacy). MaxPlayers is intentionally excluded.
  */
 export function isCatalogOwnedIniKey(section: string, key: string): boolean {

@@ -4,7 +4,7 @@ import { bundledSteamCmdUnusedNote, isPathUnderParent } from "@features/settings
 describe("bundledSteamCmdUnusedNote", () => {
   const bundled = "C:\\Users\\me\\AppData\\Roaming\\yark-server-manager\\steamcmd";
 
-  it("is silent when YARK is using the bundled exe", () => {
+  it("is silent when NewGen is using the bundled exe", () => {
     expect(bundledSteamCmdUnusedNote(bundled, `${bundled}\\steamcmd.exe`)).toBeNull();
   });
 

@@ -1,11 +1,11 @@
 ---
 title: Fix ARK Ascended dedicated server start, update, and backup problems
-description: Troubleshoot common YARK issues on Windows — server start failures, SteamCMD updates, backups, logs, and a corrupt profile database.
+description: Troubleshoot common NewGen issues on Windows — server start failures, SteamCMD updates, backups, logs, and a corrupt profile database.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 
-## YARK will not start (corrupt profile database)
+## NewGen will not start (corrupt profile database)
 
 Boot shows a recovery dialog instead of the normal UI when `yark-server-manager.db` cannot open or migrate:
 
@@ -54,7 +54,7 @@ Timeout after ~10 minutes → status **error** and process terminated.
 
 ## Mods “not working”
 
-YARK only passes Project IDs on the command line. Confirm IDs, enable flags, restart, and that mod files actually exist for the dedicated server outside YARK. Newly added mods start **disabled** until you enable them.
+NewGen only passes Project IDs on the command line. Confirm IDs, enable flags, restart, and that mod files actually exist for the dedicated server outside NewGen. Newly added mods start **disabled** until you enable them.
 
 If the process dies at CFCore with **Not all mods were installed**, remove Custom Cosmetics / skins IDs and any PC-only mods while Launch uses `-ServerPlatform=ALL`. Events should show `server_crashed` with the missing IDs and a log excerpt.
 
@@ -65,15 +65,15 @@ If the process dies at CFCore with **Not all mods were installed**, remove Custo
 | Map selection | Server Information → Map is the pack under **Map mods**, or **Custom…** with the author token (e.g. `Svartalfheim_WP`) |
 | Mods enable | The same Project ID is **enabled** on the Mods tab (appears in Launch `-mods=`) |
 | Start / Launch alert | Yellow Launch warning or Start blocked → fix missing / disabled / unset map-mod link |
-| Mod files | YARK does not download map packs — content must exist for the dedicated server as usual |
+| Mod files | NewGen does not download map packs — content must exist for the dedicated server as usual |
 
 Official maps do not need a linked map-mod ID. See [Mods → Maps / custom worlds](/docs/mods/#maps--custom-worlds).
 
 ## Still stuck?
 
-1. Note YARK version (About / installer)  
+1. Note NewGen version (About / installer)  
 2. Export or copy relevant Events (redact passwords)  
-3. Open a GitHub issue: [gabomarin/yark/issues](https://github.com/gabomarin/yark/issues)
+3. Open a GitHub issue: [Gunter1122cloud/obsidian-newgen/issues](https://github.com/Gunter1122cloud/obsidian-newgen/issues)
 
 <Aside type="note">
   A sanitized diagnostic “support bundle” export is on the roadmap — today, use Logs export + careful redaction.

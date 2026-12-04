@@ -2,7 +2,7 @@
  * ServerForm Create visual audit — docs/visual-testing.md (#292)
  * Usage: npm run build && node scripts/visual-serverform.cjs
  *
- * Isolated YARK_E2E_USER_DATA. Does not Save. PNGs + metrics under
+ * Isolated NEWGEN_E2E_USER_DATA. Does not Save. PNGs + metrics under
  * os.tmpdir()/ark-gbo-visual-serverform/.
  */
 const fs = require("node:fs");

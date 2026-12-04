@@ -83,7 +83,7 @@ function delay(ms: number): Promise<void> {
 export class MaintenanceRestartRuntime {
   /**
    * Session-only pause / fail streak / completed schedule keys / last outcome.
-   * Cleared when YARK quits — intentional (same honesty as backup schedule
+   * Cleared when NewGen quits — intentional (same honesty as backup schedule
    * requiring the app open). See docs/maintenance.md § Session runtime state.
    */
   private readonly pausedServerIds = new Set<string>();
@@ -441,7 +441,7 @@ export class MaintenanceRestartRuntime {
   }
 
   /**
-   * Operator/YARK shutdown in progress or just finished — not an unexpected death.
+   * Operator/NewGen shutdown in progress or just finished — not an unexpected death.
    * `isActive` stays true while status is `stopping`, so this must be checked
    * before Broadcast / restart work, not only after `!isActive`.
    */
@@ -710,7 +710,7 @@ export class MaintenanceRestartRuntime {
       cause: message,
       suggestion:
         streak >= MAINTENANCE_FAIL_LIMIT
-          ? "Automatic maintenance is paused for this YARK session — resume when ready."
+          ? "Automatic maintenance is paused for this NewGen session — resume when ready."
           : "Check RCON, locks, and server health, then retry or wait for the next window.",
     });
     if (streak >= MAINTENANCE_FAIL_LIMIT) {

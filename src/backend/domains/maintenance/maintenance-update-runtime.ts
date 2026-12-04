@@ -64,7 +64,7 @@ interface SteamAvailabilityCache {
 export class MaintenanceUpdateRuntime {
   /**
    * Session-only pause / fail streak / last outcome / handled Steam builds.
-   * Cleared when YARK quits — see docs/maintenance.md § Session runtime state.
+   * Cleared when NewGen quits — see docs/maintenance.md § Session runtime state.
    */
   private readonly pausedServerIds = new Set<string>();
   private readonly failStreak = new Map<string, number>();
@@ -563,7 +563,7 @@ export class MaintenanceUpdateRuntime {
       cause: message,
       suggestion:
         streak >= MAINTENANCE_FAIL_LIMIT
-          ? "Automatic maintenance is paused for this YARK session — resume when ready."
+          ? "Automatic maintenance is paused for this NewGen session — resume when ready."
           : "Check Downloads / SteamCMD, then retry or wait for the next detection.",
     });
     if (streak >= MAINTENANCE_FAIL_LIMIT) {

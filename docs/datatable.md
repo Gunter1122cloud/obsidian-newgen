@@ -1,7 +1,7 @@
 # DataTable adoption (#94)
 
-Selective use of `mantine-datatable` via the shared `YarkDataTable` wrapper
-(`src/renderer/src/shared/ui/YarkDataTable/`). Import styles once from
+Selective use of `mantine-datatable` via the shared `NewGenDataTable` wrapper
+(`src/renderer/src/shared/ui/NewGenDataTable/`). Import styles once from
 `src/renderer/src/main.tsx` (`mantine-datatable/styles.layer.css`).
 Mantine packages use `styles.layer.css` so app CSS modules sit above the
 `@layer mantine` cascade ([styles order](https://help.mantine.dev/q/styles-order)).

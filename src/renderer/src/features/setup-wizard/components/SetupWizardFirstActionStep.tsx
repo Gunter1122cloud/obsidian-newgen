@@ -49,7 +49,7 @@ export function SetupWizardFirstActionStep(props: Props): ReactElement {
               <FolderOpen size={14} /> Import install
             </Text>
             <Text size="xs" c="dimmed">
-              Point YARK at an ASA folder you already have on disk.
+              Point NewGen at an ASA folder you already have on disk.
             </Text>
           </Stack>
         </AppSurfaceCard>

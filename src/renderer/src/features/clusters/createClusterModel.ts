@@ -23,11 +23,11 @@ export function listKnownClusterIds(servers: ServerProfile[]): string[] {
 }
 
 /** Generated Cluster IDs keep this prefix so the operator can recognize them. */
-const SUGGESTED_CLUSTER_ID_PREFIX = "yark-cluster-";
+const SUGGESTED_CLUSTER_ID_PREFIX = "newgen-cluster-";
 
 /**
  * Hex digits after the prefix (32 bits). Short enough to read in the form and
- * on `-clusterid=`. A shared sequence such as `yark-cluster-1` shows other
+ * on `-clusterid=`. A shared sequence such as `newgen-cluster-1` shows other
  * players' servers in the in-game transfer list.
  */
 const SUGGESTED_CLUSTER_ID_SUFFIX_HEX_LENGTH = 8;
@@ -39,7 +39,7 @@ function randomClusterIdSuffix(): string {
   return globalThis.crypto.randomUUID().replaceAll("-", "").slice(0, SUGGESTED_CLUSTER_ID_SUFFIX_HEX_LENGTH);
 }
 
-/** `yark-cluster-` plus exactly 8 hex digits, or null when the suffix is shorter. */
+/** `newgen-cluster-` plus exactly 8 hex digits, or null when the suffix is shorter. */
 function toSuggestedClusterId(rawSuffix: string): string | null {
   const hex = rawSuffix
     .trim()
@@ -72,7 +72,7 @@ function unusedSuggestedClusterId(taken: Set<string>): string {
 }
 
 /**
- * Default Cluster ID (`yark-cluster-` plus 8 hex digits, for example `yark-cluster-7f3a9c2e`).
+ * Default Cluster ID (`newgen-cluster-` plus 8 hex digits, for example `newgen-cluster-7f3a9c2e`).
  * Pass current IDs so Generate skips a suffix this PC already uses.
  * `nextSuffix` is for tests; the app draws the suffix from `crypto.randomUUID()`.
  * A taken or empty suffix is skipped. The result stays 8 hex digits.

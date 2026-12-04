@@ -26,7 +26,7 @@ function gus(body: string): ServerIniPayload {
 }
 
 describe("semanticOpForKeptSide", () => {
-  it("writes the last save or the YARK value onto the file value just shown", () => {
+  it("writes the last save or the NewGen value onto the file value just shown", () => {
     expect(semanticOpForKeptSide(conflict, "saved")).toMatchObject({
       kind: "set",
       nextValue: "3",
@@ -48,7 +48,7 @@ describe("semanticOpForKeptSide", () => {
     expect(semanticOpForKeptSide(absent, "saved")).toMatchObject({ kind: "unset", expectedPreviousValue: "9" });
   });
 
-  it("refuses a null YARK value that is not a delete", () => {
+  it("refuses a null NewGen value that is not a delete", () => {
     const failed = { ...conflict, local: null };
     expect(canKeepConflictSide(failed, "yark")).toBe(false);
     expect(semanticOpForKeptSide(failed, "yark")).toBeNull();

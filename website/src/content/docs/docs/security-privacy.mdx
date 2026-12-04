@@ -1,6 +1,6 @@
 ---
-title: What YARK stores locally and how to handle secrets
-description: Security and privacy for YARK on Windows — local SQLite profiles, what leaves your PC, installer trust, and how to handle admin and RCON passwords.
+title: What NewGen stores locally and how to handle secrets
+description: Security and privacy for NewGen on Windows — local SQLite profiles, what leaves your PC, installer trust, and how to handle admin and RCON passwords.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -8,14 +8,14 @@ import { Aside } from "@astrojs/starlight/components";
 ## Local by default
 
 - Server profiles, settings, events, and backup metadata → **local SQLite**
-- No YARK cloud account
+- No NewGen cloud account
 - Backup ZIP contents live where you configure (often under the install folder)
 
 “Local” does not mean every copy is secret from the same Windows user. The profile
 database stores admin and join passwords as ordinary columns. ASA still requires those
 values in `GameUserSettings.ini`, so a process or person who can read your install
 folder (or AppData) as your Windows user can recover them from INI, INI backup
-ZIPs, or the profile DB. YARK does not claim an extra encryption layer on top of
+ZIPs, or the profile DB. NewGen does not claim an extra encryption layer on top of
 that Windows-account boundary.
 
 ## Network use
@@ -24,10 +24,10 @@ that Windows-account boundary.
 | --- | --- |
 | Steam / SteamCMD | Dedicated server files |
 | Wildcard public status CDN | Display-only official ARK version string |
-| CurseForge metadata Worker | Names/summaries/links/screenshots for Project IDs; plain-text **description** on get-by-id inspect (self-hostable from the repo) |
-| GitHub | Manual installer download, and in-app **YARK updates** check/download from Releases |
-| Operator-chosen AdminListURL | RCON **Admins** Validate / Apply fetches your remote http(s) whitelist URL from the main process (desktop trust boundary; not a YARK cloud hop) |
-| Local loopback HTTP host (experimental, off by default) | Serves only the text/INI/JSON resources you publish, to `127.0.0.1` only, so ASA can fetch them; never LAN/WAN, and URLs stop working when YARK exits |
+| CurseForge API or authorized independent proxy | Names/summaries/links/screenshots for Project IDs; plain-text **description** on get-by-id inspect (self-hostable from the repo) |
+| GitHub | Manual installer download, and in-app **NewGen updates** check/download from Releases |
+| Operator-chosen AdminListURL | RCON **Admins** Validate / Apply fetches your remote http(s) whitelist URL from the main process (desktop trust boundary; not a NewGen cloud hop) |
+| Local loopback HTTP host (experimental, off by default) | Serves only the text/INI/JSON resources you publish, to `127.0.0.1` only, so ASA can fetch them; never LAN/WAN, and URLs stop working when NewGen exits |
 | Discord (optional) | Outbound server lifecycle and SteamCMD event notifications through the webhook URL you provide |
 | ipify.org (on server start; when opening **Share connection details** with no address; or on manual refresh) | Detects your public IPv4 for the workspace; only your public IP is sent, and no profile data is included |
 
@@ -36,10 +36,10 @@ The desktop app does **not** embed a CurseForge API key. Lookups send Project ID
 ## Secrets hygiene
 
 <Aside type="danger">
-  Admin and RCON passwords, plus an optional Discord webhook token, live in YARK’s
+  Admin and RCON passwords, plus an optional Discord webhook token, live in NewGen’s
   local profile database. ASA credentials also live in INI files and backups. Treat install folders,
   backup ZIPs, screenshots, shared logs, exported configs, and GitHub issue
-  attachments carefully. YARK omits password settings from diagnostic dumps; it
+  attachments carefully. NewGen omits password settings from diagnostic dumps; it
   does not encrypt the files the dedicated server must read.
 </Aside>
 
@@ -52,11 +52,11 @@ The desktop app does **not** embed a CurseForge API key. Lookups send Project ID
 ## Verify the installer
 
 ```powershell
-Get-FileHash ".\YARK-server-manager-Setup-VERSION.exe" -Algorithm SHA256
+Get-FileHash ".\Obsidian-NewGen-Setup-VERSION.exe" -Algorithm SHA256
 ```
 
 Compare the complete value with the digest GitHub shows for the matching asset under
-[YARK Releases](https://github.com/gabomarin/yark/releases). A mismatch means the file must not
+[NewGen Releases](https://github.com/Gunter1122cloud/obsidian-newgen/releases). A mismatch means the file must not
 be installed.
 
 ## Current protection boundary
@@ -64,40 +64,40 @@ be installed.
 - Windows account and filesystem permissions are the primary at-rest boundary for
   **INI files**, install trees, and the local profile database.
 - ASA requires credentials in its own configuration, so the dedicated server and
-  YARK both store them as plaintext for this Windows user.
+  NewGen both store them as plaintext for this Windows user.
 - Logs, crash excerpts, and operational-log exports omit GUS password settings
   rather than reprinting them.
 - Discord webhook URLs are accepted only on Discord's HTTPS webhook endpoint,
   omitted from logs and delivery errors, and used for outbound notifications only
-  while YARK is running. Messages disable mentions and expose no control commands.
+  while NewGen is running. Messages disable mentions and expose no control commands.
 - The experimental **Hosted Resources** host is off until you enable it, binds
   `127.0.0.1` only, serves just the published bodies of resources you enable (never
   arbitrary files), fails closed if the port is busy or owned by another process, and
-  stops serving when YARK exits. **Disable** stops serving immediately and is
+  stops serving when NewGen exits. **Disable** stops serving immediately and is
   reversible; **Delete** removes the resource and its versions.
-- YARK should be locked or closed before letting an untrusted person use the same
+- NewGen should be locked or closed before letting an untrusted person use the same
   Windows session.
 - The written threat model (SQLite vs INI vs diagnostics) lives in the
-  repository: [`docs/credential-threat-model.md`](https://github.com/gabomarin/yark/blob/main/docs/credential-threat-model.md).
+  repository: [`docs/credential-threat-model.md`](https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/docs/credential-threat-model.md).
 
 ## Process trust
 
-YARK spawns `ArkAscendedServer.exe` from your install path. Keep installs on paths you control; do not point profiles at untrusted directories.
+NewGen spawns `ArkAscendedServer.exe` from your install path. Keep installs on paths you control; do not point profiles at untrusted directories.
 
-Recursive copy, backup packaging, restore, move, and ASA cache sync treat install trees as **real folders and files only**. Windows directory junctions and other links on a write path (including parent folders) fail closed before YARK creates or copies files; Robocopy uses `/XJ` so source junctions are not followed ([#322](https://github.com/gabomarin/yark/issues/322)).
+Recursive copy, backup packaging, restore, move, and ASA cache sync treat install trees as **real folders and files only**. Windows directory junctions and other links on a write path (including parent folders) fail closed before NewGen creates or copies files; Robocopy uses `/XJ` so source junctions are not followed (#322 (upstream history)).
 
 Packaged Windows builds enable Electron fuses and ASAR integrity validation (see the
-[versioning / packaging notes](https://github.com/gabomarin/yark/blob/main/docs/versioning.md)
+[versioning / packaging notes](https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/docs/versioning.md)
 in the repository). Unpackaged `npm run dev` builds use Electron’s default fuse wire.
 
-## Report a vulnerability in YARK
+## Report a vulnerability in NewGen
 
-If you believe you found a security bug **in YARK itself** (not ASA / SteamCMD):
+If you believe you found a security bug **in NewGen itself** (not ASA / SteamCMD):
 
-- Prefer [private vulnerability reporting](https://github.com/gabomarin/yark/security/advisories/new)
-  when enabled, or follow [`SECURITY.md`](https://github.com/gabomarin/yark/blob/main/SECURITY.md).
+- Prefer [private vulnerability reporting](https://github.com/Gunter1122cloud/obsidian-newgen/security/advisories/new)
+  when enabled, or follow [`SECURITY.md`](https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/SECURITY.md).
 - **Do not** open a public GitHub issue with exploit details.
 
 ## External browser opens
 
-In-app links that open your OS browser (`target=_blank`, **Open release notes** under YARK updates, About community links) only proceed for allowlisted http(s) hosts (ARK wiki, CurseForge, GitHub, Discord invite `discord.gg`). Other hosts are refused.
+In-app links that open your OS browser (`target=_blank`, **Open release notes** under NewGen updates, About community links) only proceed for allowlisted http(s) hosts (ARK wiki, CurseForge, GitHub, Discord invite `discord.gg`). Other hosts are refused.

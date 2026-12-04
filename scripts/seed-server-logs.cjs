@@ -6,7 +6,7 @@
  * - Windows: %APPDATA%/yark-server-manager
  * - macOS: ~/Library/Application Support/yark-server-manager
  * - Linux: ~/.config/yark-server-manager
- * Override with YARK_USER_DATA if needed.
+ * Override with NEWGEN_USER_DATA if needed.
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -16,7 +16,7 @@ const { DatabaseSync } = require("node:sqlite");
 const APP_DIR_NAME = "yark-server-manager";
 
 function resolveUserDataDir() {
-  const override = process.env.YARK_USER_DATA?.trim();
+  const override = process.env.NEWGEN_USER_DATA?.trim();
   if (override) return path.resolve(override);
 
   if (process.env.APPDATA) {
@@ -38,7 +38,7 @@ const wantedName = process.argv[2] ?? null;
 
 if (!fs.existsSync(dbPath)) {
   console.error("DB not found:", dbPath);
-  console.error("Tip: set YARK_USER_DATA to the Electron userData folder if the app uses a custom path.");
+  console.error("Tip: set NEWGEN_USER_DATA to the Electron userData folder if the app uses a custom path.");
   process.exit(1);
 }
 

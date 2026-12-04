@@ -223,7 +223,7 @@ ServerPassword=joinme
     expect(await suggestMapFromSavedArks(install)).toBe("Svartalfheim_WP");
   });
 
-  it("detects install dirs already managed by YARK", () => {
+  it("detects install dirs already managed by NewGen", () => {
     const clash = findManagedInstallClash("D:\\Servers\\Island", [
       { name: "Island", installDir: "d:/Servers/Island/" },
     ]);

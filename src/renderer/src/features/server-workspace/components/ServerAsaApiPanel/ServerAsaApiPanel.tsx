@@ -179,7 +179,7 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
         ) : null}
         {panel.confirm?.kind === "clearCache" ? (
           <Text size="sm">
-            Deletes cached Ark Server API zip downloads from YARK’s app data. The next Install will download again.
+            Deletes cached Ark Server API zip downloads from NewGen’s app data. The next Install will download again.
             Files already on this server stay.
           </Text>
         ) : null}
@@ -190,7 +190,7 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
               {panel.confirm.plugin.name}
             </Text>{" "}
             folder from this server (Plugins or Disabled_Plugins). Stop the server first. This cannot be undone from
-            YARK.
+            NewGen.
           </Text>
         ) : null}
       </AppPanelConfirmModal>

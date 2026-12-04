@@ -3,7 +3,7 @@ import type { MaintenanceService } from "./maintenance-service";
 
 /**
  * Polls maintenance policies on a short interval (same class as BackupScheduler).
- * Overlapping ticks coalesce. Jobs do not run when YARK is quit (#315).
+ * Overlapping ticks coalesce. Jobs do not run when NewGen is quit (#315).
  */
 export class MaintenanceScheduler {
   private timer: NodeJS.Timeout | null = null;

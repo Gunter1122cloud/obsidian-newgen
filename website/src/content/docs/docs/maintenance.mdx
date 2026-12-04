@@ -1,17 +1,17 @@
 ---
 title: Schedule restarts and auto-updates for ASA dedicated servers
-description: How YARK’s Maintenance tab schedules restarts, wild dino wipes, and opt-in auto-updates with in-game chat warnings while the app is open.
+description: How NewGen’s Maintenance tab schedules restarts, wild dino wipes, and opt-in auto-updates with in-game chat warnings while the app is open.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import { withBase } from "../../../data/site";
 
-The workspace **Maintenance** tab schedules per-server jobs while **YARK is open** (tray-hidden is fine; quit is not). Everything defaults **off**.
+The workspace **Maintenance** tab schedules per-server jobs while **NewGen is open** (tray-hidden is fine; quit is not). Everything defaults **off**.
 
 <figure class="doc-shot">
   <img
     src={withBase("/screenshots/workspace-maintenance.png")}
-    alt="YARK Maintenance tab showing Up next, restart schedule, wild dino wipe, and auto-update controls"
+    alt="NewGen Maintenance tab showing Up next, restart schedule, wild dino wipe, and auto-update controls"
     width="1440"
     height="900"
     loading="lazy"
@@ -33,7 +33,7 @@ Pick how often players see in-game **ServerChat** before the job (Off / Minimal 
 
 ## Honesty
 
-- Jobs need YARK running — same honesty as scheduled world backups.
+- Jobs need NewGen running — same honesty as scheduled world backups.
 - After repeated hard failures in this session, automatic runs pause until you **Resume** (policy stays enabled).
 - Auto-update **skips** while Downloads is paused, so a live map is not taken offline behind that hold.
 - Card **Update** on Overview still expects a stopped server; Maintenance is the path that stops for you at countdown end.

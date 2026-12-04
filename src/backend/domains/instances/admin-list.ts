@@ -22,7 +22,7 @@ export type AdminListMode = "local" | "loopback" | "remote" | "misconfigured";
 
 interface AdminListEntry {
   id: string;
-  /** YARK-only display name from sidecar / learned Online hints (ASA does not store names). */
+  /** NewGen-only display name from sidecar / learned Online hints (ASA does not store names). */
   name: string | null;
 }
 
@@ -93,14 +93,14 @@ export function adminListPath(installDir: string): string {
 }
 
 /**
- * YARK-only name sidecar (ASA never reads this).
+ * NewGen-only name sidecar (ASA never reads this).
  * Same folder as the wiki file: AllowedCheaterAccountIDs.names.json
  */
 export function adminListNamesPath(installDir: string): string {
   return join(installDir, "ShooterGame", "Saved", "AllowedCheaterAccountIDs.names.json");
 }
 
-/** Legacy YARK spike path — never treat as source of truth. */
+/** Legacy NewGen spike path — never treat as source of truth. */
 export function legacyAdminListPath(installDir: string): string {
   return join(dirname(serverBinaryPath(installDir)), "AdminList.txt");
 }
@@ -116,7 +116,7 @@ export function unwrapIniUrl(value: string | null | undefined): string {
 }
 
 /**
- * True for YARK loopback admin-list HTTP (treated as Local mode in the UI).
+ * True for NewGen loopback admin-list HTTP (treated as Local mode in the UI).
  * ASA fetches these the same way as a remote gist.
  */
 function isLoopbackAdminListUrl(value: string | null | undefined): boolean {
@@ -131,10 +131,10 @@ function isLoopbackAdminListUrl(value: string | null | undefined): boolean {
 }
 
 /**
- * Classifies AdminListURL for ASA / YARK:
- * - blank / N/A → local (legacy; YARK rewrites to file:// on save)
+ * Classifies AdminListURL for ASA / NewGen:
+ * - blank / N/A → local (legacy; NewGen rewrites to file:// on save)
  * - file:// → local
- * - http(s) on loopback → loopback (served by the YARK local host, kept verbatim)
+ * - http(s) on loopback → loopback (served by the NewGen local host, kept verbatim)
  * - other http(s) → remote
  * - anything else → misconfigured
  */
@@ -158,7 +158,7 @@ function adminListInstallHash(installDir: string): string {
 /**
  * Absolute path ASA should load via AdminListURL file:// (fallback).
  * Wiki Saved path when it has no whitespace; otherwise a mirror under
- * `asaMirrorRoot` (YARK userData `admin-lists/`). Falls back to
+ * `asaMirrorRoot` (NewGen userData `admin-lists/`). Falls back to
  * `<drive>:\yark-admin-lists` only if no mirror root is configured.
  */
 export function adminListAsaPointerPath(installDir: string, asaMirrorRoot?: string | null): string {
@@ -316,7 +316,7 @@ export function parseAdminListIds(raw: string): string[] {
   return [...byKey.values()];
 }
 
-/** Parse YARK names sidecar JSON (`{ [eosId]: name }`). */
+/** Parse NewGen names sidecar JSON (`{ [eosId]: name }`). */
 function parseAdminListNamesJson(raw: string): Map<string, string> {
   const byKey = new Map<string, string>();
   try {
@@ -356,7 +356,7 @@ async function readAdminListNames(installDir: string): Promise<Map<string, strin
 }
 
 /**
- * Merge learned EOS id → display name into the YARK sidecar.
+ * Merge learned EOS id → display name into the NewGen sidecar.
  * Returns how many entries were newly written or updated.
  */
 export async function learnAdminListNames(
@@ -587,7 +587,7 @@ async function ensureLocalAdminListFileUrlPointer(
   await writeFile(gusPath, text.endsWith("\n") ? text : `${text}\n`, "utf8");
 }
 
-/** When the wiki list is empty, seed ids from the YARK names sidecar keys. */
+/** When the wiki list is empty, seed ids from the NewGen names sidecar keys. */
 async function seedLocalIdsFromNamesSidecar(installDir: string, asaMirrorRoot?: string | null): Promise<boolean> {
   const existing = await readAdminListIdsFromFile(installDir);
   if (existing.length > 0) return false;
@@ -613,7 +613,7 @@ export async function getAdminListState(
   let listError: string | null = null;
 
   if (mode === "remote" || mode === "loopback") {
-    // Loopback resolves to the YARK local host, which serves the same text body
+    // Loopback resolves to the NewGen local host, which serves the same text body
     // a browseable URL would, so it is fetched exactly like a remote list.
     try {
       const text = await fetchAdminListUrlText(adminListUrl);
@@ -649,7 +649,7 @@ export async function getAdminListState(
  * Local add/remove of an id on the hosted AdminList resource behind the active
  * loopback AdminListURL (#565). Republishes the parsed id list as a new revision
  * and returns the fresh whitelist state. Stubbornly refuses anything that is not
- * a loopback URL served by a current YARK resource: third-party remote lists are
+ * a loopback URL served by a current NewGen resource: third-party remote lists are
  * read-only here. GUS is never rewritten – a URL change still needs a restart,
  * but content edits re-fetch within `UpdateAllowedCheatersInterval`.
  */
@@ -664,11 +664,11 @@ export async function editAdminListMember(
   }
   const { adminListUrl, mode } = await readGusIntervalAndUrl(installDir);
   if (mode !== "loopback" || adminListUrl.length === 0) {
-    throw new Error("Admins can only be added or removed here when AdminListURL is a YARK Hosted Resource.");
+    throw new Error("Admins can only be added or removed here when AdminListURL is a NewGen Hosted Resource.");
   }
   const resourceId = host.resolveResourceIdByUrl(adminListUrl);
   if (resourceId === null) {
-    throw new Error("AdminListURL does not point at a current YARK Hosted Resource, so it cannot be edited here.");
+    throw new Error("AdminListURL does not point at a current NewGen Hosted Resource, so it cannot be edited here.");
   }
 
   const ids = parseAdminListIds(host.getPublishedContent(resourceId));

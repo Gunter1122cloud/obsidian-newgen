@@ -16,7 +16,7 @@ import {
 } from "../src/shared/settings/app-update";
 
 describe("app-update helpers", () => {
-  it("uses the NewGen release channel, not the upstream YARK release channel", () => {
+  it("uses the NewGen release channel, not the upstream NewGen release channel", () => {
     expect(createIdleAppUpdateStatus("0.28.0", true).releasePageUrl).toBe(
       "https://github.com/Gunter1122cloud/obsidian-newgen/releases",
     );
@@ -58,7 +58,7 @@ describe("app-update helpers", () => {
     const releases = [
       {
         tag_name: "v0.5.1",
-        html_url: "https://github.com/gabomarin/yark/releases/tag/v0.5.1",
+        html_url: "https://github.com/Gunter1122cloud/obsidian-newgen/releases/tag/v0.5.1",
         prerelease: true,
         draft: false,
       },
@@ -124,7 +124,7 @@ describe("app-update helpers", () => {
     expect(
       isTransientAppUpdateFeedError(
         new Error(
-          "Cannot find latest.yml in the latest release artifacts (https://github.com/gabomarin/yark/releases/download/v0.18.1/latest.yml): HttpError: 404",
+          "Cannot find latest.yml in the latest release artifacts (https://github.com/Gunter1122cloud/obsidian-newgen/releases/download/v0.18.1/latest.yml): HttpError: 404",
         ),
       ),
     ).toBe(true);
@@ -137,7 +137,7 @@ describe("app-update helpers", () => {
       ),
     ).toBe(true);
     expect(isTransientAppUpdateFeedError(new Error("Downloaded update had an invalid version."))).toBe(false);
-    expect(isTransientAppUpdateFeedError(new Error("Check for a YARK update before downloading."))).toBe(false);
+    expect(isTransientAppUpdateFeedError(new Error("Check for a NewGen update before downloading."))).toBe(false);
   });
 
   it("maps transient feed errors to short operator copy and trims hard errors", () => {

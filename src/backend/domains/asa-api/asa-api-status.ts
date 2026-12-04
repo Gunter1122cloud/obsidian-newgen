@@ -43,7 +43,7 @@ async function listPluginDirs(root: string): Promise<string[]> {
 
 /**
  * Move legacy parked plugins into `ArkApi\Disabled_Plugins\<Name>`:
- * - `Plugins\Name.disabled` (early YARK rename)
+ * - `Plugins\Name.disabled` (early NewGen rename)
  * - `Win64\Disabled_Plugins\Name` (brief layout before sibling-of-Plugins)
  */
 async function migrateLegacyDisabledPluginFolders(installDir: string): Promise<void> {

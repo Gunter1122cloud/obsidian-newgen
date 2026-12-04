@@ -15,7 +15,7 @@ export function resolveAsaApiInjectMode(profile: { useAsaApi?: boolean; useAsaAp
  * Official AsaApiLoader release notes: do not leave Version.dll active when
  * using AsaApiLoader.exe.
  *
- * When both the active and YARK-off copies exist (e.g. Install extracted a fresh
+ * When both the active and NewGen-off copies exist (e.g. Install extracted a fresh
  * Version.dll while a parked copy remained), prefer the active file — never
  * delete the fresh DLL in favor of a stale park.
  */

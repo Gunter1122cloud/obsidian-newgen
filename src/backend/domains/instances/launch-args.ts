@@ -8,12 +8,12 @@ import {
   isManagedModListArg,
   isWinLiveMaxPlayersArg,
   resolveLaunchModLists,
-  YARK_DEFAULT_SERVER_PLATFORM_ARG,
-  yarkClusterArgs,
-  yarkModsArg,
-  yarkPassiveModsArg,
-  yarkPortArg,
-  yarkWinLiveMaxPlayersArg,
+  NEWGEN_DEFAULT_SERVER_PLATFORM_ARG,
+  newGenClusterArgs,
+  newGenModsArg,
+  newGenPassiveModsArg,
+  newGenPortArg,
+  newGenWinLiveMaxPlayersArg,
 } from "@shared/asa/structured-launch-options";
 
 export { buildMapUrlArg } from "@shared/asa/launch-map-url";
@@ -29,7 +29,7 @@ function asaApiLoaderBinaryPath(installDir: string): string {
 }
 
 /**
- * Executable YARK should spawn for Start. When AsaApi is on and loader mode is
+ * Executable NewGen should spawn for Start. When AsaApi is on and loader mode is
  * selected, prefers AsaApiLoader.exe; otherwise ArkAscendedServer.exe
  * (Version.dll inject when useAsaApi without loader).
  */
@@ -120,13 +120,13 @@ export function buildLaunchArgs(profile: ServerProfile): string[] {
   );
   const extraArgs = profile.extraArgs.filter((arg) => !isWinLiveMaxPlayersArg(arg));
   let trailingArgs = [...structuredArgs, ...extraArgs];
-  const args: string[] = [mapUrl, yarkPortArg(profile.gamePort)];
+  const args: string[] = [mapUrl, newGenPortArg(profile.gamePort)];
   if (profile.maxPlayers > 0) {
-    args.push(yarkWinLiveMaxPlayersArg(profile.maxPlayers));
+    args.push(newGenWinLiveMaxPlayersArg(profile.maxPlayers));
   }
 
   if (!argsIncludeServerPlatform(trailingArgs)) {
-    args.push(YARK_DEFAULT_SERVER_PLATFORM_ARG);
+    args.push(NEWGEN_DEFAULT_SERVER_PLATFORM_ARG);
   }
 
   const { mods, passive } = resolveLaunchModLists(profile, trailingArgs);
@@ -138,10 +138,10 @@ export function buildLaunchArgs(profile: ServerProfile): string[] {
   if (mapModLaunchId !== null && mods.includes(mapModLaunchId)) {
     args.push(`-MapModID=${mapModLaunchId}`);
   }
-  if (mods.length > 0) args.push(yarkModsArg(mods));
-  if (passive.length > 0) args.push(yarkPassiveModsArg(passive));
+  if (mods.length > 0) args.push(newGenModsArg(mods));
+  if (passive.length > 0) args.push(newGenPassiveModsArg(passive));
   if (profile.clusterId !== null && profile.clusterDir !== null) {
-    args.push(...yarkClusterArgs(profile.clusterId, profile.clusterDir));
+    args.push(...newGenClusterArgs(profile.clusterId, profile.clusterDir));
   }
   args.push(...trailingArgs);
   return args;

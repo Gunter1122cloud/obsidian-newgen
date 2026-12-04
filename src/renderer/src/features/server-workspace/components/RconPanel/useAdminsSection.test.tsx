@@ -457,7 +457,7 @@ describe("useAdminsSection", () => {
 
     vi.mocked(window.api.editAdminListMember).mockResolvedValueOnce({
       ok: false as const,
-      error: "AdminListURL does not point at a current YARK Hosted Resource",
+      error: "AdminListURL does not point at a current NewGen Hosted Resource",
     });
     await expect(
       runAdminListEditMember({ serverId: "srv-1", id: "y", action: "add", setBusyKey, onSuccess }),

@@ -18,11 +18,11 @@ without cloning identity, paths, ports, saves, or cluster membership.
    while stopped).
 3. Opt into categories (INI files, mods, raw launch args, backup policy,
    passwords). Category checkboxes select all items in that category; GUS
-   YARK-owned keys stay locked. Merge vs Replace have tooltips explaining
+   NewGen-owned keys stay locked. Merge vs Replace have tooltips explaining
    removals.
 4. Build a redacted preview per target (fingerprint). Confirm, then apply to
    each selected target.
-5. Review a target workspace when a single copy succeeded; YARK does **not**
+5. Review a target workspace when a single copy succeeded; NewGen does **not**
    start or restart targets.
 
 Source may be running. INI bytes come from `IniService.readServerIni` — the
@@ -43,7 +43,7 @@ saves, logs, history.
 | Selection model                           | `src/shared/config-transfer.ts`                           |
 | INI merge/replace compose                 | `src/backend/domains/config/ini-selection-compose.ts`     |
 | Preview / commit / fingerprint / rollback | `src/backend/domains/config/config-transfer-service.ts`   |
-| Owned-key reapply + secret redaction      | `ini-compose.ts`, `yark-owned-ini-keys.ts`                |
+| Owned-key reapply + secret redaction      | `ini-compose.ts`, `newgen-owned-ini-keys.ts`              |
 | Diff preview                              | `ini-preview.ts` + `ClusterIniDiffSummary`                |
 | Locks                                     | `InstanceLockManager` purpose `config-transfer`           |
 | Pre-write snapshot                        | `.yark-pre-copy/<stamp>/` (+ optional catalog INI backup) |

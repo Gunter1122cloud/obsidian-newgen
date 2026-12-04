@@ -50,7 +50,7 @@ function isRestartInterruptedJob(job: CriticalJobSummary): boolean {
   return (
     job.status === "failed" &&
     job.nextActions.includes("retry") &&
-    (job.recoveryReason?.startsWith("YARK closed during phase") ?? false)
+    (job.recoveryReason?.startsWith("NewGen closed during phase") ?? false)
   );
 }
 

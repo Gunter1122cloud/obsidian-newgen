@@ -174,7 +174,7 @@ async function defaultLookupOwner(protocol: PortProtocol, port: number): Promise
     return parseOwnerLookupJson(stdout);
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
-    console.warn(`[yark] host port owner lookup failed for ${protocol}/${safePort}: ${detail}`);
+    console.warn(`[newgen] host port owner lookup failed for ${protocol}/${safePort}: ${detail}`);
     return null;
   }
 }

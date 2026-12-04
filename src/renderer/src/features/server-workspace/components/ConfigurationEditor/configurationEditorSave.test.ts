@@ -85,7 +85,7 @@ describe("performConfigurationEditorSave", () => {
   it("visual mode surfaces expected-value conflicts", async () => {
     vi.mocked(window.api.saveServerIniSemantic).mockResolvedValue({
       ok: false,
-      error: "XPMultiplier changed outside YARK",
+      error: "XPMultiplier changed outside NewGen",
       code: "INI_SEMANTIC_CONFLICT",
     });
 
@@ -99,7 +99,7 @@ describe("performConfigurationEditorSave", () => {
 
     expect(outcome).toEqual({
       ok: false,
-      error: "XPMultiplier changed outside YARK",
+      error: "XPMultiplier changed outside NewGen",
       conflict: true,
     });
   });

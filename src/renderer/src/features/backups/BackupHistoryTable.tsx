@@ -5,7 +5,7 @@ import type { DataTableSortStatus } from "mantine-datatable";
 import type { BackupKind, BackupRecord, BackupType } from "@shared/types";
 import { EmptyState } from "@ui/EmptyState/EmptyState";
 import { useRowActionMenuApi } from "@ui/RowActionMenu/RowActionMenuProvider";
-import { YarkDataTable } from "@ui/YarkDataTable/YarkDataTable";
+import { NewGenDataTable } from "@ui/NewGenDataTable/NewGenDataTable";
 import { buildBackupHistoryRowActions } from "./backupHistoryRowActionModel";
 import {
   EMPTY_BACKUP_HISTORY_META_FILTER,
@@ -41,7 +41,7 @@ interface Props {
 const CONTEXT_SOURCE_ID = "backup-history-table";
 
 /**
- * Backup history as a shared YARK DataTable (selection, density, empty/loading,
+ * Backup history as a shared NewGen DataTable (selection, density, empty/loading,
  * column sort + resize). Status/Type/Map live in the File title + header filters;
  * row actions and right-click reuse the same action model.
  */
@@ -143,7 +143,7 @@ export function BackupHistoryTable(props: Props): ReactElement {
     ],
   );
   return (
-    <YarkDataTable
+    <NewGenDataTable
       className={classes.historyTable}
       idAccessor="id"
       records={sortedRecords}

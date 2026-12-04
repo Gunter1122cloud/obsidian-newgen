@@ -21,7 +21,7 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("YARK renderer crashed", error, info.componentStack);
+    console.error("NewGen renderer crashed", error, info.componentStack);
   }
 
   override render(): ReactNode {
@@ -50,7 +50,7 @@ export class AppErrorBoundary extends Component<Props, State> {
           fontFamily: '"Segoe UI", Arial, sans-serif',
         }}
       >
-        <h1 style={{ fontSize: 22, margin: "0 0 12px" }}>YARK hit an error</h1>
+        <h1 style={{ fontSize: 22, margin: "0 0 12px" }}>NewGen hit an error</h1>
         <p style={{ color: ERROR_SCREEN_MUTED, maxWidth: 560, lineHeight: 1.45 }}>
           The window stayed open so you can reload. Your servers are not stopped from this screen.
         </p>
@@ -78,7 +78,7 @@ export class AppErrorBoundary extends Component<Props, State> {
             cursor: "pointer",
           }}
         >
-          Reload YARK
+          Reload NewGen
         </button>
       </div>
     );

@@ -1,6 +1,6 @@
 ---
 title: Optional Ark Server API and community plugins
-description: How YARK’s Ark Server API tab installs the community API, Load on Start, and plugin zips for ASA dedicated servers on Windows.
+description: How NewGen’s Ark Server API tab installs the community API, Load on Start, and plugin zips for ASA dedicated servers on Windows.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -8,13 +8,13 @@ import { withBase } from "../../../data/site";
 
 The workspace **Ark Server API** tab is optional support for the community
 [ArkServerApi](https://github.com/ArkServerApi/AsaApi) stack (Version.dll / loader +
-plugins). It is **not** Wildcard, not CurseForge `-mods=`, and YARK does not endorse
+plugins). It is **not** Wildcard, not CurseForge `-mods=`, and NewGen does not endorse
 third-party DLLs.
 
 <figure class="doc-shot">
   <img
     src={withBase("/screenshots/workspace-asa-api.png")}
-    alt="YARK Ark Server API tab showing install and Load on Start controls"
+    alt="NewGen Ark Server API tab showing install and Load on Start controls"
     width="1440"
     height="900"
     loading="lazy"
@@ -33,7 +33,7 @@ third-party DLLs.
 
 | Action | Notes |
 | --- | --- |
-| **Install** | Downloads the latest API release into this server’s Win64 folder (cached under YARK app data) |
+| **Install** | Downloads the latest API release into this server’s Win64 folder (cached under NewGen app data) |
 | **Remove** | Deletes API / loader / plugins; game files stay. Stop the server first |
 | **Load on Start** | Off by default. Prefer Version.dll so Start stays on the normal game process |
 | **Add plugin zip** | Installs into `ArkApi\Plugins\<Name>`; disable moves to `Disabled_Plugins` |

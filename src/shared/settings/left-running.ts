@@ -1,5 +1,5 @@
 /**
- * Durable identity for ASA processes left running across a YARK quit (#59).
+ * Durable identity for ASA processes left running across a NewGen quit (#59).
  * Never trust PID alone — pair with creation time, executable, and command line.
  */
 
@@ -14,12 +14,12 @@ export interface LeftRunningProcessIdentity {
   /** Profile id this process belonged to. */
   serverId: string;
   pid: number;
-  /** Absolute path to ArkAscendedServer.exe as YARK spawned it. */
+  /** Absolute path to ArkAscendedServer.exe as NewGen spawned it. */
   executablePath: string;
   installDir: string;
-  /** ISO timestamp when YARK started tracking the child. */
+  /** ISO timestamp when NewGen started tracking the child. */
   startedAt: string;
-  /** Full expected command line (exe + args) YARK launched. */
+  /** Full expected command line (exe + args) NewGen launched. */
   expectedCommandLine: string;
   /** Argv used at spawn (excluding the executable). */
   launchArgs: string[];

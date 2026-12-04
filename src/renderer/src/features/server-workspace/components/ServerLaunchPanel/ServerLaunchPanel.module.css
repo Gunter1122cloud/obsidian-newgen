@@ -143,8 +143,8 @@
   line-height: 1.5;
 }
 
-.previewYark {
-  /* "YARK-owned" = ours, so it follows the accent. */
+.previewNewGen {
+  /* "NewGen-owned" = ours, so it follows the accent. */
   color: var(--app-color-accent-text);
 }
 

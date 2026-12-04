@@ -26,19 +26,19 @@ delete process.env.ELECTRON_RUN_AS_NODE;
  * inside their own panes.
  *
  * Usage: npm run build && node scripts/visual-workspace-tabs.cjs
- *        YARK_VISUAL_THEME=light node scripts/visual-workspace-tabs.cjs
+ *        NEWGEN_VISUAL_THEME=light node scripts/visual-workspace-tabs.cjs
  *
- * Runs dark by default. `YARK_VISUAL_THEME=light` seeds the light theme and asserts the mounted
+ * Runs dark by default. `NEWGEN_VISUAL_THEME=light` seeds the light theme and asserts the mounted
  * scheme, so the same contract covers both themes without a second helper: the light shell has
  * no grain, which leaves elevation and hairlines to do all the separation work.
  */
 
-const THEME = process.env.YARK_VISUAL_THEME === "light" ? "light" : "dark";
+const THEME = process.env.NEWGEN_VISUAL_THEME === "light" ? "light" : "dark";
 const THEME_LABEL = THEME;
 /** The product default is Compact, so the walk covers it unless asked otherwise. */
-const DENSITY = process.env.YARK_VISUAL_DENSITY === "comfortable" ? "comfortable" : "compact";
+const DENSITY = process.env.NEWGEN_VISUAL_DENSITY === "comfortable" ? "comfortable" : "compact";
 /** Family axis (#PUX-005-B): default Fluent, or the Plasma Breeze family. */
-const FAMILY = process.env.YARK_VISUAL_FAMILY === "plasma-breeze" ? "plasma-breeze" : "fluent";
+const FAMILY = process.env.NEWGEN_VISUAL_FAMILY === "plasma-breeze" ? "plasma-breeze" : "fluent";
 
 const TABS = ["Server", "INI Files", "Mods", "Launch", "Backups", "Logs", "RCON", "Maintenance", "Ark Server API"];
 

@@ -30,10 +30,10 @@ function createPortsDescription(suggestion: Props["createPortSuggestion"]): stri
     return undefined;
   }
   if (suggestion.exhausted) {
-    return "Could not auto-suggest ports that avoid other YARK servers — pick unused ports.";
+    return "Could not auto-suggest ports that avoid other NewGen servers — pick unused ports.";
   }
   if (suggestion.offset > 0) {
-    return "Suggested to avoid other YARK servers.";
+    return "Suggested to avoid other NewGen servers.";
   }
   return undefined;
 }

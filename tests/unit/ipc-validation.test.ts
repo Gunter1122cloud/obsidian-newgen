@@ -331,7 +331,7 @@ describe("handleValidated", () => {
   it("surfaces Error.code on ok:false results", async () => {
     const { handleValidated } = await import("../../src/main/ipc-validate");
     handleValidated("test:coded-err", z.tuple([]), () => {
-      const err = new Error("INI files changed outside YARK") as Error & { code: string };
+      const err = new Error("INI files changed outside NewGen") as Error & { code: string };
       err.code = "INI_STALE_DOCUMENT";
       throw err;
     });
@@ -344,7 +344,7 @@ describe("handleValidated", () => {
     const result = await handler({});
     expect(result).toEqual({
       ok: false,
-      error: "INI files changed outside YARK",
+      error: "INI files changed outside NewGen",
       code: "INI_STALE_DOCUMENT",
     });
   });
@@ -352,7 +352,7 @@ describe("handleValidated", () => {
   it("copies INI conflict values onto ok:false results", async () => {
     const { handleValidated } = await import("../../src/main/ipc-validate");
     handleValidated("test:conflict-err", z.tuple([]), () => {
-      const err = new Error("XPMultiplier changed outside YARK") as Error & {
+      const err = new Error("XPMultiplier changed outside NewGen") as Error & {
         code: string;
         conflicts: unknown[];
       };
@@ -387,7 +387,7 @@ describe("handleValidated", () => {
   it("keeps valid INI conflicts when another row is malformed", async () => {
     const { handleValidated } = await import("../../src/main/ipc-validate");
     handleValidated("test:conflict-err-partial", z.tuple([]), () => {
-      const err = new Error("XPMultiplier changed outside YARK") as Error & {
+      const err = new Error("XPMultiplier changed outside NewGen") as Error & {
         code: string;
         conflicts: unknown[];
       };
@@ -430,7 +430,7 @@ describe("handleValidated", () => {
   it("omits conflicts when every INI conflict row is malformed", async () => {
     const { handleValidated } = await import("../../src/main/ipc-validate");
     handleValidated("test:conflict-err-none", z.tuple([]), () => {
-      const err = new Error("INI changed outside YARK") as Error & { conflicts: unknown[] };
+      const err = new Error("INI changed outside NewGen") as Error & { conflicts: unknown[] };
       err.conflicts = [{ kind: "scalar" }];
       throw err;
     });

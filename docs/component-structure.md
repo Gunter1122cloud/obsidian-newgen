@@ -1,4 +1,4 @@
-# Component structure (Atomic Design for YARK / Cursor)
+# Component structure (Atomic Design for NewGen / Cursor)
 
 Guidance for **agents and humans** when creating or growing React UI in
 `src/renderer`. Goal: keep files readable, diffs reviewable, and ownership clear
@@ -16,12 +16,12 @@ We use Brad Frost’s vocabulary **pragmatically**. Do **not** create global
 `atoms/` / `molecules/` folders at repo root unless a piece is truly shared
 across features. Prefer feature-local composition.
 
-| Level               | Meaning here                                         | Where it lives                                       | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------- | ---------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Atom**            | Tiny presentational unit; little/no feature logic    | `src/renderer/src/shared/ui/*`                       | `AppSurfaceCard`, `AppSurface` class helpers (`appContentPaneClass` / `appRaisedSurfaceClass` / `appFlatRowClass`), `EmptyState`, `SearchField`, `SelectField`, `ReadonlyPath`, `PathField`, `ConsoleSurface`, `AppMetricCard`, `ServerRuntimeStatusBadge`, `StatusWord`, `DismissibleHint`, `SelectableListRow`, `NavSelected` (`navSelectedClassName` on Mantine NavLink), `YarkDataTable`, `AccentIconTile`, `WorkspaceSectionHeader` (workspace tab title/help/actions band; `#678`) |
-| **Molecule**        | One reusable UI idea for a feature                   | `features/<area>/components/`                        | `ClusterMemberRow`, `ServerCardMetaItem`, `EventDetailsBody`, `MetaStrip` (Clusters)                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Organism**        | Section that composes molecules + local state wiring | `features/<area>/components/` or `layout/` for shell | `ClusterDetailPanel`, `ServerCard`, `ServerLogsPanel`, `AppSpotlight`                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Template / Page** | Route-level layout + data props from `App`           | `features/<area>/<Name>Page.tsx`                     | `ClustersPage`, `LogsPage`, `BackupsPage`                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Level               | Meaning here                                         | Where it lives                                       | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Atom**            | Tiny presentational unit; little/no feature logic    | `src/renderer/src/shared/ui/*`                       | `AppSurfaceCard`, `AppSurface` class helpers (`appContentPaneClass` / `appRaisedSurfaceClass` / `appFlatRowClass`), `EmptyState`, `SearchField`, `SelectField`, `ReadonlyPath`, `PathField`, `ConsoleSurface`, `AppMetricCard`, `ServerRuntimeStatusBadge`, `StatusWord`, `DismissibleHint`, `SelectableListRow`, `NavSelected` (`navSelectedClassName` on Mantine NavLink), `NewGenDataTable`, `AccentIconTile`, `WorkspaceSectionHeader` (workspace tab title/help/actions band; `#678`) |
+| **Molecule**        | One reusable UI idea for a feature                   | `features/<area>/components/`                        | `ClusterMemberRow`, `ServerCardMetaItem`, `EventDetailsBody`, `MetaStrip` (Clusters)                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Organism**        | Section that composes molecules + local state wiring | `features/<area>/components/` or `layout/` for shell | `ClusterDetailPanel`, `ServerCard`, `ServerLogsPanel`, `AppSpotlight`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Template / Page** | Route-level layout + data props from `App`           | `features/<area>/<Name>Page.tsx`                     | `ClustersPage`, `LogsPage`, `BackupsPage`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Shared shell pieces (`PageScaffold`, `Sidebar`) stay under `layout/` / `app/`.
 
@@ -98,7 +98,7 @@ Shell slice/memo conventions: [decomposition-146.md § App shell conventions](de
   a model/unit test or a small organism mount (`SidePanel`, `WorkspaceHeader`)
   for lock flags and derived disabled state — do not remount `*Page` for that.
   Heavy UI suites: `setupUser()` from `@renderer/test/setupUser` (`delay: null`);
-  use `findBy*` for appearance; keep `waitFor` only when the result is async. See [#281](https://github.com/gabomarin/yark/issues/281).
+  use `findBy*` for appearance; keep `waitFor` only when the result is async. See #281 (upstream history).
   Full `RendererApi` stubs: `createRendererApiMock()` from
   `@renderer/test/createRendererApiMock` (#354) — one factory grows when IPC
   methods are added. Prefer it when a suite already types a complete
@@ -130,7 +130,7 @@ detail panels inline when those can be named organisms.
 
 Prefer **named exports** for identifiers that are easy to mistype or duplicate.
 Inline string/number literals are allowed only when necessary or as a **last
-resort** (comment why). Child slices of [#453](https://github.com/gabomarin/yark/issues/453)
+resort** (comment why). Child slices of #453 (upstream history)
 follow this table at edited call sites.
 
 | Kind                                       | Default                                                                                                                                                                                                                                                                                                                                                         | Last resort (must comment why)                                                                                   |
@@ -190,7 +190,7 @@ touch exports or deps ([knip.md](knip.md)). Size caps on `src/renderer/src/featu
   [`scripts/component-structure-baseline.json`](../scripts/component-structure-baseline.json)
   and must not grow by more than **25** lines without an intentional baseline update
   (prefer splitting instead; see
-  [issue #44](https://github.com/gabomarin/yark/issues/44)).
+  issue #44 (upstream history)).
 
 Backend size caps on `src/backend/**/*.ts` (excluding `*.test.*`):
 
@@ -198,7 +198,7 @@ Backend size caps on `src/backend/**/*.ts` (excluding `*.test.*`):
 - Coordinators still above the cap are listed in
   [`scripts/backend-structure-baseline.json`](../scripts/backend-structure-baseline.json)
   with the same **25**-line growth slack. Shrink and drop rows over time
-  ([#146](https://github.com/gabomarin/yark/issues/146)).
+  (#146 (upstream history)).
 
 ## Deferred structural migrations
 

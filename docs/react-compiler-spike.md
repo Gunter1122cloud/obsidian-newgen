@@ -1,7 +1,8 @@
 # React Compiler spike (#404)
 
 **Date:** 2026-08-22  
-**Branch tooling:** opt-in only (`YARK_REACT_COMPILER=1`)  
+**Branch tooling:** opt-in only (`NEWGEN_REACT_COMPILER=1`)
+
 **Recommendation:** **Postpone** default enablement on `main`.
 
 ## Goal
@@ -18,7 +19,7 @@ Confirm Electron + Vite (`electron-vite` + `@vitejs/plugin-react` 4.x) can run
 | Config      | `electron.vite.config.ts` → renderer `@vitejs/plugin-react` `babel.plugins` when env is set |
 | Target      | `{ target: "19" }` (matches app React 19.2.x)                                               |
 | Scripts     | `npm run build:compiler` / `npm run dev:compiler` (`scripts/with-react-compiler.cjs`)       |
-| Verbose log | `YARK_REACT_COMPILER_VERBOSE=1` prints CompileSuccess / CompileError lines                  |
+| Verbose log | `NEWGEN_REACT_COMPILER_VERBOSE=1` prints CompileSuccess / CompileError lines                |
 
 Default `npm run build` / `npm run dev` stay **off** (no compiler).
 
@@ -49,7 +50,7 @@ Top skip reasons:
 
 `App.tsx` and other large orchestration surfaces hit try/finally skips repeatedly.
 That overlaps React Doctor noise (`no-adjust-state-on-prop-change`, giant
-components) and [#146](https://github.com/gabomarin/yark/issues/146): the places
+components) and #146 (upstream history): the places
 we most want free memoization are often the ones the compiler refuses.
 
 Leave-guard callbacks (`confirmLeaveIfDirty(() => set…)`) are **not** a
@@ -87,9 +88,9 @@ So the operator-visible win is speculative until hot paths actually compile.
 **Postpone** enabling React Compiler by default.
 
 Keep the opt-in path for experiments (`npm run build:compiler`,
-`YARK_REACT_COMPILER=1`). Revisit when:
+`NEWGEN_REACT_COMPILER=1`). Revisit when:
 
-1. [#146](https://github.com/gabomarin/yark/issues/146) splits giant pages so more
+1. #146 (upstream history) splits giant pages so more
    leaves are compiler-friendly, and/or
 2. Compiler support for `try`/`finally` improves, and/or
 3. A measured Overview / Mods Discover / Downloads scroll profile shows a clear
@@ -108,7 +109,7 @@ metrics.
 npm run build
 npm run build:compiler
 # Optional: count skips
-set YARK_REACT_COMPILER_VERBOSE=1   # Windows PowerShell: $env:YARK_REACT_COMPILER_VERBOSE=1
+set NEWGEN_REACT_COMPILER_VERBOSE=1   # Windows PowerShell: $env:NEWGEN_REACT_COMPILER_VERBOSE=1
 npm run build:compiler
 ```
 

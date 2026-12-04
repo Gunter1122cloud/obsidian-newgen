@@ -28,7 +28,7 @@ This repository contains a desktop application for managing dedicated ARK Surviv
   [component-structure.md](component-structure.md) (Tests).
 - After `npm install`, Husky hooks run typecheck/lint on commit and typecheck/test/lint on push; CI also runs `knip` (see [knip.md](knip.md)). `npm run lint` is size caps, Actions pins, and ESLint (`eslint.config.mjs`). `npm run knip` finds unused files, exports, dependencies, and unused CSS files (`knip.jsonc`; not unused CSS classes). **Run knip locally before commit/push when you change exports, files, or dependencies** — hooks do not run it.
 - Optional renderer hygiene: `npx react-doctor@latest --verbose --scope changed` on UI PRs (baseline and ignored rules: [react-doctor.md](react-doctor.md), root `doctor.config.json`).
-- React Compiler is **opt-in** only (`YARK_REACT_COMPILER=1` / `npm run build:compiler`); default stays off — spike write-up [react-compiler-spike.md](react-compiler-spike.md) (#404).
+- React Compiler is **opt-in** only (`NEWGEN_REACT_COMPILER=1` / `npm run build:compiler`); default stays off — spike write-up [react-compiler-spike.md](react-compiler-spike.md) (#404).
 - For visible renderer changes, follow the mandatory [visual testing protocol](visual-testing.md), including HD, Full HD, and QHD/2K review.
 - When growing or splitting React UI, follow [component-structure.md](component-structure.md) (pragmatic Atomic Design for agents). Backend/renderer mega-file boundaries and phased extraction: [decomposition-146.md](decomposition-146.md) (#146).
 - Named constants for settings keys, localStorage, `data-*` hooks, and ASA
@@ -38,7 +38,7 @@ This repository contains a desktop application for managing dedicated ARK Surviv
   Modal, Tooltip, forms, layout) before custom chrome; see
   [design-system.md](design-system.md) and
   [`.cursor/rules/prefer-mantine.mdc`](../.cursor/rules/prefer-mantine.mdc).
-  Operator-facing copy (YARK is a **server manager**; SteamCMD vs profile vs
+  Operator-facing copy (NewGen is a **server manager**; SteamCMD vs profile vs
   Install files): [design-system.md](design-system.md#operator-facing-copy).
 - When cutting a release or bumping the app version, follow [versioning.md](versioning.md) and update [CHANGELOG.md](../CHANGELOG.md). `package.json` is the SemVer source of truth; the UI reads it via `@shared/app-version`. Pushing tag `vX.Y.Z` runs `.github/workflows/release.yml` (Windows NSIS → GitHub Release).
 - Third-party GitHub Actions must stay SHA-pinned; see [github-actions.md](github-actions.md). `npm run lint` rejects mutable `@vN` Action tags.
@@ -62,7 +62,7 @@ paths or the Notion hub URL in tracked files.
 - [src/shared](../src/shared): shared types and IPC contracts, grouped by domain
   (`asa/`, `settings/`, `ini/`, `server/`, `mods/`, `backups/`, `maintenance/`,
   plus root `types.ts` / `ipc.ts`). External browser opens (`target=_blank`,
-  YARK update release notes) go through
+  NewGen update release notes) go through
   [`external-url-policy.ts`](../src/shared/external-url-policy.ts) before
   `shell.openExternal`. Prefer a domain subfolder over a flat new file when the
   module clearly belongs to one of those areas.
@@ -91,7 +91,7 @@ paths or the Notion hub URL in tracked files.
 - [clusters.md](clusters.md) — transfer-compliance reports, cluster launch trio, Clusters page. Live-host archive: [spikes/22-cluster-live-transfers.md](spikes/22-cluster-live-transfers.md) (#22).
 - [mods.md](mods.md) — workspace CurseForge inventory, enable/disable/passive, load order, metadata proxy, `-mods=` / `-passivemods=`.
 - [curseforge-proxy.md](curseforge-proxy.md) — Worker abuse controls, URL ownership, secret rotation.
-- [release-downloads.md](release-downloads.md) — Cloudflare Worker that counts GitHub Release `.exe` downloads for Shields / getyark.com.
+- [release-downloads.md](release-downloads.md) — no remote statistics service; assets are published on NewGen GitHub Releases.
 - [website.md](website.md) — Cloudflare Pages deploy (`getyark`), screenshot gallery capture/redaction, version pill sync.
 
 ## Current functional status
@@ -99,7 +99,7 @@ paths or the Notion hub URL in tracked files.
 - The new renderer shell is already active.
 - Overview, SteamCMD, Logs, Backups, and **Clusters** have already been migrated to the new architecture.
 - Server profiles have a persisted `enabled` state separate from runtime status. Disabled profiles stay editable and visible through inactive navigation, but the shared backend start path cannot spawn them. Enable does not require install files to be ready (#132); Start / Restart / auto-start still do. Enable/disable is an explicit locked IPC operation; clones inherit the source state and use a unique install directory. Clone server can optionally copy the full install folder (off by default; source must be stopped) (#160).
-- **Remove from YARK** vs **Delete everything** (#267): `servers:delete` requires `{ deleteInstallFiles }`. Profile-only never wipes `installDir`; full wipe keeps shared-path and wipe-safety guards. Details: [server-lifecycle.md](server-lifecycle.md#remove-or-delete-a-server-267).
+- **Remove from NewGen** vs **Delete everything** (#267): `servers:delete` requires `{ deleteInstallFiles }`. Profile-only never wipes `installDir`; full wipe keeps shared-path and wipe-safety guards. Details: [server-lifecycle.md](server-lifecycle.md#remove-or-delete-a-server-267).
 - **Import install** (#254 / #283): ready trees continue by default; incomplete requires `allowIncompleteInstall` (UI checkbox + backend); empty/nested stay blocked. Details: [server-lifecycle.md](server-lifecycle.md#import-existing-asa-install-254--283).
 - Server Workspace keeps `Server`, **INI Files**, `Mods`, **Launch**, `Backups`,
   `Logs`, **RCON**, **Maintenance**, and **Ark Server API** as its navigation.

@@ -6,7 +6,7 @@ export interface ServerProcessRuntime {
 }
 
 /**
- * True when YARK still tracks an ASA child that has not exited.
+ * True when NewGen still tracks an ASA child that has not exited.
  * `error` with a live PID counts as busy (stop may have timed out).
  */
 export function isServerProcessLive(runtime: ServerProcessRuntime): boolean {

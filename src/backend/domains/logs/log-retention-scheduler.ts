@@ -1,7 +1,7 @@
 import type { LogsService } from "./logs-service";
 
 /**
- * Periodic enforcement of YARK-owned log retention (#84).
+ * Periodic enforcement of NewGen-owned log retention (#84).
  * Runs once after a short idle delay, then on a daily interval.
  */
 export class LogRetentionScheduler {

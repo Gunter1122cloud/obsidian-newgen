@@ -2,7 +2,7 @@ import { useNewGenLabel } from "@app/newGenLabels";
 import type { ReactElement } from "react";
 import { Button, CloseButton, Group, Text } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
-import { YARK_DISCORD_INVITE_URL } from "@shared/yark-community";
+import { NEWGEN_DISCORD_INVITE_URL } from "@shared/newgen-community";
 import { DISCORD_INVITE_DISMISSED_STORAGE_KEY } from "../../model/discordInviteModel";
 import { AccentIconTile } from "@ui/AccentIconTile/AccentIconTile";
 import { AppSurfaceCard } from "@ui/AppSurfaceCard/AppSurfaceCard";
@@ -42,7 +42,7 @@ export function DiscordInviteCard(): ReactElement | null {
           <Group gap="xs" wrap="nowrap" className={classes.actions}>
             <Button
               component="a"
-              href={YARK_DISCORD_INVITE_URL}
+              href={NEWGEN_DISCORD_INVITE_URL}
               target="_blank"
               rel="noreferrer"
               variant="filled"

@@ -20,7 +20,7 @@ body,
 }
 
 /*
- * Desktop pane widths. YARK is a desktop app: do not add a layout breakpoint
+ * Desktop pane widths. NewGen is a desktop app: do not add a layout breakpoint
  * below compact. Prefer these over a one-off width. When a sidebar shares the
  * window, measure the pane (`container-type: inline-size`), not the window.
  * compact 960 — a toolbar row splits

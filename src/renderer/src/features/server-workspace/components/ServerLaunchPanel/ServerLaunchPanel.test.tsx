@@ -249,7 +249,7 @@ describe("ServerLaunchPanel", () => {
     );
 
     const legend = screen.getByTestId("launch-preview-legend");
-    expect(within(legend).getByText("NewGen-managed").className).toMatch(/previewYark/);
+    expect(within(legend).getByText("NewGen-managed").className).toMatch(/previewNewGen/);
     expect(within(legend).getByText("Structured").className).toMatch(/previewStructured/);
     expect(within(legend).getByText("Caution").className).toMatch(/previewCaution/);
     expect(within(legend).getByText("Raw").className).toMatch(/previewRaw/);

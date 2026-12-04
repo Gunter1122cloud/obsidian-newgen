@@ -1,6 +1,6 @@
 # Operational logs and event details
 
-How YARK records activity across servers, structures event guidance, and clears
+How NewGen records activity across servers, structures event guidance, and clears
 or seeds logs for development and QA.
 
 ## Intent
@@ -16,7 +16,7 @@ or seeds logs for development and QA.
   Runtime, and do not emit `server_crashed` (#524).
 - Keep clear/export paths explicit so diagnostic data can be reset without
   deleting the SQLite database wholesale.
-- Bound YARK-owned operational history with a conservative retention policy
+- Bound NewGen-owned operational history with a conservative retention policy
   (#84) while never taking ownership of ASA runtime log files.
 - Diagnostic dumps that include GameUserSettings or server configuration **omit**
   password settings (`ServerAdminPassword` / `ServerPassword`) instead of
@@ -42,13 +42,13 @@ or seeds logs for development and QA.
 
 ## Ownership and retention (#84)
 
-| Source                                  | Owner          | Retention                                                                                   |
-| --------------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
-| SQLite `events`                         | YARK           | Age-based: routine default **90** days; failure evidence **180** days                       |
-| `userData/update-logs/{serverId}-*.log` | YARK           | Keep last **20** successful or cancelled files per server; failed/unknown kept **180** days |
-| In-memory runtime buffer                | YARK (session) | Hard cap **1200** lines in `ProcessManager` — not a Settings control                        |
-| `ShooterGame/Saved/Logs`                | ASA            | **Never** deleted by YARK; read/tail only                                                   |
-| Backup ZIP history                      | BackupService  | Own retain counts — see [backups.md](backups.md)                                            |
+| Source                                  | Owner            | Retention                                                                                   |
+| --------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------- |
+| SQLite `events`                         | NewGen           | Age-based: routine default **90** days; failure evidence **180** days                       |
+| `userData/update-logs/{serverId}-*.log` | NewGen           | Keep last **20** successful or cancelled files per server; failed/unknown kept **180** days |
+| In-memory runtime buffer                | NewGen (session) | Hard cap **1200** lines in `ProcessManager` — not a Settings control                        |
+| `ShooterGame/Saved/Logs`                | ASA              | **Never** deleted by NewGen; read/tail only                                                 |
+| Backup ZIP history                      | BackupService    | Own retain counts — see [backups.md](backups.md)                                            |
 
 Persisted policy key: `app_settings` → `logRetention.v1`. Invalid Settings values
 are rejected and the previous policy is kept.
@@ -67,7 +67,7 @@ Outcome is a single summary event (`logs_retention_completed` /
 before cleanup when you need a durable diagnostic snapshot.
 
 ASA runtime logs remain under the game’s own rotation; clearing the Runtime tab
-only clears YARK’s in-memory buffer.
+only clears NewGen’s in-memory buffer.
 
 ## Event details
 
@@ -115,7 +115,7 @@ Export (`logs:export`) resolves the same fields so text dumps stay useful.
 While the Runtime tab is selected, the panel quietly refreshes about every 1.5s
 via `logs:runtime` (runtime buffer only — not a full `logs:list`). Stale responses
 after switching servers are ignored. A compact **Source** select filters
-All / System / Server log / Process. The viewer hides YARK capture timestamps;
+All / System / Server log / Process. The viewer hides NewGen capture timestamps;
 Server log lines show Unreal stamps interpreted as UTC and formatted locally.
 Fleet Logs and workspace Events keep a severity badge on every row: **ERROR** /
 **WARNING** use attention color, **INFO** is a quiet gray chip. Event **When** uses English relative time for the
@@ -180,7 +180,7 @@ UserData resolution in the seed script:
 | macOS    | `~/Library/Application Support/yark-server-manager` |
 | Linux    | `~/.config/yark-server-manager`                     |
 
-Override with `YARK_USER_DATA` when needed (cloud agents, portable profiles).
+Override with `NEWGEN_USER_DATA` when needed (cloud agents, portable profiles).
 
 ## Troubleshooting
 
@@ -189,7 +189,7 @@ Override with `YARK_USER_DATA` when needed (cloud agents, portable profiles).
 | Event shows only a bare message          | Older row without `details`; catalog still fills What / Try next from `type`                                    |
 | Sidebar “Open in server” opens wrong tab | Check `logsFocus.section`; focus is cleared after first workspace render                                        |
 | Clear did not remove update files        | Events clear ≠ update-log clear — use Updates section clear/delete                                              |
-| Seed script cannot find DB               | App never launched, or wrong userData — set `YARK_USER_DATA`                                                    |
+| Seed script cannot find DB               | App never launched, or wrong userData — set `NEWGEN_USER_DATA`                                                  |
 | SteamCMD console empty in Logs           | Live console is on the **Downloads** page (footer teaser elsewhere); Updates section shows **files** after jobs |
 | History disappeared after a few months   | Retention policy (#84); check Settings → Log retention; deleted data is not recoverable                         |
 | Cleanup skipped a file                   | In use / permission — retry later; paths outside `update-logs` are never deleted                                |

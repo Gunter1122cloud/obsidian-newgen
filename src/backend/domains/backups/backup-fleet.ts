@@ -170,7 +170,7 @@ export function buildFleetAlertsForServer(input: BuildFleetAlertsForServerInput)
       serverId,
       volumePath: null,
       fingerprint: "session",
-      message: `${serverName}: world schedule paused for this YARK session after ${SCHEDULED_WORLD_FAIL_LIMIT} consecutive failures (restarts clear the pause; policy stays enabled)`,
+      message: `${serverName}: world schedule paused for this NewGen session after ${SCHEDULED_WORLD_FAIL_LIMIT} consecutive failures (restarts clear the pause; policy stays enabled)`,
     });
   }
 

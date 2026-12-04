@@ -94,7 +94,7 @@ export function AppChangelogModal(props: Props): ReactElement {
             className={classes.github}
             rightSection={<ArrowSquareOut size={12} />}
             onClick={() => {
-              void window.api.openYarkReleaseNotes();
+              void window.api.openNewGenReleaseNotes();
             }}
             data-changelog-github
           >

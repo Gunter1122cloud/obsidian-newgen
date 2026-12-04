@@ -1,6 +1,6 @@
 ---
 title: Set up ARK Ascended cluster transfers (Cluster ID + shared directory)
-description: Configure Cluster ID and a shared directory in YARK so characters and items transfer between ASA dedicated server maps — membership, INI templates, and basics.
+description: Configure Cluster ID and a shared directory in NewGen so characters and items transfer between ASA dedicated server maps — membership, INI templates, and basics.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -17,7 +17,7 @@ Clusters let characters / items transfer between maps that share the same cluste
 | Unique ports per member | Each map is still its own dedicated process |
 | Compatible mods | Transfers fail or corrupt when mods diverge badly |
 
-In YARK, setting `clusterId` **requires** `clusterDir` on that profile.
+In NewGen, setting `clusterId` **requires** `clusterDir` on that profile.
 
 When both are set, launch adds:
 
@@ -29,7 +29,7 @@ When both are set, launch adds:
 
 The Clusters page shows **compliance** for Cluster ID / shared directory, and supports:
 
-- **Create cluster** — assign a Cluster ID and shared folder to one or more stopped servers. The suggested ID looks like `yark-cluster-7f3a9c2e`, so the in-game transfer list does not mix with other hosts that reused `yark-cluster-1`.
+- **Create cluster** — assign a Cluster ID and shared folder to one or more stopped servers. The suggested ID looks like `newgen-cluster-7f3a9c2e`, so the in-game transfer list does not mix with other hosts that reused `newgen-cluster-1`.
 - **Add / remove** membership on an existing cluster (stopped servers only; transfer files are not deleted)
 - **INI templates** — edit Game.ini / GameUserSettings.ini for the cluster, then **Promote**, **Restore**, or **Seed** onto members (ports, passwords, and session stay profile-owned)
 - **Transfer / tribute** — inspect expiration timers and upload slot caps across members, align cluster-wide values, and edit upload/download restrictions for one map
@@ -49,23 +49,23 @@ You can also join an existing fleet cluster when creating a server profile.
   </figcaption>
 </figure>
 
-Compliance is **static profile math** (IDs, directories, ports, mods) — it does not probe live transfers in-game. A two-map host checklist (upload, transfer both ways, restart, retrieve items) is in the engineering runbook for [#22](https://github.com/gabomarin/yark/issues/22).
+Compliance is **static profile math** (IDs, directories, ports, mods) — it does not probe live transfers in-game. A two-map host checklist (upload, transfer both ways, restart, retrieve items) is in the engineering runbook for #22 (upstream history).
 
 ## Transfer and tribute settings
 
 Cluster-wide expiration timers and slot caps are read from
-`GameUserSettings.ini` `[ServerSettings]`. YARK flags missing or mismatched
+`GameUserSettings.ini` `[ServerSettings]`. NewGen flags missing or mismatched
 values. Mismatched expiration timers can delete ARK Data when a player opens
 tribute on a map with a shorter timer. Expiration values are entered in seconds
 and cannot exceed one year. Slot-cap descriptions follow the INI catalog; it
 warns that increasing them may corrupt player or cluster data.
 
-When applying cluster-wide values, YARK previews which stopped members will be
+When applying cluster-wide values, NewGen previews which stopped members will be
 updated and which running members will be skipped. It patches only the six
 cluster-wide keys onto each eligible member's `GameUserSettings.ini` (same as
 the row apply action), leaving other INI values unchanged. **Save** on Transfer
 writes the cluster template. If that template is missing, or it only holds the
-six tribute keys, YARK re-reads each member's current `GameUserSettings.ini`
+six tribute keys, NewGen re-reads each member's current `GameUserSettings.ini`
 and copies a current file before writing those keys, so a later full **Apply
 INI template** does not wipe the rest of the file. Full template restore remains available when you intend
 to replace selected files from the cluster template.

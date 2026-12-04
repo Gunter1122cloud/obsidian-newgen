@@ -144,7 +144,7 @@ function fetchOfficialArkVersion(): Promise<OfficialArkVersionProbe> {
       {
         headers: {
           accept: "text/plain, */*",
-          "user-agent": "yark-server-manager/1.0",
+          "user-agent": "obsidian-newgen/1.0",
         },
       },
       (res) => {

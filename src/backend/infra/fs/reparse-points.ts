@@ -1,5 +1,5 @@
 /**
- * Reparse-point policy for YARK recursive filesystem operations (#322).
+ * Reparse-point policy for NewGen recursive filesystem operations (#322).
  *
  * Policy (install, backup, restore, import, move, cleanup, ASA cache sync):
  * - Trees are treated as real directories and files only.

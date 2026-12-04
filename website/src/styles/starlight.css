@@ -1,14 +1,14 @@
 @import "@fontsource-variable/instrument-sans/wght.css";
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 
-/* YARK brand tokens on Starlight surfaces */
+/* NewGen brand tokens on Starlight surfaces */
 :root {
-  --yark-bg-0: #0c1017;
-  --yark-bg-1: #121821;
-  --yark-ink: #e8eef7;
-  --yark-muted: #9aa8bc;
-  --yark-cryo: #7ec8e3;
-  --yark-fossil: #d4b483;
+  --newgen-bg-0: #0c1017;
+  --newgen-bg-1: #121821;
+  --newgen-ink: #e8eef7;
+  --newgen-muted: #9aa8bc;
+  --newgen-cryo: #7ec8e3;
+  --newgen-fossil: #d4b483;
   --sl-font: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", sans-serif;
   --sl-font-mono: "IBM Plex Mono", Consolas, monospace;
 }

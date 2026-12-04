@@ -106,7 +106,7 @@ async function launchApp() {
   return electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: profileDir },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: profileDir },
   });
 }
 

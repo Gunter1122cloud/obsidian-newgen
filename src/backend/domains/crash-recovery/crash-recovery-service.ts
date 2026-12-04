@@ -24,7 +24,7 @@ type CrashRecoveryLocks = Pick<InstanceLockManager, "isLocked">;
  * Subscribes to `ProcessManager` `unexpected-exit` (operator-closed exits never
  * emit here — #524), consumes a persisted attempt budget, and restarts through
  * `InstanceService.start` so every existing lifecycle guard still applies.
- * Does nothing while YARK is quit; tray-hidden is fine.
+ * Does nothing while NewGen is quit; tray-hidden is fine.
  */
 export class CrashRecoveryService {
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -165,7 +165,7 @@ export class CrashRecoveryService {
         payload.serverId,
         "auto_restart_exhausted",
         "warning",
-        `YARK stopped restarting "${name}" after ${plan.maxAttempts} failed tries`,
+        `NewGen stopped restarting "${name}" after ${plan.maxAttempts} failed tries`,
         {
           what: "Crash recovery used every restart try without the server staying up.",
           cause: payload.lastError,
@@ -185,7 +185,7 @@ export class CrashRecoveryService {
       payload.serverId,
       "auto_restart_scheduled",
       "info",
-      `"${name}" crashed — YARK will start it again in ${Math.round(plan.delayMs / 1000)}s (attempt ${plan.attempts} of ${plan.maxAttempts})`,
+      `"${name}" crashed — NewGen will start it again in ${Math.round(plan.delayMs / 1000)}s (attempt ${plan.attempts} of ${plan.maxAttempts})`,
       {
         what: "The server crashed on its own and crash recovery scheduled a restart.",
         context: {
@@ -262,12 +262,12 @@ export class CrashRecoveryService {
         serverId,
         "auto_restart_failed",
         "error",
-        `YARK could not start "${server.name}" again (attempt ${attempt} of ${maxAttempts}): ${detail}`,
+        `NewGen could not start "${server.name}" again (attempt ${attempt} of ${maxAttempts}): ${detail}`,
         {
           what: "Crash recovery could not start the server again after a crash.",
           cause: detail,
           suggestion:
-            "Open Logs → Runtime and check the install, then start the server by hand. YARK will not try again until the next crash.",
+            "Open Logs → Runtime and check the install, then start the server by hand. NewGen will not try again until the next crash.",
           context: { attempt, maxAttempts },
         },
       );

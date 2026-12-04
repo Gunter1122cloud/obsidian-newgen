@@ -1,6 +1,6 @@
 /**
  * Local ASA mod folders under Mods/83374 (#702).
- * YARK does not download mod bytes — ASA writes these on Start.
+ * NewGen does not download mod bytes — ASA writes these on Start.
  */
 
 import { lstat, readdir, rm } from "node:fs/promises";

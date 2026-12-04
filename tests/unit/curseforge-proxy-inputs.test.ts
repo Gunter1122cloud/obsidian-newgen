@@ -204,13 +204,13 @@ describe("CurseForge proxy abuse controls (#70)", () => {
 
     const first = await worker.fetch(new Request("https://proxy.test/v1/mods/99"), baseEnv);
     expect(first.status).toBe(200);
-    expect(first.headers.get("X-Yark-Cache")).toBe("MISS");
+    expect(first.headers.get("X-NewGen-Cache")).toBe("MISS");
     expect(first.headers.get("Cache-Control")).toBe("no-store");
     expect(upstream).toHaveBeenCalledTimes(2);
 
     const second = await worker.fetch(new Request("https://proxy.test/v1/mods/99"), baseEnv);
     expect(second.status).toBe(200);
-    expect(second.headers.get("X-Yark-Cache")).toBe("HIT");
+    expect(second.headers.get("X-NewGen-Cache")).toBe("HIT");
     expect(second.headers.get("Cache-Control")).toBe("no-store");
     expect(upstream).toHaveBeenCalledTimes(2);
 
@@ -263,7 +263,7 @@ describe("CurseForge proxy abuse controls (#70)", () => {
 
     const first = await worker.fetch(new Request("https://proxy.test/v1/mods/search?pageSize=10&noise=1"), baseEnv);
     expect(first.status).toBe(200);
-    expect(first.headers.get("X-Yark-Cache")).toBe("MISS");
+    expect(first.headers.get("X-NewGen-Cache")).toBe("MISS");
     expect(upstream).toHaveBeenCalledTimes(1);
 
     const second = await worker.fetch(
@@ -271,7 +271,7 @@ describe("CurseForge proxy abuse controls (#70)", () => {
       baseEnv,
     );
     expect(second.status).toBe(200);
-    expect(second.headers.get("X-Yark-Cache")).toBe("HIT");
+    expect(second.headers.get("X-NewGen-Cache")).toBe("HIT");
     expect(upstream).toHaveBeenCalledTimes(1);
   });
 

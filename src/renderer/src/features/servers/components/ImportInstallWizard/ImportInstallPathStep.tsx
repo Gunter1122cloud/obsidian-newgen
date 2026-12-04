@@ -36,8 +36,8 @@ export function ImportInstallPathStep(props: Props): ReactElement {
         <Text span fw={600}>
           ShooterGame
         </Text>
-        . YARK only creates a profile. ASA files on disk are not modified until Start (or Install/Verify for incomplete
-        trees).
+        . NewGen only creates a profile. ASA files on disk are not modified until Start (or Install/Verify for
+        incomplete trees).
       </AppAlert>
       <PathField
         label="Install folder"
@@ -64,7 +64,7 @@ export function ImportInstallPathStep(props: Props): ReactElement {
             <Stack gap="xs">
               <Checkbox
                 label="Import anyway (Install/Verify before Start)"
-                description="Adopt this partial ASA tree as a YARK profile. Start stays blocked until Install or Verify makes the install ready."
+                description="Adopt this partial ASA tree as a NewGen profile. Start stays blocked until Install or Verify makes the install ready."
                 checked={props.allowIncompleteInstall}
                 disabled={props.probing || props.browsing}
                 onChange={(event) => props.onAllowIncompleteInstallChange(event.currentTarget.checked)}

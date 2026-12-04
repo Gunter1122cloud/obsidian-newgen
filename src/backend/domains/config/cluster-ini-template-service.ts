@@ -1,6 +1,6 @@
 import { defaultGameIni, defaultGameUserSettingsIni } from "@shared/ini/ini-defaults";
 import { sanitizeServerIniPayload } from "@shared/ini/ini-text";
-import { stripYarkOwnedFromPayload } from "@shared/asa/yark-owned-ini-keys";
+import { stripNewGenOwnedFromPayload } from "@shared/asa/newgen-owned-ini-keys";
 import type { ClusterIniTemplate, IniPreview, ServerIniPayload } from "@shared/types";
 import type { ClusterIniTemplateRepository } from "../../infra/db/cluster-ini-template-repository";
 import { buildIniPreview } from "./ini-preview";
@@ -18,9 +18,9 @@ function normalizeClusterId(clusterId: string): string {
   return id;
 }
 
-/** Sanitize client noise and strip YARK-owned per-server keys (and INI MaxPlayers). */
+/** Sanitize client noise and strip NewGen-owned per-server keys (and INI MaxPlayers). */
 export function prepareClusterIniTemplatePayload(payload: ServerIniPayload): ServerIniPayload {
-  return stripYarkOwnedFromPayload(sanitizeServerIniPayload(payload));
+  return stripNewGenOwnedFromPayload(sanitizeServerIniPayload(payload));
 }
 
 /** Defaults suitable for a new template (owned keys already removed). */

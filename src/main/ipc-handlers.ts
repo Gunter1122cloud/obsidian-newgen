@@ -55,7 +55,7 @@ import {
   serializeOnboardingRecord,
   type OnboardingRecord,
 } from "../shared/settings/onboarding";
-import { isYarkE2eShortcutsActive } from "../shared/settings/os-notification-events";
+import { isNewGenE2eShortcutsActive } from "../shared/settings/os-notification-events";
 import { APP_VERSION } from "../shared/app-version";
 import {
   readDesktopShellPreferences,
@@ -63,7 +63,7 @@ import {
   setOsNotifyCrash,
   setOsNotifyEnabled,
   setOsNotifySteamCmd,
-  setOsNotifyYarkUpdate,
+  setOsNotifyNewGenUpdate,
   setStartWithWindowsPreference,
   setTrayCloseHintDismissed,
 } from "./desktop-shell-settings";
@@ -120,7 +120,7 @@ export function registerIpcHandlers(
   appUpdate: AppUpdateService,
   discordWebhook: DiscordWebhookService,
   hostedResources: HostedResourcesService,
-  /** Same entry as tray Quit YARK (`isQuitting` + `app.quit()`). */
+  /** Same entry as tray Quit NewGen (`isQuitting` + `app.quit()`). */
   requestAppQuit: () => void,
   curseForgeKey: ReturnType<typeof createLocalCurseForgeKeyStore>,
 ): void {
@@ -716,8 +716,8 @@ export function registerIpcHandlers(
     ipcArgSchemas[IPC.appGetLastSeenChangelogVersion],
     (): string | null => {
       // Fresh E2E profiles must not block smoke on the post-update What's new modal.
-      // YARK_E2E_FULL_UI=true keeps normal operator UI on an isolated profile.
-      if (isYarkE2eShortcutsActive()) {
+      // NEWGEN_E2E_FULL_UI=true keeps normal operator UI on an isolated profile.
+      if (isNewGenE2eShortcutsActive()) {
         return APP_VERSION;
       }
       const raw = settings.get(LAST_SEEN_CHANGELOG_VERSION_SETTING_KEY);
@@ -740,8 +740,8 @@ export function registerIpcHandlers(
 
   handleValidated(IPC.appGetOnboarding, ipcArgSchemas[IPC.appGetOnboarding], (): OnboardingRecord | null => {
     // Fresh E2E profiles must not block smoke on the first-run setup wizard.
-    // YARK_E2E_FULL_UI=true keeps normal operator UI on an isolated profile.
-    if (isYarkE2eShortcutsActive()) {
+    // NEWGEN_E2E_FULL_UI=true keeps normal operator UI on an isolated profile.
+    if (isNewGenE2eShortcutsActive()) {
       return {
         status: "completed",
         completedAt: "1970-01-01T00:00:00.000Z",
@@ -798,8 +798,8 @@ export function registerIpcHandlers(
     setOsNotifySteamCmd(settings, enabled),
   );
 
-  handleValidated(IPC.appSetOsNotifyYarkUpdate, ipcArgSchemas[IPC.appSetOsNotifyYarkUpdate], ([enabled]): boolean =>
-    setOsNotifyYarkUpdate(settings, enabled),
+  handleValidated(IPC.appSetOsNotifyNewGenUpdate, ipcArgSchemas[IPC.appSetOsNotifyNewGenUpdate], ([enabled]): boolean =>
+    setOsNotifyNewGenUpdate(settings, enabled),
   );
 
   handleValidated(IPC.appGetDiscordWebhook, ipcArgSchemas[IPC.appGetDiscordWebhook], () =>
@@ -1180,7 +1180,7 @@ export function registerIpcHandlers(
 
   handleValidated(IPC.appInstallUpdate, ipcArgSchemas[IPC.appInstallUpdate], () => appUpdate.installUpdate());
 
-  handleValidated(IPC.appOpenYarkReleaseNotes, ipcArgSchemas[IPC.appOpenYarkReleaseNotes], () =>
+  handleValidated(IPC.appOpenNewGenReleaseNotes, ipcArgSchemas[IPC.appOpenNewGenReleaseNotes], () =>
     appUpdate.openReleaseNotes(),
   );
 

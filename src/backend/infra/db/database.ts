@@ -139,7 +139,7 @@ export function openDatabaseApplyingMigrations(
         if (migration.version === PASSIVE_MODS_BACKFILL_SCHEMA_VERSION) {
           const skipped = backfillPassiveModsFromStructuredLaunchArgs(db);
           if (skipped.length > 0) {
-            console.warn("[yark] Passive-mods backfill skipped malformed profile rows:", skipped.join(", "));
+            console.warn("[newgen] Passive-mods backfill skipped malformed profile rows:", skipped.join(", "));
           }
         }
         if (migration.version === BACKUP_PROTECTION_ENSURE_SCHEMA_VERSION) {
@@ -175,7 +175,7 @@ export function openDatabaseApplyingMigrations(
       } catch (error) {
         // The live database is already known-good. Snapshot failure must not send
         // the operator into recovery (where Start empty would quarantine valid data).
-        console.warn("[yark] Failed to write healthy profile database snapshot:", error);
+        console.warn("[newgen] Failed to write healthy profile database snapshot:", error);
       }
     }
 
@@ -233,7 +233,7 @@ function assertProfileDatabaseUsable(db: DatabaseSync, path: string): void {
       .filter((message) => message.length > 0);
     if (messages.length !== 1 || messages[0] !== "ok") {
       // Full btree dumps are huge; keep them in the log, not the operator dialog.
-      console.error("[yark] SQLite quick_check failed:\n" + messages.join("\n"));
+      console.error("[newgen] SQLite quick_check failed:\n" + messages.join("\n"));
       throw new Error(summarizeQuickCheckFailure(messages));
     }
 

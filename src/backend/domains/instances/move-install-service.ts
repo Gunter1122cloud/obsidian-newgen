@@ -32,7 +32,7 @@ import {
 } from "./move-install-fs";
 import { MoveInstallRegistry } from "./move-install-registry";
 
-/** Marker file written into every YARK-owned move staging directory. */
+/** Marker file written into every NewGen-owned move staging directory. */
 export const MOVE_STAGING_MARKER = ".yark-move-staging";
 
 /** Extra free-space headroom beyond estimated source size (10%) for cross-volume copy. */
@@ -155,7 +155,7 @@ export class MoveInstallService extends EventEmitter {
   }
 
   /**
-   * Deletes leftover YARK staging dirs near profile install parents and any
+   * Deletes leftover NewGen staging dirs near profile install parents and any
    * destination parents recorded in the staging registry (cross-volume orphans).
    * Never touches a path that is still a profile installDir.
    */
@@ -375,7 +375,7 @@ export class MoveInstallService extends EventEmitter {
 
           verifyPath = destResolved;
         } else {
-          // Cross-volume (or nested): copy into YARK staging, verify, then promote.
+          // Cross-volume (or nested): copy into NewGen staging, verify, then promote.
           if (await pathExists(stagingDir)) {
             await rm(stagingDir, { recursive: true, force: true });
           }

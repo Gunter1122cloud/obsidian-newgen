@@ -3,7 +3,7 @@
  *
  * This is an informational developer measurement, not a CI budget gate.
  * Usage: npm run build && npm run e2e:perf
- * Isolates SQLite via YARK_E2E_USER_DATA. Clears ELECTRON_RUN_AS_NODE.
+ * Isolates SQLite via NEWGEN_E2E_USER_DATA. Clears ELECTRON_RUN_AS_NODE.
  */
 const assert = require("node:assert/strict");
 const { performance } = require("node:perf_hooks");

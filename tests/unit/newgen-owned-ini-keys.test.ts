@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   isAsaIgnoredIniMaxPlayers,
-  isYarkOwnedIniKey,
-  stripYarkOwnedFromPayload,
-  stripYarkOwnedIniKeys,
-  YARK_OWNED_INI_KEYS,
-} from "@shared/asa/yark-owned-ini-keys";
+  isNewGenOwnedIniKey,
+  stripNewGenOwnedFromPayload,
+  stripNewGenOwnedIniKeys,
+  NEWGEN_OWNED_INI_KEYS,
+} from "@shared/asa/newgen-owned-ini-keys";
 
-describe("yark-owned-ini-keys", () => {
+describe("newgen-owned-ini-keys", () => {
   it("lists profile-synced and ASE-legacy GameUserSettings keys", () => {
-    const keys = YARK_OWNED_INI_KEYS.map((entry) => entry.key).sort();
+    const keys = NEWGEN_OWNED_INI_KEYS.map((entry) => entry.key).sort();
     expect(keys).toEqual(
       [
         "ActiveMapMod",
@@ -24,19 +24,19 @@ describe("yark-owned-ini-keys", () => {
         "SessionName",
       ].sort(),
     );
-    expect(YARK_OWNED_INI_KEYS.filter((entry) => entry.reason === "aseLegacy").map((entry) => entry.key)).toEqual(
+    expect(NEWGEN_OWNED_INI_KEYS.filter((entry) => entry.reason === "aseLegacy").map((entry) => entry.key)).toEqual(
       expect.arrayContaining(["ActiveMods", "ActiveMapMod", "ActiveTotalConversion"]),
     );
   });
 
   it("matches owned keys case-insensitively", () => {
-    expect(isYarkOwnedIniKey("SessionSettings", "SessionName")).toBe(true);
-    expect(isYarkOwnedIniKey("sessionsettings", "sessionname")).toBe(true);
-    expect(isYarkOwnedIniKey("ServerSettings", "ActiveMods")).toBe(true);
-    expect(isYarkOwnedIniKey("ServerSettings", "ServerAdminPassword")).toBe(true);
-    expect(isYarkOwnedIniKey("ServerSettings", "MaxPlayers")).toBe(false);
-    expect(isYarkOwnedIniKey("SessionSettings", "MaxPlayers")).toBe(false);
-    expect(isYarkOwnedIniKey("/Script/Engine.GameSession", "MaxPlayers")).toBe(false);
+    expect(isNewGenOwnedIniKey("SessionSettings", "SessionName")).toBe(true);
+    expect(isNewGenOwnedIniKey("sessionsettings", "sessionname")).toBe(true);
+    expect(isNewGenOwnedIniKey("ServerSettings", "ActiveMods")).toBe(true);
+    expect(isNewGenOwnedIniKey("ServerSettings", "ServerAdminPassword")).toBe(true);
+    expect(isNewGenOwnedIniKey("ServerSettings", "MaxPlayers")).toBe(false);
+    expect(isNewGenOwnedIniKey("SessionSettings", "MaxPlayers")).toBe(false);
+    expect(isNewGenOwnedIniKey("/Script/Engine.GameSession", "MaxPlayers")).toBe(false);
     expect(isAsaIgnoredIniMaxPlayers("MaxPlayers")).toBe(true);
     expect(isAsaIgnoredIniMaxPlayers("XPMultiplier")).toBe(false);
   });
@@ -59,7 +59,7 @@ QueryPort=27015
 [/Script/Engine.GameSession]
 MaxPlayers=70
 `;
-    const stripped = stripYarkOwnedIniKeys(input);
+    const stripped = stripNewGenOwnedIniKeys(input);
     expect(stripped).not.toMatch(/MaxPlayers=/i);
     expect(stripped).toContain("DifficultyOffset=0.5");
     expect(stripped).toContain("; keep me");
@@ -76,7 +76,7 @@ MaxPlayers=70
   });
 
   it("strips only GameUserSettings in a payload", () => {
-    const result = stripYarkOwnedFromPayload({
+    const result = stripNewGenOwnedFromPayload({
       gameUserSettings: `[ServerSettings]\nActiveMods=1\n[SessionSettings]\nSessionName=X\nPort=1\n`,
       game: `[/Script/ShooterGame.ShooterGameMode]\nHarvestAmountMultiplier=2\n`,
     });

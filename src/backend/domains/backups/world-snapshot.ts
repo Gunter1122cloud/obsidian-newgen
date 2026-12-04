@@ -15,7 +15,7 @@ import { mapTokenFromWorldSaveName } from "../instances/import-existing-install"
  * (rotation leftovers can leave another map's `.ark` in the wrong folder).
  */
 
-/** Dated game autosaves are never packaged in YARK world ZIPs. */
+/** Dated game autosaves are never packaged in NewGen world ZIPs. */
 const MAX_DATED_AUTOSAVES_PER_MAP = 0;
 
 /**

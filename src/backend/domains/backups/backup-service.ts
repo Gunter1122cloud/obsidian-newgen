@@ -88,7 +88,7 @@ export class BackupService extends EventEmitter {
   /** Prevent stacked scheduled world backups for the same server. */
   private readonly scheduledWorldInFlight = new Set<string>();
   /**
-   * Consecutive scheduled world failures per server (this YARK process only).
+   * Consecutive scheduled world failures per server (this NewGen process only).
    * Cleared on success; at SCHEDULED_WORLD_FAIL_LIMIT the schedule pauses.
    */
   private readonly scheduledWorldFailStreak = new Map<string, number>();
@@ -200,7 +200,7 @@ export class BackupService extends EventEmitter {
     return this.criticalQueue.hasServerWork(serverId);
   }
 
-  /** True when scheduled world creates are paused for this YARK session (#262). */
+  /** True when scheduled world creates are paused for this NewGen session (#262). */
   isScheduledWorldPaused(serverId: string): boolean {
     return this.scheduledWorldPaused.has(serverId);
   }

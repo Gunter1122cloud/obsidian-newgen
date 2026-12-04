@@ -331,7 +331,7 @@ describe("downloadsModel", () => {
             createdAt: "2026-08-18T00:00:00.000Z",
             updatedAt: "2026-08-18T00:00:01.000Z",
             lastError: null,
-            recoveryReason: 'YARK closed during phase "applying-files". Retry to continue.',
+            recoveryReason: 'NewGen closed during phase "applying-files". Retry to continue.',
             nextActions: ["retry", "dismiss"],
           },
           {

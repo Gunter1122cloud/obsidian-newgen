@@ -1,49 +1,49 @@
 # Settings (app-wide preferences)
 
-Operator preferences for the **YARK desktop shell and tooling**. Settings does
+Operator preferences for the **NewGen desktop shell and tooling**. Settings does
 **not** edit per-server ASA gameplay INI or profile networking — those live on
 the Server tab / workspace.
 
 ## Intent
 
 - Centralize SteamCMD path, desktop-shell behavior, and shared UX prefs.
-- Keep per-server operational toggles (for example **Auto-start with YARK**) on
+- Keep per-server operational toggles (for example **Auto-start with NewGen**) on
   the profile that owns them; Settings only summarizes where helpful.
 - Persist durable prefs in SQLite `app_settings`; keep a few create-flow
   conveniences in renderer `localStorage`.
 - Category rail (General, Appearance, Profiles, SteamCMD, Discord, Log files, About) — one pane at a
   time, like a native desktop settings window. The last category is remembered
   on this PC. The selected category uses the same rounded pill + left accent
-  notch as the app sidebar (`navSelectedClassName`). Sidebar YARK-update icon opens **About**; Downloads missing-SteamCMD
+  notch as the app sidebar (`navSelectedClassName`). Sidebar NewGen-update icon opens **About**; Downloads missing-SteamCMD
   opens **SteamCMD**. Closing the setup assistant returns to **General**.
 
 ## Module map
 
-| Role                                                                         | Path                                                                                                                                                                                                                                        |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page shell                                                                   | `src/renderer/src/features/settings/SettingsPage.tsx`                                                                                                                                                                                       |
-| Category rail                                                                | `…/components/SettingsNav.tsx` (`SETTINGS_CATEGORIES`)                                                                                                                                                                                      |
-| General                                                                      | `…/components/SettingsGeneralSection.tsx`                                                                                                                                                                                                   |
-| Appearance (display size, theme, server panels)                              | `…/components/SettingsAppearanceSection.tsx` + `src/renderer/src/shared/theme/themes.ts`, `src/shared/workspace/workspacePanels.ts`                                                                                                         |
-| Profiles (console, base folder)                                              | `…/components/SettingsServersSection.tsx`                                                                                                                                                                                                   |
-| Auto-start summary                                                           | `…/components/SettingsAutoStartSection.tsx`                                                                                                                                                                                                 |
-| SteamCMD                                                                     | `…/components/SettingsSteamCmdSection.tsx`                                                                                                                                                                                                  |
-| Discord webhooks                                                             | `…/components/SettingsDiscordSection.tsx`                                                                                                                                                                                                   |
-| Log retention                                                                | `…/components/SettingsLogRetentionSection.tsx`                                                                                                                                                                                              |
-| About (YARK updates, app data folders, community links, third-party notices) | `…/components/SettingsYarkUpdateSection.tsx`, `…/components/SettingsAppDataSection.tsx`, `…/components/SettingsAboutCommunitySection.tsx`, `…/components/SettingsAboutLegalSection.tsx`                                                     |
-| Density / appearance / console-on-start load/migrate                         | `…/settingsModel.ts`                                                                                                                                                                                                                        |
-| First-run setup wizard                                                       | `src/renderer/src/features/setup-wizard/` (`onboarding.v1`)                                                                                                                                                                                 |
-| Tray / Windows startup hook                                                  | `…/hooks/useDesktopShellPreferences.ts`                                                                                                                                                                                                     |
-| Desktop-shell persist                                                        | `src/main/desktop-shell-settings.ts`                                                                                                                                                                                                        |
-| Window bounds / maximized                                                    | `src/main/window-state.ts` (`app_settings.windowState`)                                                                                                                                                                                     |
-| Windows login item                                                           | `src/main/windows-login-item.ts`                                                                                                                                                                                                            |
-| Tray icon / menu                                                             | `src/main/app-tray.ts`                                                                                                                                                                                                                      |
-| Sidebar Quit YARK                                                            | `Sidebar.tsx` footer → `app:quit` (#532)                                                                                                                                                                                                    |
-| Shared keys / defaults                                                       | `src/shared/settings/desktop-shell.ts`, `src/shared/settings/ui-density.ts`, `src/shared/settings/appearance.ts`, `src/shared/settings/open-native-console.ts`, `src/shared/settings/log-retention.ts`, `src/shared/settings/app-update.ts` |
-| Theme + density apply                                                        | `src/renderer/src/app/AppProviders.tsx`, `src/renderer/src/main.tsx`                                                                                                                                                                        |
-| SteamCMD service                                                             | `src/backend/domains/updates/*` (path/install/caches)                                                                                                                                                                                       |
-| YARK self-update                                                             | `src/main/app-update-service.ts`                                                                                                                                                                                                            |
-| IPC                                                                          | `src/shared/ipc.ts`, `src/preload/index.ts`, `src/main/ipc-handlers.ts`                                                                                                                                                                     |
+| Role                                                                           | Path                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page shell                                                                     | `src/renderer/src/features/settings/SettingsPage.tsx`                                                                                                                                                                                       |
+| Category rail                                                                  | `…/components/SettingsNav.tsx` (`SETTINGS_CATEGORIES`)                                                                                                                                                                                      |
+| General                                                                        | `…/components/SettingsGeneralSection.tsx`                                                                                                                                                                                                   |
+| Appearance (display size, theme, server panels)                                | `…/components/SettingsAppearanceSection.tsx` + `src/renderer/src/shared/theme/themes.ts`, `src/shared/workspace/workspacePanels.ts`                                                                                                         |
+| Profiles (console, base folder)                                                | `…/components/SettingsServersSection.tsx`                                                                                                                                                                                                   |
+| Auto-start summary                                                             | `…/components/SettingsAutoStartSection.tsx`                                                                                                                                                                                                 |
+| SteamCMD                                                                       | `…/components/SettingsSteamCmdSection.tsx`                                                                                                                                                                                                  |
+| Discord webhooks                                                               | `…/components/SettingsDiscordSection.tsx`                                                                                                                                                                                                   |
+| Log retention                                                                  | `…/components/SettingsLogRetentionSection.tsx`                                                                                                                                                                                              |
+| About (NewGen updates, app data folders, community links, third-party notices) | `…/components/SettingsNewGenUpdateSection.tsx`, `…/components/SettingsAppDataSection.tsx`, `…/components/SettingsAboutCommunitySection.tsx`, `…/components/SettingsAboutLegalSection.tsx`                                                   |
+| Density / appearance / console-on-start load/migrate                           | `…/settingsModel.ts`                                                                                                                                                                                                                        |
+| First-run setup wizard                                                         | `src/renderer/src/features/setup-wizard/` (`onboarding.v1`)                                                                                                                                                                                 |
+| Tray / Windows startup hook                                                    | `…/hooks/useDesktopShellPreferences.ts`                                                                                                                                                                                                     |
+| Desktop-shell persist                                                          | `src/main/desktop-shell-settings.ts`                                                                                                                                                                                                        |
+| Window bounds / maximized                                                      | `src/main/window-state.ts` (`app_settings.windowState`)                                                                                                                                                                                     |
+| Windows login item                                                             | `src/main/windows-login-item.ts`                                                                                                                                                                                                            |
+| Tray icon / menu                                                               | `src/main/app-tray.ts`                                                                                                                                                                                                                      |
+| Sidebar Quit NewGen                                                            | `Sidebar.tsx` footer → `app:quit` (#532)                                                                                                                                                                                                    |
+| Shared keys / defaults                                                         | `src/shared/settings/desktop-shell.ts`, `src/shared/settings/ui-density.ts`, `src/shared/settings/appearance.ts`, `src/shared/settings/open-native-console.ts`, `src/shared/settings/log-retention.ts`, `src/shared/settings/app-update.ts` |
+| Theme + density apply                                                          | `src/renderer/src/app/AppProviders.tsx`, `src/renderer/src/main.tsx`                                                                                                                                                                        |
+| SteamCMD service                                                               | `src/backend/domains/updates/*` (path/install/caches)                                                                                                                                                                                       |
+| NewGen self-update                                                             | `src/main/app-update-service.ts`                                                                                                                                                                                                            |
+| IPC                                                                            | `src/shared/ipc.ts`, `src/preload/index.ts`, `src/main/ipc-handlers.ts`                                                                                                                                                                     |
 
 ## What lives where
 
@@ -52,12 +52,12 @@ the Server tab / workspace.
 | Close-to-tray, tray toast, Start with Windows                                            | Per-server `autoStart` toggle (Server tab → Startup)                                                                                                                                                 |
 | UI density (compact / comfortable) + Appearance (`themeFamily` + `scheme`)               | Three families ship in `shared/theme/themes.ts`: **fluent** (default), **plasma-breeze**, and **glassy**, each with **dark** / **light** — six registry payloads; density scales whichever is active |
 | SteamCMD path + shared caches                                                            | Live progress: **Downloads** page + footer teaser + Logs → Updates                                                                                                                                   |
-| Discord webhook + event filters                                                          | One-way notifications only; Discord cannot control YARK                                                                                                                                              |
+| Discord webhook + event filters                                                          | One-way notifications only; Discord cannot control NewGen                                                                                                                                            |
 | Default create base folder (`localStorage`)                                              | Profile `installDir` (absolute, per server)                                                                                                                                                          |
 | App data folder shortcuts                                                                | Backup disk-alert thresholds (Backups page modal)                                                                                                                                                    |
 | Opted-in auto-start **summary**                                                          | Quit-with-servers Stop/Cancel dialog (hardcoded in main; not a Setting)                                                                                                                              |
 | **Log retention** limits + Clean up now                                                  | Per-section clear on Logs workspace; ASA Saved/Logs never touched — [logs.md](logs.md)                                                                                                               |
-| **YARK updates** check / download / restart                                              | Overview **Check server updates** is ASA/SteamCMD only; sidebar `vX.Y.Z` accents when a YARK update is available — [versioning.md](versioning.md)                                                    |
+| **NewGen updates** check / download / restart                                            | Overview **Check server updates** is ASA/SteamCMD only; sidebar `vX.Y.Z` accents when a NewGen update is available — [versioning.md](versioning.md)                                                  |
 | **What's new** (curated notes, one-shot after upgrade)                                   | Sidebar version label; Settings → About → What's new. This version vs Earlier releases accordion (#290)                                                                                              |
 | **Open setup assistant** (SteamCMD + Windows shell; full wizard when the fleet is empty) | First-run auto-show after a **successful** read when `onboarding.v1` is unset and there are no profiles; a read error keeps Overview usable and can be retried (#298)                                |
 
@@ -71,7 +71,7 @@ the Server tab / workspace.
 | Desktop alerts         | SQLite `osNotifyEnabled`                           | **on**                    | Master switch for Windows notifications (#331)                                                      |
 | Server crash           | SQLite `osNotifyCrash`                             | **on**                    | Nested under Desktop alerts; click opens that server's log                                          |
 | Installs and updates   | SQLite `osNotifySteamCmd`                          | **on**                    | Nested; one banner when install/update/verify finishes or fails. Click opens Downloads              |
-| YARK updates           | SQLite `osNotifyYarkUpdate`                        | **on**                    | Nested; when a new YARK version is available or ready to install. Click opens Settings → About      |
+| NewGen updates         | SQLite `osNotifyNewGenUpdate`                      | **on**                    | Nested; when a new NewGen version is available or ready to install. Click opens Settings → About    |
 | Hide to tray           | SQLite `trayCloseHintDismissed` (UI inverted)      | toast **on**              | Nested; visible only when close-to-tray is on. Also gated by Desktop alerts                         |
 | Start with Windows     | SQLite `startWithWindows` + `setLoginItemSettings` | **off**                   | App only — does **not** start ASA (#54 vs #53)                                                      |
 | Quick jump             | localStorage `yark.spotlightRecent.v1` (MRU)       | Ctrl+K                    | Jump to pages/servers; Recent group; Settings → General + logo tooltip (#104)                       |
@@ -103,7 +103,7 @@ Family, scheme, the Glassy background image, panels and density are independent:
 Discord integration is optional and webhook-only. The master switch defaults off;
 seven event filters are available, with six defaulting on and **Closed by user**
 defaulting off. The webhook URL is stored in local SQLite under
-`discord.webhook.v1`, displayed as a password field, never included in YARK logs or
+`discord.webhook.v1`, displayed as a password field, never included in NewGen logs or
 delivery errors, and sent only to `https://discord.com/api/webhooks/...`.
 
 Notifications cover server ready, clean stop, closed by user, unexpected crash, and SteamCMD job
@@ -118,26 +118,26 @@ message. **Send test** posts a notification using the focused field's template
 (or the built-in copy when the field is empty). `{detail}` is only substituted
 on SteamCMD events; on other events the token is dropped from the rendered
 message and the matching field flags it as invalid when entered. Delivery runs only
-while YARK is running; the integration provides no bot and no remote commands.
+while NewGen is running; the integration provides no bot and no remote commands.
 
 IPC: `app:get-discord-webhook`, `app:set-discord-webhook`, and
 `app:test-discord-webhook`.
 
 IPC for shell / density / console:
 
-| Channel                                                                                                                  | API                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `app:get-ui-density` / `app:set-ui-density`                                                                              | `getUiDensity` / `setUiDensity`                                                  |
-| `app:get-open-native-console` / `app:set-open-native-console`                                                            | `getOpenNativeConsole` / `setOpenNativeConsole`                                  |
-| `app:get-desktop-shell-preferences`                                                                                      | `getDesktopShellPreferences`                                                     |
-| `app:get-last-seen-changelog-version` / `app:set-last-seen-changelog-version`                                            | What's new dismiss                                                               |
-| `app:get-onboarding` / `app:set-onboarding`                                                                              | First-run wizard `onboarding.v1` (`completed` \| `skipped`, or `null` to clear)  |
-| `app:set-close-window-to-tray`                                                                                           | `setCloseWindowToTray`                                                           |
-| `app:set-start-with-windows`                                                                                             | `setStartWithWindows`                                                            |
-| `app:set-tray-close-hint-dismissed`                                                                                      | `setTrayCloseHintDismissed`                                                      |
-| `app:quit`                                                                                                               | `quitApp` — same real-quit path as tray **Quit YARK** (#532); not hide-to-tray   |
-| `app:set-os-notify-enabled` / `app:set-os-notify-crash` / `app:set-os-notify-steamcmd` / `app:set-os-notify-yark-update` | Desktop alerts master + crash + installs/updates + YARK update categories (#331) |
-| `app:list-data-folders` / `app:open-data-folder`                                                                         | App / backups / update-logs / steamcmd roots under `userData`                    |
+| Channel                                                                                                                    | API                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `app:get-ui-density` / `app:set-ui-density`                                                                                | `getUiDensity` / `setUiDensity`                                                    |
+| `app:get-open-native-console` / `app:set-open-native-console`                                                              | `getOpenNativeConsole` / `setOpenNativeConsole`                                    |
+| `app:get-desktop-shell-preferences`                                                                                        | `getDesktopShellPreferences`                                                       |
+| `app:get-last-seen-changelog-version` / `app:set-last-seen-changelog-version`                                              | What's new dismiss                                                                 |
+| `app:get-onboarding` / `app:set-onboarding`                                                                                | First-run wizard `onboarding.v1` (`completed` \| `skipped`, or `null` to clear)    |
+| `app:set-close-window-to-tray`                                                                                             | `setCloseWindowToTray`                                                             |
+| `app:set-start-with-windows`                                                                                               | `setStartWithWindows`                                                              |
+| `app:set-tray-close-hint-dismissed`                                                                                        | `setTrayCloseHintDismissed`                                                        |
+| `app:quit`                                                                                                                 | `quitApp` — same real-quit path as tray **Quit NewGen** (#532); not hide-to-tray   |
+| `app:set-os-notify-enabled` / `app:set-os-notify-crash` / `app:set-os-notify-steamcmd` / `app:set-os-notify-newgen-update` | Desktop alerts master + crash + installs/updates + NewGen update categories (#331) |
+| `app:list-data-folders` / `app:open-data-folder`                                                                           | App / backups / update-logs / steamcmd roots under `userData`                      |
 
 Density load: `main.tsx` calls `loadUiDensityPref()` before the first theme mount.
 `getUiDensity` returns `null` when unset (caller applies default; read does not
@@ -176,19 +176,19 @@ Full SteamCMD workflows: [updates-steamcmd.md](updates-steamcmd.md).
 ### App data folders
 
 Lives under **About**. Collapsed list with Open actions for App data, Backups, Update logs, and Bundled
-SteamCMD under Electron `userData`. Bundled SteamCMD is YARK’s own install folder
+SteamCMD under Electron `userData`. Bundled SteamCMD is NewGen’s own install folder
 (used by **Install SteamCMD**). When Settings → SteamCMD points at another
 `steamcmd.exe`, About shows **Not in use** on that row. When SteamCMD is not
 configured yet, the row says it stays empty until Install SteamCMD.
 
 The profile SQLite file is `yark-server-manager.db` under App data. On open,
-YARK sets `busy_timeout` (5s) so a brief lock does not fail boot immediately.
+NewGen sets `busy_timeout` (5s) so a brief lock does not fail boot immediately.
 When that file already exists, boot also keeps rotating snapshots under
 `profile-db-snapshots/` (before schema migrations and after each healthy reopen)
 for manual rollback — see [profile-database.md](profile-database.md) (#252).
 If the database cannot open or migrate, boot shows a recovery dialog instead of
 a blank window: **Restore snapshot** (when available), **Open folder**, **Quit**,
-or **Start empty…** (YARK does not repair the live file; Start empty / Restore
+or **Start empty…** (NewGen does not repair the live file; Start empty / Restore
 rename the broken DB + WAL/SHM as `*.corrupt.<timestamp>` first). ASA installs on
 disk are not deleted. See [profile-database.md](profile-database.md) (#218, #252).
 
@@ -205,7 +205,7 @@ disk are not deleted. See [profile-database.md](profile-database.md) (#218, #252
 
 Full ownership table and recovery limits: [logs.md](logs.md#ownership-and-retention-84).
 
-### YARK updates (#165)
+### NewGen updates (#165)
 
 Lives under **About**. In-app update for the **desktop app** (not ASA files). Uses `electron-updater`
 against GitHub Releases (`latest.yml` from the release workflow). While the app is
@@ -224,7 +224,7 @@ again in a few minutes” line instead of the raw `HttpError` (#521).
 | Check now           | `app:check-for-update`                      | Packaged: updater feed; unpackaged: GitHub API compare                                                                 |
 | Download            | `app:download-update`                       | Packaged only                                                                                                          |
 | Restart and install | `app:install-update`                        | Only rendered once a download is ready; blocked if servers running, SteamCMD/critical jobs busy, or settle in progress |
-| Release notes       | `app:open-yark-release-notes`               | Opens GitHub in the browser                                                                                            |
+| Release notes       | `app:open-newgen-release-notes`             | Opens GitHub in the browser                                                                                            |
 
 The section is a single compact row: heading, then `v{APP_VERSION} · <status>`,
 with the actions right-aligned. Progress, install-block, and error lines only
@@ -249,7 +249,7 @@ silent outside Settings status text.
 
 1. **Two storage backends** — density / appearance / shell / SteamCMD path / console-on-start
    → SQLite; default base folder → `localStorage` only.
-2. **Start with Windows ≠ Auto-start with YARK** — #54 opens the app; #53 starts
+2. **Start with Windows ≠ Auto-start with NewGen** — #54 opens the app; #53 starts
    opted-in ASA profiles after reattach.
 3. **Tray alert polarity** — stored key is `trayCloseHintDismissed`; the nested
    **Hide to tray** switch is “show alert” = `!dismissed`. The master
@@ -272,7 +272,7 @@ silent outside Settings status text.
 
 | File                                                       | Focus                                                                                                                               |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `src/renderer/src/features/settings/SettingsPage.test.tsx` | Page controls, density, caches, base folder, SteamCMD setup, log retention, YARK updates                                            |
+| `src/renderer/src/features/settings/SettingsPage.test.tsx` | Page controls, density, caches, base folder, SteamCMD setup, log retention, NewGen updates                                          |
 | `tests/unit/log-retention.test.ts`                         | Defaults / normalize / failure classification                                                                                       |
 | `tests/unit/logs-service.test.ts`                          | Retention preview/run path guards                                                                                                   |
 | `tests/unit/ui-density-pref.test.ts`                       | Load / write / legacy migration                                                                                                     |

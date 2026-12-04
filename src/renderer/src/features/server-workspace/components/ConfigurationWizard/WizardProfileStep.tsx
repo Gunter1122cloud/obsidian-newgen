@@ -63,7 +63,7 @@ export function WizardProfileStep(props: Props): ReactElement {
           name={useDefaultCopy ? "Use default configuration" : "Keep current configuration"}
           description={
             useDefaultCopy
-              ? "YARK’s stock rates. You’ll still walk the steps before anything is written."
+              ? "NewGen’s stock rates. You’ll still walk the steps before anything is written."
               : "Leave what’s already on disk and only change what you decide in the next steps."
           }
           chips={useDefaultCopy ? ["Defaults"] : ["No preset"]}

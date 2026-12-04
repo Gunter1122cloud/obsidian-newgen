@@ -6,7 +6,7 @@ import { DotsSixVertical } from "@phosphor-icons/react";
 import type { DataTableSortStatus } from "mantine-datatable";
 import { DataTableDraggableRow } from "mantine-datatable";
 import { useRowActionMenuApi } from "@ui/RowActionMenu/RowActionMenuProvider";
-import { YarkDataTable } from "@ui/YarkDataTable/YarkDataTable";
+import { NewGenDataTable } from "@ui/NewGenDataTable/NewGenDataTable";
 import { confirmRemoveServerMod } from "./confirmRemoveServerMod";
 import { buildServerModsTableColumns, isModRowBusy } from "./serverModsTableColumns";
 import { buildServerModsRowActions } from "./serverModsRowActions";
@@ -77,7 +77,7 @@ function toSortStatus(status: DataTableSortStatus<ModRow>): ModRowSortStatus | n
 }
 
 /**
- * Mods inventory as YarkDataTable (#94): thumbs, actions, column sort.
+ * Mods inventory as NewGenDataTable (#94): thumbs, actions, column sort.
  * Server: view-sort vs load-order drag + Move / Alt+↑↓ / Apply sort (#638).
  * Discover: column sort drives CurseForge catalog order (remoteSorted).
  */
@@ -275,7 +275,7 @@ export function ServerModsTable(props: Props): ReactElement {
   }, [viewSorted, filterActive, props.busyKey, props.onReorder, records, loadOrderIds, setSortStatus]);
 
   const table = (
-    <YarkDataTable
+    <NewGenDataTable
       className={`${classes.modsTable} ${props.mode === "server" ? classes.serverTable : classes.discoveryTable}`}
       idAccessor="key"
       records={records}

@@ -25,7 +25,7 @@ interface Props {
 }
 
 /** Sentinel option value: can never collide with a served URL, and opens the create modal. */
-const CREATE_OPTION_VALUE = "__yark_create_hosted_resource__";
+const CREATE_OPTION_VALUE = "__newgen_create_hosted_resource__";
 
 /**
  * URL field for a setting that accepts a Hosted Resource (#577). Typing a URL always works.

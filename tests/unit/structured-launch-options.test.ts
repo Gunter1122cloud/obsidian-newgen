@@ -31,13 +31,13 @@ describe("structured-launch-options", () => {
     ).toEqual(["-NoBattlEye", "-culture=en"]);
   });
 
-  it("flags conflicts between structured and raw / YARK-owned", () => {
+  it("flags conflicts between structured and raw / NewGen-owned", () => {
     const issues = findLaunchArgConflicts({
       structured: { nobattleye: { enabled: true } },
       extraArgs: ["-NoBattlEye", "-mods=1", "-port=7777"],
     });
     expect(issues.some((i) => /duplicates a structured/i.test(i.message))).toBe(true);
-    expect(issues.some((i) => /YARK-owned/i.test(i.message))).toBe(true);
+    expect(issues.some((i) => /NewGen-owned/i.test(i.message))).toBe(true);
   });
 
   it("detects ?Option aliases as the same stem as structured flags", () => {

@@ -1,42 +1,24 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { safeEqual, sumExeDownloads } from "../workers/release-downloads/src/counting";
 
-describe("sumExeDownloads", () => {
-  it("counts only .exe assets, ignoring yml/blockmap/sha256", () => {
-    const total = sumExeDownloads([
-      {
-        assets: [
-          { name: "YARK-server-manager-Setup-0.23.0.exe", download_count: 120 },
-          { name: "YARK-server-manager-Setup-0.23.0.exe.blockmap", download_count: 999 },
-          { name: "latest.yml", download_count: 999 },
-          { name: "YARK-server-manager-Setup-0.23.0.exe.sha256", download_count: 1 },
-        ],
-      },
-      {
-        assets: [
-          { name: "YARK-server-manager-Setup-0.22.0.exe", download_count: 80 },
-          { name: "YARK-server-manager-Setup-0.22.0.exe.blockmap", download_count: 999 },
-        ],
-      },
-    ]);
-
-    expect(total).toBe(200);
+describe("independent release destinations", () => {
+  it("uses the NewGen repository for the website's installer", () => {
+    const site = readFileSync("website/src/data/site.ts", "utf8");
+    expect(site).toContain("https://github.com/Gunter1122cloud/obsidian-newgen/releases/download/");
+    expect(site).toContain("Obsidian-NewGen-Setup-");
   });
 
-  it("tolerates releases without assets and missing assets array", () => {
-    expect(sumExeDownloads([{}, { assets: [] }])).toBe(0);
+  it("no longer includes an automatic external download-count request", () => {
+    const home = readFileSync("website/src/pages/index.astro", "utf8");
+    expect(home).not.toContain("initReleaseDownloads");
+    expect(home).not.toContain("data-release-downloads");
+    expect(existsSync("workers/release-downloads")).toBe(false);
   });
 
-  it("matches .EXE case-insensitively", () => {
-    expect(sumExeDownloads([{ assets: [{ name: "Setup.EXE", download_count: 3 }] }])).toBe(3);
-  });
-});
-
-describe("safeEqual", () => {
-  it("accepts an exact match and rejects length/content differences", () => {
-    expect(safeEqual("s3cret", "s3cret")).toBe(true);
-    expect(safeEqual("s3cret", "s3cres")).toBe(false);
-    expect(safeEqual("s3cret", "s3cret-longer")).toBe(false);
-    expect(safeEqual("", "")).toBe(true);
+  it("uses only the current release page in Discord release notifications", () => {
+    const notify = readFileSync("scripts/ci/discord-release-notify.py", "utf8");
+    expect(notify).toContain("https://github.com/Gunter1122cloud/obsidian-newgen");
+    expect(notify).toContain("Download: <{html_url}>");
+    expect(notify).not.toMatch(/getyark\.com|github\.com\/gabomarin\/yark/i);
   });
 });

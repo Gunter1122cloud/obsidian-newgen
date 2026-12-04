@@ -16,8 +16,8 @@ interface Props {
   onOsNotifyCrashChange: (enabled: boolean) => void;
   osNotifySteamCmd: boolean;
   onOsNotifySteamCmdChange: (enabled: boolean) => void;
-  osNotifyYarkUpdate: boolean;
-  onOsNotifyYarkUpdateChange: (enabled: boolean) => void;
+  osNotifyNewGenUpdate: boolean;
+  onOsNotifyNewGenUpdateChange: (enabled: boolean) => void;
   desktopShellReady: boolean;
   onRunSetupAgain?: () => void;
 }
@@ -119,9 +119,9 @@ export function SettingsGeneralSection(props: Props): ReactElement {
             </div>
             <div className={classes.settingControl}>
               <Switch
-                checked={props.osNotifyYarkUpdate}
+                checked={props.osNotifyNewGenUpdate}
                 disabled={!props.desktopShellReady || !props.osNotifyEnabled}
-                onChange={(event) => props.onOsNotifyYarkUpdateChange(event.currentTarget.checked)}
+                onChange={(event) => props.onOsNotifyNewGenUpdateChange(event.currentTarget.checked)}
                 aria-label={tr("Alert on Obsidian updates")}
               />
             </div>

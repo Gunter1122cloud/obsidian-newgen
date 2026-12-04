@@ -1,7 +1,7 @@
 # Ark Server API / Version.dll (#243)
 
 Optional **community** server API support (not Wildcard, not CurseForge `-mods=`).
-YARK installs and toggles the [ArkServerApi](https://github.com/ArkServerApi/AsaApi)
+NewGen installs and toggles the [ArkServerApi](https://github.com/ArkServerApi/AsaApi)
 stack so operators can load native plugins beside an ASA dedicated; it does **not**
 endorse third-party DLLs.
 
@@ -18,7 +18,7 @@ SteamCMD sync excludes only `ShooterGame\Saved` — see
 - Default **Load on Start** injects via `Version.dll` so Start still spawns
   `ArkAscendedServer.exe` (single game PID). Optional loader mode parks
   Version.dll and adopts the game child of `AsaApiLoader.exe`.
-- Keep download zips in YARK app data so reinstall / multi-server is cheap.
+- Keep download zips in NewGen app data so reinstall / multi-server is cheap.
 
 ## Module map
 
@@ -86,11 +86,11 @@ Workspace tab **Ark Server API** (last in the workspace row):
    and older `Win64\Disabled_Plugins` migrate on read/toggle.
 
 Confirms (Remove, Clear cache, Delete plugin) use `AppPanelConfirmModal`
-(same chrome as What's new / Quit YARK).
+(same chrome as What's new / Quit NewGen).
 
 ## Install pipeline (verified)
 
-1. Fetch latest releases (`User-Agent: YARK-server-manager`).
+1. Fetch latest releases (`User-Agent: Obsidian-NewGen`).
 2. Prefer `AsaApi_*.zip` from AsaApi; VersionLoader / `Version*.zip` from AsaApiLoader.
 3. Obtain each zip (cache hit by path + size, else download to `.partial`).
 4. Extract both into Win64, then delete a leftover `Version.dll.yark-off` so it
@@ -121,7 +121,7 @@ Live = any status with `processLive` for that server id.
 ## Process lifecycle
 
 - **Version.dll (default):** Start = `ArkAscendedServer.exe`. No child adopt.
-- **AsaApiLoader:** Start = `AsaApiLoader.exe`; YARK polls for child
+- **AsaApiLoader:** Start = `AsaApiLoader.exe`; NewGen polls for child
   `ArkAscendedServer.exe` and **adopts** that PID for status / Leave /
   readiness. Kill prefers the loader PID with `taskkill /T` so the tree exits.
 - While inject mode ≠ `off`, managed process sets `asaApiLoading` until the
@@ -142,7 +142,7 @@ Live = any status with `processLive` for that server id.
   Move-install copies the whole tree and keeps API files when the source had them.
 - Direct SteamCMD `app_update` on the install dir (robocopy fallback) has the
   same risk for Win64 community files.
-- YARK does not endorse community DLLs; treat them as operator-owned risk.
+- NewGen does not endorse community DLLs; treat them as operator-owned risk.
 
 ## Tests
 

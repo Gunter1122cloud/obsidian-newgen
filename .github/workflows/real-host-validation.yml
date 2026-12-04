@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       server_id:
-        description: "Test-owned YARK profile id"
+        description: "Test-owned NewGen profile id"
         required: true
         type: string
       host_root:
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       user_data:
-        description: "YARK userData directory containing the test-owned profile"
+        description: "NewGen userData directory containing the test-owned profile"
         required: true
         type: string
       scenarios:
@@ -47,29 +47,29 @@ jobs:
 
       - name: Validate lifecycle and backup restore
         env:
-          YARK_VALIDATE_USER_DATA: ${{ inputs.user_data }}
-          YARK_VALIDATE_SERVER_ID: ${{ inputs.server_id }}
-          YARK_REAL_HOST_ROOT: ${{ inputs.host_root }}
-          YARK_REAL_HOST_SCENARIOS: ${{ inputs.scenarios }}
-          YARK_REAL_HOST_EVIDENCE: ${{ inputs.host_root }}\real-host-evidence.json
+          NEWGEN_VALIDATE_USER_DATA: ${{ inputs.user_data }}
+          NEWGEN_VALIDATE_SERVER_ID: ${{ inputs.server_id }}
+          NEWGEN_REAL_HOST_ROOT: ${{ inputs.host_root }}
+          NEWGEN_REAL_HOST_SCENARIOS: ${{ inputs.scenarios }}
+          NEWGEN_REAL_HOST_EVIDENCE: ${{ inputs.host_root }}\real-host-evidence.json
         run: npm run validate:real-host -- --confirm
 
       - name: Validate safe-update scenarios
         env:
-          YARK_VALIDATE_USER_DATA: ${{ inputs.user_data }}
-          YARK_VALIDATE_SERVER_ID: ${{ inputs.server_id }}
+          NEWGEN_VALIDATE_USER_DATA: ${{ inputs.user_data }}
+          NEWGEN_VALIDATE_SERVER_ID: ${{ inputs.server_id }}
         run: node scripts/validation/validate-safe-update.cjs --confirm
 
       - name: Collect safe-update evidence
         if: always()
         shell: pwsh
         env:
-          YARK_REAL_HOST_ROOT: ${{ inputs.host_root }}
-          YARK_REAL_HOST_EVIDENCE_ROOT: ${{ runner.temp }}
+          NEWGEN_REAL_HOST_ROOT: ${{ inputs.host_root }}
+          NEWGEN_REAL_HOST_EVIDENCE_ROOT: ${{ runner.temp }}
         run: |
-          $lifecycleSource = Join-Path $env:YARK_REAL_HOST_ROOT "real-host-evidence.json"
+          $lifecycleSource = Join-Path $env:NEWGEN_REAL_HOST_ROOT "real-host-evidence.json"
           $safeUpdateSource = Join-Path $env:APPDATA "yark-server-manager\safe-update-validation-evidence.json"
-          $destinationRoot = $env:YARK_REAL_HOST_EVIDENCE_ROOT
+          $destinationRoot = $env:NEWGEN_REAL_HOST_EVIDENCE_ROOT
           New-Item -ItemType Directory -Path $destinationRoot -Force | Out-Null
           if (Test-Path $lifecycleSource -PathType Leaf) {
             Copy-Item $lifecycleSource (Join-Path $destinationRoot "real-host-evidence.json") -Force

@@ -42,7 +42,7 @@ function actionFailureMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error && cause.message.trim().length > 0 ? cause.message : fallback;
 }
 
-export function SettingsYarkUpdateSection(props: Props): ReactElement {
+export function SettingsNewGenUpdateSection(props: Props): ReactElement {
   const { appVersion, focusSection, onFocused } = props;
   const [status, setStatus] = useState<AppUpdateStatus>(() => createIdleAppUpdateStatus(appVersion, true));
   const [actionBusy, setActionBusy] = useState(false);
@@ -67,7 +67,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
 
   useEffect(() => {
     if (focusSection !== true) return;
-    const el = document.getElementById("settings-yark-updates");
+    const el = document.getElementById("settings-newgen-updates");
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
     onFocused?.();
   }, [focusSection, onFocused]);
@@ -172,7 +172,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
 
   const openNotes = async () => {
     setActionError(null);
-    const result = await window.api.openYarkReleaseNotes();
+    const result = await window.api.openNewGenReleaseNotes();
     if (!result.ok) {
       setActionError(result.error ?? "Could not open release notes");
     }
@@ -186,13 +186,13 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
   const showProgress = status.phase === "downloading" && status.percent !== null;
 
   return (
-    <section className={classes.section} aria-labelledby="settings-yark-updates" data-settings-yark-updates>
+    <section className={classes.section} aria-labelledby="settings-newgen-updates" data-settings-newgen-updates>
       <Group justify="space-between" align="center" gap="sm" wrap="wrap">
         <Group gap="xs" align="baseline" wrap="wrap" className={classes.settingCopy}>
-          <Title order={3} size="h4" id="settings-yark-updates">
+          <Title order={3} size="h4" id="settings-newgen-updates">
             Obsidian updates
           </Title>
-          <Text size="xs" c="dimmed" data-yark-update-status>
+          <Text size="xs" c="dimmed" data-newgen-update-status>
             v{props.appVersion} · {statusLabel(status)}
           </Text>
         </Group>
@@ -204,7 +204,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
             loading={status.phase === "checking"}
             disabled={checking && status.phase !== "checking"}
             onClick={() => void runCheck()}
-            data-yark-update-check
+            data-newgen-update-check
           >
             Check now
           </Button>
@@ -215,7 +215,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
               disabled={!canDownload && status.phase !== "downloading"}
               loading={status.phase === "downloading"}
               onClick={() => void runDownload()}
-              data-yark-update-download
+              data-newgen-update-download
             >
               Download
             </Button>
@@ -226,7 +226,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
               disabled={!canInstall}
               loading={actionBusy}
               onClick={() => void runInstall()}
-              data-yark-update-install
+              data-newgen-update-install
             >
               Restart and install
             </Button>
@@ -234,7 +234,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
           <Button
             leftSection={<Newspaper size={14} />}
             onClick={() => setChangelogOpen(true)}
-            data-yark-update-whats-new
+            data-newgen-update-whats-new
           >
             What&apos;s new
           </Button>
@@ -242,7 +242,7 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
             variant="subtle"
             leftSection={<ArrowSquareOut size={14} />}
             onClick={() => void openNotes()}
-            data-yark-update-notes
+            data-newgen-update-notes
           >
             Release notes
           </Button>
@@ -252,13 +252,13 @@ export function SettingsYarkUpdateSection(props: Props): ReactElement {
       {showProgress && <Progress value={status.percent ?? 0} size="sm" aria-label="Download progress" />}
 
       {status.phase === "ready" && status.installBlockedReason !== null && status.installBlockedMessage !== null && (
-        <Text size="xs" c="attention" data-yark-update-blocked>
+        <Text size="xs" c="attention" data-newgen-update-blocked>
           {status.installBlockedMessage}
         </Text>
       )}
 
       {(actionError !== null || (status.phase === "error" && status.error !== null)) && (
-        <Text size="xs" c="red" data-yark-update-error>
+        <Text size="xs" c="red" data-newgen-update-error>
           {actionError ?? status.error}
         </Text>
       )}

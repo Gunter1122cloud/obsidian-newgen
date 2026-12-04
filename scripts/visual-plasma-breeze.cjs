@@ -20,7 +20,7 @@ const { assertFamilyMounted } = require("./visual-family-tokens.cjs");
  * actually mounted before capturing Overview, Settings, Appearance and the New
  * server overlay at HD, Full HD and QHD. The setup assistant welcome overlay is
  * captured at QHD. The nine server-workspace tabs are covered by
- * `visual-workspace-tabs.cjs` with `YARK_VISUAL_FAMILY=plasma-breeze`.
+ * `visual-workspace-tabs.cjs` with `NEWGEN_VISUAL_FAMILY=plasma-breeze`.
  */
 delete process.env.ELECTRON_RUN_AS_NODE;
 

@@ -64,7 +64,7 @@ export async function queryWindowsProcessIdentity(pid: number): Promise<LiveProc
     };
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
-    console.warn(`[yark] queryWindowsProcessIdentity failed for pid ${safePid}: ${detail}`);
+    console.warn(`[newgen] queryWindowsProcessIdentity failed for pid ${safePid}: ${detail}`);
     return null;
   }
 }

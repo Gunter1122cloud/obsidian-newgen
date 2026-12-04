@@ -362,7 +362,7 @@
 .appVersionUpdateIcon {
   flex-shrink: 0;
   color: inherit;
-  animation: yark-update-nudge 1.6s ease-in-out infinite;
+  animation: newgen-update-nudge 1.6s ease-in-out infinite;
 }
 
 .appVersionUpdateText {
@@ -413,7 +413,7 @@
   min-height: 30px;
 }
 
-@keyframes yark-update-nudge {
+@keyframes newgen-update-nudge {
   0%,
   100% {
     transform: translateY(0);

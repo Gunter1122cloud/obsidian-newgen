@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 
 const result = spawnSync("electron-vite", ["build"], {
   stdio: "inherit",
-  env: { ...process.env, YARK_BUNDLE_REPORT: "1" },
+  env: { ...process.env, NEWGEN_BUNDLE_REPORT: "1" },
   shell: true,
 });
 

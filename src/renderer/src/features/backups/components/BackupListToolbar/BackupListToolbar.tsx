@@ -130,7 +130,7 @@ export function BackupListToolbar(props: Props): ReactElement {
           </Tooltip>
         )}
         {showImport && (
-          <Tooltip label={`Import a YARK ${activeKindLabel.toLowerCase()} ZIP into this catalog`}>
+          <Tooltip label={`Import a NewGen ${activeKindLabel.toLowerCase()} ZIP into this catalog`}>
             <Button
               variant="default"
               leftSection={<UploadSimple size={14} />}

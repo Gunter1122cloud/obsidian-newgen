@@ -11,11 +11,11 @@ export interface UpdateCriticalJobContext {
   appliedBuildId?: string | null;
   updateLogPath?: string;
   steamCmdExitCode?: number;
-  /** Set when YARK closed mid-job; queue waits for Retry/Dismiss before other servers run. */
+  /** Set when NewGen closed mid-job; queue waits for Retry/Dismiss before other servers run. */
   restartInterrupted?: boolean;
   /**
    * Renderer awaited Install/Update/Verify and will show an in-app toast.
-   * OS toasts skip while YARK is focused for these jobs (#331).
+   * OS toasts skip while NewGen is focused for these jobs (#331).
    */
   operatorAwaited?: boolean;
 }

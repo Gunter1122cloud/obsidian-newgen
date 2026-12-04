@@ -264,7 +264,7 @@
 .modsTable :global(.mantine-datatable-header),
 .modsTable :global(.mantine-Table-th) {
   border-radius: 0 !important;
-  /* Solid header - YarkDataTable default is solid too, but keep this explicit
+  /* Solid header - NewGenDataTable default is solid too, but keep this explicit
      for the sticky thead which paints over scrolled rows. */
   background: var(--app-color-surface-control) !important;
   opacity: 1;

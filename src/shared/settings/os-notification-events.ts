@@ -16,9 +16,9 @@ export const OS_NOTIFY_STEAMCMD_EVENT_TYPES = [
 
 export type OsNotifySteamCmdEventType = (typeof OS_NOTIFY_STEAMCMD_EVENT_TYPES)[number];
 
-export type OsNotifyYarkUpdatePhase = "available" | "ready";
+export type OsNotifyNewGenUpdatePhase = "available" | "ready";
 
-export type OsNotifyCategory = "crash" | "steamcmd" | "yarkUpdate";
+export type OsNotifyCategory = "crash" | "steamcmd" | "newGenUpdate";
 
 /** Flap-crash: one OS toast per server within this window. */
 export const OS_NOTIFY_CRASH_COOLDOWN_MS = 120_000;
@@ -27,7 +27,7 @@ export interface OsNotifyPreferences {
   osNotifyEnabled: boolean;
   osNotifyCrash: boolean;
   osNotifySteamCmd: boolean;
-  osNotifyYarkUpdate: boolean;
+  osNotifyNewGenUpdate: boolean;
 }
 
 export interface ServerCrashedNotifyPayload {
@@ -47,43 +47,45 @@ export interface SteamCmdJobTerminalPayload {
   message: string;
   /**
    * True when the renderer awaited this job (Install / Update / Verify) and will
-   * show an in-app toast — skip the OS banner while YARK is focused.
+   * show an in-app toast — skip the OS banner while NewGen is focused.
    */
   operatorAwaited: boolean;
 }
 
-export interface YarkUpdateNotifyPayload {
-  phase: OsNotifyYarkUpdatePhase;
+export interface NewGenUpdateNotifyPayload {
+  phase: OsNotifyNewGenUpdatePhase;
   version: string;
 }
 
-export function isYarkE2eUserDataEnv(
+export function isNewGenE2eUserDataEnv(
   env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): boolean {
-  return (env["YARK_E2E_USER_DATA"] ?? "").trim().length > 0;
+  return (env["NEWGEN_E2E_USER_DATA"] ?? env["YARK_E2E_USER_DATA"] ?? "").trim().length > 0;
 }
 
 /**
- * True when `YARK_E2E_FULL_UI` is a stored-boolean true (`true` / `1` / `yes`).
+ * True when `NEWGEN_E2E_FULL_UI` is a stored-boolean true (`true` / `1` / `yes`).
  * Invalid or unset values are false (E2E shortcuts stay on — safe default).
  */
-export function isYarkE2eFullUiEnv(env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env): boolean {
-  return parseStoredBoolean(env["YARK_E2E_FULL_UI"], false);
+export function isNewGenE2eFullUiEnv(
+  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
+): boolean {
+  return parseStoredBoolean(env["NEWGEN_E2E_FULL_UI"] ?? env["YARK_E2E_FULL_UI"], false);
 }
 
 /**
  * E2E/test shortcuts: skip splash, first-run wizard, What's new; isolate SteamCMD
- * host discovery; suppress OS toasts. Active when `YARK_E2E_USER_DATA` is set
- * unless `YARK_E2E_FULL_UI=true` (isolated profile with normal operator UI for
- * local development). Path isolation still uses `YARK_E2E_USER_DATA` alone.
+ * host discovery; suppress OS toasts. Active when `NEWGEN_E2E_USER_DATA` is set
+ * unless `NEWGEN_E2E_FULL_UI=true` (isolated profile with normal operator UI for
+ * local development). Path isolation still uses `NEWGEN_E2E_USER_DATA` alone.
  */
-export function isYarkE2eShortcutsActive(
+export function isNewGenE2eShortcutsActive(
   env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): boolean {
-  if (!isYarkE2eUserDataEnv(env)) {
+  if (!isNewGenE2eUserDataEnv(env)) {
     return false;
   }
-  return !isYarkE2eFullUiEnv(env);
+  return !isNewGenE2eFullUiEnv(env);
 }
 
 export function shouldSkipNativeNotification(input: { isSupported: boolean; isE2e: boolean }): boolean {
@@ -108,14 +110,14 @@ export function shouldNotifySteamCmdJobEvent(
   return true;
 }
 
-export function yarkUpdateOsToastDedupeKey(phase: OsNotifyYarkUpdatePhase, version: string): string | null {
+export function newGenUpdateOsToastDedupeKey(phase: OsNotifyNewGenUpdatePhase, version: string): string | null {
   const trimmed = version.trim();
   if (trimmed.length === 0) return null;
   return `${phase}:${trimmed}`;
 }
 
 /**
- * Crash and YARK updates always skip when focused (in-app toast is enough).
+ * Crash and NewGen updates always skip when focused (in-app toast is enough).
  * SteamCMD skips when focused only if the operator awaited the job.
  */
 export function shouldSkipOsToastForFocus(input: {
@@ -126,7 +128,7 @@ export function shouldSkipOsToastForFocus(input: {
   if (!input.windowFocusedVisible) {
     return false;
   }
-  if (input.category === "crash" || input.category === "yarkUpdate") {
+  if (input.category === "crash" || input.category === "newGenUpdate") {
     return true;
   }
   return input.operatorAwaited;
@@ -140,7 +142,7 @@ export function shouldShowFleetOsNotification(input: {
   nowMs: number;
   lastShownAtMs: number | undefined;
   cooldownMs: number;
-  /** SteamCMD / YARK update: already toasted this key — never toast again. */
+  /** SteamCMD / NewGen update: already toasted this key — never toast again. */
   alreadyNotifiedForJob?: boolean;
 }): boolean {
   if (!input.prefs.osNotifyEnabled) {
@@ -152,7 +154,7 @@ export function shouldShowFleetOsNotification(input: {
   if (input.category === "steamcmd" && !input.prefs.osNotifySteamCmd) {
     return false;
   }
-  if (input.category === "yarkUpdate" && !input.prefs.osNotifyYarkUpdate) {
+  if (input.category === "newGenUpdate" && !input.prefs.osNotifyNewGenUpdate) {
     return false;
   }
   if (input.alreadyNotifiedForJob === true) {
@@ -190,7 +192,7 @@ export function formatSteamCmdOsToastBody(type: OsNotifySteamCmdEventType, serve
   return `"${name}" SteamCMD job failed.`;
 }
 
-export function formatYarkUpdateOsToastBody(phase: OsNotifyYarkUpdatePhase, version: string): string {
+export function formatNewGenUpdateOsToastBody(phase: OsNotifyNewGenUpdatePhase, version: string): string {
   const v = version.trim().length > 0 ? version.trim() : "new";
   if (phase === "ready") {
     return `v${v} is downloaded. Open Settings to restart and install.`;
@@ -202,7 +204,7 @@ export function steamCmdOsToastSilent(type: OsNotifySteamCmdEventType): boolean 
   return type === "update_completed";
 }
 
-export function yarkUpdateOsToastSilent(phase: OsNotifyYarkUpdatePhase): boolean {
+export function newGenUpdateOsToastSilent(phase: OsNotifyNewGenUpdatePhase): boolean {
   return phase === "available";
 }
 

@@ -4,7 +4,7 @@ import {
   DEFAULT_OS_NOTIFY_CRASH,
   DEFAULT_OS_NOTIFY_ENABLED,
   DEFAULT_OS_NOTIFY_STEAMCMD,
-  DEFAULT_OS_NOTIFY_YARK_UPDATE,
+  DEFAULT_OS_NOTIFY_NEWGEN_UPDATE,
   DEFAULT_START_WITH_WINDOWS,
 } from "@shared/settings/desktop-shell";
 
@@ -15,7 +15,7 @@ export interface DesktopShellPreferencesController {
   osNotifyEnabled: boolean;
   osNotifyCrash: boolean;
   osNotifySteamCmd: boolean;
-  osNotifyYarkUpdate: boolean;
+  osNotifyNewGenUpdate: boolean;
   desktopShellReady: boolean;
   onCloseWindowToTrayChange: (enabled: boolean) => void;
   onStartWithWindowsChange: (enabled: boolean) => void;
@@ -23,7 +23,7 @@ export interface DesktopShellPreferencesController {
   onOsNotifyEnabledChange: (enabled: boolean) => void;
   onOsNotifyCrashChange: (enabled: boolean) => void;
   onOsNotifySteamCmdChange: (enabled: boolean) => void;
-  onOsNotifyYarkUpdateChange: (enabled: boolean) => void;
+  onOsNotifyNewGenUpdateChange: (enabled: boolean) => void;
   shellError: string | null;
   clearShellError: () => void;
 }
@@ -35,7 +35,7 @@ export function useDesktopShellPreferences(): DesktopShellPreferencesController 
   const [osNotifyEnabled, setOsNotifyEnabled] = useState(DEFAULT_OS_NOTIFY_ENABLED);
   const [osNotifyCrash, setOsNotifyCrash] = useState(DEFAULT_OS_NOTIFY_CRASH);
   const [osNotifySteamCmd, setOsNotifySteamCmd] = useState(DEFAULT_OS_NOTIFY_STEAMCMD);
-  const [osNotifyYarkUpdate, setOsNotifyYarkUpdate] = useState(DEFAULT_OS_NOTIFY_YARK_UPDATE);
+  const [osNotifyNewGenUpdate, setOsNotifyNewGenUpdate] = useState(DEFAULT_OS_NOTIFY_NEWGEN_UPDATE);
   const [desktopShellReady, setDesktopShellReady] = useState(false);
   const [shellError, setShellError] = useState<string | null>(null);
 
@@ -60,7 +60,7 @@ export function useDesktopShellPreferences(): DesktopShellPreferencesController 
       setOsNotifyEnabled(result.data.osNotifyEnabled);
       setOsNotifyCrash(result.data.osNotifyCrash);
       setOsNotifySteamCmd(result.data.osNotifySteamCmd);
-      setOsNotifyYarkUpdate(result.data.osNotifyYarkUpdate);
+      setOsNotifyNewGenUpdate(result.data.osNotifyNewGenUpdate);
       setDesktopShellReady(true);
     })();
     return () => {
@@ -140,14 +140,14 @@ export function useDesktopShellPreferences(): DesktopShellPreferencesController 
     })();
   };
 
-  const onOsNotifyYarkUpdateChange = (enabled: boolean): void => {
-    const previous = osNotifyYarkUpdate;
-    setOsNotifyYarkUpdate(enabled);
+  const onOsNotifyNewGenUpdateChange = (enabled: boolean): void => {
+    const previous = osNotifyNewGenUpdate;
+    setOsNotifyNewGenUpdate(enabled);
     void (async () => {
-      const result = await window.api.setOsNotifyYarkUpdate(enabled);
+      const result = await window.api.setOsNotifyNewGenUpdate(enabled);
       if (!result.ok) {
-        setOsNotifyYarkUpdate(previous);
-        setShellError(result.error ?? "Could not update YARK update alerts");
+        setOsNotifyNewGenUpdate(previous);
+        setShellError(result.error ?? "Could not update NewGen update alerts");
       }
     })();
   };
@@ -159,7 +159,7 @@ export function useDesktopShellPreferences(): DesktopShellPreferencesController 
     osNotifyEnabled,
     osNotifyCrash,
     osNotifySteamCmd,
-    osNotifyYarkUpdate,
+    osNotifyNewGenUpdate,
     desktopShellReady,
     onCloseWindowToTrayChange,
     onStartWithWindowsChange,
@@ -167,7 +167,7 @@ export function useDesktopShellPreferences(): DesktopShellPreferencesController 
     onOsNotifyEnabledChange,
     onOsNotifyCrashChange,
     onOsNotifySteamCmdChange,
-    onOsNotifyYarkUpdateChange,
+    onOsNotifyNewGenUpdateChange,
     shellError,
     clearShellError: () => setShellError(null),
   };

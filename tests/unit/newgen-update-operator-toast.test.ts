@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { createIdleAppUpdateStatus } from "@shared/settings/app-update";
-import { yarkUpdateToastCopy, yarkUpdateToastDedupeKey } from "@ui/yarkUpdateOperatorToast";
+import { newGenUpdateToastCopy, newGenUpdateToastDedupeKey } from "@ui/newGenUpdateOperatorToast";
 
-describe("yarkUpdateOperatorToast", () => {
+describe("newGenUpdateOperatorToast", () => {
   it("toasts once available with a version", () => {
     const status = {
       ...createIdleAppUpdateStatus("0.8.0", true),
       phase: "available" as const,
       availableVersion: "0.8.1",
     };
-    expect(yarkUpdateToastDedupeKey(status)).toBe("available:0.8.1");
-    expect(yarkUpdateToastCopy(status)?.title).toBe("Obsidian update available");
+    expect(newGenUpdateToastDedupeKey(status)).toBe("available:0.8.1");
+    expect(newGenUpdateToastCopy(status)?.title).toBe("Obsidian update available");
   });
 
   it("toasts when download is ready to install", () => {
@@ -19,8 +19,8 @@ describe("yarkUpdateOperatorToast", () => {
       phase: "ready" as const,
       availableVersion: "0.8.1",
     };
-    expect(yarkUpdateToastDedupeKey(status)).toBe("ready:0.8.1");
-    expect(yarkUpdateToastCopy(status)?.title).toBe("Obsidian update ready to install");
+    expect(newGenUpdateToastDedupeKey(status)).toBe("ready:0.8.1");
+    expect(newGenUpdateToastCopy(status)?.title).toBe("Obsidian update ready to install");
   });
 
   it("skips idle, checking, up-to-date, and errors", () => {
@@ -30,8 +30,8 @@ describe("yarkUpdateOperatorToast", () => {
         phase,
         availableVersion: phase === "downloading" ? "0.8.1" : null,
       };
-      expect(yarkUpdateToastDedupeKey(status)).toBeNull();
-      expect(yarkUpdateToastCopy(status)).toBeNull();
+      expect(newGenUpdateToastDedupeKey(status)).toBeNull();
+      expect(newGenUpdateToastCopy(status)).toBeNull();
     }
   });
 });

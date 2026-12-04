@@ -171,7 +171,7 @@ export class InstanceService extends EventEmitter {
   }
 
   /**
-   * Adopt an existing ASA dedicated root as a YARK profile (#254).
+   * Adopt an existing ASA dedicated root as a NewGen profile (#254).
    * Uses the absolute `installDir` as-is (does not nest via resolveServerInstallDir).
    * No SteamCMD sync and **no INI writes** — Start (or later edits) sync profile-owned
    * keys. Requires install health `ready`, or `incomplete` with
@@ -349,7 +349,7 @@ export class InstanceService extends EventEmitter {
         null,
         "server_deleted",
         "info",
-        `Server "${profile.name}" removed from YARK (files kept at ${profile.installDir})`,
+        `Server "${profile.name}" removed from NewGen (files kept at ${profile.installDir})`,
       );
       return;
     }

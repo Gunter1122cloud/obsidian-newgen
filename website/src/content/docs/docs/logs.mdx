@@ -1,6 +1,6 @@
 ---
-title: Read ASA server logs and diagnostics in YARK
-description: How to use YARK’s Events, Runtime, Updates, and Backups history for local ARK Ascended dedicated servers — filters, retention, and what to clear.
+title: Read ASA server logs and diagnostics in NewGen
+description: How to use NewGen’s Events, Runtime, Updates, and Backups history for local ARK Ascended dedicated servers — filters, retention, and what to clear.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -54,7 +54,7 @@ Older rows without stored details still get catalog fallbacks by event type. Saf
 
 - Native console can stay on; Runtime still follows `ShooterGame.log`
 - A crash keeps Runtime until you **Start** again (or clear Runtime manually)
-- Events → `server_crashed` keeps a short ShooterGame.log excerpt after YARK restarts
+- Events → `server_crashed` keeps a short ShooterGame.log excerpt after NewGen restarts
 - Use the **Source** filter: All / System / Server log / Process
 - While Runtime is open, it refreshes about every 1.5s
 - Timestamps display as `YYYY-MM-DD HH:MM:SS` (Unreal stamps treated as UTC, shown locally)
@@ -67,7 +67,7 @@ Export is available for resolved events and related sections when you need to sh
 
 ## Log retention
 
-Settings → **Log retention** bounds YARK-owned history: SQLite events and SteamCMD update log files under app userData. Defaults are conservative; you can change limits and run **Clean up now** (preview → confirm).
+Settings → **Log retention** bounds NewGen-owned history: SQLite events and SteamCMD update log files under app userData. Defaults are conservative; you can change limits and run **Clean up now** (preview → confirm).
 
 ASA runtime logs under the install (`Saved/Logs`, including `ShooterGame.log`) are **never** deleted by retention. Deleted retained data is not recoverable.
 

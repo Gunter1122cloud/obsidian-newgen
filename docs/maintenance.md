@@ -1,7 +1,7 @@
 # Maintenance (scheduled jobs)
 
 Per-server **Maintenance** workspace tab for scheduled restart, wipe-after-restart, and
-opt-in auto-update (#315). Jobs only run while YARK is open (tray-hidden is fine; quit is not) —
+opt-in auto-update (#315). Jobs only run while NewGen is open (tray-hidden is fine; quit is not) —
 same honesty as [backups.md](backups.md) world schedule.
 
 ## Status
@@ -87,7 +87,7 @@ warnings use three short fixed presets so the action stays easy to scan:
 
 The optional last-minute chat countdown uses the fixed `Restart in {n}s` copy.
 The operator can cancel while the warning window is active; if players already
-received a warning, YARK sends one `Server restart canceled. The server will
+received a warning, NewGen sends one `Server restart canceled. The server will
 remain online.` ServerChat message. Stop stays unavailable until the operator
 cancels the queued restart; Force close remains an emergency action. At zero the
 existing graceful restart path runs. Manual warning settings are separate from
@@ -97,16 +97,16 @@ the weekly restart schedule and do not add a second permanent restart button.
 
 Pause after fail-streak, fail counts, `completedTargets` (restart occurrences already
 run or cancelled), `handledAvailability` (Steam builds already armed), and last
-restart/update/wipe outcome live **only in memory for the current YARK process**.
+restart/update/wipe outcome live **only in memory for the current NewGen process**.
 
-- Quitting YARK clears them. A server auto-paused after 3 failures will schedule again
+- Quitting NewGen clears them. A server auto-paused after 3 failures will schedule again
   on the next launch until it fails again (or the operator uses **Resume**).
 - Restart and update keep **separate** fail-streak counters, but hitting the
   fail limit on either job **pauses both** for that server this session (banner
   and Resume match). UI `schedulePaused` is the **OR** of both pause sets;
   Resume clears both.
 - A restart occurrence cancelled or completed in this session will not re-arm until
-  YARK restarts (`completedTargets`). Update cancel **releases** the availability key
+  NewGen restarts (`completedTargets`). Update cancel **releases** the availability key
   and **may re-arm** the same Steam build later.
 - Countdown timers call `.unref()` so idle timers alone do not keep Node alive; the
   Electron main process always has other refs.
@@ -203,7 +203,7 @@ never reach this path.
   Stopped/idle time and intentional Stop/Restart never reset or consume the budget.
 
 - Attempt budget, `paused`, and last failure reason persist in
-  `crash_recovery_policies` (migration 23). Quitting YARK does not resume a pending
+  `crash_recovery_policies` (migration 23). Quitting NewGen does not resume a pending
   retry, but reopening does **not** reset the budget.
 - `exhausted` = `attempts >= maxAttempts`; **Reset attempts** clears the budget and
   arms recovery again. **Pause auto-restart** halts pending/future retries without
@@ -241,7 +241,7 @@ never reach this path.
 
 | Symptom                                     | Likely cause                                                                                               |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Jobs never fire                             | YARK quit (tray-hidden is OK); jobs need the app process                                                   |
+| Jobs never fire                             | NewGen quit (tray-hidden is OK); jobs need the app process                                                 |
 | Schedule paused banner                      | 3 hard failures this session — use Resume (clears both jobs)                                               |
 | Cancelled restart comes back after relaunch | `completedTargets` is in-memory only                                                                       |
 | Cancelled update returns                    | Availability was released; cooldown may still apply after a fail                                           |

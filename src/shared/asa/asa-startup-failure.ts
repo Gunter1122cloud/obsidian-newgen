@@ -80,7 +80,7 @@ export function diagnoseAsaStartupFailure(logText: string): AsaStartupFailure | 
           ? "A PC-only mod cannot install while the server is launched with -ServerPlatform=ALL (cross-play)."
           : "CFCore reported one or more mods were not installed before the dedicated process exited.",
       suggestion: cosmetics
-        ? "Disable or remove cosmetics/skins Project IDs on the Mods tab, then start again. PC-only mods need -ServerPlatform=PC on Launch; YARK defaults to ALL."
+        ? "Disable or remove cosmetics/skins Project IDs on the Mods tab, then start again. PC-only mods need -ServerPlatform=PC on Launch; NewGen defaults to ALL."
         : "Open Mods, disable the IDs listed as not installed, then start again. Check CFCore lines in Runtime.",
       excerpt: relevantExcerpt(lines, modsIndex),
       missingModIds,

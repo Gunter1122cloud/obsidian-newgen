@@ -20,7 +20,7 @@ export type RoadmapItem = {
  * tab (#243), Settings → About Community GitHub/Discord links, Discord #releases
  * notify after Windows release assets upload.
  * Shipped in v0.19.0 (removed from this list): INI Other section subgroups (#516),
- * sidebar Quit YARK (#532), pending INI queue while running (#530), softer
+ * sidebar Quit NewGen (#532), pending INI queue while running (#530), softer
  * self-update feed errors (#521), unpackaged skip single-instance lock (#528).
  * Shipped in v0.18.0 (removed from this list): Maintenance tab — scheduled restart,
  * wild wipe, opt-in auto-update (#486–#489); keyboard P0/P1 (#476/#477); canvas shells /
@@ -41,14 +41,14 @@ export type RoadmapItem = {
  * quieter operator chrome, packaged DevTools hardening.
  * Shipped on the Downloads queue branch (#201, not previously listed here): Steam-style
  * SteamCMD queue page, workspace footer teaser, Pause/Resume, Verify replace.
- * Shipped in v0.13.1 (not previously listed here): sharper getyark.com screenshot WebP,
- * fossil sidebar YARK-update cue.
+ * Shipped in v0.13.1 (not previously listed here): sharper website screenshot WebP,
+ * fossil sidebar NewGen-update cue.
  * Shipped in v0.13.0 (not previously listed here): Max players, clone folder copy (#160),
  * first-run setup (#298), Mods drawer/chrome (#227/#238/#226), Configuration wizard (#230/#224),
  * Settings category sidebar, junction hardening (#322).
  * Shipped in v0.12.0 (not previously listed here): splash (#317), What's new (#290),
  * ServerForm / leave-guards, crash Runtime logs (#326), cluster live-transfer docs (#22).
- * Shipped in v0.11.0 (removed from this list): remove-from-YARK-only (#267).
+ * Shipped in v0.11.0 (removed from this list): remove-from-NewGen-only (#267).
  * Shipped in v0.10.0 (removed from this list): import existing install (#254),
  * profile-DB snapshots (#252), per-map world backups (#262), Electron fuses (#217).
  *

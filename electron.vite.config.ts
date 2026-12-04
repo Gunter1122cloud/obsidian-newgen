@@ -37,11 +37,11 @@ const packageJsonRaw = readFileSync(packageJsonPath, "utf8");
 const packageJson = JSON.parse(packageJsonRaw) as { version?: unknown };
 const appVersion =
   typeof packageJson.version === "string" && packageJson.version.trim().length > 0 ? packageJson.version : "0.0.0";
-const curseforgeProxyUrl = process.env.YARK_CURSEFORGE_PROXY_URL?.trim() ?? "";
+const curseforgeProxyUrl = process.env.NEWGEN_CURSEFORGE_PROXY_URL?.trim() ?? "";
 const appDefines = {
   __APP_VERSION__: JSON.stringify(appVersion),
-  // Official release builds inject via Actions `vars.YARK_CURSEFORGE_PROXY_URL` (#151).
-  __YARK_CURSEFORGE_PROXY_URL__: JSON.stringify(curseforgeProxyUrl),
+  // Official release builds inject via Actions `vars.NEWGEN_CURSEFORGE_PROXY_URL` (#151).
+  __NEWGEN_CURSEFORGE_PROXY_URL__: JSON.stringify(curseforgeProxyUrl),
 };
 
 const sharedAlias = {
@@ -57,7 +57,7 @@ function copySplashAssetsPlugin(): Plugin {
     copyFileSync(resolve(__dirname, "brand/splashscreen.svg"), resolve(dest, "splashscreen.svg"));
   };
   return {
-    name: "copy-yark-splash-assets",
+    name: "copy-newgen-splash-assets",
     buildStart: copy,
     writeBundle: copy,
   };
@@ -70,10 +70,10 @@ function copySplashAssetsPlugin(): Plugin {
  * bundle budget or a new artifact shipped to operators.
  */
 function rendererBundleReportPlugin(): Plugin | null {
-  if (process.env.YARK_BUNDLE_REPORT !== "1") return null;
+  if (process.env.NEWGEN_BUNDLE_REPORT !== "1") return null;
 
   return {
-    name: "yark-renderer-bundle-report",
+    name: "newgen-renderer-bundle-report",
     generateBundle(_, bundle) {
       const chunks = Object.values(bundle)
         .filter((entry): entry is Extract<(typeof bundle)[string], { type: "chunk" }> => entry.type === "chunk")
@@ -132,11 +132,11 @@ const rendererAlias = {
 
 /**
  * Opt-in React Compiler for the renderer only (#404 spike).
- * Set `YARK_REACT_COMPILER=1` before `electron-vite` / use `npm run build:compiler`.
+ * Set `NEWGEN_REACT_COMPILER=1` before `electron-vite` / use `npm run build:compiler`.
  * See docs/react-compiler-spike.md.
  */
-const enableReactCompiler = process.env.YARK_REACT_COMPILER === "1";
-const reactCompilerVerbose = process.env.YARK_REACT_COMPILER_VERBOSE === "1";
+const enableReactCompiler = process.env.NEWGEN_REACT_COMPILER === "1";
+const reactCompilerVerbose = process.env.NEWGEN_REACT_COMPILER_VERBOSE === "1";
 
 const reactCompilerPlugin = enableReactCompiler
   ? ([

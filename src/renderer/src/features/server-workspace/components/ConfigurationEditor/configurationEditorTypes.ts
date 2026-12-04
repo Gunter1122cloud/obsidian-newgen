@@ -12,7 +12,7 @@ export interface ConfigurationEditorApi {
   busy: boolean;
   error: string | null;
   setError: (error: string | null) => void;
-  /** True when the last Save failed because INI changed outside YARK (#665). */
+  /** True when the last Save failed because INI changed outside NewGen (#665). */
   staleDocument: boolean;
   /** Overlapping values from the last visual Save (#696). */
   conflicts: IniConflictOccurrence[];

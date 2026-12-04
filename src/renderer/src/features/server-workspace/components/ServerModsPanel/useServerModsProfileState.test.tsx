@@ -12,7 +12,7 @@ const baseServer: ServerProfile = {
   autoStart: false,
   useAsaApi: false,
   useAsaApiLoader: false,
-  sessionName: "YARK",
+  sessionName: "NewGen",
   maxPlayers: 70,
   gamePort: 7777,
   queryPort: 27015,

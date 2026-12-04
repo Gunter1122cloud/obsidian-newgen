@@ -192,7 +192,7 @@ describe("admin-list", () => {
       const pointer = await syncAdminListAsaPointer(install, mirrorRoot);
       expect(await readFile(pointer, "utf8")).toContain("0002e03af5f4487985e94c6ba4080369");
 
-      // Operator edits wiki outside YARK.
+      // Operator edits wiki outside NewGen.
       await writeFile(adminListPath(install), "0002aabbccddeeff0011223344556677\n", "utf8");
       await refreshAdminListBeforeStart(install, mirrorRoot);
       expect(await readFile(pointer, "utf8")).toBe("0002aabbccddeeff0011223344556677\n");
@@ -403,7 +403,7 @@ describe("admin-list", () => {
     }
   });
 
-  it("learns and reloads display names from the YARK sidecar", async () => {
+  it("learns and reloads display names from the NewGen sidecar", async () => {
     const {
       adminListNamesPath,
       getAdminListState: getState,
@@ -508,7 +508,7 @@ describe("admin-list", () => {
       };
       await expect(
         editAdminListMember(root, host, { id: "0002e03af5f4487985e94c6ba4080369", action: "add" }),
-      ).rejects.toThrow(/YARK Hosted Resource/i);
+      ).rejects.toThrow(/NewGen Hosted Resource/i);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

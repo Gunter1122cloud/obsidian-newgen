@@ -173,7 +173,10 @@ describe("profile database snapshots (#252)", () => {
     const db = openDatabase(dbPath);
     try {
       expect(db.prepare("PRAGMA quick_check").get()).toEqual({ quick_check: "ok" });
-      expect(warn).toHaveBeenCalledWith("[yark] Failed to write healthy profile database snapshot:", expect.anything());
+      expect(warn).toHaveBeenCalledWith(
+        "[newgen] Failed to write healthy profile database snapshot:",
+        expect.anything(),
+      );
     } finally {
       db.close();
       warn.mockRestore();

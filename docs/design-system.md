@@ -1,4 +1,4 @@
-# Design system (Mantine extension for YARK)
+# Design system (Mantine extension for NewGen)
 
 How to keep renderer UI **homogeneous** when adding or changing screens.
 Complements [component-structure.md](component-structure.md) (Atomic Design file layout).
@@ -93,7 +93,7 @@ which `globals.css` uses for the document.
 
 ### Breeze deviations (intentional)
 
-Plasma Breeze keeps the exact Breeze accent, which does not meet YARK's Fluent
+Plasma Breeze keeps the exact Breeze accent, which does not meet NewGen's Fluent
 contrast floors. Each family declares its own floors in `AppThemeContrast` and
 `theme.contrast.test.ts` holds it to them:
 
@@ -140,7 +140,7 @@ the older default.
    `TextInput`, `Button`, `Stack`, `Group`, `Spotlight`, …) before hand-rolling the same
    widget in CSS modules. Multi-step wizards should use Mantine `Stepper`
    (`size="sm"`, `allowNextStepsSelect={false}`) like `CreateClusterModal` /
-   `AddServersModal`. Shared YARK atoms (`AppSurfaceCard`, `EmptyState`,
+   `AddServersModal`. Shared NewGen atoms (`AppSurfaceCard`, `EmptyState`,
    `PathField`, …) still win when they already define that chrome. Global jump
    navigation uses `@mantine/spotlight` (`AppSpotlight`, Ctrl+K) — do not
    invent a second quick-jump overlay.
@@ -172,7 +172,7 @@ UI strings are for the **operator** sitting at this PC. Write what they see and
 why the control helps them run dedicated servers — not an inventory of wizard
 steps, IPC names, or implementation.
 
-Canonical product name: **YARK server manager**. Short identity (README /
+Canonical product name: **NewGen server manager**. Short identity (README /
 `package.json` / getting-started): a **local Windows desktop app** that
 installs, configures, operates, and recovers **ARK: Survival Ascended dedicated
 servers**. It is not a game client, not a hosted service, and not “localhost”.
@@ -183,14 +183,14 @@ Prefer “server manager” / “on this PC” over “local host” (reads as l
 
 | Thing                   | Operator meaning                                                                                                                                                                                                                                                      |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **YARK**                | The manager app. Profiles, Start/Stop, INI, backups, RCON live here.                                                                                                                                                                                                  |
+| **NewGen**              | The manager app. Profiles, Start/Stop, INI, backups, RCON live here.                                                                                                                                                                                                  |
 | **SteamCMD**            | Valve’s tool that downloads/updates **dedicated server files**. One SteamCMD home is shared across profiles. Settings shows **Needs setup** until `steamcmd.exe` is chosen or installed; the skippable assistant uses **Recommended** when the operator may continue. |
 | **Default base folder** | Where **New server** creates a named subfolder. Not the SteamCMD home.                                                                                                                                                                                                |
-| **Server / profile**    | YARK’s record (map, ports, install path, cluster). **Create** does not download ASA files.                                                                                                                                                                            |
+| **Server / profile**    | NewGen’s record (map, ports, install path, cluster). **Create** does not download ASA files.                                                                                                                                                                          |
 | **Install files**       | SteamCMD fills the shared ASA cache, then copies into that profile’s folder. Requires SteamCMD Ready.                                                                                                                                                                 |
 | **Start**               | Spawns `ArkAscendedServer.exe`. Needs a **Ready** install. Enable does not.                                                                                                                                                                                           |
 | **Cluster**             | Shared folder + Cluster ID so survivors/items transfer between maps on this PC.                                                                                                                                                                                       |
-| **Import install**      | Point YARK at an ASA tree already on disk (folder that contains `ShooterGame`).                                                                                                                                                                                       |
+| **Import install**      | Point NewGen at an ASA tree already on disk (folder that contains `ShooterGame`).                                                                                                                                                                                     |
 
 Domain runbooks: [updates-steamcmd.md](updates-steamcmd.md),
 [server-lifecycle.md](server-lifecycle.md), [clusters.md](clusters.md),
@@ -260,7 +260,7 @@ Solid surfaces stay the default. Section hierarchy comes from **elevation, inden
 
 ### 2. Spacing / density
 
-Mantine **does** have spacing tokens (`theme.spacing` → `gap="xs"` / `p="md"` / `--mantine-spacing-sm`). YARK overrides them so they match `--app-space-*`.
+Mantine **does** have spacing tokens (`theme.spacing` → `gap="xs"` / `p="md"` / `--mantine-spacing-sm`). NewGen overrides them so they match `--app-space-*`.
 
 | Token | Comfortable (px) | Compact ≈0.82× (px) | Typical use                                  |
 | ----- | ---------------: | ------------------: | -------------------------------------------- |
@@ -288,7 +288,7 @@ Preference key: SQLite `app_settings.uiDensity` (IPC `app:get-ui-density` / `app
 React ramps found these on purpose; keep them, and do not "fix" one without deciding
 the whole list:
 
-| Area                                | Fluent 2                             | YARK                                          | Why                                                                                                                                                                                                              |
+| Area                                | Fluent 2                             | NewGen                                        | Why                                                                                                                                                                                                              |
 | ----------------------------------- | ------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Light layer direction               | White canvas, grey elevated surfaces | **Grey canvas, near-white surfaces**          | The canvas is the largest surface, so a white one glares; a grey window with near-white content also reads denser for an operations tool. The dark theme still follows Fluent's "elevated = a step up the ramp". |
 | Neutral tint                        | Pure grey                            | Hue 257 navy tint                             | Brand identity (#PUX-004).                                                                                                                                                                                       |
@@ -349,7 +349,7 @@ darker well.
 
 Theme `defaultRadius` is **`sm`**. Avoid raw `border-radius` when a token fits. Tek icon tiles keep asymmetric radius by design (`AccentIconTile shape="tek"`). Create/edit **Identity** map art uses `MapArtThumb shape="rounded"` so the thumb matches flush square form sections; default `tek` remains for brand-like thumbs elsewhere.
 
-**Square vs rounded:** Overview server **list rows** (`ServerCard`), create/edit **form sections**, Logs event/backup/update lists, and the Clusters **How transfers work** Accordion are square (`radius={0}`) so stacked chrome reads as one slab. **Row surfaces.** Every list that shows rows uses one recipe: solid `--app-color-panel`, square corners, hairline `--app-color-border-subtle`, contiguous rows (shared rule, not a gap), hover `--app-color-surface-control`, selection `--app-list-selected-bg`. **Rows share the card surface — do not add a darker "well" level beneath it.** Fluent 2 layers go base → card → flyout/dialog (surfaces _above_ the base), so a body darker than its card reads as a hole in the pane and leaves hover nowhere to go. Definition comes from the hairline and the `--app-color-panel-raised` header row, not from the body fill. Collapsed and expanded states of an item must share the same surface. `YarkDataTable` sets this through the library's own `--mantine-datatable-*` variables — never a translucent wash over whatever is behind, and never the library default (`--mantine-color-body`, which painted the page canvas inside a chrome pane). A table header is `--app-color-panel-raised`, solid. **Shell surface.** One surface is painted app-wide on `AppShell.Main` (`src/renderer/src/app/AppShellLayout.module.css`): `--app-color-surface-chrome` + the brand art (`--app-shell-atmosphere` is `none` for now; the radial glow read yellowish over chrome). Every page pane (Settings, Clusters, Logs, Backups, Downloads, Hosted Resources, Overview, and the whole server workspace body) is **transparent** on top of it and only owns padding and dividers, so panes never repaint or double the atmosphere. **Tool panes** use `PageScaffold edgeToEdge` with the page title/actions **inside** the pane (not a floating header above a card). **Server workspace body** uses the same grammar without `PageScaffold`: list rail | main | side rail, dividers only, and every full-pane tab shell (server form, mods, launch, INI, backups, logs, RCON, maintenance, ASA API, wizard, onboarding) is square (`radius={0}`) so the tabs read as the pane. Fused splits (Settings categories, Clusters list+detail) use `gap: 0` and a 1px divider. Raised **panel** cards/rows sit on the shell and are square (`radius={0}`) — every page-level card on Settings, Clusters, Logs, Backups, Downloads, Hosted Resources, and Overview. Only **modal interiors** keep the dialog radius (`md`). Never use a translucent `color-mix(…, transparent)` panel wash for a card or row surface: the result then depends on the brand art behind it instead of being a palette step. The canvas is only visible behind the app sidebar. Do not wrap the whole page canvas in an extra Card (#469).
+**Square vs rounded:** Overview server **list rows** (`ServerCard`), create/edit **form sections**, Logs event/backup/update lists, and the Clusters **How transfers work** Accordion are square (`radius={0}`) so stacked chrome reads as one slab. **Row surfaces.** Every list that shows rows uses one recipe: solid `--app-color-panel`, square corners, hairline `--app-color-border-subtle`, contiguous rows (shared rule, not a gap), hover `--app-color-surface-control`, selection `--app-list-selected-bg`. **Rows share the card surface — do not add a darker "well" level beneath it.** Fluent 2 layers go base → card → flyout/dialog (surfaces _above_ the base), so a body darker than its card reads as a hole in the pane and leaves hover nowhere to go. Definition comes from the hairline and the `--app-color-panel-raised` header row, not from the body fill. Collapsed and expanded states of an item must share the same surface. `NewGenDataTable` sets this through the library's own `--mantine-datatable-*` variables — never a translucent wash over whatever is behind, and never the library default (`--mantine-color-body`, which painted the page canvas inside a chrome pane). A table header is `--app-color-panel-raised`, solid. **Shell surface.** One surface is painted app-wide on `AppShell.Main` (`src/renderer/src/app/AppShellLayout.module.css`): `--app-color-surface-chrome` + the brand art (`--app-shell-atmosphere` is `none` for now; the radial glow read yellowish over chrome). Every page pane (Settings, Clusters, Logs, Backups, Downloads, Hosted Resources, Overview, and the whole server workspace body) is **transparent** on top of it and only owns padding and dividers, so panes never repaint or double the atmosphere. **Tool panes** use `PageScaffold edgeToEdge` with the page title/actions **inside** the pane (not a floating header above a card). **Server workspace body** uses the same grammar without `PageScaffold`: list rail | main | side rail, dividers only, and every full-pane tab shell (server form, mods, launch, INI, backups, logs, RCON, maintenance, ASA API, wizard, onboarding) is square (`radius={0}`) so the tabs read as the pane. Fused splits (Settings categories, Clusters list+detail) use `gap: 0` and a 1px divider. Raised **panel** cards/rows sit on the shell and are square (`radius={0}`) — every page-level card on Settings, Clusters, Logs, Backups, Downloads, Hosted Resources, and Overview. Only **modal interiors** keep the dialog radius (`md`). Never use a translucent `color-mix(…, transparent)` panel wash for a card or row surface: the result then depends on the brand art behind it instead of being a palette step. The canvas is only visible behind the app sidebar. Do not wrap the whole page canvas in an extra Card (#469).
 
 **Settings preference rows:** consecutive `.settingRow` cells live in `.settingStack` — a square contiguous slab (`radius: 0`, shared hairlines, no gap). Title + one-line description, control on the right. Master toggles with child options use `.settingGroup` (one outer card; children are internal hairline rows, not indented mini-cards).
 
@@ -406,7 +406,7 @@ Theme `defaultRadius` is **`sm`**. Avoid raw `border-radius` when a token fits. 
 - Borders: `--app-color-border` / `--app-color-border-subtle`.
 - Never hardcode status hex (`#e5484d`, `#58c89a`, …) in feature CSS.
 - **Accent = one hue and its states.** `--app-color-accent` (solid fill), `-accent-hover`, `-accent-text` (text + icons), `-accent-subtle` / `-accent-subtle-hover` (tinted fills), `-accent-contrast` (label on a solid). Source of truth: `accentPalette` in `shared/theme/tokens.ts` — that one declaration feeds `--ark-blue-*`, Mantine's `blue` scale, and these roles, so changing the accent is one edit and no feature CSS. Use the roles; never a raw `--ark-blue-N`.
-- **What is accent:** interactive + selected UI (primary buttons, switches, checkboxes, radios, sliders, selected rows/menus, links, hover on an interactive control), section eyebrows, and the Launch preview's **YARK-owned** category. **What is not:** status/state (`ok`, `warn`, `attention`, `bad`, `--app-color-info`), destructive actions, and disabled/neutral controls. Categories are different hues, not variants of the accent.
+- **What is accent:** interactive + selected UI (primary buttons, switches, checkboxes, radios, sliders, selected rows/menus, links, hover on an interactive control), section eyebrows, and the Launch preview's **NewGen-owned** category. **What is not:** status/state (`ok`, `warn`, `attention`, `bad`, `--app-color-info`), destructive actions, and disabled/neutral controls. Categories are different hues, not variants of the accent.
 - **Focus ring:** one token, `--app-color-focus-ring`, on every `:focus-visible`. Do not invent per-feature rings and do not reuse `--app-color-cryo` there — that reads as _info_, not focus.
 - **`--app-color-info`** carries server-reported informational state. It is deliberately separate from the accent even though both resolve to the same blue today: an accent change must not restyle "info".
 - **Contrast contract** (`shared/theme/theme.contrast.test.ts`): `text` and `muted` clear 4.5:1 on chrome / panel / control; `ok`, `warn`, `attention`, `cryo`, `fossil`, and `danger-bright` clear 4.5:1 as text on panel; `bad` clears 3:1 as a fill. `bad` is the **filled** destructive tone — for text/icons use `--app-color-danger-bright`. On a dark theme, Mantine error text uses that same bright danger color, because the dark red step disappears on the panel. A palette change that breaks these numbers fails the test instead of shipping.
@@ -428,7 +428,7 @@ Theme `defaultRadius` is **`sm`**. Avoid raw `border-radius` when a token fits. 
 
 ### 5a. Keyboard contract (#475)
 
-YARK is a Windows desktop **tool**, not a vim mode. Keyboard covers fleet triage and lifecycle. Prefer Mantine (`Modal` trap, `Tabs`, `Menu`, `Spotlight`, `:focus-visible`) over custom handlers.
+NewGen is a Windows desktop **tool**, not a vim mode. Keyboard covers fleet triage and lifecycle. Prefer Mantine (`Modal` trap, `Tabs`, `Menu`, `Spotlight`, `:focus-visible`) over custom handlers.
 
 | Key                         | Contract                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -462,7 +462,7 @@ Secondary badges (attention counts, etc.) stay for outcomes — not a second
 | **Panel / dock**                                   | Long-running or multi-item work (Downloads queue / footer teaser, stop progress, fleet backup alerts, Overview attention list)                                                                                                                                                                                                                                                            |
 | **Global AppShell banner**                         | Optional shell prop kept for rare app-wide hard failures; **App does not use it** for per-action IPC — prefer `showOperatorToast` / `showOperatorError` (`shared/ui/operatorToast.ts`)                                                                                                                                                                                                    |
 
-Manual **Check Servers Health** ends with a toast (attention count or “all healthy”); startup **server** health scan stays silent. Quiet **YARK app** update check (~60s) toasts only when an update is available or ready to install (sidebar accent remains). SteamCMD job outcomes, `runAction` failures, and Backups page save/cleanup results use toasts, not page or AppShell banners.
+Manual **Check Servers Health** ends with a toast (attention count or “all healthy”); startup **server** health scan stays silent. Quiet **NewGen app** update check (~60s) toasts only when an update is available or ready to install (sidebar accent remains). SteamCMD job outcomes, `runAction` failures, and Backups page save/cleanup results use toasts, not page or AppShell banners.
 
 ### 5d. Destructive actions (inline controls)
 
@@ -492,7 +492,7 @@ how many are queued — and a one-line **`Tooltip`** on the control itself ("Ste
 busy", "Set up SteamCMD first") for the contextual reminder. Don't paste the banner
 sentence into the tooltip.
 
-**Exceptions (not red filled):** red **Alert** / **Badge** (error state, not actions); backup history toolbar **Delete** / **Clear failed** (`variant="subtle"`); **menu** row actions (`serverCardMenuActions`, backup/mods context menus — separate pass); **Remove from YARK** (profile-only delete) keeps default primary styling; multi-button unsaved-leave (`openUnsavedLeaveModal`) uses **fossil** / default buttons.
+**Exceptions (not red filled):** red **Alert** / **Badge** (error state, not actions); backup history toolbar **Delete** / **Clear failed** (`variant="subtle"`); **menu** row actions (`serverCardMenuActions`, backup/mods context menus — separate pass); **Remove from NewGen** (profile-only delete) keeps default primary styling; multi-button unsaved-leave (`openUnsavedLeaveModal`) uses **fossil** / default buttons.
 
 Reference: `ServerModDetailDrawer` Remove footer (#344); quiet row icons (#397).
 
@@ -552,7 +552,7 @@ Four appearances, and **one primary per surface**:
 
 ### 6. Dense operational tables
 
-Prefer shared `YarkDataTable` (`shared/ui/YarkDataTable`, wraps `mantine-datatable`) for dense
+Prefer shared `NewGenDataTable` (`shared/ui/NewGenDataTable`, wraps `mantine-datatable`) for dense
 lists that need selection, sort/filter chrome, or consistent empty/loading — not for cards,
 accordions, or short semantic lists. Honor compact/comfortable via `useUiDensity`. See
 [datatable.md](datatable.md) for adopt/keep decisions (#94). **Mods** uses dual order: column
@@ -639,7 +639,7 @@ the pane needs one. Reach for Mantine `Group` + `ml="auto"` before a bespoke
 `.listToolbar` / `.headerActions` CSS rule. A wrapped row stays left-aligned. Do not
 grow a field just to push the buttons to the far edge.
 
-**Desktop layout widths.** YARK has no phone layout. Use the pane widths in
+**Desktop layout widths.** NewGen has no phone layout. Use the pane widths in
 `globals.css`, not a one-off pixel width: `--app-layout-compact` (960) splits a
 toolbar row, `--app-layout-regular` (1100) stacks a side column, `--app-layout-wide`
 (1280) fits an extra column. When the sidebar shares the window, query the pane
@@ -714,7 +714,7 @@ copy-pasting `background` / `backdrop-filter` into feature modules.
 | `AppPathRow`               | `shared/ui/AppPathRow/`               | Path chip + its actions as one row. The row stretches, so the chip matches the buttons' height even when the chip is the `compact` variant (a 23px chip next to a 30px button was the bug) — never re-declare `.pathRow` / `.pathChip` / `.pathActions` locally. When the row needs a heading, stack label + description **above** it (Settings SteamCMD shared caches) - never put the buttons beside the heading, which top-aligns them against the label instead of the path |
 | `ConsoleSurface`           | `shared/ui/ConsoleSurface/`           | ScrollArea monospace console for SteamCMD / Logs (plain text, stick-to-bottom)                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `AppMetricCard`            | `shared/ui/AppMetricCard/`            | Compact scalar metric tile (fleet strips; optional RingProgress)                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `AppPanelConfirmModal`     | `shared/ui/AppPanelConfirmModal/`     | What's-new-style confirm (panel chrome; Quit YARK / Ark Server API)                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `AppPanelConfirmModal`     | `shared/ui/AppPanelConfirmModal/`     | What's-new-style confirm (panel chrome; Quit NewGen / Ark Server API)                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `openDangerConfirmModal`   | `shared/ui/DangerConfirmModal/`       | Destructive confirm helper (`modals.openConfirmModal` + red confirm)                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `WorkspaceSectionHeader`   | `shared/ui/WorkspaceSectionHeader/`   | Pinned band for every server-workspace tab: optional title (omit when it would only repeat the tab label), one help subtitle, right-side actions, optional full-width toolbar under the title row. Hook: `data-workspace-section-header`. Consumers: Server (embedded form), INI Files, Mods, Launch, Backups, Logs, RCON, Maintenance, Ark Server API (#678)                                                                                                                   |
 
@@ -768,11 +768,11 @@ caption is required.
 
 Canonical sources live under [`brand/`](../brand/) — see [`brand/README.md`](../brand/README.md).
 
-| Asset                 | Role                                                         |
-| --------------------- | ------------------------------------------------------------ |
-| `brand/yark-logo.png` | Full lockup → website hero; sidebar uses a 336px-wide export |
-| `brand/yark-icon.png` | Mark → `build/icon.ico`, web favicons, app tab favicon       |
-| `brand/yark-logo.svg` | Optional local design source only (gitignored; not runtime)  |
+| Asset                   | Role                                                         |
+| ----------------------- | ------------------------------------------------------------ |
+| `brand/newgen-logo.png` | Full lockup → website hero; sidebar uses a 336px-wide export |
+| `brand/newgen-icon.png` | Mark → `build/icon.ico`, web favicons, app tab favicon       |
+| `brand/yark-logo.svg`   | Optional local design source only (gitignored; not runtime)  |
 
 Rebuild wired copies after editing sources:
 
@@ -843,18 +843,18 @@ line (#234).
 
 ## Candidates for a later slice
 
-| Candidate                 | Why                                                                                                                                                                                                                                                         | Trigger                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Feature CSS spacing sweep | Hundreds of hardcoded px remain                                                                                                                                                                                                                             | Touch file → snap to tokens                    |
-| Type scale tokens         | Meta/title sizes still ad-hoc                                                                                                                                                                                                                               | Third conflicting title size                   |
-| `PageSectionHeader`       | Title + filter/actions repeats                                                                                                                                                                                                                              | Third identical header                         |
-| React Compiler            | **Postpone** default enable (#404). Opt-in: `YARK_REACT_COMPILER=1` / `npm run build:compiler`. Many skips on try/finally + eslint-disable; see [react-compiler-spike.md](react-compiler-spike.md). Current memo/`handlersRef` still cover Overview fan-out | Explicit compile-time memo budget / regression |
+| Candidate                 | Why                                                                                                                                                                                                                                                           | Trigger                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Feature CSS spacing sweep | Hundreds of hardcoded px remain                                                                                                                                                                                                                               | Touch file → snap to tokens                    |
+| Type scale tokens         | Meta/title sizes still ad-hoc                                                                                                                                                                                                                                 | Third conflicting title size                   |
+| `PageSectionHeader`       | Title + filter/actions repeats                                                                                                                                                                                                                                | Third identical header                         |
+| React Compiler            | **Postpone** default enable (#404). Opt-in: `NEWGEN_REACT_COMPILER=1` / `npm run build:compiler`. Many skips on try/finally + eslint-disable; see [react-compiler-spike.md](react-compiler-spike.md). Current memo/`handlersRef` still cover Overview fan-out | Explicit compile-time memo budget / regression |
 
 ## Related
 
 - Atomic file layout: [component-structure.md](component-structure.md)
 - Operator-facing copy: [Operator-facing copy](#operator-facing-copy)
-- Issue tracker: [#44](https://github.com/gabomarin/yark/issues/44)
+- Issue tracker: #44 (upstream history)
 
 ## Boot surfaces
 

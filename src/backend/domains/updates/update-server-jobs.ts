@@ -254,7 +254,7 @@ export function planInterruptedUpdateJobRecovery(input: {
     return {
       status: "failed",
       operatorRetryAllowed: true,
-      recoveryReason: `YARK closed during phase "${input.phase}". Retry to continue.`,
+      recoveryReason: `NewGen closed during phase "${input.phase}". Retry to continue.`,
       restartInterrupted: true,
     };
   }

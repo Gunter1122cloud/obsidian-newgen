@@ -1,6 +1,6 @@
 # Windows E2E and real-host validation (#12)
 
-How YARK splits **automated PR gates** (Electron UI / diagnostics on
+How NewGen splits **automated PR gates** (Electron UI / diagnostics on
 `windows-latest`) from **prepared-host / manual release** evidence (real ASA
 binaries, SteamCMD, backups, rollback).
 
@@ -8,7 +8,7 @@ binaries, SteamCMD, backups, rollback).
 
 | Scenario                                      | Command                                                            | Gate                       | Notes                                                                                                                                          |
 | --------------------------------------------- | ------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Electron launch + empty Overview              | `npm run build && npm run e2e:smoke`                               | Local                      | Isolated `YARK_E2E_USER_DATA`; CRUD already covers launch + shell nav in CI                                                                    |
+| Electron launch + empty Overview              | `npm run build && npm run e2e:smoke`                               | Local                      | Isolated `NEWGEN_E2E_USER_DATA`; CRUD already covers launch + shell nav in CI                                                                  |
 | Cold start → Overview timing snapshot         | `npm run build && npm run e2e:perf`                                | Local                      | Informational timing only; no CI budget gate or real ASA files (#219)                                                                          |
 | Renderer production bundle inventory          | `npm run build:report`                                             | CI artifact / local        | Raw + gzip chunk/module report; not a RAM gate                                                                                                 |
 | Keyboard smoke (Spotlight, card menu, Escape) | `npm run build && npm run e2e:keyboard`                            | Local                      | Ctrl+K, Shift+F10, Escape on Delete; search Escape; **Open settings** identity control; workspace arrows; Settings category Enter (#476, #477) |
@@ -19,11 +19,11 @@ binaries, SteamCMD, backups, rollback).
 | Cancelled update log                          | `npm run build && npm run e2e:cancelled-update-log`                | Local / release audit      | Seeded cancel log + leftover; Open in Logs shows Cancelled, missing file explains itself (#86)                                                 |
 | Persona walkthrough + viewport matrix         | `npm run build && npm run e2e:personas`                            | Local                      | Beginner/experienced flows at HD / Full HD / QHD                                                                                               |
 | Clone INI seed / folder copy                  | `npm run build && npm run e2e:clone-copy`                          | Local / release audit      | Fake ASA tree; profile-only vs robocopy (#160); always deletes fixtures                                                                        |
-| Clone after real SteamCMD install             | `npm run build && npm run e2e:clone-copy-real`                     | **Manual real-host**       | Installs ASA into `C:\asa-e2e`, then config-only + full-folder clone (#160); deletes fixtures unless `YARK_E2E_KEEP=1`                         |
+| Clone after real SteamCMD install             | `npm run build && npm run e2e:clone-copy-real`                     | **Manual real-host**       | Installs ASA into `C:\asa-e2e`, then config-only + full-folder clone (#160); deletes fixtures unless `NEWGEN_E2E_KEEP=1`                       |
 | Import install wizard                         | `npm run build && npm run e2e:import-install`                      | Local / release audit      | Nested / ready / Already managed; profile-only INI (#254)                                                                                      |
 | Move install                                  | `npm run build && npm run e2e:move-install`                        | Local / release audit      | Same-volume rename                                                                                                                             |
 | Launch args on Runtime                        | `npm run build && npm run e2e:launch-args`                         | Local / release audit      | Fake ready install                                                                                                                             |
-| RCON console (mock)                           | `npm run build && npm run e2e:rcon`                                | Local / release audit      | `YARK_E2E_RCON_MOCK=1`                                                                                                                         |
+| RCON console (mock)                           | `npm run build && npm run e2e:rcon`                                | Local / release audit      | `NEWGEN_E2E_RCON_MOCK=1`                                                                                                                       |
 | Game.ini Visual Engrams, Loot, file values    | `npm run build && npm run e2e:ini-visual`                          | Local                      | Seeds a drifted game port, then saves one engram and one crate                                                                                 |
 | INI Save conflict review                      | `npm run build && npm run e2e:ini-conflict`                        | Local / release audit      | Settings, engrams, and loot: Accept keeps the file value and an unrelated disk key (#696)                                                      |
 | Cluster tribute Save and apply                | `npm run build && npm run e2e:cluster-tribute`                     | Local                      | Applies survivor expiration and keeps an unrelated GUS key                                                                                     |
@@ -32,7 +32,7 @@ binaries, SteamCMD, backups, rollback).
 | Safe-update A–F                               | `node scripts/validation/validate-safe-update.cjs --confirm`       | **Manual real-host**       | See [updates-steamcmd.md](updates-steamcmd.md#real-host-validation-windows); evidence linked from #12 / #14                                    |
 | Start → RCON ready → stop/restart on real ASA | Operator runbook (below)                                           | **Manual real-host**       | Not downloaded in CI                                                                                                                           |
 | Backup restore (test-owned)                   | Operator Backups UI + disposable profile                           | **Manual real-host**       | Never operator production worlds                                                                                                               |
-| Cluster survivor / item / dino transfers      | Operator client + two YARK servers                                 | **Manual real-host**       | [spikes/22-cluster-live-transfers.md](spikes/22-cluster-live-transfers.md) (#22)                                                               |
+| Cluster survivor / item / dino transfers      | Operator client + two NewGen servers                               | **Manual real-host**       | [spikes/22-cluster-live-transfers.md](spikes/22-cluster-live-transfers.md) (#22)                                                               |
 | ProcessManager real spawn                     | `npm test -- tests/integration/process-manager-real-start.test.ts` | Unit/integration (Windows) | Fake `ArkAscendedServer.exe` via `PING.EXE`; cleanup retries `EBUSY`                                                                           |
 
 ## PR CI contract
@@ -51,11 +51,11 @@ the schema.
 Requirements:
 
 - Built `out/` tree before any `e2e:*` script.
-- Isolated app data (`YARK_E2E_USER_DATA`); never the developer’s real AppData.
+- Isolated app data (`NEWGEN_E2E_USER_DATA`); never the developer’s real AppData.
   The same env enables E2E shortcuts (skip splash and first-run setup wizard) so
   `waitForOverview` hits the main window without a modal overlay. Local/dev can
-  set `YARK_E2E_FULL_UI=true` to keep normal operator UI on an isolated profile.
-  Scripts and CI must **not** set `YARK_E2E_FULL_UI`.
+  set `NEWGEN_E2E_FULL_UI=true` to keep normal operator UI on an isolated profile.
+  Scripts and CI must **not** set `NEWGEN_E2E_FULL_UI`.
 - Settings uses a **category sidebar** (General, Profiles, SteamCMD, Log files, About).
   Click the in-page `Settings categories` nav — not the shell Servers/Logs
   buttons, which share those labels. Helper: `openSettingsCategory` in
@@ -93,7 +93,7 @@ modals, workspace tabs, PathFields):
    or `data-*` you touched.
 2. Update those scripts in the **same PR**. Prefer shared helpers
    (`openSettingsCategory`, `pickPathField`, `waitForOverview`,
-   `YARK_E2E_USER_DATA`) over one-off selectors.
+   `NEWGEN_E2E_USER_DATA`) over one-off selectors.
 3. `npm run build`, then run **only the affected** `npm run e2e:*` commands on
    Windows. Skip `e2e:crash-reattach` / `e2e:clone-copy-real` unless the change
    is on that real-host path (they install ASA).
@@ -105,7 +105,7 @@ modals, workspace tabs, PathFields):
 | Keyboard: Ctrl+K, Shift+F10, Escape, search, tabs | `e2e:keyboard` (local)                                                                                                     |
 | Page titles without restating subtitles           | `e2e`, `e2e:clusters-membership` (`e2e:smoke` locally)                                                                     |
 | Settings category sidebar or labels               | `e2e:launch-args`, `e2e:quit-policy`, `e2e:log-retention`                                                                  |
-| First-run setup wizard / splash                   | Any launch that must set `YARK_E2E_USER_DATA`                                                                              |
+| First-run setup wizard / splash                   | Any launch that must set `NEWGEN_E2E_USER_DATA`                                                                            |
 | Workspace Mods                                    | `e2e:mods`                                                                                                                 |
 | Clone dialog / INI or folder copy                 | `e2e`, `e2e:clone-copy`                                                                                                    |
 | Import / move install                             | `e2e:import-install`, `e2e:move-install`                                                                                   |
@@ -142,7 +142,7 @@ It requires a self-hosted runner labeled `self-hosted`, `windows`, and `yark-asa
 The runner must have SteamCMD, a built/test-owned ASA profile, unique ports, and
 enough disk for a world backup.
 
-The workflow accepts the YARK `userData` directory containing the test-owned
+The workflow accepts the NewGen `userData` directory containing the test-owned
 profile, its profile id, disposable install root, and a comma-separated scenario
 list. It runs the lifecycle validator and the existing safe-update validator:
 

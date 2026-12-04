@@ -13,7 +13,7 @@ import type { HostedResourceLike } from "@shared/settings/hosted-resource-consum
 
 /**
  * Local add/remove of ids on a hosted AdminList resource (#565). True only when the active
- * AdminListURL is a loopback URL served by a current, compatible, published YARK resource.
+ * AdminListURL is a loopback URL served by a current, compatible, published NewGen resource.
  * Third-party remote lists and broken resources stay read-only.
  */
 export function isAdminListEditable(

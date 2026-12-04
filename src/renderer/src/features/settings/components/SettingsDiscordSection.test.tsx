@@ -43,7 +43,7 @@ describe("SettingsDiscordSection", () => {
     const crash = screen.getByRole("checkbox", { name: "Server crash" });
     await user.click(crash);
     expect(crash).not.toBeChecked();
-    expect(screen.queryByText("YARK renderer crashed")).not.toBeInTheDocument();
+    expect(screen.queryByText("NewGen renderer crashed")).not.toBeInTheDocument();
   });
 
   it("saves a valid webhook and sends a test", async () => {

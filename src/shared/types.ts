@@ -24,7 +24,7 @@ export interface ServerProfile {
   installDir: string;
   enabled: boolean;
   /**
-   * When true, YARK starts this server after app launch and reattach (#53).
+   * When true, NewGen starts this server after app launch and reattach (#53).
    * Ignored while `enabled` is false. Default false (opt-in).
    */
   autoStart: boolean;
@@ -120,7 +120,7 @@ export interface AsaApiPluginInfo {
 
 /** Detected AsaApi install state for one server profile (#243). */
 export interface AsaApiStatus {
-  /** Loader, Version.dll (active or YARK-off), or ArkApi\\AsaApi.dll present. */
+  /** Loader, Version.dll (active or NewGen-off), or ArkApi\\AsaApi.dll present. */
   installedOnDisk: boolean;
   loaderPresent: boolean;
   loaderPath: string | null;
@@ -132,7 +132,7 @@ export interface AsaApiStatus {
   pluginsPath: string;
   plugins: AsaApiPluginInfo[];
   loaderSizeBytes: number | null;
-  /** Set after a successful YARK install from GitHub; otherwise null. */
+  /** Set after a successful NewGen install from GitHub; otherwise null. */
   installedVersionLabel: string | null;
 }
 
@@ -314,7 +314,7 @@ export interface ImportInstallProbe {
   nestedSubfolder: boolean;
   /** Suggested dedicated root (parent of `ShooterGame`) when nested, else null. */
   suggestedInstallDir: string | null;
-  /** Existing profile name when `installDir` is already used by YARK; else null. */
+  /** Existing profile name when `installDir` is already used by NewGen; else null. */
   alreadyManagedBy: string | null;
 }
 
@@ -416,7 +416,7 @@ export interface SessionPortSet {
 export interface DeleteServerOptions {
   /**
    * When true, recursively wipe the ASA `installDir` after safety checks
-   * (full wipe). When false, remove only the YARK profile and leave files.
+   * (full wipe). When false, remove only the NewGen profile and leave files.
    */
   deleteInstallFiles: boolean;
   /**
@@ -429,7 +429,7 @@ export interface DeleteServerOptions {
 
 /** Backend error when an empty-only wipe finds the folder is no longer empty. */
 export const EMPTY_WIPE_STALE_MESSAGE =
-  "Install folder is no longer empty. Choose Remove from YARK only or Delete everything explicitly.";
+  "Install folder is no longer empty. Choose Remove from NewGen only or Delete everything explicitly.";
 
 export interface StartServerOptions {
   /**
@@ -546,7 +546,7 @@ export interface AppEvent {
   details: AppEventDetails | null;
 }
 
-/** YARK-owned log categories eligible for retention cleanup (#84). */
+/** NewGen-owned log categories eligible for retention cleanup (#84). */
 export type LogRetentionCategory = "events" | "updateLogs";
 
 /** Persisted app-wide retention policy (`app_settings` key `logRetention.v1`). */
@@ -847,7 +847,7 @@ export interface MaintenancePolicy {
 /** Policy plus session runtime fields for the Maintenance UI. */
 export interface MaintenancePolicyStatus extends MaintenancePolicy {
   /**
-   * True when automatic maintenance is paused for this YARK session after
+   * True when automatic maintenance is paused for this NewGen session after
    * repeated failures. Does not change enabled flags. Cleared on app restart.
    */
   schedulePaused: boolean;
@@ -936,7 +936,7 @@ export interface BackupPolicy {
 /** Policy plus session-only schedule pause flag for the UI (#262). */
 export interface BackupPolicyStatus extends BackupPolicy {
   /**
-   * True when scheduled world creates are paused for this YARK session after
+   * True when scheduled world creates are paused for this NewGen session after
    * repeated failures. Does not change `enabled`. Cleared on app restart.
    */
   schedulePaused: boolean;
@@ -985,7 +985,7 @@ export interface BackupServerHealth {
   usedBytes: number;
   stale: boolean;
   destinationOk: boolean;
-  /** True when scheduled world creates are paused for this YARK session (#262). */
+  /** True when scheduled world creates are paused for this NewGen session (#262). */
   schedulePaused: boolean;
 }
 
@@ -1109,7 +1109,7 @@ export interface ServerIniSnapshot {
   gameIniExisted: boolean;
   payload: ServerIniPayload;
   /**
-   * Stable hashes of `payload` at read time. Pass back on Save so YARK can
+   * Stable hashes of `payload` at read time. Pass back on Save so NewGen can
    * refuse to overwrite external edits (#665).
    */
   fingerprints: IniFileFingerprints;

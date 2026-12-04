@@ -21,8 +21,8 @@
  *   --dry-run     Print plan / prereq checks and exit without launching the app.
  *
  * Env:
- *   YARK_VALIDATE_SERVER_ID   Override server id (default: islandia test profile)
- *   YARK_VALIDATE_SCENARIOS   Comma list: C,E,B,A,F,D (default all)
+ *   NEWGEN_VALIDATE_SERVER_ID   Override server id (default: islandia test profile)
+ *   NEWGEN_VALIDATE_SCENARIOS   Comma list: C,E,B,A,F,D (default all)
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -35,9 +35,9 @@ const CONFIRM = ARGS.has("--confirm") || ARGS.has("--force");
 const DRY_RUN = ARGS.has("--dry-run");
 
 const DEFAULT_SERVER_ID = "f3f15932-d57a-4ce1-ae11-d10777c93d0c"; // islandia
-const SERVER_ID = process.env.YARK_VALIDATE_SERVER_ID || DEFAULT_SERVER_ID;
+const SERVER_ID = process.env.NEWGEN_VALIDATE_SERVER_ID || DEFAULT_SERVER_ID;
 const SCENARIOS = new Set(
-  (process.env.YARK_VALIDATE_SCENARIOS || "C,E,B,A,F,D")
+  (process.env.NEWGEN_VALIDATE_SCENARIOS || "C,E,B,A,F,D")
     .split(",")
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean),
@@ -45,7 +45,7 @@ const SCENARIOS = new Set(
 
 const projectRoot = path.resolve(__dirname, "..", "..");
 const userData =
-  process.env.YARK_VALIDATE_USER_DATA?.trim() ||
+  process.env.NEWGEN_VALIDATE_USER_DATA?.trim() ||
   path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "yark-server-manager");
 const dbPath = path.join(userData, "yark-server-manager.db");
 const realSteamCmdCandidate = path.join(userData, "steamcmd", "steamcmd.exe");
@@ -75,14 +75,14 @@ function requireNodeSqlite() {
 
 function openDb() {
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`YARK database not found at ${dbPath}. Launch the app once, or set YARK_VALIDATE_USER_DATA.`);
+    throw new Error(`NewGen database not found at ${dbPath}. Launch the app once, or set NEWGEN_VALIDATE_USER_DATA.`);
   }
   const { DatabaseSync } = requireNodeSqlite();
   try {
     return new DatabaseSync(dbPath);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    throw new Error(`Failed to open YARK database at ${dbPath}: ${detail}`);
+    throw new Error(`Failed to open NewGen database at ${dbPath}: ${detail}`);
   }
 }
 
@@ -167,7 +167,7 @@ function assertPrerequisites() {
       [
         "Refusing to run without --confirm.",
         "This script drives a real ASA profile, may start/stop the server, and for scenario C",
-        "temporarily points YARK Settings at a temporary failing SteamCMD stub (then restores).",
+        "temporarily points NewGen Settings at a temporary failing SteamCMD stub (then restores).",
         "It never renames your real steamcmd.exe.",
         "",
         "Re-run with: node scripts/validation/validate-safe-update.cjs --confirm",
@@ -193,7 +193,7 @@ function assertPrerequisites() {
   requireNodeSqlite();
 
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`YARK DB not found: ${dbPath}`);
+    throw new Error(`NewGen DB not found: ${dbPath}`);
   }
 
   const configured = readSetting("steamcmdPath");
@@ -291,7 +291,7 @@ async function launchApp() {
   const app = await electron.launch({
     args: ["."],
     cwd: projectRoot,
-    env: { ...process.env, YARK_E2E_USER_DATA: userData },
+    env: { ...process.env, NEWGEN_E2E_USER_DATA: userData },
     timeout: 120_000,
   });
   const window = await app.firstWindow();
@@ -373,7 +373,7 @@ function summarizeBackups(rows) {
 }
 
 function expectedPreUpdateKinds() {
-  return (process.env.YARK_VALIDATE_EXPECTED_BACKUP_KINDS || "world")
+  return (process.env.NEWGEN_VALIDATE_EXPECTED_BACKUP_KINDS || "world")
     .split(",")
     .map((kind) => kind.trim().toLowerCase())
     .filter(Boolean);
@@ -665,7 +665,7 @@ async function run() {
     evidence.commit = "unknown";
   }
 
-  console.log("\nWARNING: Manual real-host run. Uses your YARK userData DB and a disposable ASA profile.");
+  console.log("\nWARNING: Manual real-host run. Uses your NewGen userData DB and a disposable ASA profile.");
   console.log("Scenario C temporarily changes steamcmdPath to a temp stub; your real steamcmd.exe is not renamed.");
 
   const order = ["C", "E", "B", "A", "F", "D"];

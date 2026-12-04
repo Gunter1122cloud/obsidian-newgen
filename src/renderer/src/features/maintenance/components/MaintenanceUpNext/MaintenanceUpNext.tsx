@@ -221,7 +221,7 @@ export function MaintenanceUpNext(props: Props): ReactElement {
               <Tooltip
                 label={
                   policy.steamUpdateAvailable
-                    ? "Warn players, then run YARK's safe update"
+                    ? "Warn players, then run NewGen's safe update"
                     : "No new Ark server version available yet"
                 }
                 withArrow

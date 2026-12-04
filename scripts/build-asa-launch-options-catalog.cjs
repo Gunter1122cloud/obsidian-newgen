@@ -20,7 +20,7 @@ const API_URL =
 const CATALOG_VERSION = "0.2.0";
 
 /** @type {Array<{ id: string; pattern: RegExp; token: string; notes: string }>} */
-const YARK_OWNED = [
+const NEWGEN_OWNED = [
   {
     id: "map-session",
     pattern: /SessionName=/i,
@@ -79,7 +79,7 @@ function fetchText(url) {
       url,
       {
         headers: {
-          "User-Agent": "YARK-server-manager-catalog-builder/0.1 (+https://github.com/gabomarin/yark)",
+          "User-Agent": "NewGen-catalog-builder/0.1 (+https://github.com/Gunter1122cloud/obsidian-newgen)",
           Accept: "application/json",
         },
       },
@@ -384,8 +384,8 @@ function tokenId(token) {
     .slice(0, 80);
 }
 
-function findYarkOwned(token) {
-  return YARK_OWNED.find((row) => row.pattern.test(token)) ?? null;
+function findNewGenOwned(token) {
+  return NEWGEN_OWNED.find((row) => row.pattern.test(token)) ?? null;
 }
 
 function findStableId(token) {
@@ -393,7 +393,7 @@ function findStableId(token) {
 }
 
 function classifyStatus(fields, owned) {
-  if (owned) return "yarkOwned";
+  if (owned) return "newGenOwned";
   if (String(fields.status || "").toLowerCase() === "deprecated") return "unsupported";
   const asa = String(fields.inASA || "").trim();
   if (asa === "Yes") return "supported";
@@ -453,7 +453,7 @@ function buildEntries(rows, reviewedAt) {
   for (const fields of rows) {
     const token = String(fields.name || "").trim();
     if (!token) continue;
-    const owned = findYarkOwned(token);
+    const owned = findNewGenOwned(token);
     const valueType = /^-ServerPlatform=/i.test(token) ? "enum" : inferValueType(token);
     const status = classifyStatus(fields, owned);
     const id = owned?.id ?? findStableId(token) ?? tokenId(token);
@@ -483,7 +483,7 @@ function buildEntries(rows, reviewedAt) {
       ],
       reviewedAt,
       notes: owned
-        ? "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+        ? "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
         : status === "uncertain"
           ? "Wiki ASA column is Unknown (neither Check nor Missing) — keep for audit only."
           : status === "unsupported" && String(fields.inASA) === "No"
@@ -496,7 +496,7 @@ function buildEntries(rows, reviewedAt) {
     }
   }
 
-  for (const owned of YARK_OWNED) {
+  for (const owned of NEWGEN_OWNED) {
     if (byId.has(owned.id)) continue;
     const token = owned.token;
     const valueType = inferValueType(token);
@@ -512,7 +512,7 @@ function buildEntries(rows, reviewedAt) {
       description: copy.description,
       example: copy.example,
       defaultSemantics: owned.notes,
-      status: "yarkOwned",
+      status: "newGenOwned",
       conflicts: [`extraArgs:${token.split("=")[0]}`],
       wikiAsa: "n/a",
       wikiAse: "n/a",
@@ -520,12 +520,12 @@ function buildEntries(rows, reviewedAt) {
       wikiSincePatch: null,
       sources: [
         {
-          label: "YARK launch-args.ts",
-          url: "https://github.com/gabomarin/yark/blob/main/src/backend/domains/instances/launch-args.ts",
+          label: "NewGen launch-args.ts",
+          url: "https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/src/backend/domains/instances/launch-args.ts",
         },
       ],
       reviewedAt,
-      notes: "Synthetic YARK-owned entry — not sourced from the wiki Argument table.",
+      notes: "Synthetic NewGen-owned entry — not sourced from the wiki Argument table.",
     });
   }
 
@@ -555,7 +555,7 @@ async function main() {
   const reviewedAt = new Date().toISOString().slice(0, 10);
   const entries = buildEntries(rows, reviewedAt);
 
-  const counts = { supported: 0, unsupported: 0, uncertain: 0, yarkOwned: 0 };
+  const counts = { supported: 0, unsupported: 0, uncertain: 0, newGenOwned: 0 };
   for (const e of entries) counts[e.status] += 1;
 
   const catalog = {
@@ -568,7 +568,7 @@ async function main() {
       note: "ASA Check/Missing icons come from template field inASA (Yes/No/Unknown). Catalog is reviewed offline; wiki is not trusted at runtime.",
     },
     ownershipRules: {
-      yarkOwnedExcludedFromSelectable: true,
+      newGenOwnedExcludedFromSelectable: true,
       uncertainNotSelectable: true,
       unsupportedNotSelectable: true,
       composerOrder: [

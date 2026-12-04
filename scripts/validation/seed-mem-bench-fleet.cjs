@@ -97,7 +97,7 @@ function seedFleet(userData) {
 function main() {
   const userData = path.resolve(process.argv[2] ?? defaultUserData);
   const result = seedFleet(userData);
-  const exe = path.join(projectRoot, "dist", "win-unpacked", "YARK server manager.exe");
+  const exe = path.join(projectRoot, "dist", "win-unpacked", "NewGen server manager.exe");
   console.log(`Seeded ${result.count} profiles at ${userData}`);
   console.log(`DB: ${result.dbPath}`);
   console.log("");

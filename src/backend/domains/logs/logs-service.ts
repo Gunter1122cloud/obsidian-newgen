@@ -534,7 +534,7 @@ export class LogsService {
       "info",
       `Log retention (${trigger}) removed ${result.deleted} item(s) (${eventsDeleted} events, ${updateDeleted} update logs).`,
       {
-        what: "YARK applied the operational log retention policy.",
+        what: "NewGen applied the operational log retention policy.",
         context: {
           trigger,
           deleted: result.deleted,
@@ -652,7 +652,7 @@ export class LogsService {
   }
 
   /**
-   * Resolve an update-log path and ensure it stays inside the YARK update-logs root.
+   * Resolve an update-log path and ensure it stays inside the NewGen update-logs root.
    */
   private async resolveGuardedUpdateLogPath(
     serverId: string,
@@ -668,7 +668,7 @@ export class LogsService {
     const candidate = resolve(root, fileName);
     const rel = relative(root, candidate);
     if (rel.startsWith("..") || rel === "") {
-      return { ok: false, reason: "Path is outside the YARK update-logs root" };
+      return { ok: false, reason: "Path is outside the NewGen update-logs root" };
     }
     return { ok: true, path: candidate };
   }

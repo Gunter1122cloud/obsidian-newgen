@@ -1,6 +1,6 @@
 # Server lifecycle (launch, process, profile → INI)
 
-How YARK builds dedicated-server command lines, syncs profile networking into
+How NewGen builds dedicated-server command lines, syncs profile networking into
 `GameUserSettings.ini`, spawns `ArkAscendedServer.exe`, and decides ready /
 stop / kill. Adjacent INI sanitize and configuration-assistant rules that
 affect start and config writes are summarized at the end.
@@ -109,7 +109,7 @@ no Custom… free-text path on create. Edit, import, and clone keep Custom… as
 
 Operator flow: Server Information **Map** opens an input-like field with a visual popover
 (Official thumbs + Map mods on edit). **Search Maps…** opens a CurseForge Maps card grid →
-confirm Map Name → YARK sets `map`, `mapModId`, and enables the Project ID on `mods`.
+confirm Map Name → NewGen sets `map`, `mapModId`, and enables the Project ID on `mods`.
 Choosing an enabled Map mod from the popover still works on edit.
 
 **Start blockers** (`mapIdentityStartBlockers` / `assertMapIdentityReadyForStart`): for a custom
@@ -168,11 +168,11 @@ Constraints:
   executable path separately, and `argv0` is quoted explicitly, so a spaced
   install path does not require a shell wrapper.
 - Spawn is always **detached** so ASA can survive an unexpected Electron exit
-  (crash / Task Manager). While a server is managed, YARK **checkpoints**
+  (crash / Task Manager). While a server is managed, NewGen **checkpoints**
   process identity (PID + OS creation time required) and clears it on clean
   stop/exit. On the next launch, startup re-validates identity before reattach.
   There is no user-facing Leave-running quit option — prefer **Close window to
-  tray** to keep YARK (and backups) alive. Stop waits for starting with a
+  tray** to keep NewGen (and backups) alive. Stop waits for starting with a
   readiness timeout so quit cannot hang forever.
 - Native console and piped stdout remain separate **windows**. Runtime always
   tails `ShooterGame/Saved/Logs/ShooterGame.log` (and still captures piped
@@ -181,7 +181,7 @@ Constraints:
   (`MAX_RUNTIME_LOG_LINES = 1200`) is cleared on the **next Start**, not when
   the process crashes — so CFCore/Fatal lines stay visible until you launch again.
   An unexpected exit during `starting` (including exit code 0) is an error;
-  YARK records `server_crashed` only after that process exit (not spawn/RCON/kill
+  NewGen records `server_crashed` only after that process exit (not spawn/RCON/kill
   failures while the child is still live), with a bounded ShooterGame.log excerpt
   from **this** run when CFCore/Fatal lines are present. Closing the native
   console (or Task Manager End task / Ctrl+C) while `starting` or `running`
@@ -236,7 +236,7 @@ updates cannot change it; only `InstanceService.setServerEnabled` may do so.
 - **Clone server** is profile-only by default (new name, ports, empty/missing
   install path) but **always copies** source `Game.ini` and `GameUserSettings.ini`
   when those files exist, then writes the clone’s ports, session name, and
-  passwords. Missing INIs fall back to YARK defaults. An optional **Copy entire server folder**
+  passwords. Missing INIs fall back to NewGen defaults. An optional **Copy entire server folder**
   checkbox copies the source install tree with robocopy (`push:clone-install-progress`,
   cancel via `servers:clone-copy-cancel`). Robocopy uses `/XJ` and destination
   preflight so Windows junctions are not followed (#322). The source must be stopped. Copy is
@@ -245,7 +245,7 @@ updates cannot change it; only `InstanceService.setServerEnabled` may do so.
   destination when possible; the clone then applies profile-owned INI keys so the
   new ports and session name match. Distinct from Copy configuration (#95).
 - **Create / clone install path** must be missing or an empty folder, not inside
-  another YARK profile or ASA tree (path segment _or_ unmanaged parent that
+  another NewGen profile or ASA tree (path segment _or_ unmanaged parent that
   contains `ShooterGame`), and must not contain another managed install.
   Non-empty ASA trees use **Import install**. Disk probes are async under the
   fleet-create lock. The create form previews fleet nesting immediately and
@@ -258,7 +258,7 @@ updates cannot change it; only `InstanceService.setServerEnabled` may do so.
   **Move installation** (`servers:move-install`): requires stopped idle server,
   lock `"move-install"`, source health `ready`, empty/missing destination.
   Same-volume moves use folder rename (with verify + rollback); cross-volume
-  copies via a YARK-owned temp folder (includes `ShooterGame\Saved`) with live
+  copies via a NewGen-owned temp folder (includes `ShooterGame\Saved`) with live
   copy progress (free-space estimate), then promote. Size estimates and Robocopy
   skip Windows junctions; destination links fail closed before copy (#322). After verify, commit
   `install_dir` and delete the previous folder when it still exists. Progress:
@@ -279,10 +279,10 @@ server** (#623) opens the same confirm (`servers:delete` with required
 `{ deleteInstallFiles: boolean }`). Both modes reject while the process is
 active. Missing profiles are a no-op.
 
-| Mode                                                       | UI                                          | Disk                                                                  | Notes                                                                                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Remove from YARK only** (default when a choice is shown) | Keeps install path copy; blue “kept” alert  | Never calls `rm` on `installDir`                                      | Allowed even when another profile shares the path. Import (#254/#283) can re-adopt a **ready** tree, or an **incomplete** tree with opt-in |
-| **Delete everything**                                      | Danger alert; confirm **Delete everything** | Recursive wipe of `installDir` after wipe-safety + shared-path checks | Same full wipe as before #267                                                                                                              |
+| Mode                                                         | UI                                          | Disk                                                                  | Notes                                                                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Remove from NewGen only** (default when a choice is shown) | Keeps install path copy; blue “kept” alert  | Never calls `rm` on `installDir`                                      | Allowed even when another profile shares the path. Import (#254/#283) can re-adopt a **ready** tree, or an **incomplete** tree with opt-in |
+| **Delete everything**                                        | Danger alert; confirm **Delete everything** | Recursive wipe of `installDir` after wipe-safety + shared-path checks | Same full wipe as before #267                                                                                                              |
 
 **Empty install folder:** when install health is `empty` (folder exists but has
 no ASA files — typical never-installed profile), the mode picker is hidden and
@@ -301,8 +301,8 @@ record the path.
 
 **Contrast with related flows:**
 
-- **Disable** (#129) — profile stays in YARK; no spawn. Not a removal.
-- **Remove from YARK only** (#267) — catalog row gone; ASA folder untouched.
+- **Disable** (#129) — profile stays in NewGen; no spawn. Not a removal.
+- **Remove from NewGen only** (#267) — catalog row gone; ASA folder untouched.
 - **Delete everything** (#267) — profile + install folder wipe.
 - **Import install** (#254) — reverse of profile-only remove: adopt an existing
   on-disk folder as a new profile (ready installs only).
@@ -393,7 +393,7 @@ grace (~45s), then require a successful probe, a settle window (~15s), and a
 confirming probe before `"running"` (poll `DEFAULT_READY_POLL_MS = 3000`, timeout
 `DEFAULT_READY_TIMEOUT_MS = 10 * 60 * 1000`). Log patterns can unlock probes
 early; `skipReadinessCheck` skips this for tests / binaries without RCON.
-Timeout → `"error"` + terminate. After promotion to `"running"`, YARK waits ~8s
+Timeout → `"error"` + terminate. After promotion to `"running"`, NewGen waits ~8s
 then force-writes profile-owned GUS keys (and `Version=5` if missing) to disk
 again (`writeLiveDisk`) so an ASA rewrite near boot does not leave blank ports /
 missing admin password. The persistent UI RCON session connects a few seconds
@@ -473,9 +473,9 @@ table: lock conflict / not running → reject before work; stop failure → no
 backup/start; backup failure → one recovery start, report failure; start failure → left stopped
 with a completed `pre_restart` snapshot if the backup succeeded.
 
-**App quit (#59):** Tray **Quit YARK**, sidebar footer **Quit YARK** (#532), and
+**App quit (#59):** Tray **Quit NewGen**, sidebar footer **Quit NewGen** (#532), and
 closing the window with **Close window to tray** disabled all enter
-`before-quit`. When managed servers are active, YARK always shows a confirmation
+`before-quit`. When managed servers are active, NewGen always shows a confirmation
 dialog (Stop / Cancel):
 
 - **Stop**: wait for any still-starting servers, then graceful stop (SaveWorld →
@@ -483,7 +483,7 @@ dialog (Stop / Cancel):
 - **Cancel**: abort quit and restore the window.
 
 There is no Settings Ask/Stop preference and no Leave-running quit option.
-Prefer **Close window to tray** so YARK (and scheduled/player backups) keep
+Prefer **Close window to tray** so NewGen (and scheduled/player backups) keep
 running with the servers. Process attach/detach exists for **crash recovery and
 forced closes** (Task Manager / unexpected Electron exit): durable checkpoints
 written while servers are active; startup validates candidates, reattaches
@@ -509,21 +509,21 @@ the window visible through wait/save/backup progress).
 
 ### System tray and Windows startup (#54)
 
-- **Close window to tray** (default on): the window close button hides YARK to
+- **Close window to tray** (default on): the window close button hides NewGen to
   the system tray instead of quitting. Minimize still uses the normal taskbar.
   Optional Windows banner (Settings → General → **Desktop alerts** →
   **Hide to tray**, default on; also requires the master switch);
   click the banner or tray icon to reopen. Quit from the tray menu or the
-  sidebar footer **Quit YARK** control (#532; What's-new-style confirm, then the
+  sidebar footer **Quit NewGen** control (#532; What's-new-style confirm, then the
   same quit path) to exit. There is no native application menu bar (Electron
   default File/Edit/View/Help is disabled).
 - **Start with Windows** (default off): uses Electron `setLoginItemSettings` so
   toggling does not leave duplicate login registrations. Dev (`electron .`)
   registers the Electron binary with the app path as an argument; packaged
-  builds register `YARK.exe`. This does **not** auto-start ASA servers (#53).
+  builds register `NewGen.exe`. This does **not** auto-start ASA servers (#53).
 - Packaged second-instance launches focus the existing window
   (`requestSingleInstanceLock`). Unpackaged/`npm run dev` skips that lock so a
-  local build can run beside an installed YARK. Set `YARK_E2E_USER_DATA` in
+  local build can run beside an installed NewGen. Set `NEWGEN_E2E_USER_DATA` in
   `.env.local` (see `.env.example`) whenever both may be open — without it they
   share the same `%APPDATA%` SQLite profile, and concurrent writes can corrupt
   the database.
@@ -551,12 +551,12 @@ different profile ids (any kind). Create/update check all other profiles;
 start checks **active** others only. **Create** and **Clone** (and auto-clone)
 suggest the next free game/query/RCON triplet via `suggestNextPortTriplet`
 (factory defaults `7777` / `27015` / `27020`, then +10 steps that skip ports
-already used by other YARK profiles).
+already used by other NewGen profiles).
 
 Host probe (start only): bind-probes UDP game/query and TCP RCON. Busy includes
 best-effort Windows owner PID/name (async PowerShell). Inconclusive never claims
 occupied; it blocks unless `skipPortValidation`. Suggestions use the same bind
-probe and skip ports reserved by other YARK profiles. Start checks active peers
+probe and skip ports reserved by other NewGen profiles. Start checks active peers
 using each peer’s **runtime** ports (session overrides included).
 
 Hot profile updates while running are allowed; ports/map take effect after the
@@ -623,12 +623,12 @@ setting catalog: [ini-metadata.md](ini-metadata.md) (PINI-016 / #659).
     live error): same validate, then **queue** both files in SQLite (last save
     wins) — do **not** write the live install files (ASA can clobber them).
     Emits `push:server-ini-changed` so an open Configuration editor reloads.
-  - Trusted YARK writers (`syncProfileOwnedKeys`, flush, config transfer, cluster
+  - Trusted NewGen writers (`syncProfileOwnedKeys`, flush, config transfer, cluster
     template apply) do not use the editor baseline API.
   - Fingerprints hash the sanitized editor payload with profile password keys
     redacted (those keys are always reapplied from the Server profile). While a
     **pending** draft is active, the baseline is the draft the operator sees —
-    live-disk edits made outside YARK are still overwritten when that draft
+    live-disk edits made outside NewGen are still overwritten when that draft
     flushes after stop (#530).
 - **Flush** after the process has exited (plain Stop, force-kill paths) and
   again as a start-guard before `syncProfileSettingsToIni` (covers crash /
@@ -655,7 +655,7 @@ setting catalog: [ini-metadata.md](ini-metadata.md) (PINI-016 / #659).
 - Complex tuple and list lines (loot, spawns, crafting, engrams, stat arrays)
   are read by `ini-complex-value.ts` (PINI-010 / #680). A read with no adopted
   edit does not rewrite the file. An edit reprints only that entry. A line
-  YARK does not understand stays as loaded. Scalar visual Save still leaves
+  NewGen does not understand stays as loaded. Scalar visual Save still leaves
   those lines untouched. Contract:
   [ini-metadata.md](ini-metadata.md#complex-values).
 - Semantic save checks (only when `[ServerSettings]` present): `RCONPort`
@@ -721,12 +721,12 @@ Profile → Pace → Breeding → World → QoL → Review (`STEP_COUNT = 6`).
 ## Import existing ASA install (#254 / #283)
 
 When ASA files already exist on disk (orphaned after **Start empty**, or adopted
-from another manager) but YARK has no profile:
+from another manager) but NewGen has no profile:
 
 1. Overview / workspace **New server ▾** → **Import install** (empty fleet also
    offers **Import existing install**).
 2. Point at the **ASA dedicated root** (folder that contains `ShooterGame`).
-3. YARK probes install health on folder selection:
+3. NewGen probes install health on folder selection:
    - **Ready** — Continue unlocked (default Import path).
    - **Incomplete** — Continue stays blocked until the operator checks
      **Import anyway — Install/Verify before Start** (#283). Profile is created;
@@ -746,9 +746,9 @@ from another manager) but YARK has no profile:
    sync on **Start** (same as other profiles). Discovered mod Project IDs import
    **disabled**. Incomplete import does **not** auto-start SteamCMD.
    Before Start, the Server tab shows identity fields that differ between
-   `GameUserSettings.ini` and YARK. The operator can use the file values, after
-   a check that the ports do not clash with another server, or keep the YARK
-   values. A missing admin password or blank port keeps the YARK value and still
+   `GameUserSettings.ini` and NewGen. The operator can use the file values, after
+   a check that the ports do not clash with another server, or keep the NewGen
+   values. A missing admin password or blank port keeps the NewGen value and still
    adopts the rest. A missing join password clears that password. RCON stays on.
    Rates, stacks, spawners, and every other line stay.
    The choice does not block Start. Password rows name the field and omit the
@@ -769,19 +769,19 @@ UI badges: `importHealthBadgeLabel` in
 
 **Ready** unlocks Continue. **Incomplete** unlocks Continue only after the
 explicit opt-in checkbox. Other badges block import and show guidance next to
-the path field (including folders already owned by another YARK profile):
+the path field (including folders already owned by another NewGen profile):
 
-| Badge                  | When it appears                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ready**              | Chosen folder is a usable ASA dedicated root (`ArkAscendedServer.exe` present under the expected Win64 path).                                                                               |
-| **Already managed**    | Folder matches an existing YARK profile `installDir` (case-insensitive). Continue is blocked; open that server instead.                                                                     |
-| **Nested folder**      | Path contains a `ShooterGame` segment but is not the dedicated root (e.g. `...\ShooterGame\Binaries\Win64`). YARK suggests the parent of `ShooterGame` and offers **Use suggested folder**. |
-| **Empty folder**       | Path exists and is empty — fine for SteamCMD install via New server, not for Import (no opt-in).                                                                                            |
-| **Incomplete**         | ASA markers exist (`ShooterGame` / `Engine` / `steamapps`) but the dedicated executable is missing or the tree is only partial. Opt-in checkbox required to Continue (#283).                |
-| **Missing path**       | Path does not exist on disk.                                                                                                                                                                |
-| **Inaccessible**       | Path exists but YARK cannot read it (permissions).                                                                                                                                          |
-| **Not an ASA install** | Non-empty folder without ASA layout (wrong folder / foreign contents). Operator-facing label for classifier health `suspicious` — not a malware warning.                                    |
-| **Check failed**       | Unexpected I/O while probing the path.                                                                                                                                                      |
+| Badge                  | When it appears                                                                                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ready**              | Chosen folder is a usable ASA dedicated root (`ArkAscendedServer.exe` present under the expected Win64 path).                                                                                 |
+| **Already managed**    | Folder matches an existing NewGen profile `installDir` (case-insensitive). Continue is blocked; open that server instead.                                                                     |
+| **Nested folder**      | Path contains a `ShooterGame` segment but is not the dedicated root (e.g. `...\ShooterGame\Binaries\Win64`). NewGen suggests the parent of `ShooterGame` and offers **Use suggested folder**. |
+| **Empty folder**       | Path exists and is empty — fine for SteamCMD install via New server, not for Import (no opt-in).                                                                                              |
+| **Incomplete**         | ASA markers exist (`ShooterGame` / `Engine` / `steamapps`) but the dedicated executable is missing or the tree is only partial. Opt-in checkbox required to Continue (#283).                  |
+| **Missing path**       | Path does not exist on disk.                                                                                                                                                                  |
+| **Inaccessible**       | Path exists but NewGen cannot read it (permissions).                                                                                                                                          |
+| **Not an ASA install** | Non-empty folder without ASA layout (wrong folder / foreign contents). Operator-facing label for classifier health `suspicious` — not a malware warning.                                      |
+| **Check failed**       | Unexpected I/O while probing the path.                                                                                                                                                        |
 
 ## Common pitfalls
 

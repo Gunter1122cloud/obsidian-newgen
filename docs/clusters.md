@@ -3,7 +3,7 @@
 Profile-level checks for Cross-ARK Data Transfer setup: shared **Cluster ID**
 and **cluster directory**. The Clusters page surfaces backend reports; it does
 **not** probe live creature/item transfers. A real-host two-map transfer
-checklist was completed ([#22](https://github.com/gabomarin/yark/issues/22));
+checklist was completed (#22 (upstream history));
 runbook + redacted evidence: [spikes/22-cluster-live-transfers.md](spikes/22-cluster-live-transfers.md).
 
 ## Intent
@@ -21,24 +21,24 @@ Multiple servers on the same map in one cluster are allowed and not flagged.
 
 ## Module map
 
-| Role                              | Path                                                                                                                                                                                                                                                                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compliance rules                  | `src/backend/domains/cluster/compliance.ts` (`checkClusterCompliance`)                                                                                                                                                                                                                                                       |
-| Instance facade                   | `src/backend/domains/instances/instance-service.ts` (`checkClusters`)                                                                                                                                                                                                                                                        |
-| Launch args (cluster trio)        | `src/backend/domains/instances/launch-args.ts`                                                                                                                                                                                                                                                                               |
-| Profile validation                | `src/backend/domains/instances/validation.ts`                                                                                                                                                                                                                                                                                |
-| Port conflicts helper             | `src/shared/port-conflicts.ts` (`findPortConflicts`)                                                                                                                                                                                                                                                                         |
-| Contracts                         | `src/shared/types.ts` (`ClusterComplianceReport`, `ClusterComplianceIssue`)                                                                                                                                                                                                                                                  |
-| IPC channel                       | `src/shared/ipc.ts` (`cluster:check`) → `window.api.checkCluster()`                                                                                                                                                                                                                                                          |
-| IPC handler                       | `src/main/ipc-handlers.ts`                                                                                                                                                                                                                                                                                                   |
-| Preload                           | `src/preload/index.ts`                                                                                                                                                                                                                                                                                                       |
-| Fleet UI                          | `src/renderer/src/features/clusters/` (`ClustersPage`, `clusterModel`, `createClusterModel`, `membershipModel`, `CreateClusterModal`, `AddServersModal`, `RemoveServersModal`, `ClusterIniTemplateModal`)                                                                                                                    |
-| Cluster INI templates             | `src/backend/domains/config/cluster-ini-template-service.ts`, `src/backend/domains/config/cluster-ini-template-apply-service.ts`, `src/backend/domains/config/ini-compose.ts`, `src/backend/infra/db/cluster-ini-template-repository.ts`, `src/shared/asa/yark-owned-ini-keys.ts`, `src/shared/ini/ini-setting-decisions.ts` |
-| Known cluster picker              | `src/renderer/src/features/clusters/knownClusterOptions.ts`                                                                                                                                                                                                                                                                  |
-| First-run setup (pending cluster) | `src/renderer/src/features/setup-wizard/` — optional Cluster ID/dir persisted in `onboarding.v1` until the first successful create/import (#298)                                                                                                                                                                             |
-| Create / edit form                | `src/renderer/src/features/servers/components/ServerForm/`                                                                                                                                                                                                                                                                   |
-| Onboarding (experience + files)   | `src/renderer/src/features/server-workspace/components/ServerOnboardingChecklist/`                                                                                                                                                                                                                                           |
-| Visual helper                     | `scripts/visual-clusters.cjs`                                                                                                                                                                                                                                                                                                |
+| Role                              | Path                                                                                                                                                                                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compliance rules                  | `src/backend/domains/cluster/compliance.ts` (`checkClusterCompliance`)                                                                                                                                                                                                                                                         |
+| Instance facade                   | `src/backend/domains/instances/instance-service.ts` (`checkClusters`)                                                                                                                                                                                                                                                          |
+| Launch args (cluster trio)        | `src/backend/domains/instances/launch-args.ts`                                                                                                                                                                                                                                                                                 |
+| Profile validation                | `src/backend/domains/instances/validation.ts`                                                                                                                                                                                                                                                                                  |
+| Port conflicts helper             | `src/shared/port-conflicts.ts` (`findPortConflicts`)                                                                                                                                                                                                                                                                           |
+| Contracts                         | `src/shared/types.ts` (`ClusterComplianceReport`, `ClusterComplianceIssue`)                                                                                                                                                                                                                                                    |
+| IPC channel                       | `src/shared/ipc.ts` (`cluster:check`) → `window.api.checkCluster()`                                                                                                                                                                                                                                                            |
+| IPC handler                       | `src/main/ipc-handlers.ts`                                                                                                                                                                                                                                                                                                     |
+| Preload                           | `src/preload/index.ts`                                                                                                                                                                                                                                                                                                         |
+| Fleet UI                          | `src/renderer/src/features/clusters/` (`ClustersPage`, `clusterModel`, `createClusterModel`, `membershipModel`, `CreateClusterModal`, `AddServersModal`, `RemoveServersModal`, `ClusterIniTemplateModal`)                                                                                                                      |
+| Cluster INI templates             | `src/backend/domains/config/cluster-ini-template-service.ts`, `src/backend/domains/config/cluster-ini-template-apply-service.ts`, `src/backend/domains/config/ini-compose.ts`, `src/backend/infra/db/cluster-ini-template-repository.ts`, `src/shared/asa/newgen-owned-ini-keys.ts`, `src/shared/ini/ini-setting-decisions.ts` |
+| Known cluster picker              | `src/renderer/src/features/clusters/knownClusterOptions.ts`                                                                                                                                                                                                                                                                    |
+| First-run setup (pending cluster) | `src/renderer/src/features/setup-wizard/` — optional Cluster ID/dir persisted in `onboarding.v1` until the first successful create/import (#298)                                                                                                                                                                               |
+| Create / edit form                | `src/renderer/src/features/servers/components/ServerForm/`                                                                                                                                                                                                                                                                     |
+| Onboarding (experience + files)   | `src/renderer/src/features/server-workspace/components/ServerOnboardingChecklist/`                                                                                                                                                                                                                                             |
+| Visual helper                     | `scripts/visual-clusters.cjs`                                                                                                                                                                                                                                                                                                  |
 
 Reports refresh on App bootstrap/`refresh()` and whenever the Clusters view
 opens (the page calls refresh on mount). There is no separate Recheck button.
@@ -126,7 +126,7 @@ Report shape:
 
 - Guidance card: both ID + directory required; page ≠ live transfer validation.
 - **Create cluster** wizard: pick one or more stopped unclustered servers, set/generate a
-  unique Cluster ID (`yark-cluster-` plus 8 hex digits, for example `yark-cluster-7f3a9c2e`, retried if this PC already uses that suffix), choose a shared Windows directory, preview, then save
+  unique Cluster ID (`newgen-cluster-` plus 8 hex digits, for example `newgen-cluster-7f3a9c2e`, retried if this PC already uses that suffix), choose a shared Windows directory, preview, then save
   membership via `servers:update` (no standalone cluster entity). Partial save
   failures roll profiles back to the previous cluster fields when possible.
 - Summary badges: cluster count, ready (no errors), error clusters, warning-only
@@ -143,7 +143,7 @@ Report shape:
   GameUserSettings.ini editor (#88) with the same visual table patterns as the
   server INI editor (file segmented switch, search, category groups, typed
   controls). Templates persist in SQLite by cluster ID
-  and never write member install directories. YARK-owned keys (session name, ports,
+  and never write member install directories. NewGen-owned keys (session name, ports,
   passwords) and ASE-legacy mod keys (`ActiveMods`, `ActiveMapMod`,
   `ActiveTotalConversion`) are hidden and stripped on save — ASA mods use
   CurseForge `-mods=` from the profile. Per-member **Promote** / **Restore** and
@@ -182,11 +182,11 @@ Report shape:
 - Deleting a template does not delete any server INI files on disk.
 - Clusters that exist only as profile fields can still own a template (including
   after all members leave — the row remains until deleted).
-- Owned keys / decisions: `src/shared/asa/yark-owned-ini-keys.ts`, `src/shared/ini/ini-setting-decisions.ts` ([ini-metadata.md](ini-metadata.md))
+- Owned keys / decisions: `src/shared/asa/newgen-owned-ini-keys.ts`, `src/shared/ini/ini-setting-decisions.ts` ([ini-metadata.md](ini-metadata.md))
   - **profileSync**: RCON / passwords / SessionName / Port / QueryPort
     (`syncProfileSettingsToIni` / `applyProfileOwnedKeysToGameUserSettings`)
   - **aseLegacy**: `ActiveMods`, `ActiveMapMod`, `ActiveTotalConversion` (ASE /
-    Steam Workshop INI path; unused on ASA — YARK launches `-mods=` from
+    Steam Workshop INI path; unused on ASA — NewGen launches `-mods=` from
     profile CurseForge IDs)
 
 ### Transfer / tribute settings (#325)
@@ -210,7 +210,7 @@ The **Cluster-wide settings** group aligns these keys across members:
   `MaxTributeCharacters` (10) — values below the catalog defaults are rejected.
   The catalog warns that increases may corrupt cluster/player data; its item
   and creature upper-limit figures are community claims marked unverified, so
-  YARK displays that guidance without presenting it as a confirmed safe cap.
+  NewGen displays that guidance without presenting it as a confirmed safe cap.
 
 The editor saves the cluster template by default. When the template is missing
 or its `GameUserSettings.ini` only contains the six cluster-wide tribute keys,
@@ -243,7 +243,7 @@ tab. They are excluded from cluster-wide drift checks and applies.
   create a new cluster ID and does not seed INI. When no clusters exist yet,
   shows **Create a cluster first…** (navigates to Clusters). Networking shows a
   live **Port conflicts** alert vs the rest of the fleet (same helper as
-  backend save/start; create suggests non-conflicting ports among YARK profiles —
+  backend save/start; create suggests non-conflicting ports among NewGen profiles —
   see #55 / `src/shared/port-suggest.ts`).
 - **Edit server:** free-text `clusterId` / browse `clusterDir` (unchanged); same
   live port-conflict preview when fleet profiles are passed in.
@@ -308,7 +308,7 @@ tab. They are excluded from cluster-wide drift checks and applies.
 | `src/renderer/src/features/clusters/tributeModel.test.ts`                      | Catalog defaults, sparse-template seed re-reads, missing/different values, expiration and slot validation                                     |
 | `tests/unit/create-cluster-model.test.ts`                                      | Eligibility, ID/dir validation, create input                                                                                                  |
 | `tests/unit/membership-model.test.ts`                                          | Add/remove eligibility, join ports, leave input                                                                                               |
-| `tests/unit/yark-owned-ini-keys.test.ts`                                       | Owned-key strip / match                                                                                                                       |
+| `tests/unit/newgen-owned-ini-keys.test.ts`                                     | Owned-key strip / match                                                                                                                       |
 | `tests/unit/cluster-ini-template.test.ts`                                      | Template repo/service CRUD + validation                                                                                                       |
 | `tests/unit/ini-compose.test.ts`                                               | Template↔member composition + secret redaction                                                                                                |
 | `tests/unit/cluster-ini-template-apply.test.ts`                                | Restore/promote/seed commit + selective files (#181) + failure preservation                                                                   |

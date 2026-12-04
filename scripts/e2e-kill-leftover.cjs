@@ -1,5 +1,5 @@
 /**
- * Kill leftover Electron/YARK windows from local E2E runs.
+ * Kill leftover Electron/NewGen windows from local E2E runs.
  *
  * Usage: node scripts/e2e-kill-leftover.cjs
  *        npm run e2e:kill-leftover

@@ -127,7 +127,7 @@ function catalogFor(event: AppEvent): AppEventDetails {
       return {
         what: "Crash recovery could not start the server again.",
         suggestion:
-          "Open Logs → Runtime and check the install, then start the server by hand. YARK will not try again until the next crash.",
+          "Open Logs → Runtime and check the install, then start the server by hand. NewGen will not try again until the next crash.",
       };
     case "auto_restart_exhausted":
       return {
@@ -152,7 +152,7 @@ function catalogFor(event: AppEvent): AppEventDetails {
       };
     case "logs_retention_completed":
       return {
-        what: "YARK applied the operational log retention policy.",
+        what: "NewGen applied the operational log retention policy.",
         suggestion: "Removed history is not recoverable. Adjust limits under Settings → Log retention if needed.",
       };
     case "logs_retention_failed":

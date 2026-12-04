@@ -18,7 +18,7 @@ export function asaApiVersionDllPath(installDir: string): string {
   return join(asaWin64Dir(installDir), "Version.dll");
 }
 
-/** YARK-renamed Version.dll so Start without AsaApi (or loader mode) does not inject. */
+/** NewGen-renamed Version.dll so Start without AsaApi (or loader mode) does not inject. */
 export function asaApiVersionDllDisabledPath(installDir: string): string {
   return join(asaWin64Dir(installDir), "Version.dll.yark-off");
 }
@@ -56,6 +56,6 @@ export const ASA_API_RELEASES_LATEST = `${ASA_API_RELEASES_API}/latest`;
 export const ASA_API_VERSION_LOADER_RELEASES_LATEST = `https://api.github.com/repos/${ASA_API_GITHUB_OWNER}/${ASA_API_LOADER_GITHUB_REPO}/releases/latest`;
 
 /**
- * Legacy YARK suffix under Plugins (pre–Disabled_Plugins). Migrated on read/toggle.
+ * Legacy NewGen suffix under Plugins (pre–Disabled_Plugins). Migrated on read/toggle.
  */
 export const ASA_API_PLUGIN_DISABLED_SUFFIX = ".disabled";

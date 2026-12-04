@@ -1,6 +1,6 @@
 # React Doctor
 
-YARK uses [React Doctor](https://react.doctor) as an optional renderer/backend
+NewGen uses [React Doctor](https://react.doctor) as an optional renderer/backend
 hygiene scanner (`npx react-doctor@latest`). It is **not** a merge gate.
 
 ## Baseline (2026-08-21)
@@ -31,7 +31,7 @@ and avoid regressing newly introduced **errors**. Do not mass-fix warnings.
 | `no-loading-flag-reset-outside-finally` | Sites already clear busy flags in `finally` with generation guards; scanner misreads conditional clears.                                     |
 | `prefer-html-dialog`                    | Electron overlays (`AppBusyOverlay`) are intentional, not `<dialog>`.                                                                        |
 
-Giant components (`no-giant-component`) stay **on** — tracked by [#146](https://github.com/gabomarin/yark/issues/146) and `scripts/component-structure-baseline.json`.
+Giant components (`no-giant-component`) stay **on** — tracked by #146 (upstream history) and `scripts/component-structure-baseline.json`.
 
 ## Remaining intentional exceptions (design scan)
 
@@ -46,5 +46,5 @@ After #402 / #403 (2026-08-21):
 
 ## Related
 
-- Operator copy design nits: [#402](https://github.com/gabomarin/yark/issues/402)
-- React Compiler spike: [#404](https://github.com/gabomarin/yark/issues/404) — write-up [react-compiler-spike.md](react-compiler-spike.md) (**postpone** default; opt-in `build:compiler`)
+- Operator copy design nits: #402 (upstream history)
+- React Compiler spike: #404 (upstream history) — write-up [react-compiler-spike.md](react-compiler-spike.md) (**postpone** default; opt-in `build:compiler`)

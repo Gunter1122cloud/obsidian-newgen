@@ -3,7 +3,7 @@
  * Shared between renderer validation and backend composition.
  */
 
-import { isYarkOwnedIniKey } from "../asa/yark-owned-ini-keys";
+import { isNewGenOwnedIniKey } from "../asa/newgen-owned-ini-keys";
 
 export type ConfigTransferIniStrategy = "merge" | "replace";
 
@@ -85,7 +85,7 @@ function iniFileSelectionHasWork(file: ConfigTransferIniFileSelection): boolean 
 
 /** True when this GUS key must never be selected via the INI category. */
 export function isConfigTransferBlockedGusKey(section: string, key: string): boolean {
-  return isYarkOwnedIniKey(section, key);
+  return isNewGenOwnedIniKey(section, key);
 }
 
 /** Merge: keep target order, append missing source entries. Replace: source only. */

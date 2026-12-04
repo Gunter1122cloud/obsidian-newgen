@@ -1,12 +1,12 @@
 ---
-title: Validate ASA server profiles, install paths, and ports in YARK
-description: How YARK validates ARK Ascended dedicated server profiles on Windows — install paths, unique game/query/RCON ports, and required fields.
+title: Validate ASA server profiles, install paths, and ports in NewGen
+description: How NewGen validates ARK Ascended dedicated server profiles on Windows — install paths, unique game/query/RCON ports, and required fields.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import { withBase } from "../../../data/site";
 
-Each profile is one dedicated-server install YARK can manage: path, map, session, ports, passwords, mods, and optional cluster fields.
+Each profile is one dedicated-server install NewGen can manage: path, map, session, ports, passwords, mods, and optional cluster fields.
 
 ## Required shape
 
@@ -28,7 +28,7 @@ Server Information → **Map** is an input-like control that opens a visual popo
 | Group | Use when |
 | --- | --- |
 | **Official** | Built-in ASA maps (thumbnails; e.g. The Island) |
-| **Map mods** | Enabled CurseForge **Maps** packs whose launch token YARK could detect (edit / import / clone) |
+| **Map mods** | Enabled CurseForge **Maps** packs whose launch token NewGen could detect (edit / import / clone) |
 | **Search Maps…** | CurseForge Maps card grid → details (screenshots + description) → confirm Map Name; sets `map`, links `mapModId`, and enables the Project ID |
 | **Custom…** | You type the author launch token yourself (e.g. `Svartalfheim_WP`) — edit / import / clone escape hatch |
 
@@ -36,7 +36,7 @@ Server Information → **Map** is an input-like control that opens a visual popo
 **Map mod** or finishing **Search Maps…** sets the launch token and links the pack’s Project ID.
 Choosing a bare **official** map clears that link. **Official-token remasters** (packs that reuse a
 `KNOWN_MAPS` token) keep `mapModId` and launch with `-MapModID=` before `-mods=` when the pack is
-enabled. **Custom…** is for tokens YARK could not list — you still need the matching map pack
+enabled. **Custom…** is for tokens NewGen could not list — you still need the matching map pack
 **enabled** on [Mods](/docs/mods/) for a correct boot.
 
 Optional **World save folder** (when the on-disk `SavedArks` folder differs from the launch token)
@@ -62,22 +62,22 @@ never copies map identity (including that link).
 
 ## Share connection details
 
-Each time a server starts, YARK refreshes its public IPv4 and shows a copyable `Join: open IP:port`
+Each time a server starts, NewGen refreshes its public IPv4 and shows a copyable `Join: open IP:port`
 command in the workspace header. Open **Share connection details** to view and copy the public IP,
 session name, game port, query port, and join password (shown masked and copied only on demand). The
 public IP is read-only; use refresh to check it again. ASA's `open` command needs an **IP address**,
-not a hostname. YARK ships **no** `steam://` deep link, and copying connection details does not mean
+not a hostname. NewGen ships **no** `steam://` deep link, and copying connection details does not mean
 the server is reachable: forwarding the game port (and the query port for the browser) on your router
 and firewall is still up to you.
 
 ## Port conflicts
 
-YARK flags the **same numeric port** used by different profiles (any of game / query / RCON).
+NewGen flags the **same numeric port** used by different profiles (any of game / query / RCON).
 
 - **Create / update profile** — checked against all other profiles (live alerts on the create form)
 - **Start** — checked against **other active** servers, then a **host bind probe** (UDP game/query, TCP RCON)
 
-**Create** and **Clone** suggest the next free game / query / RCON triplet across your YARK fleet
+**Create** and **Clone** suggest the next free game / query / RCON triplet across your NewGen fleet
 (factory defaults `7777` / `27015` / `27020`, then +10 steps that skip ports already used by other
 profiles). There is no Settings range to configure.
 
@@ -100,7 +100,7 @@ When creating a server you can pick **None** or an **existing fleet cluster** (f
 
 You can edit many profile fields while a server is running. **Ports and map** take effect on the **next restart**. Profile settings that belong in INI (RCON, passwords, query port, session name, game port) are synced to `GameUserSettings.ini` on start (and opportunistically on update).
 
-When that file and the Server form disagree on those identity fields, the Server tab names each changed field and shows the file value and the YARK value. Password rows name the field and hide both values. **Use file values** copies the file into YARK after a check that the ports do not clash with another server. **Keep YARK values** writes the profile back into the file. A missing admin password is refused. A missing join password clears that password. RCON stays on. The note does not block Start. Rates and other lines stay as they are.
+When that file and the Server form disagree on those identity fields, the Server tab names each changed field and shows the file value and the NewGen value. Password rows name the field and hide both values. **Use file values** copies the file into NewGen after a check that the ports do not clash with another server. **Keep NewGen values** writes the profile back into the file. A missing admin password is refused. A missing join password clears that password. RCON stays on. The note does not block Start. Rates and other lines stay as they are.
 
 ## Install path tips
 

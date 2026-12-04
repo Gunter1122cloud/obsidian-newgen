@@ -46,7 +46,7 @@ export async function findWindowsChildProcessByName(parentPid: number, imageName
     return parsed.ProcessId;
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
-    console.warn(`[yark] findWindowsChildProcessByName failed for parent ${safeParent}: ${detail}`);
+    console.warn(`[newgen] findWindowsChildProcessByName failed for parent ${safeParent}: ${detail}`);
     return null;
   }
 }

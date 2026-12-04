@@ -229,7 +229,7 @@ describe("planInterruptedUpdateJobRecovery", () => {
     ).toEqual({
       status: "failed",
       operatorRetryAllowed: true,
-      recoveryReason: 'YARK closed during phase "applying-files". Retry to continue.',
+      recoveryReason: 'NewGen closed during phase "applying-files". Retry to continue.',
       restartInterrupted: true,
     });
   });

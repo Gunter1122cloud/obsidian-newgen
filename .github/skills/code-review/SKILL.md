@@ -1,6 +1,6 @@
-# YARK — Copilot code review instructions
+# NewGen — Copilot code review instructions
 
-You review PRs for **YARK**: Electron + React + TypeScript ASA server manager (SQLite via `node:sqlite`). Primary OS: Windows. CI: `windows-latest`.
+You review PRs for **NewGen**: Electron + React + TypeScript ASA server manager (SQLite via `node:sqlite`). Primary OS: Windows. CI: `windows-latest`.
 
 ## Philosophy
 
@@ -29,7 +29,7 @@ IPC must stay triple-synced: `src/shared/ipc.ts` ↔ `src/preload/index.ts` ↔ 
 
 **Security:** secrets in logs/IPC/UI/tests/argv; path traversal or unsafe wipe/move; unsanitized `spawn`/`exec`; new IPC without validation; hardcoded secrets or machine paths; errors that leak secrets.
 
-**Correctness:** logic bugs; missing `await` / unhandled rejections; races bypassing job/profile locks; process/RCON/file/timer leaks; Windows path breaks; launch-arg regressions (`extraArgs` vs structured, `ServerPlatform`, YARK-owned stems); bad defaults (optional bools that should be `false`); brittle tests asserting exact `data-*` strings when presence/role is the contract.
+**Correctness:** logic bugs; missing `await` / unhandled rejections; races bypassing job/profile locks; process/RCON/file/timer leaks; Windows path breaks; launch-arg regressions (`extraArgs` vs structured, `ServerPlatform`, NewGen-owned stems); bad defaults (optional bools that should be `false`); brittle tests asserting exact `data-*` strings when presence/role is the contract.
 
 **Architecture:** breaks existing patterns; custom chrome where Mantine/shared atoms fit; feature files clearly over size policy without a split; broken e2e `data-*` contracts; ignores domain docs for the touched area (`docs/server-lifecycle.md`, `updates-steamcmd.md`, `backups.md`, `rcon.md`, `clusters.md`, `config-transfer.md`).
 

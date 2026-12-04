@@ -3,7 +3,7 @@ const { SERVER_CARD } = require("./e2e-dom-hooks.cjs");
  * Configuration wizard chrome visual audit — docs/visual-testing.md (#224)
  * Usage: npm run build && node scripts/visual-configuration-wizard.cjs
  *
- * Isolated YARK_E2E_USER_DATA. Creates one server, opens the wizard, captures
+ * Isolated NEWGEN_E2E_USER_DATA. Creates one server, opens the wizard, captures
  * Profile + selected card + Pace at HD / Full HD / QHD (Compact), then one
  * Comfortable HD pass.
  */

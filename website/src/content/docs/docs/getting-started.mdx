@@ -1,33 +1,33 @@
 ---
-title: Install YARK and run your first ASA dedicated server
-description: "Install YARK on Windows, point SteamCMD, create a server profile, and start your first local ARK: Survival Ascended dedicated server."
+title: Install NewGen and run your first ASA dedicated server
+description: "Install NewGen on Windows, point SteamCMD, create a server profile, and start your first local ARK: Survival Ascended dedicated server."
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 import { withBase } from "../../../data/site";
 
 <Aside type="caution" title="Public prerelease">
-  Download only from [GitHub Releases](https://github.com/gabomarin/yark/releases) or the site
+  Download only from [GitHub Releases](https://github.com/Gunter1122cloud/obsidian-newgen/releases) or the site
   download button, then verify the installer hash below.
 </Aside>
 
 <Steps>
 
-1. **Install YARK**
+1. **Install NewGen**
 
-   Download the current Windows installer and run it. After install, open **YARK server manager**.
+   Download the current Windows installer and run it. After install, open **Obsidian NewGen**.
 
    Before running the installer, follow [Verify your download](#verify-your-download)
    below and compare it with the matching official release asset.
 
-   On first launch with no server profiles, YARK opens a skippable **Set up YARK**
+   On first launch with no server profiles, NewGen opens a skippable **Set up NewGen**
    wizard (SteamCMD, Windows shell, optional cluster, then create or import). You
    can skip and open it later from Settings → **Open setup assistant**.
 
 2. **Point SteamCMD**
 
    Install [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) somewhere writable.
-   Set the path in the first-run wizard or in YARK → **Settings** (folder that contains `steamcmd.exe`).
+   Set the path in the first-run wizard or in NewGen → **Settings** (folder that contains `steamcmd.exe`).
    You can continue setup and **create a profile** while SteamCMD is only **Recommended**;
    **Install files** will fail until SteamCMD is Ready.
 
@@ -42,7 +42,7 @@ import { withBase } from "../../../data/site";
      <figcaption>Setup assistant — configure SteamCMD now, or continue and return later.</figcaption>
    </figure>
 
-   One SteamCMD home is shared across profiles. Next to it, YARK maintains:
+   One SteamCMD home is shared across profiles. Next to it, NewGen maintains:
 
    | Cache | Role |
    | --- | --- |
@@ -67,7 +67,7 @@ import { withBase } from "../../../data/site";
        height="1080"
        loading="lazy"
      />
-     <figcaption>Optional cluster setup — YARK suggests a shared folder that you can replace.</figcaption>
+     <figcaption>Optional cluster setup — NewGen suggests a shared folder that you can replace.</figcaption>
    </figure>
 
    You can leave a new profile **disabled** until files are ready; **Enable** does not require a Ready install. **Start**, **Restart**, and auto-start still do. For a first custom map, see [Mods → Maps / custom worlds](/docs/mods/#maps--custom-worlds).
@@ -115,10 +115,10 @@ workspace **Launch** tab (see [Start, stop, restart](/docs/lifecycle/#launch-tab
 Use the exact installer name for the version you downloaded:
 
 ```powershell
-Get-FileHash ".\YARK-server-manager-Setup-VERSION.exe" -Algorithm SHA256
+Get-FileHash ".\Obsidian-NewGen-Setup-VERSION.exe" -Algorithm SHA256
 ```
 
-Open [YARK Releases](https://github.com/gabomarin/yark/releases), select the matching version,
+Open [NewGen Releases](https://github.com/Gunter1122cloud/obsidian-newgen/releases), select the matching version,
 and compare the complete SHA-256 value. Do not install the file if the values differ or if it
 came from a mirror you do not trust.
 

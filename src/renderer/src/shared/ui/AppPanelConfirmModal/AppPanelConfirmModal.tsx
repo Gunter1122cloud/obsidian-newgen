@@ -16,7 +16,7 @@ export interface AppPanelConfirmModalProps {
   /** Defaults to red for destructive confirms. */
   confirmColor?: string;
   confirmLoading?: boolean;
-  /** Forwarded to Modal.Content (e.g. data-yark-quit-modal). */
+  /** Forwarded to Modal.Content (e.g. data-newgen-quit-modal). */
   contentProps?: Record<string, string | undefined>;
   titleProps?: Record<string, string | undefined>;
   confirmProps?: Record<string, string | undefined>;
@@ -24,7 +24,7 @@ export interface AppPanelConfirmModalProps {
 }
 
 /**
- * Confirm dialog chrome aligned with What's new / Quit YARK (#532).
+ * Confirm dialog chrome aligned with What's new / Quit NewGen (#532).
  * Prefer this over Mantine `openConfirmModal` when the surface should match
  * the panel-style product modals.
  */

@@ -1,7 +1,7 @@
 # Renderer bundle and memory baseline
 
-Issue [#147](https://github.com/gabomarin/yark/issues/147) owns the bundle
-measurement workflow. Issue [#527](https://github.com/gabomarin/yark/issues/527)
+Issue #147 (upstream history) owns the bundle
+measurement workflow. Issue #527 (upstream history)
 uses its results to decide whether a renderer surface should load lazily.
 
 ## Bundle report
@@ -34,21 +34,21 @@ Electron reads local JavaScript from disk.
 Measure a packaged Windows build on one machine class before and after a
 candidate split. Record the commit, app/Electron version, Windows version,
 screen state, wait time after startup, and profile count. In Task Manager,
-record **working set** separately for YARK's browser/main, renderer, and GPU
+record **working set** separately for NewGen's browser/main, renderer, and GPU
 processes; do not treat the aggregate as renderer memory.
 
 Use this small matrix after the app has settled on Overview:
 
-| Scenario                           | Purpose                                   |
-| ---------------------------------- | ----------------------------------------- |
-| `electron-fluent-ui` template idle | Electron/UI reference on the same machine |
-| YARK, zero profiles                | Shell and startup graph baseline          |
-| YARK, representative profile fleet | Retained fleet-state increment            |
-| YARK, INI Files tab open           | Editor/catalog increment                  |
+| Scenario                             | Purpose                                   |
+| ------------------------------------ | ----------------------------------------- |
+| `electron-fluent-ui` template idle   | Electron/UI reference on the same machine |
+| NewGen, zero profiles                | Shell and startup graph baseline          |
+| NewGen, representative profile fleet | Retained fleet-state increment            |
+| NewGen, INI Files tab open           | Editor/catalog increment                  |
 
 Keep all four runs comparable: packaged production builds, identical GPU
 acceleration setting, same window size, and the same post-start delay. The
-template is a reference, not a target: YARK legitimately has profile, SQLite,
+template is a reference, not a target: NewGen legitimately has profile, SQLite,
 and operational state that the template may not load.
 
 ### OS counter snapshot

@@ -1,10 +1,14 @@
 {
-  "name": "yark-server-manager",
+  "name": "obsidian-newgen",
+  "productName": "Obsidian Command NewGen",
   "version": "0.32.0",
   "description": "Obsidian Command NewGen — local ARK Survival Ascended dedicated server manager for Windows",
   "homepage": "https://github.com/Gunter1122cloud/obsidian-newgen",
   "main": "out/main/index.js",
-  "author": "gabomarin26",
+  "author": "Gunter1122cloud",
+  "contributors": [
+    "gabomarin26 (original project)"
+  ],
   "license": "GPL-3.0-only",
   "private": true,
   "engines": {

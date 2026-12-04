@@ -3,8 +3,8 @@
  *
  * Serves published, immutable text/JSON/INI revisions over
  * `http://127.0.0.1:<port>/r/<token>` so ASA settings that expect an HTTP URL
- * body (AdminListURL, BanListURL, …) can target YARK instead of an external
- * host. Loopback only — never LAN/WAN. Resources become unavailable when YARK
+ * body (AdminListURL, BanListURL, …) can target NewGen instead of an external
+ * host. Loopback only — never LAN/WAN. Resources become unavailable when NewGen
  * exits, and a stale URL must not be trusted after a port change.
  */
 
@@ -169,7 +169,7 @@ export function formatHostedResourceUrl(port: number, token: string): string {
   return `http://${HOSTED_RESOURCES_BIND_HOST}:${port}${formatHostedResourcePath(token)}`;
 }
 
-/** Localhost spellings YARK treats as its own loopback host. `url.hostname` keeps IPv6 brackets. */
+/** Localhost spellings NewGen treats as its own loopback host. `url.hostname` keeps IPv6 brackets. */
 const LOOPBACK_HOSTS = new Set([HOSTED_RESOURCES_BIND_HOST, "localhost", "[::1]"]);
 
 export interface ParsedHostedResourceUrl {
@@ -180,7 +180,7 @@ export interface ParsedHostedResourceUrl {
 }
 
 /**
- * Reduce a value to the token of a YARK loopback resource URL. Matching on the token
+ * Reduce a value to the token of a NewGen loopback resource URL. Matching on the token
  * instead of the whole URL keeps a reference recognisable after the host port changes.
  * Returns null for anything that is not a loopback resource URL, including external URLs.
  */
@@ -196,7 +196,7 @@ export function parseHostedResourceUrl(value: string): ParsedHostedResourceUrl |
   } catch {
     return null;
   }
-  // YARK only ever serves plain HTTP on the loopback port, so an https value is not a
+  // NewGen only ever serves plain HTTP on the loopback port, so an https value is not a
   // resource URL: classifying it as current would tell an operator a TLS-failing URL is fine.
   if (url.protocol !== "http:") return null;
   const host = url.hostname.toLowerCase();
@@ -221,7 +221,7 @@ const HOSTED_RESOURCE_URL_IN_VALUE = new RegExp(
 );
 
 /**
- * First YARK resource URL found inside a value, with what it points at, or null. ASA joins
+ * First NewGen resource URL found inside a value, with what it points at, or null. ASA joins
  * its own syntax around the URL (`AdminListURL="…"`, `?Flag=…?CustomDynamicConfigUrl=…`, a
  * trailing INI comment) and a mod may embed one in an argument of its own, so a reference is
  * a substring match — the candidate still has to survive {@link parseHostedResourceUrl}.

@@ -8,7 +8,7 @@
     "note": "ASA Check/Missing icons come from template field inASA (Yes/No/Unknown). Catalog is reviewed offline; wiki is not trusted at runtime."
   },
   "ownershipRules": {
-    "yarkOwnedExcludedFromSelectable": true,
+    "newGenOwnedExcludedFromSelectable": true,
     "uncertainNotSelectable": true,
     "unsupportedNotSelectable": true,
     "composerOrder": [
@@ -26,7 +26,7 @@
     "supported": 51,
     "unsupported": 40,
     "uncertain": 46,
-    "yarkOwned": 7
+    "newGenOwned": 7
   },
   "entries": [
     {
@@ -296,7 +296,7 @@
       "description": "Emitted with clusterid when both cluster fields are set.",
       "example": "-ClusterDirOverride=C:\\ARK\\Cluster",
       "defaultSemantics": "Emitted with clusterid when both cluster fields are set.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-ClusterDirOverride"],
       "wikiAsa": "Yes",
       "wikiAse": "Yes",
@@ -309,7 +309,7 @@
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+      "notes": "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
     },
     {
       "id": "clusterid",
@@ -322,7 +322,7 @@
       "description": "Emitted with cluster dir + NoTransferFromFiltering when clustered.",
       "example": "-clusterid=my-cluster",
       "defaultSemantics": "Emitted with cluster dir + NoTransferFromFiltering when clustered.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-clusterid"],
       "wikiAsa": "Yes",
       "wikiAse": "Yes",
@@ -335,7 +335,7 @@
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+      "notes": "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
     },
     {
       "id": "converttostore",
@@ -1545,7 +1545,7 @@
       "description": "Composed from profile.mods minus disabledMods.",
       "example": "-mods=928988,929420",
       "defaultSemantics": "Composed from profile.mods minus disabledMods.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-mods"],
       "wikiAsa": "Yes",
       "wikiAse": "No",
@@ -1558,7 +1558,7 @@
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+      "notes": "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
     },
     {
       "id": "multihome",
@@ -2285,7 +2285,7 @@
       "description": "Emitted with the cluster trio when clustered.",
       "example": "-NoTransferFromFiltering",
       "defaultSemantics": "Emitted with the cluster trio when clustered.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-NoTransferFromFiltering"],
       "wikiAsa": "Yes",
       "wikiAse": "Yes",
@@ -2298,7 +2298,7 @@
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+      "notes": "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
     },
     {
       "id": "noundermeshchecking",
@@ -2540,7 +2540,7 @@
       "description": "Always composed from profile.gamePort.",
       "example": "-port=7777",
       "defaultSemantics": "Always composed from profile.gamePort.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-port"],
       "wikiAsa": "Yes",
       "wikiAse": "No",
@@ -2553,7 +2553,7 @@
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "YARK-owned lifecycle/profile argument — excluded from user-selectable options."
+      "notes": "NewGen-owned lifecycle/profile argument — excluded from user-selectable options."
     },
     {
       "id": "preventhibernation",
@@ -2895,10 +2895,10 @@
       "valueType": "enum",
       "category": "Command line",
       "summary": "Which clients may join (PC, consoles, or ALL).",
-      "details": "Documented platform codes are PC (Steam/Epic), PS5, XSX, and WINGDK (Game Pass). On the Launch tab, pick one or more; selecting every code emits ALL. Combine manually with + in Extra arguments if needed. YARK defaults to ALL when this option is off and Extra arguments do not set it.",
-      "description": "Which clients may join (PC, consoles, or ALL). Documented platform codes are PC (Steam/Epic), PS5, XSX, and WINGDK (Game Pass). On the Launch tab, pick one or more; selecting every code emits ALL. Combine manually with + in Extra arguments if needed. YARK defaults to ALL when this option is off and Extra arguments do not set it.",
+      "details": "Documented platform codes are PC (Steam/Epic), PS5, XSX, and WINGDK (Game Pass). On the Launch tab, pick one or more; selecting every code emits ALL. Combine manually with + in Extra arguments if needed. NewGen defaults to ALL when this option is off and Extra arguments do not set it.",
+      "description": "Which clients may join (PC, consoles, or ALL). Documented platform codes are PC (Steam/Epic), PS5, XSX, and WINGDK (Game Pass). On the Launch tab, pick one or more; selecting every code emits ALL. Combine manually with + in Extra arguments if needed. NewGen defaults to ALL when this option is off and Extra arguments do not set it.",
       "example": "-ServerPlatform=ALL",
-      "defaultSemantics": "If omitted, YARK adds -ServerPlatform=ALL.",
+      "defaultSemantics": "If omitted, NewGen adds -ServerPlatform=ALL.",
       "status": "supported",
       "conflicts": [],
       "wikiAsa": "Yes",
@@ -3456,11 +3456,11 @@
       "valueType": "string",
       "category": "Command line",
       "summary": "Composed from profile.maxPlayers on the Server form when that value is 1–255.",
-      "details": "ASA ignores GameUserSettings.ini MaxPlayers. This launch flag is the live slot cap (default 70 if omitted). YARK composes it from Server Max players when that value is 1–255.",
+      "details": "ASA ignores GameUserSettings.ini MaxPlayers. This launch flag is the live slot cap (default 70 if omitted). NewGen composes it from Server Max players when that value is 1–255.",
       "description": "Composed from profile.maxPlayers on the Server form when that value is 1–255. ASA ignores INI MaxPlayers; only this flag counts. Omitted when Server Max players is 0/empty (ASA then defaults to 70).",
       "example": "-WinLiveMaxPlayers=70",
       "defaultSemantics": "Composed from profile.maxPlayers when 1–255; omitted at 0 (ASA then defaults to 70). INI MaxPlayers is ignored.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:-WinLiveMaxPlayers"],
       "wikiAsa": "Yes",
       "wikiAse": "No",
@@ -3691,7 +3691,7 @@
       "description": "Always composed first from profile.map + profile.sessionName.",
       "example": "\"TheIsland_WP\"?SessionName=\"MyASAServer\"",
       "defaultSemantics": "Always composed first from profile.map + profile.sessionName.",
-      "status": "yarkOwned",
+      "status": "newGenOwned",
       "conflicts": ["extraArgs:\"Map\"?SessionName"],
       "wikiAsa": "n/a",
       "wikiAse": "n/a",
@@ -3699,12 +3699,12 @@
       "wikiSincePatch": null,
       "sources": [
         {
-          "label": "YARK launch-args.ts",
-          "url": "https://github.com/gabomarin/yark/blob/main/src/backend/domains/instances/launch-args.ts"
+          "label": "NewGen launch-args.ts",
+          "url": "https://github.com/Gunter1122cloud/obsidian-newgen/blob/main/src/backend/domains/instances/launch-args.ts"
         }
       ],
       "reviewedAt": "2026-08-07",
-      "notes": "Synthetic YARK-owned entry — not sourced from the wiki Argument table."
+      "notes": "Synthetic NewGen-owned entry — not sourced from the wiki Argument table."
     }
   ]
 }

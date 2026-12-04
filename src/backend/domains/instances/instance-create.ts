@@ -53,7 +53,7 @@ export class InstanceCreate {
   }
 
   /**
-   * Adopt an existing ASA dedicated root as a YARK profile (#254).
+   * Adopt an existing ASA dedicated root as a NewGen profile (#254).
    * Uses the absolute `installDir` as-is (does not nest via resolveServerInstallDir).
    * No SteamCMD sync and **no INI writes** — Start (or later edits) sync profile-owned
    * keys. Requires install health `ready`, or `incomplete` with
