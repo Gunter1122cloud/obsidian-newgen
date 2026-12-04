@@ -14,20 +14,22 @@ function powershellPath(): string {
   return join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 }
 
-/** Use the native Windows PowerShell SecureString format for both directions. */
+/** Windows PowerShell SecureString files are hex-encoded CurrentUser DPAPI over UTF-16LE. */
 function credentialPowerShell(input: string, operation: "encrypt" | "decrypt"): Promise<string> {
   const command = [
     "$ErrorActionPreference = 'Stop'",
-    "$reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput())",
-    "$value = $reader.ReadToEnd()",
+    "try { $reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput()); $value = $reader.ReadToEnd() } catch { exit 21 }",
+    "if ([string]::IsNullOrEmpty($value)) { exit 21 }",
+    "try { Add-Type -AssemblyName System.Security } catch { exit 22 }",
     operation === "encrypt"
-      ? "$secret = ConvertTo-SecureString -String $value -AsPlainText -Force"
-      : "$secret = ConvertTo-SecureString -String $value",
+      ? "try { $bytes = [Text.Encoding]::Unicode.GetBytes($value); $encrypted = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser) } catch { exit 23 }"
+      : "try { if ($value -notmatch '^(?:[0-9a-fA-F]{2})+$') { exit 21 }; $encrypted = New-Object byte[] ($value.Length / 2); for ($i = 0; $i -lt $encrypted.Length; $i++) { $encrypted[$i] = [Convert]::ToByte($value.Substring($i * 2, 2), 16) }; $bytes = [Security.Cryptography.ProtectedData]::Unprotect($encrypted, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser) } catch { exit 23 }",
     operation === "encrypt"
-      ? "try { [Console]::Write((ConvertFrom-SecureString -SecureString $secret)) } finally { $secret.Dispose() }"
-      : "try { [Console]::Write([System.Net.NetworkCredential]::new('', $secret).Password) } finally { $secret.Dispose() }",
+      ? "try { [Console]::Write([BitConverter]::ToString($encrypted).Replace('-', '').ToLowerInvariant()) } catch { exit 24 }"
+      : "try { [Console]::Write([Text.Encoding]::Unicode.GetString($bytes)) } catch { exit 24 }",
+    "if ($bytes) { [Array]::Clear($bytes, 0, $bytes.Length) }",
   ].join("\n");
-  const failure = () => new Error(`Could not ${operation} the local CurseForge credential.`);
+  const failure = (reason: string) => new Error(`Could not ${operation} the local CurseForge credential (${reason}).`);
   return new Promise((resolve, reject) => {
     const child = spawn(
       powershellPath(),
@@ -46,12 +48,14 @@ function credentialPowerShell(input: string, operation: "encrypt" | "decrypt"): 
       stdout += chunk;
       if (stdout.length > 16_384) child.kill();
     });
-    child.on("error", () => reject(failure()));
+    child.on("error", () => reject(failure("process")));
     child.on("close", (code) => {
       const result = stdout.trim();
-      const valid = operation === "encrypt" ? /^[0-9a-f]+$/i.test(result) : /^[!-~]+$/.test(result);
+      const valid = operation === "encrypt" ? /^(?:[0-9a-f]{2})+$/i.test(result) : /^[!-~]+$/.test(result);
       if (code !== 0 || !valid) {
-        reject(failure());
+        const reason =
+          code === 21 ? "input" : code === 22 ? "assembly" : code === 23 ? "DPAPI" : code === 24 ? "output" : "process/output";
+        reject(failure(reason));
       } else {
         resolve(result);
       }
@@ -64,13 +68,14 @@ function credentialPowerShell(input: string, operation: "encrypt" | "decrypt"): 
 
 async function readLocalKey(file: string | null): Promise<string | null> {
   if (file === null) return null;
+  let encrypted: string;
   try {
-    const encrypted = (await readFile(file, "utf8")).trim();
-    return await credentialPowerShell(encrypted, "decrypt");
+    encrypted = (await readFile(file, "utf8")).trim();
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
   }
+  return credentialPowerShell(encrypted, "decrypt");
 }
 
 async function writeLocalKey(file: string, key: string): Promise<void> {
