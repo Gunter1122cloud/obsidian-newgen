@@ -10,6 +10,7 @@ interface Props {
   serverId: string;
   view: "server" | "discover";
   discoverVisited: boolean;
+  keyRevision: number;
   url: string;
   busyKey: string | null;
   importProgress: ModAddImportProgress | null;
@@ -74,6 +75,7 @@ export function ServerModsPanelViews(props: Props): ReactElement {
         <div hidden={props.view !== "discover"}>
           <ServerModsDiscoverSection
             key={props.serverId}
+            keyRevision={props.keyRevision}
             configuredIds={props.configuredIds}
             disabledIds={props.disabledIds}
             passiveIds={props.passiveIds}

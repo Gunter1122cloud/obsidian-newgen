@@ -2,6 +2,7 @@ import { BrowserWindow, dialog, shell, type OpenDialogOptions, type SaveDialogOp
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { IPC, IPC_PUSH } from "../shared/ipc";
+import type { createLocalCurseForgeKeyStore } from "./local-curseforge-key";
 import { ipcArgSchemas } from "../shared/ipc/channel-schemas";
 import { canonicalCurseForgeAsaModUrl } from "../shared/mods/curseforge-url";
 import { normalizeDisabledMods } from "../shared/server/server-profile";
@@ -121,6 +122,7 @@ export function registerIpcHandlers(
   hostedResources: HostedResourcesService,
   /** Same entry as tray Quit YARK (`isQuitting` + `app.quit()`). */
   requestAppQuit: () => void,
+  curseForgeKey: ReturnType<typeof createLocalCurseForgeKeyStore>,
 ): void {
   const asaApi = new AsaApiService(appDataFolders.asaApiCache);
 
@@ -994,6 +996,10 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.modsListCategories, ipcArgSchemas[IPC.modsListCategories], () => mods.listCategories());
+
+  handleValidated(IPC.modsKeyStatus, ipcArgSchemas[IPC.modsKeyStatus], () => curseForgeKey.status());
+  handleValidated(IPC.modsKeySave, ipcArgSchemas[IPC.modsKeySave], ([key]) => curseForgeKey.save(key));
+  handleValidated(IPC.modsKeyRemove, ipcArgSchemas[IPC.modsKeyRemove], () => curseForgeKey.remove());
 
   handleValidated(IPC.modsGetByReference, ipcArgSchemas[IPC.modsGetByReference], ([ref]) => mods.getByReference(ref));
 

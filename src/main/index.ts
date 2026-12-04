@@ -40,7 +40,7 @@ import { LogRetentionScheduler } from "../backend/domains/logs/log-retention-sch
 import { UpdateService } from "../backend/domains/updates/update-service";
 import { MoveInstallService } from "../backend/domains/instances/move-install-service";
 import { ModsService } from "../backend/domains/mods/mods-service";
-import { createLocalCurseForgeKeyReader } from "./local-curseforge-key";
+import { createLocalCurseForgeKeyStore } from "./local-curseforge-key";
 import { HostedResourcesService } from "../backend/domains/hosted-resources/hosted-resources-service";
 import { HostedResourcesRepository } from "../backend/infra/db/hosted-resources-repository";
 import { gameUserSettingsIniPath } from "../backend/domains/instances/sync-profile-ini";
@@ -525,8 +525,12 @@ if (isPrimaryInstance) {
       join(userData, "move-install-staging.json"),
       join(userData, "move-install-pending-cleanup.json"),
     );
+    const curseForgeKey = createLocalCurseForgeKeyStore(
+      !app.isPackaged && e2eUserData ? { file: join(userData, "curseforge-key.dpapi") } : {},
+    );
     const modsService = new ModsService({
-      directApiKey: app.isPackaged ? createLocalCurseForgeKeyReader() : undefined,
+      directApiKey: curseForgeKey.read,
+      fetchImpl: (input, init) => fetch(input, init),
     });
 
     // Unify RCON traffic on the persistent session (stop / ListPlayers / console).
@@ -718,6 +722,7 @@ if (isPrimaryInstance) {
       discordWebhook,
       hostedResources,
       requestAppQuit,
+      curseForgeKey,
     );
 
     const countActiveServers = (): number =>

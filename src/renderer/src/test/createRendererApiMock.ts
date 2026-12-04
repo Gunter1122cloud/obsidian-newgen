@@ -68,6 +68,9 @@ const upToDateAppUpdateStatus: AppUpdateStatus = {
  */
 export function createRendererApiMock(overrides: Partial<RendererApi> = {}): RendererApi {
   return {
+    getCurseForgeKeyStatus: vi.fn().mockResolvedValue({ ok: true, data: false }),
+    saveCurseForgeKey: vi.fn().mockResolvedValue({ ok: true, data: true }),
+    removeCurseForgeKey: vi.fn().mockResolvedValue({ ok: true, data: false }),
     listServers: vi.fn().mockResolvedValue({ ok: true, data: [] }),
     createServer: vi.fn(),
     probeImportInstall: vi.fn(),

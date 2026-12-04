@@ -1,0 +1,45 @@
+name: CurseForge packaged Windows
+
+on:
+  pull_request:
+    paths:
+      - "src/main/local-curseforge-key.ts"
+      - "src/main/index.ts"
+      - "src/backend/domains/mods/**"
+      - "src/renderer/src/features/settings/**"
+      - "src/preload/index.ts"
+      - "src/shared/ipc**"
+      - "scripts/e2e-curseforge-packaged.cjs"
+      - ".github/workflows/curseforge-packaged.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curseforge-packaged-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  packaged:
+    name: Packaged Electron credential smoke (simulated HTTP)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build disposable packaged Windows application
+        run: npm run package -- --dir --publish never
+      - name: Verify original production fuses
+        run: npm run verify:fuses
+      - name: Exercise packaged IPC and actual Windows DPAPI with fake HTTP
+        run: node scripts/e2e-curseforge-packaged.cjs
+      - name: Verify restored fuses
+        if: always()
+        run: npm run verify:fuses

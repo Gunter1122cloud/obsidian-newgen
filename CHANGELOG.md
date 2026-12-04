@@ -9,6 +9,15 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Configure a personal CurseForge API key once in Settings or directly from Mod Center, with Windows-user DPAPI persistence and immediate direct API access.
+
+### Fixed
+
+- Prefer the saved personal key over an existing metadata proxy; preserve previous catalog results on request failure.
+- Refresh the current server's mod names and images immediately after saving a personal key, without changing its configured IDs or load order.
+
 ## [0.31.0] - 2026-12-03
 
 ### Changed

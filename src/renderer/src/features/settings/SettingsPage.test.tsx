@@ -273,6 +273,40 @@ describe("SettingsPage", () => {
     expect(screen.getByText("Download cache")).toBeInTheDocument();
   });
 
+  it("saves, replaces and removes a personal CurseForge key without displaying the stored secret", async () => {
+    const saveCurseForgeKey = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, data: true })
+      .mockResolvedValueOnce({ ok: false, error: "CurseForge API returned HTTP 401." });
+    const removeCurseForgeKey = vi.fn().mockResolvedValue({ ok: true, data: false });
+    stubSettingsApi({
+      getCurseForgeKeyStatus: vi.fn().mockResolvedValue({ ok: true, data: false }),
+      saveCurseForgeKey,
+      removeCurseForgeKey,
+    });
+    const user = userEvent.setup();
+    renderSettings();
+    await openCategory(user, "CurseForge");
+    const input = await screen.findByLabelText("CurseForge API key");
+    expect(input).toHaveAttribute("type", "password");
+    await user.type(input, "test-only-key");
+    await user.click(screen.getByRole("button", { name: "Verify and save" }));
+    expect(saveCurseForgeKey).toHaveBeenCalledWith("test-only-key");
+    expect(await screen.findByText("Personal CurseForge API active")).toBeInTheDocument();
+    expect(screen.queryByLabelText("CurseForge API key")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Replace key" }));
+    const replacement = screen.getByLabelText("CurseForge API key");
+    expect(replacement).toHaveValue("");
+    await user.type(replacement, "bad-test-key");
+    await user.click(screen.getByRole("button", { name: "Verify and save" }));
+    expect(await screen.findByText("CurseForge API returned HTTP 401.")).toBeInTheDocument();
+    expect(screen.getByText("Personal CurseForge API active")).toBeInTheDocument();
+    expect(replacement).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Remove key" }));
+    expect(removeCurseForgeKey).toHaveBeenCalledOnce();
+    expect(await screen.findByText("No personal CurseForge API key saved")).toBeInTheDocument();
+  });
+
   it("opens SteamCMD with Enter on the focused category nav (#477)", async () => {
     const user = userEvent.setup();
     stubSettingsApi();

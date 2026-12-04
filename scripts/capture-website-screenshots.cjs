@@ -1100,6 +1100,9 @@ async function run() {
       });
       await settle(page, 500);
       const settingsNav = page.getByRole("navigation", { name: "Settings categories" });
+      await settingsNav.getByRole("button", { name: "CurseForge" }).click();
+      await page.getByLabel("CurseForge API key").waitFor({ state: "visible" });
+      await shot(page, path.join(outDir, "settings-curseforge-en.png"));
       await settingsNav.getByRole("button", { name: "Appearance" }).click();
       await settle(page, 400);
       await shot(page, path.join(outDir, "settings-appearance.png"));
@@ -1377,6 +1380,12 @@ async function run() {
         .click();
       await page.getByText("Magyar", { exact: true }).click();
       await page.locator('html[lang="hu"]').waitFor({ state: "attached" });
+      await page
+        .getByRole("navigation", { name: "Beállítási kategóriák" })
+        .getByRole("button", { name: "CurseForge" })
+        .click();
+      await page.getByLabel("CurseForge API-kulcs").waitFor({ state: "visible" });
+      await shot(page, path.join(outDir, "settings-curseforge-hu.png"));
       await goNav(page, "Szerverek");
       await page.locator("[data-overview-page]").waitFor({ state: "visible" });
       await dismissNotifications(page);

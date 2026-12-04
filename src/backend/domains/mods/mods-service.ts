@@ -266,7 +266,7 @@ export class ModsService {
       for (const id of toVerify) {
         const item = byId.get(id);
         if (item === undefined) {
-          throw new Error(`Project ID ${id} was not added: metadata could not be resolved via CurseForge proxy`);
+          throw new Error(`Project ID ${id} was not added: metadata could not be resolved via CurseForge`);
         }
         const detailError = getCachedMetadataError(item, id);
         if (detailError !== null) {
@@ -308,12 +308,10 @@ export class ModsService {
   }
 
   private async fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+    const key = await this.directApiKey?.();
+    if (key) return (await fetchDirectCurseForge(this.fetchImpl, key, path, init)) as T;
     const base = this.getBaseUrl();
-    if (base === null) {
-      const key = await this.directApiKey?.();
-      if (key) return (await fetchDirectCurseForge(this.fetchImpl, key, path, init)) as T;
-      throw new MetadataServiceNotConfiguredError();
-    }
+    if (base === null) throw new MetadataServiceNotConfiguredError();
     const url = `${base}${path.startsWith("/") ? path : `/${path}`}`;
     let response: Response;
     try {

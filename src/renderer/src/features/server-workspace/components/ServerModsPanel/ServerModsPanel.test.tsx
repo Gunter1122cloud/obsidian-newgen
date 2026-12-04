@@ -1034,6 +1034,46 @@ describe("ServerModsPanel", () => {
     });
   });
 
+  it("refreshes existing inventory names and images after saving a key without switching views", async () => {
+    const api = installApi();
+    const ids = ["929420", "962796", "947033"];
+    const profile = { ...server, mods: ids, modMetadataCache: { "947033": awesomeDetail } };
+    vi.mocked(api.getModsMetadata)
+      .mockResolvedValueOnce({ ok: false, error: "No credentials" })
+      .mockResolvedValueOnce({ ok: true, data: [superDetail] })
+      .mockResolvedValueOnce({ ok: false, error: "CurseForge API returned HTTP 429." });
+    api.getCurseForgeKeyStatus = vi.fn().mockResolvedValue({ ok: true, data: false });
+    api.saveCurseForgeKey = vi.fn().mockResolvedValue({ ok: true, data: true });
+    const user = userEvent.setup();
+    render(
+      <AppProviders>
+        <ServerModsPanel server={profile} onServerUpdated={vi.fn()} />
+      </AppProviders>,
+    );
+    expect(await screen.findByText("No credentials")).toBeInTheDocument();
+    expect(screen.getByText("Project 929420")).toBeInTheDocument();
+    expect(screen.getByText("Project 962796")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "CurseForge settings" }));
+    const input = await screen.findByLabelText("CurseForge API key");
+    await user.type(input, "test-only-key");
+    await user.click(screen.getByRole("button", { name: "Verify and save" }));
+    expect(await screen.findByText("Personal CurseForge API active")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Replace key" }));
+    await user.type(screen.getByLabelText("CurseForge API key"), "replacement-test-key");
+    await user.click(screen.getByRole("button", { name: "Verify and save" }));
+    expect(await screen.findByText("CurseForge API returned HTTP 429.")).toBeInTheDocument();
+    const resolved = screen.getByText("Super Spyglass Plus").closest("tr");
+    expect(resolved?.querySelector("img")).toHaveAttribute("src", superDetail.thumbnailUrl);
+    const missing = screen.getByText("Project 962796").closest("tr");
+    const cached = screen.getByText("Awesome Spyglass!").closest("tr");
+    const rows = [...document.querySelectorAll("tr")];
+    expect(rows.indexOf(resolved!)).toBeLessThan(rows.indexOf(missing!));
+    expect(rows.indexOf(missing!)).toBeLessThan(rows.indexOf(cached!));
+    expect(api.getModsMetadata).toHaveBeenLastCalledWith(ids, true);
+    expect(api.updateServerPatch).not.toHaveBeenCalled();
+    expect(profile.mods).toEqual(["929420", "962796", "947033"]);
+  });
+
   it("hides already-added Discover rows without a re-query (#639)", async () => {
     const api = installApi();
     vi.mocked(api.searchMods).mockResolvedValue({

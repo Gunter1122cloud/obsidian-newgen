@@ -1,6 +1,7 @@
 import { useNewGenLabel } from "@app/newGenLabels";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { SegmentedControl, Stack } from "@mantine/core";
+import { Button, Modal, SegmentedControl, Stack } from "@mantine/core";
+import { SettingsCurseForgeSection } from "@features/settings/components/SettingsCurseForgeSection";
 import { isMetadataServiceNotConfiguredMessage } from "@shared/mods/curseforge-proxy-url";
 import type { ModMetadata, ModSearchPage, ServerProfile } from "@shared/types";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -13,7 +14,8 @@ import { ServerModsServerHeaderActions } from "./ServerModsServerHeaderActions";
 import { ServerModsPanelViews } from "./ServerModsPanelViews";
 import { ServerModsUnverifiedAddAlert } from "./ServerModsUnverifiedAddAlert";
 import { useServerModsInventorySelection } from "./useServerModsInventorySelection";
-import { buildServerRows, isUnresolvedProjectStub, mergeConfirmedMetadataFetch, type ModRow } from "./serverModsModel";
+import { buildServerRows, isUnresolvedProjectStub, type ModRow } from "./serverModsModel";
+import { useCurseForgeInventoryRefresh } from "./useCurseForgeInventoryRefresh";
 import { inspectServerMod } from "./serverModsInspect";
 import { useServerModsAddFlow } from "./useServerModsAddFlow";
 import { useServerModsListController } from "./useServerModsListController";
@@ -58,6 +60,15 @@ export function ServerModsPanel(props: Props): ReactElement {
   const [detail, setDetail] = useState<ModMetadata | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [keySettingsOpen, setKeySettingsOpen] = useState(false);
+  const keyRevision = useCurseForgeInventoryRefresh({
+    configuredIds,
+    serverId: props.server.id,
+    metadata,
+    setMetadata,
+    setError,
+    setWarning,
+  });
 
   useEffect(() => {
     setView("server");
@@ -77,29 +88,6 @@ export function ServerModsPanel(props: Props): ReactElement {
     view,
     profileModIds: props.server.mods,
   });
-
-  useEffect(() => {
-    const missingIds = configuredIds.filter((id) => !metadata.has(id));
-    if (missingIds.length === 0) return;
-    let alive = true;
-    void window.api.getModsMetadata(missingIds).then((result) => {
-      if (!alive) return;
-      if (!result.ok) {
-        if (isMetadataServiceNotConfiguredMessage(result.error)) {
-          setError(null);
-          setWarning(result.error);
-          return;
-        }
-        setWarning(result.error);
-        return;
-      }
-      setMetadata((previous) => mergeConfirmedMetadataFetch(previous, missingIds, result.data));
-    });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- metadata is read at execution time, not as a reactive trigger
-  }, [configuredIds, props.server.id]);
 
   const disabledSet = useMemo(() => new Set(disabledIds), [disabledIds]);
   const passiveSet = useMemo(() => new Set(passiveIds), [passiveIds]);
@@ -251,6 +239,12 @@ export function ServerModsPanel(props: Props): ReactElement {
             ]}
             className={classes.viewSelector}
           />
+          <Button size="xs" variant="default" onClick={() => setKeySettingsOpen(true)}>
+            {tr("CurseForge settings")}
+          </Button>
+          <Modal opened={keySettingsOpen} onClose={() => setKeySettingsOpen(false)} title={tr("CurseForge settings")}>
+            {keySettingsOpen && <SettingsCurseForgeSection />}
+          </Modal>
           {error !== null && (
             <AppAlert
               className={classes.statusAlert}
@@ -259,7 +253,7 @@ export function ServerModsPanel(props: Props): ReactElement {
               withCloseButton
               onClose={() => setError(null)}
             >
-              {error}
+              {tr(error)}
             </AppAlert>
           )}
           {warning !== null && (
@@ -283,6 +277,7 @@ export function ServerModsPanel(props: Props): ReactElement {
             serverId={props.server.id}
             view={view}
             discoverVisited={discoverVisited}
+            keyRevision={keyRevision}
             url={url}
             busyKey={busyKey}
             importProgress={importProgress}
