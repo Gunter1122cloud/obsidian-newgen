@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, dialog, screen, shell, type Tray } from "electron";
 import { existsSync, readFileSync } from "node:fs";
+import { resolveExistingProfileDirectory } from "./profile-directory-compat";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { AppSettingsRepository } from "../backend/infra/db/app-settings-repository";
@@ -109,6 +110,11 @@ if (!app.isPackaged && e2eUserData) {
   // Functional Electron tests use a disposable profile so they never mutate the
   // developer's real %APPDATA% database, preferences, or browser storage.
   app.setPath("userData", e2eUserData);
+} else {
+  // Renaming the npm package must not open an empty profile over an existing installation.
+  const current = app.getPath("userData");
+  const existing = resolveExistingProfileDirectory(current, app.getPath("appData"));
+  if (existing !== current) app.setPath("userData", existing);
 }
 
 // Packaged installs stay single-instance (focus existing window). Unpackaged

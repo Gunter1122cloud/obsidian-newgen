@@ -18,7 +18,6 @@ describe("local CurseForge API", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-
   it("searches only ASA at the official endpoint without forwarding credentials to redirects", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()

@@ -100,18 +100,18 @@ The body is the curated entry for the released version from the in-app What's ne
 links. Keep that curated entry in sync at release cut
 ([versioning.md](versioning.md)); when it has no entry for the tag, the bot falls
 back to the GitHub release notes body. If repo variable
-`DISCORD_RELEASES_CHANNEL_ID` is unset, Discord notify is **skipped** (no
+`NEWGEN_DISCORD_RELEASES_CHANNEL_ID` is unset, Discord notify is **skipped** (no
 hardcoded channel fallback).
 
 1. Discord Developer Portal → your **NewGen bot** application → Bot → copy the
    token. Ensure the bot is invited to the NewGen server with **Send Messages** in
    `#releases`.
 2. In GitHub: repo **Settings → Secrets and variables → Actions**:
-   - Secret `DISCORD_BOT_TOKEN` → bot token
-   - Variable `DISCORD_RELEASES_CHANNEL_ID` → `#releases` channel snowflake
+   - Secret `NEWGEN_DISCORD_BOT_TOKEN` → bot token
+   - Variable `NEWGEN_DISCORD_RELEASES_CHANNEL_ID` → `#releases` channel snowflake
      (Developer Mode → right-click channel → Copy Channel ID)
 3. The notifier supports a local dry run using a release JSON fixture; do not send a live message during validation.
-4. Legacy fallback: secret `DISCORD_RELEASES_WEBHOOK_URL` still works if the bot
+4. Legacy fallback: secret `NEWGEN_DISCORD_RELEASES_WEBHOOK_URL` still works if the bot
    token is unset (posts under the webhook’s own name, not NewGen bot) — only when
    the channel variable is also set.
 

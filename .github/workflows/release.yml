@@ -209,23 +209,23 @@ jobs:
           fail_on_unmatched_files: true
 
       # After softprops uploads installer assets — not on tag push alone.
-      # Skips when DISCORD_RELEASES_CHANNEL_ID is unset. continue-on-error: release
+      # Skips when NEWGEN_DISCORD_RELEASES_CHANNEL_ID is unset. continue-on-error: release
       # assets already published; Discord outages must not fail Release Windows.
       - name: Notify Discord #releases
-        if: ${{ vars.DISCORD_RELEASES_CHANNEL_ID != '' }}
+        if: ${{ vars.NEWGEN_DISCORD_RELEASES_CHANNEL_ID != '' }}
         continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          DISCORD_RELEASES_CHANNEL_ID: ${{ vars.DISCORD_RELEASES_CHANNEL_ID }}
-          WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.NEWGEN_DISCORD_BOT_TOKEN }}
+          DISCORD_RELEASES_CHANNEL_ID: ${{ vars.NEWGEN_DISCORD_RELEASES_CHANNEL_ID }}
+          WEBHOOK_URL: ${{ secrets.NEWGEN_DISCORD_RELEASES_WEBHOOK_URL }}
           TAG: ${{ steps.tag.outputs.name }}
           RELEASE_JSON: ${{ runner.temp }}/release.json
         run: |
           set -euo pipefail
           if [ -z "${DISCORD_BOT_TOKEN}" ] && [ -z "${WEBHOOK_URL}" ]; then
-            echo "::error::Set secret DISCORD_BOT_TOKEN (preferred) or DISCORD_RELEASES_WEBHOOK_URL"
+            echo "::error::Set secret NEWGEN_DISCORD_BOT_TOKEN (preferred) or NEWGEN_DISCORD_RELEASES_WEBHOOK_URL"
             exit 1
           fi
           gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > "$RELEASE_JSON"

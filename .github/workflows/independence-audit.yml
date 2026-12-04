@@ -26,7 +26,7 @@ jobs:
         run: |
           python - <<'PY'
           import collections, pathlib, re, subprocess
-          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\\0")
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split(chr(0))
           counts = collections.Counter()
           for name in paths:
               if not name or not name.startswith(("src/", "tests/", "scripts/", "electron.", "brand/", "website/", ".github/")):
