@@ -26,17 +26,24 @@ async function readLocalKey(file: string | null): Promise<string | null> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
   }
+  // PowerShell requires catch/finally to follow their try without a statement separator.
   const command = [
     "$ErrorActionPreference = 'Stop'",
     "$secret = Get-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Raw | ConvertTo-SecureString",
     "$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)",
     "try { [Console]::Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)) }",
     "finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); $secret.Dispose() }",
-  ].join("; ");
+  ].join("\n");
   try {
     const { stdout } = await execFileAsync(
       powershellPath(),
-      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
+      [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-EncodedCommand",
+        Buffer.from(command, "utf16le").toString("base64"),
+      ],
       {
         env: { ...process.env, OBSIDIAN_KEY_FILE: file },
         windowsHide: true,
@@ -58,7 +65,7 @@ function encryptKey(key: string): Promise<string> {
     "try { Add-Type -AssemblyName System.Security; $bytes = [Text.Encoding]::Unicode.GetBytes($key); $encrypted = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser) } catch { exit 22 }",
     "try { [Console]::Write([BitConverter]::ToString($encrypted).Replace('-', '').ToLowerInvariant()) } catch { exit 23 }",
     "finally { if ($bytes) { [Array]::Clear($bytes, 0, $bytes.Length) } }",
-  ].join("; ");
+  ].join("\n");
   return new Promise((resolve, reject) => {
     const child = spawn(
       powershellPath(),
