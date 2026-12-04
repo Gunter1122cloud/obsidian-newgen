@@ -70,9 +70,7 @@ export function SettingsCurseForgeSection({ onChanged }: Props): ReactElement {
       </Title>
       <Stack gap="sm">
         <Text size="sm">
-          {tr(
-            "Your personal API key is stored for this Windows user only and retained across NewGen updates.",
-          )}
+          {tr("Your personal API key is stored for this Windows user only and retained across NewGen updates.")}
         </Text>
         <Text size="sm" fw={600} c={active === true ? "teal" : "dimmed"}>
           {tr(

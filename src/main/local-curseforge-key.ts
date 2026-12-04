@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { fetchDirectCurseForge } from "../backend/domains/mods/curseforge-direct";
@@ -20,7 +19,13 @@ function powershellPath(): string {
 
 /** The existing PowerShell SecureString format is Windows-user DPAPI, not Electron safeStorage. */
 async function readLocalKey(file: string | null): Promise<string | null> {
-  if (file === null || !existsSync(file)) return null;
+  if (file === null) return null;
+  try {
+    await stat(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw new Error("Could not read the local CurseForge credential. Replace it in CurseForge settings.");
+  }
   const command = [
     "$ErrorActionPreference = 'Stop'",
     "$secret = Get-Content -LiteralPath $env:OBSIDIAN_KEY_FILE -Raw | ConvertTo-SecureString",

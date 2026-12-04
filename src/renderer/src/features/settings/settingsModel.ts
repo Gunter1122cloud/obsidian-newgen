@@ -22,7 +22,8 @@ import {
 
 export type { UiDensity, ThemeFamilyId, ThemeScheme, WorkspacePanelsId, AppearanceSettings };
 
-export type SettingsCategory = "general" | "appearance" | "servers" | "steamcmd" | "curseforge" | "discord" | "logs" | "about";
+export type SettingsCategory =
+  "general" | "appearance" | "servers" | "steamcmd" | "curseforge" | "discord" | "logs" | "about";
 
 export const SETTINGS_CATEGORIES: ReadonlyArray<{
   id: SettingsCategory;

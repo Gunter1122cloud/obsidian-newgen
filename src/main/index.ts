@@ -525,7 +525,9 @@ if (isPrimaryInstance) {
       join(userData, "move-install-staging.json"),
       join(userData, "move-install-pending-cleanup.json"),
     );
-    const curseForgeKey = createLocalCurseForgeKeyStore();
+    const curseForgeKey = createLocalCurseForgeKeyStore(
+      !app.isPackaged && e2eUserData ? { file: join(userData, "curseforge-key.dpapi") } : {},
+    );
     const modsService = new ModsService({ directApiKey: curseForgeKey.read });
 
     // Unify RCON traffic on the persistent session (stop / ListPlayers / console).
