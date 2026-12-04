@@ -22,7 +22,7 @@ import {
 
 export type { UiDensity, ThemeFamilyId, ThemeScheme, WorkspacePanelsId, AppearanceSettings };
 
-export type SettingsCategory = "general" | "appearance" | "servers" | "steamcmd" | "discord" | "logs" | "about";
+export type SettingsCategory = "general" | "appearance" | "servers" | "steamcmd" | "curseforge" | "discord" | "logs" | "about";
 
 export const SETTINGS_CATEGORIES: ReadonlyArray<{
   id: SettingsCategory;
@@ -32,6 +32,7 @@ export const SETTINGS_CATEGORIES: ReadonlyArray<{
   { id: "appearance", label: "Appearance" },
   { id: "servers", label: "Profiles" },
   { id: "steamcmd", label: "SteamCMD" },
+  { id: "curseforge", label: "CurseForge" },
   { id: "discord", label: "Discord" },
   { id: "logs", label: "Log files" },
   { id: "about", label: "About" },

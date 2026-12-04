@@ -259,7 +259,7 @@ export function ServerModsPanel(props: Props): ReactElement {
               withCloseButton
               onClose={() => setError(null)}
             >
-              {error}
+              {tr(error)}
             </AppAlert>
           )}
           {warning !== null && (

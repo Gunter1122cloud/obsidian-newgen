@@ -1,6 +1,32 @@
 import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
+  "Your personal API key is stored for this Windows user only and retained across NewGen updates.":
+    "A saját API-kulcs csak ehhez a Windows-fiókhoz kerül mentésre, és a NewGen frissítései után is megmarad.",
+  "Checking CurseForge key status...": "CurseForge-kulcs ellenőrzése...",
+  "Personal CurseForge API active": "Saját CurseForge API aktív",
+  "No personal CurseForge API key saved": "Nincs elmentett saját CurseForge API-kulcs",
+  "CurseForge key status unavailable": "A CurseForge-kulcs állapota nem elérhető",
+  "An existing authorized proxy can still be used until you save your own key.":
+    "A meglévő engedélyezett proxy továbbra is használható, amíg nem mented el a saját kulcsodat.",
+  "CurseForge API key": "CurseForge API-kulcs",
+  "Verify and save": "Ellenőrzés és mentés",
+  "Replace key": "Csere",
+  "Remove key": "Eltávolítás",
+  "CurseForge settings": "CurseForge-beállítások",
+  "Could not read CurseForge key status.": "Nem olvasható a CurseForge-kulcs állapota.",
+  "Could not update the local CurseForge credential.": "Nem sikerült módosítani a helyi CurseForge-kulcsot.",
+  "Could not read the local CurseForge credential. Replace it in CurseForge settings.":
+    "Nem olvasható a helyi CurseForge-kulcs. Cseréld ki a CurseForge-beállításokban.",
+  "Could not encrypt the local CurseForge credential.": "Nem sikerült titkosítani a helyi CurseForge-kulcsot.",
+  "Could not save the local CurseForge credential.": "Nem sikerült menteni a helyi CurseForge-kulcsot.",
+  "Could not remove the local CurseForge credential.": "Nem sikerült eltávolítani a helyi CurseForge-kulcsot.",
+  "Enter a valid CurseForge API key.": "Adj meg egy érvényes CurseForge API-kulcsot.",
+  "CurseForge API returned HTTP 401.": "A CurseForge API-kulcs érvénytelen (401).",
+  "CurseForge API returned HTTP 403.": "A CurseForge API megtagadta a hozzáférést (403).",
+  "CurseForge API returned HTTP 429.": "A CurseForge API kérésszámkorlátja elérve (429). Próbáld újra később.",
+  "Could not reach the official CurseForge API.": "A hivatalos CurseForge API nem érhető el.",
+  "Local CurseForge credentials require Windows.": "A helyi CurseForge-kulcs tárolásához Windows szükséges.",
   "Activity across servers": "Szerverek eseményei",
   "Opens the ARK dedicated-server console window on manual, restart, and automatic starts.":
     "Megnyitja az ARK szerverkonzolját kézi indításkor, újraindításkor és automatikus indításkor.",

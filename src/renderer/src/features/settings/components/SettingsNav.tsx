@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<SettingsCategory, typeof GearSix> = {
   appearance: PaintBrush,
   servers: HardDrives,
   steamcmd: CloudArrowDown,
+  curseforge: CloudArrowDown,
   discord: DiscordLogo,
   logs: FileText,
   about: Info,

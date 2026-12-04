@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
-import { Loader, Pagination, Text } from "@mantine/core";
+import { Button, Loader, Modal, Pagination, Text } from "@mantine/core";
+import { useNewGenLabel } from "@app/newGenLabels";
+import { SettingsCurseForgeSection } from "@features/settings/components/SettingsCurseForgeSection";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import type {
   ModCategory,
@@ -39,6 +41,9 @@ interface Props {
 }
 
 export function ServerModsDiscoverSection(props: Props): ReactElement {
+  const tr = useNewGenLabel();
+  const [keySettingsOpen, setKeySettingsOpen] = useState(false);
+  const [keyRevision, setKeyRevision] = useState(0);
   const [query, setQuery] = useState("");
   const [committedQuery, setCommittedQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -100,7 +105,6 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
       // Categories are optional chrome: an older Worker without GET /v1/categories
       // must not paint "Unknown route" over a successful browse (#297).
       if (!result.ok) {
-        setCategories([]);
         return;
       }
       setCategories(result.data);
@@ -108,7 +112,7 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [keyRevision]);
 
   useEffect(() => {
     let alive = true;
@@ -122,8 +126,6 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
           if (!alive) return;
           if (!result.ok) {
             props.onError(result.error);
-            setCatalog(null);
-            props.onCatalogChange(null);
             return;
           }
           setCatalog(result.data);
@@ -140,7 +142,7 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional search triggers
-  }, [committedQuery, categoryValue, sortField, sortOrder, page, searchRequestId]);
+  }, [committedQuery, categoryValue, sortField, sortOrder, page, searchRequestId, keyRevision]);
 
   const totalCount = catalog?.pagination.totalCount ?? 0;
   const pageCount = Math.max(1, Math.ceil(totalCount / DISCOVER_PAGE_SIZE));
@@ -168,6 +170,12 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
   return (
     <div className={classes.sectionLayout}>
       <div className={classes.sectionTop}>
+        <Button size="xs" variant="default" onClick={() => setKeySettingsOpen(true)}>
+          {tr("CurseForge settings")}
+        </Button>
+        <Modal opened={keySettingsOpen} onClose={() => setKeySettingsOpen(false)} title={tr("CurseForge settings")}>
+          {keySettingsOpen && <SettingsCurseForgeSection onChanged={() => setKeyRevision((value) => value + 1)} />}
+        </Modal>
         <ServerModsDiscoverToolbar
           query={query}
           searching={searching}

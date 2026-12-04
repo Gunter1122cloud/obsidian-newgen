@@ -17,6 +17,7 @@ import { SettingsNav } from "./components/SettingsNav";
 import { SettingsServersSection } from "./components/SettingsServersSection";
 import { SettingsSteamCmdSection } from "./components/SettingsSteamCmdSection";
 import { SettingsDiscordSection } from "./components/SettingsDiscordSection";
+import { SettingsCurseForgeSection } from "./components/SettingsCurseForgeSection";
 import { SettingsYarkUpdateSection } from "./components/SettingsYarkUpdateSection";
 import {
   readSettingsCategoryPref,
@@ -203,6 +204,7 @@ export function SettingsPage(props: Props): ReactElement {
                 onClearSteamCmdCache={props.onClearSteamCmdCache}
               />
             )}
+            {category === "curseforge" && <SettingsCurseForgeSection />}
             {category === "discord" && <SettingsDiscordSection />}
             {category === "logs" && <SettingsLogRetentionSection />}
             {category === "about" && (
