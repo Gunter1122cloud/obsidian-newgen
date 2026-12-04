@@ -9,6 +9,11 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Separate NewGen public branding, documentation and website links from the original project; remove upstream download statistics and inherited notification workflows while preserving legal attribution and existing server data.
+- Refuse known original-project metadata endpoints and keep personal CurseForge API access independent.
+
 ## [0.32.0] - 2026-12-04
 
 ### Added

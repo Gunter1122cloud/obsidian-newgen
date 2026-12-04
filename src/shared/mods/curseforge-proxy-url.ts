@@ -44,6 +44,15 @@ export function normalizeCurseforgeProxyUrl(raw: string): string {
   } catch {
     throw new Error("CurseForge proxy URL is not a valid URL.");
   }
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
+  if (
+    host === "getyark.com" ||
+    host.endsWith(".getyark.com") ||
+    host === "gabomarin26.workers.dev" ||
+    host.endsWith(".gabomarin26.workers.dev")
+  ) {
+    throw new Error("The former project's metadata endpoint is not supported. Configure your personal CurseForge API key.");
+  }
   if (parsed.username.length > 0 || parsed.password.length > 0) {
     throw new Error("CurseForge proxy URL must not include credentials.");
   }

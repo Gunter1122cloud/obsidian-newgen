@@ -9,6 +9,16 @@ function fixture(fetchImpl: typeof fetch): ModsService {
 }
 
 describe("local CurseForge API", () => {
+  it("does not send requests to inherited project metadata endpoints", async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    for (const baseUrl of ["https://mods.getyark.com", "https://yark-curseforge-proxy.gabomarin26.workers.dev"]) {
+      const service = new ModsService({ baseUrl, fetchImpl, directApiKey: async () => null });
+      await expect(service.search("")).rejects.toThrow("former project's metadata endpoint");
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+
   it("searches only ASA at the official endpoint without forwarding credentials to redirects", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
