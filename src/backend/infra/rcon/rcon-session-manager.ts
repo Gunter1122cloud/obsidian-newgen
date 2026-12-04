@@ -112,6 +112,12 @@ export class RconSessionManager extends EventEmitter {
         console.log(`[RconSessionManager] Connection closed for ${serverId}`);
         this.handleConnectionLost(serverId, client, "Connection closed");
       });
+
+      // The socket may already have closed between auth and listener attach; the
+      // client clears `socket` on close, so no listener would ever fire.
+      if (client.socket === null || client.socket.destroyed) {
+        this.handleConnectionLost(serverId, client, "Connection closed");
+      }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : String(err);
       console.error(`[RconSessionManager] Failed to connect ${serverId}: ${errorMsg}`);
