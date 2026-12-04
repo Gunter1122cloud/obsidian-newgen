@@ -1,6 +1,6 @@
 ---
 title: Copy INI, mods, and launch settings between ASA server profiles
-description: One-shot selective copy in YARK of INI, CurseForge mods, launch args, backup policy, and passwords between stopped ARK Ascended server profiles.
+description: One-shot selective copy in NewGen of INI, CurseForge mods, launch args, backup policy, and passwords between stopped ARK Ascended server profiles.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -17,7 +17,7 @@ Reuse known-good settings on a test, seasonal, or replacement server without clo
 2. Choose one or more distinct **stopped** targets (disabled profiles are fine while stopped).
 3. Opt into categories: INI files (by UI category), mods, raw launch args, backup policy, and passwords. Merge vs Replace tooltips explain what gets removed.
 4. Build a redacted preview per target, confirm, then apply.
-5. When a single target succeeds, you can open that workspace to review. YARK does **not** start or restart targets.
+5. When a single target succeeds, you can open that workspace to review. NewGen does **not** start or restart targets.
 
 The source may be running; the copy always uses the persisted on-disk / profile snapshot, not live ASA memory.
 

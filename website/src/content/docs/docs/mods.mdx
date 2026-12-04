@@ -1,12 +1,12 @@
 ---
-title: Add CurseForge mods to an ASA dedicated server in YARK
-description: Manage CurseForge Project IDs on an ARK Ascended dedicated server in YARK — enable/disable, Maps packs, launch -mods=, and metadata limits.
+title: Add CurseForge mods to an ASA dedicated server in NewGen
+description: Manage CurseForge Project IDs on an ARK Ascended dedicated server in NewGen — enable/disable, Maps packs, launch -mods=, and metadata limits.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import { withBase } from "../../../data/site";
 
-## What YARK does
+## What NewGen does
 
 The Workspace **Mods** tab stores CurseForge **Project IDs** per profile.
 
@@ -21,7 +21,7 @@ The Workspace **Mods** tab stores CurseForge **Project IDs** per profile.
 - **Open local folder** and **Clear downloaded files** (More actions kebab, context menu, and detail drawer) work on that mod’s ASA folders. Clear deletes them after confirm so the next Start can fetch again; both stay off while the server is running or no folders exist.
 - When CurseForge has no usable page for a numeric Project ID, **Add Project ID** keeps the row without metadata until **Check CurseForge again**. Start still loads it once you enable it.
 - **Discover** browses CurseForge on open: category filter, in-field search (icon / Enter), pagination, catalog sort from table headers (Name / Downloads / Updated), Clear sort back to Popularity, and **Hide already added** (off by default) to filter configured rows on the current page. Search / category / sort / page survive switching back from Server mods. The table scrolls in the panel with a fixed pagination footer. If the category list cannot load yet, Discover still works with a soft failure.
-- Names / summaries / links come from a small Cloudflare Worker proxy and are cached locally
+- Names / summaries / links come from the official CurseForge API using your locally encrypted personal key, or an explicitly configured independent proxy. Metadata is cached locally
 - The detail drawer can show a CurseForge **screenshot carousel** and a clamped plain-text **description** when inspect fetches get-by-id metadata
 
 <figure class="doc-shot">
@@ -32,7 +32,7 @@ The Workspace **Mods** tab stores CurseForge **Project IDs** per profile.
     height="900"
     loading="lazy"
   />
-  <figcaption>Mods — load-order table, Discover browse, and Worker-backed metadata per server.</figcaption>
+  <figcaption>Mods — load-order table, Discover browse, and CurseForge metadata per server.</figcaption>
 </figure>
 
 ## Maps / custom worlds
@@ -47,18 +47,18 @@ CurseForge **Maps** packs are ordinary Project IDs on `-mods=`. ASA does **not**
 ### Happy path
 
 **Fast path:** **New server** → **Map** → **Search Maps…** → pick a CurseForge Maps card → confirm
-Map Name. YARK sets the launch token, links `mapModId`, and enables the Project ID in one step.
+Map Name. NewGen sets the launch token, links `mapModId`, and enables the Project ID in one step.
 
 **From Mods (after create on an official map):**
 
 1. Add the map pack Project ID (or URL) on Mods — it starts disabled  
-2. **Enable** it — YARK shows a toast that the mod is available under Map; your current map is **not** changed  
+2. **Enable** it — NewGen shows a toast that the mod is available under Map; your current map is **not** changed  
 3. Open the **Server** tab → **Map** → pick the pack under **Map mods**, use **Search Maps…**, or **Custom…** if you must type the token yourself  
 4. Check **Launch** preview, then **Start**
 
 Enabling a Maps mod never overwrites the map you already have. You choose when to switch.
 
-If YARK can read a `Map Name:` / `Server Name:` / `*_WP` token from CurseForge metadata, the pack
+If NewGen can read a `Map Name:` / `Server Name:` / `*_WP` token from CurseForge metadata, the pack
 appears under **Map mods** (the detail drawer also shows that token). Operator copy does **not**
 assume CurseForge always lists the name — check the map community, wiki, or author notes when it
 does not. If inference fails, use **Custom…** with the token from the author page, and keep the
@@ -69,10 +69,10 @@ map pack enabled on Mods.
   selection or enable the pack, then try again — see [Start, stop, restart](/docs/lifecycle/).
 </Aside>
 
-## What YARK does not do
+## What NewGen does not do
 
 <Aside type="caution">
-  YARK does **not** download or install mod files into the dedicated server. You still need mod
+  NewGen does **not** download or install mod files into the dedicated server. You still need mod
   content available the way you normally would for ASA.
 </Aside>
 

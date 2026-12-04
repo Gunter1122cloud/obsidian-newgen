@@ -1,13 +1,13 @@
 ---
 title: Start and stop an ARK Ascended dedicated server on Windows
-description: How YARK starts and stops ArkAscendedServer on Windows — readiness via RCON, safe restart, and force-close for local ASA dedicated servers.
+description: How NewGen starts and stops ArkAscendedServer on Windows — readiness via RCON, safe restart, and force-close for local ASA dedicated servers.
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 ## Launch model
 
-YARK starts `{installDir}/ShooterGame/Binaries/Win64/ArkAscendedServer.exe` directly (no `.cmd` / `cmd /c` wrapper).
+NewGen starts `{installDir}/ShooterGame/Binaries/Win64/ArkAscendedServer.exe` directly (no `.cmd` / `cmd /c` wrapper).
 
 ### CLI vs INI
 
@@ -24,7 +24,7 @@ YARK starts `{installDir}/ShooterGame/Binaries/Win64/ArkAscendedServer.exe` dire
 | Query port | INI only |
 
 <Aside type="danger">
-  Never put RCON, passwords, or query port on the command line. YARK syncs those into
+  Never put RCON, passwords, or query port on the command line. NewGen syncs those into
   `GameUserSettings.ini` before start.
 </Aside>
 
@@ -36,7 +36,7 @@ Example logical command lines:
 ```
 
 Custom / modded maps use the same shape: author launch token in the map URL, and the map pack
-Project ID on `-mods=`. YARK strips ASE `ActiveMapMod`. **`-MapModID=`** is added only for
+Project ID on `-mods=`. NewGen strips ASE `ActiveMapMod`. **`-MapModID=`** is added only for
 **official-token remasters** (launch token is a known official map **and** a linked `mapModId` is
 enabled) — otherwise token + `-mods=` only. See [Mods → Maps / custom worlds](/docs/mods/#maps--custom-worlds).
 
@@ -50,7 +50,7 @@ browseable catalog (wiki-sourced metadata) is available from that tab when you n
 
 ### Map identity checks
 
-Before **Start**, YARK blocks when a **custom** map’s linked map mod is missing from the mods
+Before **Start**, NewGen blocks when a **custom** map’s linked map mod is missing from the mods
 list, disabled, or unset. The **Launch** tab shows a yellow alert for the same cases so you can
 fix Map / Mods before attempting a boot. Official maps do not use that link.
 
@@ -92,17 +92,17 @@ After spawn, status stays **starting** until RCON `ListPlayers` succeeds on `127
 
 Both modes append `-log` so Unreal writes the disk log. Runtime is cleared on the **next Start**, not when the process crashes.
 
-## Auto-start with YARK
+## Auto-start with NewGen
 
-On each server’s **Server** tab (Startup), you can opt in to **Auto-start with YARK** (default off). After leave-running reattach finishes, eligible stopped servers start one after another through the normal start path. Inactive profiles, servers already running, and uncertain reattach cases are skipped (with audit events). Settings shows a summary of opted-in profiles. This is separate from **Start with Windows**.
+On each server’s **Server** tab (Startup), you can opt in to **Auto-start with NewGen** (default off). After leave-running reattach finishes, eligible stopped servers start one after another through the normal start path. Inactive profiles, servers already running, and uncertain reattach cases are skipped (with audit events). Settings shows a summary of opted-in profiles. This is separate from **Start with Windows**.
 
 ## Scheduled maintenance
 
-The workspace **Maintenance** tab can schedule a graceful **restart** (with player chat warnings and backup), an optional **wild dino wipe** after that restart, and opt-in **auto-update** when Steam reports a newer dedicated build. Jobs only run while YARK is open. See [Maintenance](/docs/maintenance/).
+The workspace **Maintenance** tab can schedule a graceful **restart** (with player chat warnings and backup), an optional **wild dino wipe** after that restart, and opt-in **auto-update** when Steam reports a newer dedicated build. Jobs only run while NewGen is open. See [Maintenance](/docs/maintenance/).
 
 ## Move installation
 
-When a server is stopped and idle, **Move installation** relocates the install folder: same-drive rename in place, or cross-drive copy with live progress, then verifies, updates the profile path, and removes the previous folder. If a same-drive rename is cancelled or commit fails, YARK renames the folder back so the profile is not left pointing at an empty source. The install path is read-only in normal server editing — use Move instead of typing a new path.
+When a server is stopped and idle, **Move installation** relocates the install folder: same-drive rename in place, or cross-drive copy with live progress, then verifies, updates the profile path, and removes the previous folder. If a same-drive rename is cancelled or commit fails, NewGen renames the folder back so the profile is not left pointing at an empty source. The install path is read-only in normal server editing — use Move instead of typing a new path.
 
 ## Remove or delete a server
 
@@ -110,14 +110,14 @@ Overview card kebab / context menu → **Delete server**:
 
 | Mode | Result |
 | --- | --- |
-| **Remove from YARK only** (default when a choice is shown) | Profile gone; ASA folder kept for manual launch or later Import |
+| **Remove from NewGen only** (default when a choice is shown) | Profile gone; ASA folder kept for manual launch or later Import |
 | **Delete everything** | Profile + recursive wipe of the install folder |
 
-Empty never-installed folders skip the choice and always wipe (with a live emptiness recheck). Disable is separate — the profile stays in YARK but cannot start.
+Empty never-installed folders skip the choice and always wipe (with a live emptiness recheck). Disable is separate — the profile stays in NewGen but cannot start.
 
-## Quit YARK vs close to tray
+## Quit NewGen vs close to tray
 
-**Close window to tray** (default on) hides YARK when you close the window — servers and scheduled jobs keep running. To exit for real, use the tray **Quit YARK** menu or the sidebar footer **Quit YARK** control (confirm first). If servers are still running, YARK asks you to **Stop** them safely before exit.
+**Close window to tray** (default on) hides NewGen when you close the window — servers and scheduled jobs keep running. To exit for real, use the tray **Quit NewGen** menu or the sidebar footer **Quit NewGen** control (confirm first). If servers are still running, NewGen asks you to **Stop** them safely before exit.
 
 ## Common pitfalls
 

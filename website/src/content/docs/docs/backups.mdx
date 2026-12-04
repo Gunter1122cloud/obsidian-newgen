@@ -1,6 +1,6 @@
 ---
 title: Schedule automatic world backups for ARK Ascended dedicated servers
-description: How YARK schedules world, players, and INI backups for local ASA dedicated servers — restore rules, destinations, and critical-path snapshots.
+description: How NewGen schedules world, players, and INI backups for local ASA dedicated servers — restore rules, destinations, and critical-path snapshots.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -19,7 +19,7 @@ Backups are **ZIP archives** under a per-server destination (default `{installDi
 World backups package **one map** (primary `.ark`, bak companions, profiles/tribes in that folder) — not the entire `SavedArks` tree. Custom maps can set an optional **World save folder** when the on-disk folder name differs from the launch token.
 
 <Aside type="caution">
-  Pre–v0.10 world ZIPs that archived the **full** `SavedArks` tree (no per-map subfolder matching the launch token) cannot be restored by the current path. Take a fresh world backup after upgrading, or keep an older YARK build if you still need those archives.
+  Pre–v0.10 world ZIPs that archived the **full** `SavedArks` tree (no per-map subfolder matching the launch token) cannot be restored by the current path. Take a fresh world backup after upgrading, or keep an older NewGen build if you still need those archives.
 </Aside>
 
 On-disk layout:
@@ -72,7 +72,7 @@ New archives are named `{server}-{kind}-{type}-…-{YYYYMMDD-HHmmss}.zip` (compa
 | Restart | Fail-hard **`pre_restart`** (world) after stop, before start |
 | Safe update | Fail-hard **`pre_update`** (world) before SteamCMD work |
 
-Default schedule policy (when enabled): interval 60 minutes; retain ~20 world **per map** / ~20 players / ~10 INI (configurable). **Protected** completed archives are not deleted by Cleanup or retention policy (age / retain / keep-last); they do not consume a Keep last slot. Explicit delete still works after a stronger confirm that shows your note. Optional World/INI switches can auto-protect new **Backup now** creates. If a ZIP was removed outside YARK, the history row stays and is marked missing on disk. Restore and export stay off until the file is back or you delete the row. The Backups panel warns while any archive is missing, and the File status filter can show only those rows. Fleet **Cleanup** “Delete older backups past each server's keep limit” and **Keep only last N per kind** use those same per-map / per-player pools (world and players; INI stays flat) for unprotected archives only. The schedule waits a full interval after the process becomes active, counts failed attempts toward the interval, and can pause for the rest of the YARK session after repeated failures (policy stays enabled). Use **Clear failed** on the history toolbar to drop failed rows that left no archive on disk.
+Default schedule policy (when enabled): interval 60 minutes; retain ~20 world **per map** / ~20 players / ~10 INI (configurable). **Protected** completed archives are not deleted by Cleanup or retention policy (age / retain / keep-last); they do not consume a Keep last slot. Explicit delete still works after a stronger confirm that shows your note. Optional World/INI switches can auto-protect new **Backup now** creates. If a ZIP was removed outside NewGen, the history row stays and is marked missing on disk. Restore and export stay off until the file is back or you delete the row. The Backups panel warns while any archive is missing, and the File status filter can show only those rows. Fleet **Cleanup** “Delete older backups past each server's keep limit” and **Keep only last N per kind** use those same per-map / per-player pools (world and players; INI stays flat) for unprotected archives only. The schedule waits a full interval after the process becomes active, counts failed attempts toward the interval, and can pause for the rest of the NewGen session after repeated failures (policy stays enabled). Use **Clear failed** on the history toolbar to drop failed rows that left no archive on disk.
 
 <Aside type="tip">
   Stale / “never backed up” warnings on the fleet page only apply when the schedule is **on**
@@ -84,7 +84,7 @@ Default schedule policy (when enabled): interval 60 minutes; retain ~20 world **
 Use these when moving archives between disks or hosts:
 
 - **Export** — copy a completed archive to a path you choose (USB, NAS, another folder). The managed original stays put.
-- **Import** — pick a YARK-compatible ZIP for the **World** or **INI** tab; YARK validates it, copies it into the backup destination with a unique name, and lists it in history. Import does **not** restore live files — use Restore when you are ready. World imports still need a per-map `SavedArks/{MapToken}/` layout to restore later. The Players tab does not offer Import (use Export on a join/leave archive to move it between hosts).
+- **Import** — pick a NewGen-compatible ZIP for the **World** or **INI** tab; NewGen validates it, copies it into the backup destination with a unique name, and lists it in history. Import does **not** restore live files — use Restore when you are ready. World imports still need a per-map `SavedArks/{MapToken}/` layout to restore later. The Players tab does not offer Import (use Export on a join/leave archive to move it between hosts).
 - **Delete** — remove one or more completed archives from history and disk from the history row actions.
 
 Unsafe or corrupt ZIPs are rejected before anything is written outside the managed backup folder.
@@ -93,7 +93,7 @@ Unsafe or corrupt ZIPs are rejected before anything is written outside the manag
 
 1. Backup must be **completed**
 2. Server must **not** be running
-3. YARK creates a same-kind **`pre_restore`** safeguard first
+3. NewGen creates a same-kind **`pre_restore`** safeguard first
 4. Then applies the archive:
 
    - **World** — overlays the archived map folder (other SavedArks maps stay put); optional profiles/tribes toggle
