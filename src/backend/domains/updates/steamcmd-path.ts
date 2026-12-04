@@ -75,7 +75,9 @@ export function normalizeSteamCmdExecutablePath(exePath: string): string {
 export function buildSteamCmdInstallPowerShell(steamcmdDir: string): string {
   const zipPath = join(steamcmdDir, "steamcmd.zip");
   const extractDir = join(steamcmdDir, "_extract");
-  const q = (value: string): string => value.replace(/'/g, "''");
+  // PowerShell treats U+2018/U+2019/U+201A/U+201B as single-quote delimiters too;
+  // double every one of them so a profile path like `C:\Users\O’Brien` stays literal.
+  const q = (value: string): string => value.replace(/['\u2018\u2019\u201A\u201B]/g, "$&$&");
   return [
     "$ErrorActionPreference='Stop'",
     `$target='${q(steamcmdDir)}'`,
@@ -92,7 +94,8 @@ export function buildSteamCmdInstallPowerShell(steamcmdDir: string): string {
     "  if (Test-Path -LiteralPath $backupExe) { Remove-Item -LiteralPath $backupExe -Force -ErrorAction SilentlyContinue }",
     "  try { Rename-Item -LiteralPath $candidateExe -NewName 'steamcmd.exe.bak' -Force -ErrorAction Stop } catch {}",
     "}",
-    "Copy-Item -Path (Join-Path $extract '*') -Destination $target -Recurse -Force",
+    // -Path would treat [ ] in the folder name as wildcards; enumerate literally instead.
+    "Get-ChildItem -LiteralPath $extract -Force | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force }",
     "if (Test-Path -LiteralPath $extract) { Remove-Item -LiteralPath $extract -Recurse -Force }",
     "if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }",
     "$backupExe = Join-Path $target 'steamcmd.exe.bak'",

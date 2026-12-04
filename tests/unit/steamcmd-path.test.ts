@@ -103,6 +103,19 @@ describe("buildSteamCmdInstallPowerShell", () => {
     expect(script).toContain("steamcmd.exe.bak");
     expect(STEAMCMD_MISSING_MESSAGE).toMatch(/SteamCMD is not installed/);
   });
+
+  it("doubles typographic single quotes that PowerShell also treats as delimiters", () => {
+    const script = buildSteamCmdInstallPowerShell("C:\\Users\\O\u2019Brien\u2018x\\steamcmd");
+    expect(script).toContain("O\u2019\u2019Brien\u2018\u2018x");
+    expect(script).not.toMatch(/O\u2019Brien/);
+  });
+
+  it("copies the extracted payload with -LiteralPath so [ ] in paths are not wildcards", () => {
+    const script = buildSteamCmdInstallPowerShell("C:\\Tools [x64]\\steamcmd");
+    expect(script).not.toContain("Copy-Item -Path");
+    expect(script).toContain("Get-ChildItem -LiteralPath $extract");
+    expect(script).toContain("Copy-Item -LiteralPath $_.FullName");
+  });
 });
 
 describe("isSteamCmdVerifyExitAcceptable", () => {
