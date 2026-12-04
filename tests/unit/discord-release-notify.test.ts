@@ -81,8 +81,8 @@ describe("discord-release-notify filter_release_notes_body", () => {
   it("drops the SemVer cut PR bullet from auto-generated notes", () => {
     const input = [
       "## What's Changed",
-      "* Add experimental Ark Server API workspace tab (#243) by @gabomarin in https://github.com/Gunter1122cloud/obsidian-newgen/pull/537",
-      "* release: v0.20.0 by @gabomarin in https://github.com/Gunter1122cloud/obsidian-newgen/pull/539",
+      "* Add experimental Ark Server API workspace tab (#243) by @example-contributor in https://github.com/Gunter1122cloud/obsidian-newgen/pull/537",
+      "* release: v0.20.0 by @example-contributor in https://github.com/Gunter1122cloud/obsidian-newgen/pull/539",
       "",
       "",
       "**Full Changelog**: https://github.com/Gunter1122cloud/obsidian-newgen/compare/v0.19.0...v0.20.0",
@@ -150,24 +150,24 @@ describe("discord-release-notify curated What's new", () => {
       JSON.stringify({
         release: {
           tag_name: "v0.2.0",
-          name: "NewGen server manager v0.2.0",
+          name: "Obsidian NewGen v0.2.0",
           html_url: "https://github.com/Gunter1122cloud/obsidian-newgen/releases/tag/v0.2.0",
           prerelease: false,
-          body: "* feat: x (#1) by @gabomarin in https://github.com/Gunter1122cloud/obsidian-newgen/pull/1",
+          body: "* feat: x (#1) by @example-contributor in https://github.com/Gunter1122cloud/obsidian-newgen/pull/1",
         },
         sections: [{ title: "Highlights", items: ["Light theme for bright rooms."] }],
       }),
     ) as string;
 
-    expect(content).toContain("**NewGen server manager v0.2.0** is available.");
+    expect(content).toContain("**Obsidian NewGen v0.2.0** is available.");
     expect(content).toContain("**Highlights**");
     expect(content).toContain("Light theme for bright rooms.");
     expect(content).not.toContain("pull/1");
-    expect(content).not.toContain("@gabomarin");
+    expect(content).not.toContain("@example-contributor");
   });
 
   it("prints the message and posts nothing in dry-run", () => {
-    const dir = mkdtempSync(join(tmpdir(), "yark-discord-dry-run-"));
+    const dir = mkdtempSync(join(tmpdir(), "newgen-discord-dry-run-"));
     const releasePath = join(dir, "release.json");
     const changelogPath = join(dir, "changelog.ts");
     writeFileSync(changelogPath, sampleChangelogTs);
@@ -175,11 +175,11 @@ describe("discord-release-notify curated What's new", () => {
       releasePath,
       JSON.stringify({
         tag_name: "v0.2.0",
-        name: "NewGen server manager v0.2.0",
+        name: "Obsidian NewGen v0.2.0",
         html_url: "https://github.com/Gunter1122cloud/obsidian-newgen/releases/tag/v0.2.0",
         prerelease: false,
         assets: [{ name: "setup.exe" }],
-        body: "* feat: x (#1) by @gabomarin in https://github.com/Gunter1122cloud/obsidian-newgen/pull/1",
+        body: "* feat: x (#1) by @example-contributor in https://github.com/Gunter1122cloud/obsidian-newgen/pull/1",
       }),
     );
 
@@ -204,7 +204,7 @@ describe("discord-release-notify curated What's new", () => {
       JSON.stringify({
         release: {
           tag_name: "v0.2.1",
-          name: "NewGen server manager v0.2.1",
+          name: "Obsidian NewGen v0.2.1",
           html_url: "https://github.com/Gunter1122cloud/obsidian-newgen/releases/tag/v0.2.1",
           prerelease: false,
           body: "Operator fix for the launch preview.",

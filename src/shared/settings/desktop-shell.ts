@@ -12,6 +12,7 @@ export const TRAY_CLOSE_HINT_DISMISSED_SETTING_KEY = "trayCloseHintDismissed";
 export const OS_NOTIFY_ENABLED_SETTING_KEY = "osNotifyEnabled";
 export const OS_NOTIFY_CRASH_SETTING_KEY = "osNotifyCrash";
 export const OS_NOTIFY_STEAMCMD_SETTING_KEY = "osNotifySteamCmd";
+// Retain the persisted preference key so upgrades do not reset Windows notifications.
 export const OS_NOTIFY_NEWGEN_UPDATE_SETTING_KEY = "osNotifyYarkUpdate";
 
 /** Product default: close hides to tray. */
