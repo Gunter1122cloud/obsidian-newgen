@@ -61,7 +61,13 @@ function encryptKey(key: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = execFile(
       powershellPath(),
-      ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(command, "utf16le").toString("base64")],
+      [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-EncodedCommand",
+        Buffer.from(command, "utf16le").toString("base64"),
+      ],
       { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 },
       (error, stdout) => {
         if (error || !/^[0-9a-f]+$/i.test(stdout.trim())) {

@@ -1,10 +1,7 @@
 import { useNewGenLabel } from "@app/newGenLabels";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Button, Modal, SegmentedControl, Stack } from "@mantine/core";
-import {
-  CURSEFORGE_KEY_CHANGED,
-  SettingsCurseForgeSection,
-} from "@features/settings/components/SettingsCurseForgeSection";
+import { SettingsCurseForgeSection } from "@features/settings/components/SettingsCurseForgeSection";
 import { isMetadataServiceNotConfiguredMessage } from "@shared/mods/curseforge-proxy-url";
 import type { ModMetadata, ModSearchPage, ServerProfile } from "@shared/types";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -17,13 +14,8 @@ import { ServerModsServerHeaderActions } from "./ServerModsServerHeaderActions";
 import { ServerModsPanelViews } from "./ServerModsPanelViews";
 import { ServerModsUnverifiedAddAlert } from "./ServerModsUnverifiedAddAlert";
 import { useServerModsInventorySelection } from "./useServerModsInventorySelection";
-import {
-  buildServerRows,
-  isUnresolvedProjectStub,
-  mergeConfirmedMetadataFetch,
-  mergeMetadata,
-  type ModRow,
-} from "./serverModsModel";
+import { buildServerRows, isUnresolvedProjectStub, type ModRow } from "./serverModsModel";
+import { useCurseForgeInventoryRefresh } from "./useCurseForgeInventoryRefresh";
 import { inspectServerMod } from "./serverModsInspect";
 import { useServerModsAddFlow } from "./useServerModsAddFlow";
 import { useServerModsListController } from "./useServerModsListController";
@@ -69,13 +61,14 @@ export function ServerModsPanel(props: Props): ReactElement {
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [keySettingsOpen, setKeySettingsOpen] = useState(false);
-  const [keyRevision, setKeyRevision] = useState(0);
-
-  useEffect(() => {
-    const changed = () => setKeyRevision((value) => value + 1);
-    window.addEventListener(CURSEFORGE_KEY_CHANGED, changed);
-    return () => window.removeEventListener(CURSEFORGE_KEY_CHANGED, changed);
-  }, []);
+  const keyRevision = useCurseForgeInventoryRefresh({
+    configuredIds,
+    serverId: props.server.id,
+    metadata,
+    setMetadata,
+    setError,
+    setWarning,
+  });
 
   useEffect(() => {
     setView("server");
@@ -95,35 +88,6 @@ export function ServerModsPanel(props: Props): ReactElement {
     view,
     profileModIds: props.server.mods,
   });
-
-  useEffect(() => {
-    const missingIds = keyRevision > 0 ? configuredIds : configuredIds.filter((id) => !metadata.has(id));
-    if (missingIds.length === 0) return;
-    let alive = true;
-    void window.api.getModsMetadata(missingIds, keyRevision > 0 ? true : undefined).then((result) => {
-      if (!alive) return;
-      if (!result.ok) {
-        if (isMetadataServiceNotConfiguredMessage(result.error)) {
-          setError(null);
-          setWarning(result.error);
-          return;
-        }
-        setWarning(result.error);
-        return;
-      }
-      if (keyRevision > 0) setWarning(null);
-      setMetadata((previous) => {
-        if (keyRevision === 0) return mergeConfirmedMetadataFetch(previous, missingIds, result.data);
-        const requested = new Set(missingIds);
-        const fresh = Object.fromEntries(result.data.filter((item) => requested.has(item.id)).map((item) => [item.id, item]));
-        return mergeMetadata(previous, fresh);
-      });
-    });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- metadata is read at execution time, not as a reactive trigger
-  }, [configuredIds, props.server.id, keyRevision]);
 
   const disabledSet = useMemo(() => new Set(disabledIds), [disabledIds]);
   const passiveSet = useMemo(() => new Set(passiveIds), [passiveIds]);
