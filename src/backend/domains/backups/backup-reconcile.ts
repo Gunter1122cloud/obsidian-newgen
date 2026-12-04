@@ -13,6 +13,7 @@ import {
   readZipTextEntry,
   zipHasBackupLayout,
 } from "./backup-archive";
+import { isPathSameOrInside, isProtectedLiveServerPath } from "./backup-delete-guard";
 import { ALL_BACKUP_KINDS } from "./backup-policy-helpers";
 import {
   diskImportNotes,
@@ -92,6 +93,7 @@ export class BackupReconciler {
     // Resolve interrupted creates (zip on disk, row still "running") before
     // path-known checks would block re-import of those archives.
     let changed = await this.reconcileInterruptedRunningBackups(serverId);
+    changed += await this.dropMisadoptedRows(serverId);
     const missingSync = this.syncMissingDiskBackups(serverId);
     changed += missingSync.changed;
 
@@ -260,6 +262,72 @@ export class BackupReconciler {
     return { changed, newlyMissing, newlyMissingProtected };
   }
 
+  private installs(): { id: string; installDir: string }[] {
+    return this.deps.servers.list().map((server) => ({ id: server.id, installDir: server.installDir }));
+  }
+
+  /**
+   * Another existing profile wrote this archive (manifest `server.id`) and the
+   * archive sits in that profile's own backup root — e.g. two servers sharing
+   * one backup folder. Adopting it here would let this server's retention or
+   * cleanup delete the other server's history.
+   */
+  private belongsToOtherServer(serverId: string, path: string, manifestServerId: string | undefined): boolean {
+    if (manifestServerId === undefined || manifestServerId === serverId) return false;
+    const owner = this.deps.servers.get(manifestServerId);
+    if (owner === null) return false;
+    const ownerRoot = resolveServerBackupRoot(owner.installDir, this.deps.backups.getPolicy(owner.id).backupDir);
+    return isPathSameOrInside(path, ownerRoot);
+  }
+
+  private async readManifestServerId(path: string): Promise<string | undefined> {
+    try {
+      if (isZipBackupPath(path)) {
+        return parseBackupManifest(await readZipTextEntry(path, "manifest.json"))?.serverId;
+      }
+      const manifestPath = join(path, "manifest.json");
+      if (!existsSync(manifestPath)) return undefined;
+      return parseBackupManifest(await readFile(manifestPath, "utf8"))?.serverId;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Earlier versions could adopt live game folders (backupDir inside the
+   * install) or another server's archives from a shared backup folder. Drop
+   * only those catalog rows — the files on disk are never touched here.
+   */
+  private async dropMisadoptedRows(serverId: string): Promise<number> {
+    const installs = this.installs();
+    let dropped = 0;
+    for (const backup of this.deps.backups.listBackups(serverId, 10_000)) {
+      if (backup.status !== "completed" || backup.isProtected) continue;
+      if (this.deps.creatingBackupIds.has(backup.id)) continue;
+
+      let reason: string | null = null;
+      if (!isZipBackupPath(backup.path) && isProtectedLiveServerPath(backup.path, installs)) {
+        reason = "the path is live server data, not a backup archive";
+      } else if (this.deps.backups.listOtherServerRowsForPath(backup.path, serverId).length > 0) {
+        const owner = await this.readManifestServerId(backup.path);
+        if (this.belongsToOtherServer(serverId, backup.path, owner)) {
+          reason = "the archive belongs to another server sharing this backup folder";
+        }
+      }
+      if (reason === null) continue;
+
+      this.deps.backups.deleteBackupRecord(backup.id);
+      dropped += 1;
+      this.deps.servers.addEvent(
+        serverId,
+        "backup_deleted",
+        "info",
+        `Backup list entry removed (${reason}); files on disk were not changed: ${backup.path}`,
+      );
+    }
+    return dropped;
+  }
+
   private async importArchivesFromDir(
     serverId: string,
     dir: string,
@@ -320,6 +388,9 @@ export class BackupReconciler {
       }
       const manifestRaw = await readZipTextEntry(zipPath, "manifest.json");
       const parsed = parseBackupManifest(manifestRaw);
+      if (this.belongsToOtherServer(serverId, zipPath, parsed?.serverId)) {
+        return false;
+      }
       const createdAt = parsed?.createdAt ?? info.mtime.toISOString();
       const type = parsed?.type ?? guessBackupTypeFromName(basename(zipPath));
       const notes = parsed?.notes ?? diskImportNotes(basename(zipPath));
@@ -358,6 +429,10 @@ export class BackupReconciler {
     known: Set<string>,
   ): Promise<boolean> {
     try {
+      // Never catalog the live game tree (e.g. backupDir set inside the install).
+      if (isProtectedLiveServerPath(folderPath, this.installs())) {
+        return false;
+      }
       const info = await stat(folderPath);
       let manifestRaw: string | null = null;
       const manifestPath = join(folderPath, "manifest.json");
@@ -365,6 +440,9 @@ export class BackupReconciler {
         manifestRaw = await readFile(manifestPath, "utf8");
       }
       const parsed = parseBackupManifest(manifestRaw);
+      if (this.belongsToOtherServer(serverId, folderPath, parsed?.serverId)) {
+        return false;
+      }
       const createdAt = parsed?.createdAt ?? info.mtime.toISOString();
       const type = parsed?.type ?? guessBackupTypeFromName(basename(folderPath));
       const notes = parsed?.notes ?? diskImportNotes(basename(folderPath));

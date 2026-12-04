@@ -458,6 +458,8 @@ export interface ParsedBackupManifest {
   notes?: string;
   mapToken?: string | null;
   mapFolderName?: string | null;
+  /** Profile id of the server that wrote the archive, when the manifest records one. */
+  serverId?: string;
 }
 
 export function asBackupType(value: string | undefined): BackupType | undefined {
@@ -487,7 +489,7 @@ export function parseBackupManifest(raw: string | null): ParsedBackupManifest | 
   if (raw === null || raw.trim().length === 0) return null;
   try {
     const data = JSON.parse(raw) as {
-      server?: { map?: string };
+      server?: { id?: string; map?: string };
       backup?: {
         id?: string;
         type?: string;
@@ -519,6 +521,8 @@ export function parseBackupManifest(raw: string | null): ParsedBackupManifest | 
       notes: typeof backup.notes === "string" ? backup.notes : undefined,
       mapToken: mapTokenRaw,
       mapFolderName,
+      serverId:
+        typeof data.server?.id === "string" && data.server.id.trim().length > 0 ? data.server.id.trim() : undefined,
     };
   } catch {
     return null;
