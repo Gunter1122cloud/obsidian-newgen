@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-04
+
 ### Added
 
 - Configure a personal CurseForge API key once in Settings or directly from Mod Center, with Windows-user DPAPI persistence and immediate direct API access.
@@ -1209,6 +1211,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - Tracked in-repo TODO / historical planning docs (moved to local agent context).
 
 [Unreleased]: #unreleased
+[0.32.0]: #0320---2026-12-04
 [0.31.0]: #0310---2026-12-03
 [0.26.1]: #0261---2026-11-03
 [0.26.0]: #0260---2026-10-28

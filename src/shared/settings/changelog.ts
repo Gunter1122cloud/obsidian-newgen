@@ -27,6 +27,25 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.32.0",
+    date: "2026-12-04",
+    sections: [
+      {
+        title: "Highlights",
+        items: [
+          "Enter your personal CurseForge API key once in Settings or Mod Center. Windows-user encryption keeps it across app restarts and updates.",
+          "Browse the official CurseForge catalog and refresh the names and images of configured mods without changing their IDs or load order.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "Prefer a saved personal API key over a shared metadata proxy and keep previous catalog results on request failure.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.31.0",
     date: "2026-12-03",
     sections: [
