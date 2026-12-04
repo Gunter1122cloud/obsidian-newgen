@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -53,13 +53,14 @@ async function readLocalKey(file: string | null): Promise<string | null> {
 function encryptKey(key: string): Promise<string> {
   const command = [
     "$ErrorActionPreference = 'Stop'",
-    "$reader = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())",
-    "$secret = ConvertTo-SecureString -String ($reader.ReadToEnd()) -AsPlainText -Force",
-    "try { [Console]::Write(($secret | ConvertFrom-SecureString)) }",
-    "finally { $secret.Dispose() }",
+    "try { $reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput()); $key = $reader.ReadToEnd() } catch { exit 21 }",
+    "if ([string]::IsNullOrEmpty($key)) { exit 21 }",
+    "try { Add-Type -AssemblyName System.Security; $bytes = [Text.Encoding]::Unicode.GetBytes($key); $encrypted = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser) } catch { exit 22 }",
+    "try { [Console]::Write([BitConverter]::ToString($encrypted).Replace('-', '').ToLowerInvariant()) } catch { exit 23 }",
+    "finally { if ($bytes) { [Array]::Clear($bytes, 0, $bytes.Length) } }",
   ].join("; ");
   return new Promise((resolve, reject) => {
-    const child = execFile(
+    const child = spawn(
       powershellPath(),
       [
         "-NoLogo",
@@ -68,18 +69,26 @@ function encryptKey(key: string): Promise<string> {
         "-EncodedCommand",
         Buffer.from(command, "utf16le").toString("base64"),
       ],
-      { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 },
-      (error, stdout) => {
-        if (error || !/^[0-9a-f]+$/i.test(stdout.trim())) {
-          reject(new Error("Could not encrypt the local CurseForge credential."));
-        } else {
-          resolve(stdout.trim());
-        }
-      },
+      { windowsHide: true, stdio: ["pipe", "pipe", "ignore"], timeout: 10_000 },
     );
+    let stdout = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      stdout += chunk;
+      if (stdout.length > 16_384) child.kill();
+    });
+    child.on("error", () => reject(new Error("Could not encrypt the local CurseForge credential (process).")));
+    child.on("close", (code) => {
+      if (code !== 0 || !/^[0-9a-f]+$/i.test(stdout.trim())) {
+        const reason = code === 21 ? "input" : code === 22 ? "DPAPI" : code === 23 ? "output" : "process/output";
+        reject(new Error(`Could not encrypt the local CurseForge credential (${reason}).`));
+      } else {
+        resolve(stdout.trim());
+      }
+    });
     // The secret travels only through the private stdin pipe, never in arguments or environment.
-    child.stdin?.on("error", () => undefined);
-    child.stdin?.end(key);
+    child.stdin.on("error", () => undefined);
+    child.stdin.end(key);
   });
 }
 
