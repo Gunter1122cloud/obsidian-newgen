@@ -265,6 +265,9 @@ const api: RendererApi = {
   searchMods: (query, options) => ipcRenderer.invoke(IPC.modsSearch, query, options),
   listModCategories: () => ipcRenderer.invoke(IPC.modsListCategories),
   getModByReference: (ref) => ipcRenderer.invoke(IPC.modsGetByReference, ref),
+  getCurseForgeKeyStatus: () => ipcRenderer.invoke(IPC.modsKeyStatus),
+  saveCurseForgeKey: (key) => ipcRenderer.invoke(IPC.modsKeySave, key),
+  removeCurseForgeKey: () => ipcRenderer.invoke(IPC.modsKeyRemove),
   openCurseForgeMod: (url) => ipcRenderer.invoke(IPC.modsOpenCurseForge, url),
   redownloadLocalModFiles: (serverId, projectId) =>
     ipcRenderer.invoke(IPC.modsRedownloadLocalFiles, serverId, projectId),

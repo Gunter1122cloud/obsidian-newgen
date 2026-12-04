@@ -253,6 +253,9 @@ export const IPC = {
   modsSearch: "mods:search",
   modsListCategories: "mods:list-categories",
   modsGetByReference: "mods:get-by-reference",
+  modsKeyStatus: "mods:key-status",
+  modsKeySave: "mods:key-save",
+  modsKeyRemove: "mods:key-remove",
   modsOpenCurseForge: "mods:open-curseforge",
   modsRedownloadLocalFiles: "mods:redownload-local-files",
   modsOpenLocalFolder: "mods:open-local-folder",
@@ -765,6 +768,9 @@ export interface RendererApi {
   searchMods(query: string, options?: ModSearchOptions): Promise<IpcResult<ModSearchPage>>;
   listModCategories(): Promise<IpcResult<ModCategory[]>>;
   getModByReference(ref: string): Promise<IpcResult<ModMetadata>>;
+  getCurseForgeKeyStatus(): Promise<IpcResult<boolean>>;
+  saveCurseForgeKey(key: string): Promise<IpcResult<boolean>>;
+  removeCurseForgeKey(): Promise<IpcResult<boolean>>;
   openCurseForgeMod(url: string): Promise<IpcResult<void>>;
   /** Delete one mod's local ASA folders so the next Start redownloads (#702). */
   redownloadLocalModFiles(serverId: string, projectId: string): Promise<IpcResult<RedownloadLocalModFilesResult>>;

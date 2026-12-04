@@ -24,6 +24,21 @@ describe("local CurseForge API", () => {
     );
   });
 
+  it("prefers a personal key even when a proxy exists and never falls back on failure", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 429 }));
+    const service = new ModsService({
+      buildDefaultUrl: "https://proxy.example",
+      fetchImpl,
+      directApiKey: async () => credential,
+    });
+    await expect(service.search("")).rejects.toThrow("HTTP 429");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://api.curseforge.com/v1/mods/search?gameId=83374",
+      expect.objectContaining({ headers: expect.objectContaining({ "x-api-key": credential }) }),
+    );
+  });
+
   it("fetches mod detail and description", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
