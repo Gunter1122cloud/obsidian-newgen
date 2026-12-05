@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { readFileSync, existsSync, mkdirSync, openSync, closeSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { hostname, cpus } from "node:os";
 import { statfs } from "node:fs/promises";
 import { queryWindowsProcessResources, cpuPercentFromDeltas } from "../backend/infra/process/windows-process-sample";
@@ -218,6 +218,37 @@ export async function dispatchDiscordControl(
   return ok({ operationId: q.requestId, action: q.action, mapId: id, state: "dispatched" });
 }
 
+/**
+ * Requests are only accepted within ±60 s of `sentUtc`, so a receipt far older
+ * than that can never block a replay again. One hour leaves a wide margin for
+ * clock changes.
+ */
+export const DISCORD_RECEIPT_MAX_AGE_MS = 60 * 60_000;
+
+/** Best-effort removal of request receipts older than `maxAgeMs` (L4). */
+export function pruneDiscordReceipts(dir: string, now = Date.now(), maxAgeMs = DISCORD_RECEIPT_MAX_AGE_MS): number {
+  let removed = 0;
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return 0;
+  }
+  for (const name of names) {
+    const path = join(dir, name);
+    try {
+      const st = statSync(path);
+      if (st.isFile() && now - st.mtimeMs > maxAgeMs) {
+        unlinkSync(path);
+        removed += 1;
+      }
+    } catch {
+      // Locked or already gone: try again next sweep.
+    }
+  }
+  return removed;
+}
+
 /** Disabled unless explicitly provisioned on the local host. No engine or server files are modified. */
 export function startDiscordControl(
   profileRoot: string,
@@ -231,6 +262,7 @@ export function startDiscordControl(
     if (!validDiscordControlSettings(s)) throw new Error("Invalid Discord control settings");
     const receipts = join(profileRoot, "discord-request-ids");
     mkdirSync(receipts, { recursive: true });
+    pruneDiscordReceipts(receipts);
     const claim = (id: string): boolean => {
       try {
         closeSync(openSync(join(receipts, id.toLowerCase()), "wx"));
@@ -285,7 +317,11 @@ export function startDiscordControl(
       },
     );
     server.on("error", () => console.warn("Discord control listener unavailable"));
+    // Receipts only need to outlive the ±60 s request window (L4).
+    const pruneTimer = setInterval(() => pruneDiscordReceipts(receipts), DISCORD_RECEIPT_MAX_AGE_MS);
+    pruneTimer.unref();
     server.on("close", () => {
+      clearInterval(pruneTimer);
       for (const socket of sockets) socket.destroy();
     });
     server.listen(s.port, s.bindIp);
