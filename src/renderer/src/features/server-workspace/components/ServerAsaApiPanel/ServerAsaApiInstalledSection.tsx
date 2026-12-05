@@ -1,15 +1,20 @@
 import type { ReactElement } from "react";
 import { ActionIcon, Button, Group, Stack, Switch, Text, Tooltip } from "@mantine/core";
-import { FolderOpen, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowClockwise, DownloadSimple, FolderOpen, Plus, Trash, UploadSimple } from "@phosphor-icons/react";
+import type { AsaApiPluginLiveAction } from "@shared/asa-api/asa-api-plugin-rcon";
 import type { AsaApiPluginInfo, AsaApiStatus } from "@shared/types";
 import { AppSurfaceCard } from "@ui/AppSurfaceCard/AppSurfaceCard";
 import { DismissibleHint } from "@ui/DismissibleHint/DismissibleHint";
 import { EmptyState } from "@ui/EmptyState/EmptyState";
 import {
   asaApiInjectLabel,
+  asaApiPluginLiveActionBlockedReason,
+  asaApiPluginLiveActionLabel,
+  asaApiPluginLiveBlockedReason,
   pluginCountLabel,
   ASA_API_EXPERIMENTAL_HINT_STORAGE_KEY,
   type AsaApiBusyKind,
+  type AsaApiPluginLiveBusy,
 } from "./asaApiPanelModel";
 import classes from "./ServerAsaApiPanel.module.css";
 
@@ -21,10 +26,15 @@ interface Props {
   loaderOn: boolean;
   inputSize: "xs" | "sm";
   locked: boolean;
+  serverRunning: boolean;
+  rconConnected: boolean;
+  liveBusy: AsaApiPluginLiveBusy | null;
+  isPluginLiveLoaded: (pluginName: string) => boolean;
   isBusy: (kind: AsaApiBusyKind) => boolean;
   persistAsaApiFlags: (next: { useAsaApi: boolean; useAsaApiLoader: boolean }) => Promise<void>;
   onAddPluginZip: () => Promise<void>;
   onPluginEnabled: (plugin: AsaApiPluginInfo, enabled: boolean) => Promise<void>;
+  onPluginLiveAction: (plugin: AsaApiPluginInfo, action: AsaApiPluginLiveAction) => Promise<void>;
   onDeletePlugin: (plugin: AsaApiPluginInfo) => void;
   onClearCache: () => void;
 }
@@ -175,50 +185,89 @@ export function ServerAsaApiInstalledSection(props: Props): ReactElement {
         ) : (
           <AppSurfaceCard tone="flat" padding={0} radius={0}>
             <ul className={classes.pluginList}>
-              {props.status.plugins.map((plugin) => (
-                <li key={plugin.folderName} className={classes.pluginRow}>
-                  <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-                    <Switch
-                      checked={plugin.enabled}
-                      size="sm"
-                      disabled={props.locked}
-                      aria-label={`Enable ${plugin.name}`}
-                      onChange={(e) => {
-                        void props.onPluginEnabled(plugin, e.currentTarget.checked);
-                      }}
-                    />
-                    <div style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600}>
-                        {plugin.name}
-                      </Text>
-                      <Text size="xs" c="dimmed" ff="monospace">
-                        {plugin.dllPresent ? `${plugin.name}.dll` : "DLL missing"}
-                        {plugin.configFile ? ` · ${plugin.configFile}` : ""}
-                      </Text>
-                    </div>
-                  </Group>
-                  <Tooltip label={`Delete ${plugin.name}`} withArrow>
-                    <ActionIcon
-                      color="red"
-                      variant="subtle"
-                      size="sm"
-                      aria-label={`Delete ${plugin.name}`}
-                      loading={props.isBusy("deletePlugin")}
-                      disabled={props.locked && !props.isBusy("deletePlugin")}
-                      onClick={() => props.onDeletePlugin(plugin)}
-                    >
-                      <Trash size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                </li>
-              ))}
+              {props.status.plugins.map((plugin) => {
+                const liveBlocked = asaApiPluginLiveBlockedReason({
+                  serverRunning: props.serverRunning,
+                  rconConnected: props.rconConnected,
+                  plugin,
+                });
+                const liveLoaded = props.isPluginLiveLoaded(plugin.name);
+                const loadAction: AsaApiPluginLiveAction = liveLoaded ? "reload" : "load";
+                const liveActions: AsaApiPluginLiveAction[] = ["unload", loadAction];
+                const otherLiveBusy = props.liveBusy !== null && !(props.liveBusy.pluginName === plugin.name);
+                return (
+                  <li key={plugin.folderName} className={classes.pluginRow}>
+                    <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+                      <Switch
+                        checked={plugin.enabled}
+                        size="sm"
+                        disabled={props.locked}
+                        aria-label={`Enable ${plugin.name} for next Start`}
+                        onChange={(e) => {
+                          void props.onPluginEnabled(plugin, e.currentTarget.checked);
+                        }}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <Text size="sm" fw={600}>
+                          {plugin.name}
+                        </Text>
+                        <Text size="xs" c="dimmed" ff="monospace">
+                          {plugin.dllPresent ? `${plugin.name}.dll` : "DLL missing"}
+                          {plugin.configFile ? ` · ${plugin.configFile}` : ""}
+                        </Text>
+                      </div>
+                    </Group>
+                    <Group gap={4} wrap="nowrap">
+                      {liveActions.map((action) => {
+                        const actionBlocked = liveBlocked ?? asaApiPluginLiveActionBlockedReason(action, liveLoaded);
+                        const thisBusy = props.liveBusy?.pluginName === plugin.name && props.liveBusy.action === action;
+                        const siblingBusy =
+                          props.liveBusy?.pluginName === plugin.name && props.liveBusy.action !== action;
+                        const label = asaApiPluginLiveActionLabel(action);
+                        let Icon = DownloadSimple;
+                        if (action === "unload") Icon = UploadSimple;
+                        else if (action === "reload") Icon = ArrowClockwise;
+                        return (
+                          <Tooltip
+                            key={action}
+                            label={actionBlocked ?? `${label} via RCON`}
+                            withArrow
+                            multiline
+                            maw={280}
+                          >
+                            <ActionIcon
+                              variant="subtle"
+                              size="sm"
+                              disabled={actionBlocked !== null || otherLiveBusy || siblingBusy || props.locked}
+                              loading={thisBusy}
+                              aria-label={`${label} ${plugin.name} via RCON`}
+                              onClick={() => void props.onPluginLiveAction(plugin, action)}
+                            >
+                              <Icon size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                        );
+                      })}
+                      <Tooltip label={`Delete ${plugin.name}`} withArrow>
+                        <ActionIcon
+                          color="red"
+                          variant="subtle"
+                          size="sm"
+                          aria-label={`Delete ${plugin.name}`}
+                          loading={props.isBusy("deletePlugin")}
+                          disabled={props.locked && !props.isBusy("deletePlugin")}
+                          onClick={() => props.onDeletePlugin(plugin)}
+                        >
+                          <Trash size={16} />
+                        </ActionIcon>
+                      </Tooltip>
+                    </Group>
+                  </li>
+                );
+              })}
             </ul>
           </AppSurfaceCard>
         )}
-        <Text size="xs" c="dimmed" mt={6}>
-          Add plugin zip installs into ArkApi\Plugins. Off moves a plugin to Disabled_Plugins; trash deletes it. Stop
-          the server first.
-        </Text>
       </section>
 
       <DismissibleHint storageKey={ASA_API_EXPERIMENTAL_HINT_STORAGE_KEY} title="Experimental integration">

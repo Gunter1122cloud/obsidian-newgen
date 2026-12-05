@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { showOperatorError } from "@ui/operatorToast";
 import type { RconHistoryEntry } from "@features/server-workspace/ServerWorkspacePage";
+import type { SendRconResult } from "@features/server-workspace/serverWorkspaceTypes";
 import type { PlayerListState } from "@features/server-workspace/components/RconPanel/PlayerListSection";
 import type { OnlinePlayerInfo, PlayerListUpdatedPush } from "@shared/ipc";
 import type { InstallationServersMode, ServerRuntimeInfo } from "@shared/types";
@@ -24,7 +25,7 @@ export function useAppRcon(options: {
 }): {
   rconHistoryByServer: Map<string, RconHistoryEntry[]>;
   playerListsByServer: Map<string, PlayerListState>;
-  sendRconCommand: (serverId: string, command: string) => Promise<boolean>;
+  sendRconCommand: (serverId: string, command: string) => Promise<SendRconResult>;
   clearRconHistory: (serverId: string) => void;
   onRconTabFocusChanged: (serverId: string, isFocused: boolean) => Promise<void>;
   onRefreshPlayers: (serverId: string) => Promise<void>;
@@ -80,16 +81,16 @@ export function useAppRcon(options: {
   );
 
   const sendRconCommand = useCallback(
-    async (serverId: string, command: string): Promise<boolean> => {
+    async (serverId: string, command: string): Promise<SendRconResult> => {
       const trimmed = command.trim();
       if (trimmed.length === 0) {
-        return false;
+        return { ok: false, response: null, error: "Empty command" };
       }
       // Survive RCON tab remounts: pending lives in App-level history.
       // Ticket: only block an identical command that is already pending.
       const existing = rconHistoryByServerRef.current.get(serverId) ?? [];
       if (existing.some((entry) => entry.status === "pending" && entry.command === trimmed)) {
-        return false;
+        return { ok: false, response: null, error: "Command already pending" };
       }
 
       const createdAt = new Date().toISOString();
@@ -105,16 +106,18 @@ export function useAppRcon(options: {
 
       const result = await window.api.sendRconCommand(serverId, trimmed);
       await refresh();
+      const response = result.ok ? (result.data.trim().length > 0 ? result.data : null) : null;
+      const error = result.ok ? null : (result.error ?? "Unknown error");
       patchRconHistory(serverId, entryId, {
         status: result.ok ? "success" : "error",
-        response: result.ok ? (result.data.trim().length > 0 ? result.data : null) : null,
-        error: result.ok ? null : (result.error ?? "Unknown error"),
+        response,
+        error,
       });
 
       if (!result.ok) {
         showOperatorError(result.error ?? "Unknown error", "RCON command failed");
       }
-      return result.ok;
+      return { ok: result.ok, response, error };
     },
     [appendRconHistory, patchRconHistory, refresh],
   );

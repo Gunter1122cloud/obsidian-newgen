@@ -97,6 +97,8 @@ Host is always `127.0.0.1`. Auth uses the profile `adminPassword` and the
   save / back up first.
 - Free-text send (Enter). No `cheat` rewrite — commands are trimmed and sent as
   typed (UI advises omitting `cheat`).
+- AsaApi live plugin commands (`plugins.load` / `plugins.unload`) wait up to
+  **60s** for a reply; other commands keep the default **5s** client timeout.
 - History: `pending` → `success` \| `error`. Empty body / ASA
   `"Server received, But no response!!"` → UI **No response**.
 - Clear keeps **pending** entries; identical pending command blocks Send /

@@ -3,6 +3,7 @@ import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } fro
 import { basename, dirname, extname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { extractZip } from "../backups/backup-archive";
+import { isAsaApiPluginName } from "@shared/asa-api/asa-api-plugin-name";
 import type { AsaApiStatus } from "@shared/types";
 import { asaApiDisabledPluginsDir, asaApiPluginsDir } from "./asa-api-paths";
 import { migrateLegacyDisabledPluginFolders, readAsaApiStatus } from "./asa-api-status";
@@ -10,7 +11,7 @@ import { migrateLegacyDisabledPluginFolders, readAsaApiStatus } from "./asa-api-
 const IGNORED_TOP_LEVEL = new Set(["__macosx", ".ds_store", "thumbs.db"]);
 
 function isSafePluginName(name: string): boolean {
-  return name.trim().length > 0 && !/[\\/]/.test(name) && !name.includes("..") && name !== "." && name !== "..";
+  return isAsaApiPluginName(name);
 }
 
 function isIgnoredTopLevelName(name: string): boolean {
@@ -125,7 +126,7 @@ async function carryOverOperatorFiles(oldDir: string, newDir: string): Promise<v
 function describeSwapError(error: unknown): string {
   const code = (error as NodeJS.ErrnoException | null)?.code;
   if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
-    return "a plugin file is in use (stop the server and close any open plugin files, then try again)";
+    return "a plugin file is in use (Unload the plugin via RCON or stop the server, close any open plugin files, then try again)";
   }
   return error instanceof Error ? error.message : String(error);
 }

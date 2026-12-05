@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Button, Group, Loader, Progress, Stack, Text } from "@mantine/core";
 import { DownloadSimple, FolderOpen, Trash } from "@phosphor-icons/react";
-import type { ServerProfile } from "@shared/types";
+import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { formatSteamCmdByteProgress, hasMeaningfulSteamCmdByteProgress } from "@shared/server/steamcmd-progress";
 import { useUiDensity } from "@app/AppProviders";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -16,13 +16,18 @@ import classes from "./ServerAsaApiPanel.module.css";
 
 interface Props {
   server: ServerProfile;
+  runtime: ServerRuntimeInfo | null;
   onServerUpdated: () => void;
+  onSendRcon: (serverId: string, command: string) => Promise<import("../../serverWorkspaceTypes").SendRconResult>;
 }
 
 export function ServerAsaApiPanel(props: Props): ReactElement {
   const density = useUiDensity();
   const inputSize: "xs" | "sm" = density === "compact" ? "xs" : "sm";
-  const panel = useServerAsaApiPanel(props.server, props.onServerUpdated);
+  const panel = useServerAsaApiPanel(props.server, props.onServerUpdated, {
+    runtime: props.runtime,
+    onSendRcon: props.onSendRcon,
+  });
   const confirmCopy = asaApiConfirmCopy(panel.confirm);
   const installedOnDisk = panel.status?.installedOnDisk === true;
   const asaOn = props.server.useAsaApi === true;
@@ -149,10 +154,15 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
                 loaderOn={loaderOn}
                 inputSize={inputSize}
                 locked={panel.locked}
+                serverRunning={panel.serverRunning}
+                rconConnected={panel.rconConnected}
+                liveBusy={panel.liveBusy}
+                isPluginLiveLoaded={panel.isPluginLiveLoaded}
                 isBusy={panel.isBusy}
                 persistAsaApiFlags={panel.persistAsaApiFlags}
                 onAddPluginZip={panel.onAddPluginZip}
                 onPluginEnabled={panel.onPluginEnabled}
+                onPluginLiveAction={panel.onPluginLiveAction}
                 onDeletePlugin={panel.onDeletePlugin}
                 onClearCache={panel.onClearCache}
               />

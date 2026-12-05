@@ -425,9 +425,8 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.serversAsaApiAddPluginZip, ipcArgSchemas[IPC.serversAsaApiAddPluginZip], async ([id]) => {
-    if (instances.statuses().some((s) => s.serverId === id && s.processLive)) {
-      throw new Error("Stop the server before adding AsaApi plugins");
-    }
+    // AsaApi allows placing a new plugin under Plugins while the dedicated is live, then
+    // plugins.load via RCON. Replacing a loaded DLL still fails until Unload (or stop).
     const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
     const openOptions: OpenDialogOptions = {
       title: "Add AsaApi plugin zip",

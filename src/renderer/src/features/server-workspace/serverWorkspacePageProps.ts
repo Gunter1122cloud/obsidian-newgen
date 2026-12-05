@@ -59,7 +59,7 @@ export interface ServerWorkspacePageProps {
   onInstallFiles: (serverId: string) => void;
   onUpdateNow: (serverId: string) => void;
   onVerifyFiles: (serverId: string) => void;
-  onSendRcon: (serverId: string, command: string) => Promise<boolean>;
+  onSendRcon: (serverId: string, command: string) => Promise<import("./serverWorkspaceTypes").SendRconResult>;
   onClearRconHistory: (serverId: string) => void;
   onRconTabFocusChanged: (serverId: string, isFocused: boolean) => Promise<void>;
   onRefreshPlayers: (serverId: string) => Promise<void>;

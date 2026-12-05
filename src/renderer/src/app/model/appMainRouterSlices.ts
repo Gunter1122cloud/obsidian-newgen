@@ -65,7 +65,10 @@ export interface AppLifecycleSlice {
 export interface AppRconSlice {
   rconHistoryByServer: Map<string, RconHistoryEntry[]>;
   playerListsByServer: Map<string, PlayerListState>;
-  sendRconCommand: (serverId: string, command: string) => Promise<boolean>;
+  sendRconCommand: (
+    serverId: string,
+    command: string,
+  ) => Promise<import("@features/server-workspace/serverWorkspaceTypes").SendRconResult>;
   clearRconHistory: (serverId: string) => void;
   onRconTabFocusChanged: (serverId: string, isFocused: boolean) => Promise<void>;
   onRefreshPlayers: (serverId: string) => Promise<void>;

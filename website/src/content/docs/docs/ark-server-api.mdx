@@ -36,7 +36,8 @@ third-party DLLs.
 | **Install** | Downloads the latest API release into this server’s Win64 folder (cached under YARK app data) |
 | **Remove** | Deletes API / loader / plugins; game files stay. Stop the server first |
 | **Load on Start** | Off by default. Prefer Version.dll so Start stays on the normal game process |
-| **Add plugin zip** | Installs into `ArkApi\Plugins\<Name>`; disable moves to `Disabled_Plugins` |
+| **Add plugin zip** | Installs into `ArkApi\Plugins\<Name>`; works while the server is running for a new plugin (then use **Load**). To replace a loaded plugin, **Unload** first (or stop). Disable moves to `Disabled_Plugins` |
+| **Live Load / Unload / Reload** | While the server is running and RCON is up, send AsaApi’s `plugins.load` / `plugins.unload` (Reload = unload then load). Does not change On for next Start. Stop still required for the disk Switch and delete |
 
 ## Honesty
 

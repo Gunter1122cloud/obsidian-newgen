@@ -9,6 +9,10 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- AsaApi plugins can be **loaded, unloaded and reloaded on a running server** over RCON (`plugins.load` / `plugins.unload`) from the AsaApi tab, with a 60 s reply wait. Taken from upstream YARK (#731); the NewGen staged plugin swap is kept.
+
 ## [0.35.0] - 2026-12-17
 
 ### Added
@@ -178,6 +182,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ### Changed
 
+- Ark Server API **Add plugin zip** works while the server is running (AsaApi’s place-then-`plugins.load` path); replacing a loaded DLL still needs Unload or a stop, and Off/delete stay stop-gated (#544).
 - Dependencies: Mantine and mantine-datatable **9.8**, Electron **43.8.13**, React **19.3**, plus electron-builder/updater and tooling patches (knip, Playwright, Prettier, TypeScript-ESLint). Theme sets **cursorType pointer** so Button/ActionIcon keep the hand cursor after Mantine 9.8 stopped hardcoding it on UnstyledButton.
 
 ## [0.28.0] - 2026-11-25

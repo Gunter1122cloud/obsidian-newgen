@@ -8,6 +8,9 @@ import type { PlayerListState } from "./components/RconPanel/PlayerListSection";
 import type { HostedResourceReferenceDto } from "@shared/ipc";
 import { STOP_PROGRESS_SELECTOR } from "./components/StopProgressAlert";
 import type { IniFileFingerprints, ServerIniPayload, ServerRuntimeInfo } from "@shared/types";
+import type { SendRconResult } from "./serverWorkspaceTypes";
+
+const rconOk = (): Promise<SendRconResult> => Promise.resolve({ ok: true, response: null, error: null });
 
 /** Stable mock fingerprints (renderer tests must not import node:crypto). */
 function fingerprintIniPayload(payload: ServerIniPayload): IniFileFingerprints {
@@ -68,7 +71,7 @@ async function openWorkspaceTab(user: ReturnType<typeof setupUser>, name: string
 
 function renderWorkspace(
   onSelectServer = vi.fn(),
-  onSendRcon = vi.fn(async () => true),
+  onSendRcon = vi.fn(rconOk),
   rconHistory: RconHistoryEntry[] = [],
   extra: {
     onBack?: () => void;
@@ -411,12 +414,7 @@ describe("ServerWorkspacePage", () => {
 
   it("shows one file-job notice above the tab bar on every workspace tab", async () => {
     const user = setupUser();
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      { filesJobActive: true },
-    );
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], { filesJobActive: true });
 
     for (const tabName of [
       "Server",
@@ -486,7 +484,7 @@ describe("ServerWorkspacePage", () => {
 
   it("renders the RCON tab with quick commands and sends commands", async () => {
     const user = setupUser();
-    const onSendRcon = vi.fn(async () => true);
+    const onSendRcon = vi.fn(rconOk);
     render(
       <AppProviders>
         <ServerWorkspacePage
@@ -552,44 +550,40 @@ describe("ServerWorkspacePage", () => {
 
   it("shows RCON responses in the compact history panel", async () => {
     const user = setupUser();
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [
-        {
-          id: "rcon-no-content",
-          command: "DestroyWildDinos",
-          createdAt: "2026-07-24T12:35:56.000Z",
-          status: "success",
-          response: "Server received, But no response!!",
-          error: null,
-        },
-        {
-          id: "rcon-empty",
-          command: "SaveWorld",
-          createdAt: "2026-07-24T12:35:50.000Z",
-          status: "success",
-          response: null,
-          error: null,
-        },
-        {
-          id: "rcon-1",
-          command: "ListPlayers",
-          createdAt: "2026-07-24T12:34:56.000Z",
-          status: "success",
-          response: "Player1\nPlayer2",
-          error: null,
-        },
-        {
-          id: "rcon-err",
-          command: "BadCmd",
-          createdAt: "2026-07-24T12:34:00.000Z",
-          status: "error",
-          response: null,
-          error: "RCON not connected",
-        },
-      ],
-    );
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [
+      {
+        id: "rcon-no-content",
+        command: "DestroyWildDinos",
+        createdAt: "2026-07-24T12:35:56.000Z",
+        status: "success",
+        response: "Server received, But no response!!",
+        error: null,
+      },
+      {
+        id: "rcon-empty",
+        command: "SaveWorld",
+        createdAt: "2026-07-24T12:35:50.000Z",
+        status: "success",
+        response: null,
+        error: null,
+      },
+      {
+        id: "rcon-1",
+        command: "ListPlayers",
+        createdAt: "2026-07-24T12:34:56.000Z",
+        status: "success",
+        response: "Player1\nPlayer2",
+        error: null,
+      },
+      {
+        id: "rcon-err",
+        command: "BadCmd",
+        createdAt: "2026-07-24T12:34:00.000Z",
+        status: "error",
+        response: null,
+        error: "RCON not connected",
+      },
+    ]);
 
     await openWorkspaceTab(user, "RCON");
 
@@ -658,7 +652,7 @@ describe("ServerWorkspacePage", () => {
           onInstallFiles={vi.fn()}
           onUpdateNow={vi.fn()}
           onVerifyFiles={vi.fn()}
-          onSendRcon={vi.fn(async () => true)}
+          onSendRcon={vi.fn(rconOk)}
           {...playerListHandlers}
           onClearRconHistory={onClearRconHistory}
           onCopyConfiguration={vi.fn()}
@@ -684,7 +678,7 @@ describe("ServerWorkspacePage", () => {
 
   it("keeps SidePanel Save world wired to RCON and Copy configuration callable", async () => {
     const user = setupUser();
-    const onSendRcon = vi.fn(async () => true);
+    const onSendRcon = vi.fn(rconOk);
     const onCopyConfiguration = vi.fn();
     const onUpdateNow = vi.fn();
     render(
@@ -799,12 +793,7 @@ describe("ServerWorkspacePage", () => {
       dispatchEvent: () => false,
     }));
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      { workspacePanels: "drawers" },
-    );
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], { workspacePanels: "drawers" });
 
     expect(await screen.findByRole("button", { name: "Switch server" })).toBeVisible();
   });
@@ -1342,7 +1331,7 @@ describe("ServerWorkspacePage", () => {
           onInstallFiles={vi.fn()}
           onUpdateNow={vi.fn()}
           onVerifyFiles={vi.fn()}
-          onSendRcon={vi.fn(async () => true)}
+          onSendRcon={vi.fn(rconOk)}
           {...playerListHandlers}
           onCopyConfiguration={vi.fn()}
           onServerUpdated={vi.fn()}
@@ -1401,7 +1390,7 @@ describe("ServerWorkspacePage", () => {
           onInstallFiles={vi.fn()}
           onUpdateNow={vi.fn()}
           onVerifyFiles={vi.fn()}
-          onSendRcon={vi.fn(async () => true)}
+          onSendRcon={vi.fn(rconOk)}
           {...playerListHandlers}
           onCopyConfiguration={vi.fn()}
           onServerUpdated={vi.fn()}
@@ -1423,16 +1412,11 @@ describe("ServerWorkspacePage", () => {
     const onLeave = vi.fn();
     let leaveGuard: ((action: () => void) => void) | null = null;
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        onRegisterLeaveGuard: (guard) => {
-          leaveGuard = guard;
-        },
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      onRegisterLeaveGuard: (guard) => {
+        leaveGuard = guard;
       },
-    );
+    });
 
     await user.type(await screen.findByRole("textbox", { name: /^name$/i }), " X");
     expect(leaveGuard).not.toBeNull();
@@ -1457,16 +1441,11 @@ describe("ServerWorkspacePage", () => {
     const onLeave = vi.fn();
     let leaveGuard: ((action: () => void) => void) | null = null;
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        onRegisterLeaveGuard: (guard) => {
-          leaveGuard = guard;
-        },
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      onRegisterLeaveGuard: (guard) => {
+        leaveGuard = guard;
       },
-    );
+    });
 
     await screen.findByRole("heading", { name: "Server information" });
     act(() => leaveGuard?.(onLeave));
@@ -1519,17 +1498,12 @@ describe("ServerWorkspacePage", () => {
     const onServerUpdated = vi.fn();
     let leaveGuard: ((action: () => void) => void) | null = null;
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        onRegisterLeaveGuard: (guard) => {
-          leaveGuard = guard;
-        },
-        onServerUpdated,
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      onRegisterLeaveGuard: (guard) => {
+        leaveGuard = guard;
       },
-    );
+      onServerUpdated,
+    });
 
     await user.type(await screen.findByRole("textbox", { name: /^name$/i }), " X");
     await user.click(screen.getByRole("button", { name: /^save changes$/i }));
@@ -1547,16 +1521,11 @@ describe("ServerWorkspacePage", () => {
     const onLeave = vi.fn();
     let leaveGuard: ((action: () => void) => void) | null = null;
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        onRegisterLeaveGuard: (guard) => {
-          leaveGuard = guard;
-        },
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      onRegisterLeaveGuard: (guard) => {
+        leaveGuard = guard;
       },
-    );
+    });
 
     await user.click(screen.getByRole("tab", { name: "INI Files" }));
     const xp = await screen.findByDisplayValue("1.5");
@@ -1594,17 +1563,12 @@ describe("ServerWorkspacePage", () => {
     const onServerUpdated = vi.fn();
     let leaveGuard: ((action: () => void) => void) | null = null;
 
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        onRegisterLeaveGuard: (guard) => {
-          leaveGuard = guard;
-        },
-        onServerUpdated,
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      onRegisterLeaveGuard: (guard) => {
+        leaveGuard = guard;
       },
-    );
+      onServerUpdated,
+    });
 
     await user.type(await screen.findByRole("textbox", { name: /^name$/i }), " X");
     act(() => leaveGuard?.(onLeave));
@@ -1619,25 +1583,20 @@ describe("ServerWorkspacePage", () => {
 
   it("warns only the workspace whose hosted resource references need attention", () => {
     const onOpenHostedResources = vi.fn();
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        hostedResourceReferences: [
-          {
-            resourceId: "resource-1",
-            serverId: "srv-a",
-            serverName: "The Island",
-            key: "AdminListURL",
-            url: "http://127.0.0.1:8935/r/resource-1",
-            status: "stale-port",
-            source: "ini",
-          },
-        ],
-        onOpenHostedResources,
-      },
-    );
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      hostedResourceReferences: [
+        {
+          resourceId: "resource-1",
+          serverId: "srv-a",
+          serverName: "The Island",
+          key: "AdminListURL",
+          url: "http://127.0.0.1:8935/r/resource-1",
+          status: "stale-port",
+          source: "ini",
+        },
+      ],
+      onOpenHostedResources,
+    });
 
     expect(screen.getByText("Hosted resource references need attention")).toBeInTheDocument();
     expect(
@@ -1653,26 +1612,21 @@ describe("ServerWorkspacePage", () => {
     const user = setupUser();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    renderWorkspace(
-      vi.fn(),
-      vi.fn(async () => true),
-      [],
-      {
-        statuses: new Map([
-          [
-            "srv-a",
-            {
-              serverId: "srv-a",
-              status: "running",
-              processLive: true,
-              pid: 123,
-              startedAt: "2026-01-01T00:00:00.000Z",
-              lastError: null,
-            },
-          ],
-        ]),
-      },
-    );
+    renderWorkspace(vi.fn(), vi.fn(rconOk), [], {
+      statuses: new Map([
+        [
+          "srv-a",
+          {
+            serverId: "srv-a",
+            status: "running",
+            processLive: true,
+            pid: 123,
+            startedAt: "2026-01-01T00:00:00.000Z",
+            lastError: null,
+          },
+        ],
+      ]),
+    });
 
     const chip = await screen.findByRole("button", { name: /copy join command open 203\.0\.113\.5:7777/i });
     await user.click(chip);
