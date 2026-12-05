@@ -137,7 +137,7 @@ export function resourceVersionLabel(resource: HostedResourceDto): string | null
 
 export function revisionLabel(revision: HostedResourceRevisionDto): string {
   const when = new Date(revision.publishedAt ?? revision.createdAt);
-  const stamp = Number.isNaN(when.getTime()) ? revision.createdAt : when.toLocaleString();
+  const stamp = Number.isNaN(when.getTime()) ? revision.createdAt : when.toLocaleString("en-US");
   return `Version ${revision.sequence} · ${stamp}`;
 }
 

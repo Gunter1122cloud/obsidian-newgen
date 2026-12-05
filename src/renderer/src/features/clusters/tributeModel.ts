@@ -225,6 +225,6 @@ export function formatTributeDuration(seconds: number, key: ClusterWideTributeKe
 export function formatTributeExpiration(seconds: string | null, fallback: string, key: ClusterWideTributeKey): string {
   const value = Number(seconds ?? fallback);
   if (!Number.isFinite(value)) return seconds ?? "Missing";
-  const savedValue = `${value.toLocaleString()} second${Math.abs(value) === 1 ? "" : "s"}`;
+  const savedValue = `${value.toLocaleString("en-US")} second${Math.abs(value) === 1 ? "" : "s"}`;
   return `${savedValue} (${formatTributeDuration(value, key)})`;
 }

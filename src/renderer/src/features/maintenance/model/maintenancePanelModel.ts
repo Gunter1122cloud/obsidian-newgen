@@ -142,7 +142,7 @@ export const MAINTENANCE_RUN_RESTART_NOW_HINT =
 export function formatMaintenanceLocalDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString("en-US", {
     year: "numeric",
     month: "numeric",
     day: "numeric",

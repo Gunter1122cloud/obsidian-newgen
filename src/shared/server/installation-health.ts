@@ -86,7 +86,7 @@ export function formatInstallationCheckedAt(checkedAt: string | null | undefined
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
-  return date.toLocaleString();
+  return date.toLocaleString("en-US");
 }
 
 export function guidanceForReasonCodes(reasonCodes: ReadonlyArray<string>): string {

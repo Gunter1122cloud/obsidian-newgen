@@ -319,7 +319,7 @@ describe("ServerModsPanel", () => {
     expect(await screen.findByText("Awesome Spyglass!")).toBeInTheDocument();
     expect(document.querySelector('[data-mod-enabled="true"]')).not.toBeNull();
     expect(api.getModsMetadata).not.toHaveBeenCalled();
-    expect(screen.getByText(awesomeDetail.downloadCount.toLocaleString())).toBeInTheDocument();
+    expect(screen.getByText(awesomeDetail.downloadCount.toLocaleString("en-US"))).toBeInTheDocument();
     expect(screen.getByText("Visuals and Sounds")).toBeInTheDocument();
     await user.click(screen.getByText("Awesome Spyglass!"));
     expect(await screen.findByText("Mod details")).toBeInTheDocument();

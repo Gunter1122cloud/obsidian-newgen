@@ -220,7 +220,7 @@ function compareModRows(left: ModRow, right: ModRow, accessor: ModRowSortAccesso
 }
 
 function formatModDownloadCount(count: number | undefined): string {
-  return count === undefined ? "Unknown" : count.toLocaleString();
+  return count === undefined ? "Unknown" : count.toLocaleString("en-US");
 }
 
 function metadataRow(
@@ -247,7 +247,7 @@ function metadataRow(
     categories: item?.categories ?? [],
     downloads: formatModDownloadCount(noPage || item === undefined ? undefined : item.downloadCount),
     downloadCount: noPage || item === undefined ? null : (item.downloadCount ?? null),
-    updated: unknownUpdated ? "Unknown update" : new Date(item.dateModified).toLocaleDateString(),
+    updated: unknownUpdated ? "Unknown update" : new Date(item.dateModified).toLocaleDateString("en-US"),
     updatedAt: unknownUpdated ? null : Date.parse(item.dateModified),
     loadIndex,
     url: item?.curseforgeUrl && item.curseforgeUrl.length > 0 ? item.curseforgeUrl : null,
@@ -276,7 +276,7 @@ function catalogRow(
     categories: item.categories ?? [],
     downloads: formatModDownloadCount(item.downloadCount),
     downloadCount: item.downloadCount,
-    updated: new Date(item.dateModified).toLocaleDateString(),
+    updated: new Date(item.dateModified).toLocaleDateString("en-US"),
     updatedAt: Date.parse(item.dateModified),
     loadIndex,
     url: item.curseforgeUrl,

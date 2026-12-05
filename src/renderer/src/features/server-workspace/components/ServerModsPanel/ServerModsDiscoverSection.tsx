@@ -150,7 +150,7 @@ export function ServerModsDiscoverSection(props: Props): ReactElement {
   const resultSummary =
     hasLoadedOnce && totalCount > 0
       ? [
-          `${totalCount.toLocaleString()} mods${committedQuery.length > 0 ? ` matching “${committedQuery}”` : ""}`,
+          `${totalCount.toLocaleString("en-US")} mods${committedQuery.length > 0 ? ` matching “${committedQuery}”` : ""}`,
           hideAlreadyAdded
             ? `${hiddenConfiguredCount} already added hidden on this page · catalog pages unchanged`
             : null,
