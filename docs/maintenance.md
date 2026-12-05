@@ -193,7 +193,7 @@ never reach this path.
 | Setting              | Default | Meaning                                                                                                                                                             |
 | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Enable               | Off     | Opt in per server                                                                                                                                                   |
-| Restart attempts     | 3       | Automatic restarts allowed before it stops                                                                                                                          |
+| Restart attempts     | 3       | Quick automatic restarts; after these it keeps retrying every 15 min                                                                                                |
 | Delay before retry   | 30s     | Attempt N waits `N × base` (linear: 30/60/90s) so short-lived causes have time to clear                                                                             |
 | Reset attempts after | 10 min  | Measured from the live process uptime: once it has been up this long the attempts start over (a later crash counts as attempt 1). Time spent stopped is not counted |
 
@@ -205,18 +205,22 @@ never reach this path.
 - Attempt budget, `paused`, and last failure reason persist in
   `crash_recovery_policies` (migration 23). Quitting YARK does not resume a pending
   retry, but reopening does **not** reset the budget.
-- `exhausted` = `attempts >= maxAttempts`; **Reset attempts** clears the budget and
-  arms recovery again. **Pause auto-restart** halts pending/future retries without
-  disabling the policy.
+- `exhausted` = `attempts >= maxAttempts`. Recovery does **not** give up: after the
+  quick attempts it keeps retrying every 15 minutes (`CRASH_RECOVERY_SLOW_RETRY_SECONDS`)
+  until a run passes the stability window, so a boot that fails for an outside reason
+  (CurseForge/Steam unreachable at mod download) comes back on its own after the
+  outage. The card shows **Slow retry**. **Reset attempts** restores the quick
+  attempts. **Pause auto-restart** halts pending/future retries without disabling
+  the policy.
 - A crash during `starting` (never reached ready) uses the **same** budget — there is
   no separate corrupt-save heuristic.
 - Restart goes through `InstanceService.start`, so port/install/profile guards still
-  apply; failures are recorded as `auto_restart_failed` and are not retried until the
-  next crash.
+  apply; a failed start is recorded as `auto_restart_failed` (once per distinct
+  reason) and retried every 15 minutes.
 - While a retry is pending, the ServerCard (Overview and workspace) and the workspace
   header show a live `Restarting in Ns` notice; clicking the card notice opens Runtime
   logs. It clears when the retry fires, the server comes back up another way (manual
-  Start/Restart, maintenance), it is paused, or the attempts run out.
+  Start/Restart, maintenance), or it is paused or turned off.
 - Events: `auto_restart_scheduled`, `auto_restart_failed`, `auto_restart_exhausted`
   (Events tab; the existing crash notification is unchanged).
 

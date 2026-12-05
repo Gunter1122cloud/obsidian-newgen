@@ -67,9 +67,20 @@ describe("planCrashRecovery", () => {
     expect(second).toMatchObject({ kind: "restart", attempts: 2, delayMs: 60_000 });
   });
 
-  it("exhausts once the budget is spent", () => {
+  it("switches to slow retries once the budget is spent", () => {
     const plan = planCrashRecovery(input({ policy: policy({ attempts: 3 }), uptimeMs: 1_000 }));
-    expect(plan).toEqual({ kind: "exhausted", attempts: 3, maxAttempts: 3 });
+    expect(plan).toEqual({
+      kind: "exhausted",
+      attempts: 3,
+      maxAttempts: 3,
+      delayMs: 15 * 60_000,
+      justExhausted: true,
+    });
+  });
+
+  it("marks later slow retries as not just exhausted", () => {
+    const plan = planCrashRecovery(input({ policy: policy({ attempts: 4 }), uptimeMs: 1_000 }));
+    expect(plan).toMatchObject({ kind: "exhausted", delayMs: 15 * 60_000, justExhausted: false });
   });
 
   it("resets the budget when the crashed run was stable", () => {

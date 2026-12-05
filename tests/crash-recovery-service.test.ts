@@ -120,7 +120,7 @@ describe("CrashRecoveryService", () => {
     expect(h.start).toHaveBeenCalledWith("s1");
   });
 
-  it("exhausts the budget after repeated crashes", async () => {
+  it("switches to slow retries instead of giving up after the quick attempts", async () => {
     enable(h.repo);
     for (let i = 1; i <= 3; i += 1) {
       crash(h.processes, `crash ${i}`);
@@ -130,7 +130,52 @@ describe("CrashRecoveryService", () => {
 
     crash(h.processes, "crash 4");
     expect(h.events.at(-1)?.type).toBe("auto_restart_exhausted");
+    expect(h.events.at(-1)?.message).toContain("every 15 min");
     await vi.advanceTimersByTimeAsync(600_000);
+    expect(h.start).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(h.start).toHaveBeenCalledTimes(4);
+
+    // A later crash in slow mode is an info event, not a second warning.
+    crash(h.processes, "crash 5");
+    expect(h.events.at(-1)?.type).toBe("auto_restart_scheduled");
+    expect(h.events.at(-1)?.message).toContain("slow retry");
+    expect(h.events.filter((e) => e.type === "auto_restart_exhausted")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(900_000);
+    expect(h.start).toHaveBeenCalledTimes(5);
+  });
+
+  it("does not slow-retry while paused", async () => {
+    enable(h.repo);
+    h.repo.recordAttempt("s1", 3, "old");
+    crash(h.processes);
+    h.service.setPolicy("s1", {
+      enabled: true,
+      maxAttempts: 3,
+      backoffSeconds: 30,
+      stabilitySeconds: 600,
+      paused: true,
+    });
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(h.start).not.toHaveBeenCalled();
+  });
+
+  it("retries a failed start every 15 minutes and reports each reason once", async () => {
+    enable(h.repo);
+    h.start.mockRejectedValueOnce(new Error("port in use")).mockRejectedValueOnce(new Error("port in use"));
+    crash(h.processes);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(h.start).toHaveBeenCalledTimes(1);
+    expect(h.events.at(-1)?.type).toBe("auto_restart_failed");
+
+    await vi.advanceTimersByTimeAsync(900_000);
+    expect(h.start).toHaveBeenCalledTimes(2);
+    expect(h.events.filter((e) => e.type === "auto_restart_failed")).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(900_000);
+    expect(h.start).toHaveBeenCalledTimes(3);
+    expect(h.processes.live).toBe(true);
+    await vi.advanceTimersByTimeAsync(3_600_000);
     expect(h.start).toHaveBeenCalledTimes(3);
   });
 

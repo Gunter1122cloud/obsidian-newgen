@@ -1,5 +1,5 @@
 import { Badge, Button, Group, NumberInput, Stack, Switch, Text } from "@mantine/core";
-import { CRASH_RECOVERY_LIMITS } from "@shared/crash-recovery/crash-recovery-policy";
+import { CRASH_RECOVERY_LIMITS, CRASH_RECOVERY_SLOW_RETRY_SECONDS } from "@shared/crash-recovery/crash-recovery-policy";
 import type { CrashRecoveryPolicy } from "@shared/types";
 import { useCrashRecoveryPanel } from "@features/crash-recovery/hooks/useCrashRecoveryPanel";
 import { type ReactElement, useState } from "react";
@@ -30,15 +30,15 @@ function recoveryState(policy: CrashRecoveryPolicy): {
   if (!policy.enabled) {
     return { label: "Off", color: "gray", summary: "Off" };
   }
-  if (policy.exhausted) {
-    return {
-      label: "Exhausted",
-      color: "red",
-      summary: `Recovery stopped after ${policy.maxAttempts} attempts`,
-    };
-  }
   if (policy.paused) {
     return { label: "Paused", color: "attention", summary: "Paused by you" };
+  }
+  if (policy.exhausted) {
+    return {
+      label: "Slow retry",
+      color: "red",
+      summary: `${policy.maxAttempts} quick restarts used · retrying every ${CRASH_RECOVERY_SLOW_RETRY_SECONDS / 60} min`,
+    };
   }
   if (policy.attempts > 0) {
     return {
@@ -121,7 +121,7 @@ export function CrashRecoverySection({ serverId }: { serverId: string }): ReactE
                     {state?.label}
                   </Badge>
                   <Text size="xs" c="dimmed">
-                    Attempts used: {policy.attempts} of {policy.maxAttempts}
+                    Attempts used: {Math.min(policy.attempts, policy.maxAttempts)} of {policy.maxAttempts}
                   </Text>
                 </Group>
 
