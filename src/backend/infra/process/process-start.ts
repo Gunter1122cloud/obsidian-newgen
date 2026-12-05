@@ -42,6 +42,12 @@ export interface ProcessStartManaged {
   loaderPid?: number | null;
   loaderIdentity?: LeftRunningProcessIdentity["loaderIdentity"];
   /**
+   * OS creation time of a reattached (adopted) game PID. Set only for processes
+   * we did not spawn: before force-killing, the PID is re-checked against it so
+   * a reused PID is never killed.
+   */
+  adoptedOsCreationTime?: string;
+  /**
    * True until the first new ShooterGame.log line after an AsaApi Start
    * (UI: “Loading Ark Server API…”).
    */

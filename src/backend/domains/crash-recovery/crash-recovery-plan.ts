@@ -1,5 +1,8 @@
 import type { CrashRecoveryPolicy } from "@shared/types";
-import { crashRecoveryBackoffMs } from "@shared/crash-recovery/crash-recovery-policy";
+import {
+  CRASH_RECOVERY_SLOW_RETRY_SECONDS,
+  crashRecoveryBackoffMs,
+} from "@shared/crash-recovery/crash-recovery-policy";
 
 /** Why a crash was not auto-restarted (kept quiet — no event noise). */
 export type CrashRecoverySkipReason =
@@ -38,7 +41,15 @@ export type CrashRecoveryPlan =
       /** True when the previous run was long enough to reset the budget. */
       stabilized: boolean;
     }
-  | { kind: "exhausted"; attempts: number; maxAttempts: number };
+  | {
+      /** Quick attempts used up: retry at the slow interval, never give up. */
+      kind: "exhausted";
+      attempts: number;
+      maxAttempts: number;
+      delayMs: number;
+      /** True on the crash that used up the quick attempts (not a later slow retry). */
+      justExhausted: boolean;
+    };
 
 /**
  * Decide what to do after an unexpected exit.
@@ -60,6 +71,9 @@ export function planCrashRecovery(
       kind: "exhausted",
       attempts: input.policy.maxAttempts,
       maxAttempts: input.policy.maxAttempts,
+      delayMs: CRASH_RECOVERY_SLOW_RETRY_SECONDS * 1000,
+      // The service records maxAttempts + 1 once slow mode starts (see handleCrash).
+      justExhausted: input.policy.attempts <= input.policy.maxAttempts,
     };
   }
   return {

@@ -398,6 +398,14 @@ export class BackupRepository {
     return row ? rowToBackup(row) : null;
   }
 
+  /** Catalog rows of *other* servers that point at the same on-disk path (case-insensitive, Windows). */
+  listOtherServerRowsForPath(path: string, excludeServerId: string): BackupRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM backups WHERE lower(path) = lower(?) AND server_id != ?")
+      .all(path, excludeServerId) as unknown as BackupRow[];
+    return rows.map(rowToBackup);
+  }
+
   listBackupPaths(serverId: string): string[] {
     const rows = this.db.prepare("SELECT path FROM backups WHERE server_id = ?").all(serverId) as Array<{
       path: string;

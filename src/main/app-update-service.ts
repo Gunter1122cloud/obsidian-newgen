@@ -43,6 +43,12 @@ export class AppUpdateService {
   private configured = false;
   /** Active packaged feed check; `error` events defer to `checkForUpdate` (#521). Cleared in that method's `finally` so suppression cannot stick across checks. */
   private activeCheckKind: "quiet" | "manual" | null = null;
+  /**
+   * True once electron-updater itself reported the available update. After the
+   * GitHub API fallback the feed (latest.yml) was never loaded, so
+   * `autoUpdater.downloadUpdate()` would fail; download re-checks first (L8).
+   */
+  private feedReady = false;
 
   constructor(
     private readonly safety: AppUpdateSafetyGate,
@@ -196,6 +202,9 @@ export class AppUpdateService {
     }
 
     this.ensureUpdaterConfigured();
+    if (this.status.phase === "available" && !this.feedReady) {
+      await this.loadFeedBeforeDownload();
+    }
     this.emit({
       ...this.status,
       phase: "downloading",
@@ -226,6 +235,38 @@ export class AppUpdateService {
       });
       throw error;
     }
+  }
+
+  /**
+   * The update was found through the GitHub API, so electron-updater has no
+   * feed yet: load it now. If the installer feed is still missing (release
+   * mid-publish), keep the version visible and say so instead of failing with
+   * electron-updater's "check first" error.
+   */
+  private async loadFeedBeforeDownload(): Promise<void> {
+    const before = this.status;
+    this.activeCheckKind = "manual";
+    try {
+      const result = await autoUpdater.checkForUpdates();
+      const remote = result?.updateInfo !== undefined ? parseReleaseVersion(result.updateInfo.version) : null;
+      if (remote !== null && compareSemver(remote, this.currentVersion) > 0) {
+        this.applyAvailable(result!.updateInfo);
+      }
+    } catch (error: unknown) {
+      console.warn("Obsidian update feed could not be loaded before download", error);
+    } finally {
+      this.activeCheckKind = null;
+    }
+    if (this.feedReady && this.status.phase === "available") return;
+
+    const message = `The installer for ${before.availableVersion ?? "the new version"} is not published yet. Try again in a few minutes.`;
+    this.emit({
+      ...before,
+      phase: "error",
+      error: message,
+      percent: null,
+    });
+    throw new Error(message);
   }
 
   async installUpdate(): Promise<void> {
@@ -344,6 +385,7 @@ export class AppUpdateService {
 
   private applyAvailable(info: UpdateInfo): void {
     const version = parseReleaseVersion(info.version);
+    this.feedReady = version !== null;
     if (version === null) {
       this.emit({
         ...this.status,
@@ -408,6 +450,7 @@ export class AppUpdateService {
         });
         return;
       }
+      this.feedReady = false;
       this.emit({
         ...this.status,
         phase: "available",

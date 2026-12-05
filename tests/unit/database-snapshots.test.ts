@@ -234,6 +234,11 @@ describe("profile database snapshots (#252)", () => {
     const forOpen = pickPreferredProfileDatabaseSnapshot(dbPath, "open");
     expect(forOpen?.kind).toBe("healthy-boot");
     expect(forOpen?.fileName).toContain("2026-08-10T12-00-00-000Z");
+
+    // A snapshot that already failed is skipped for the next-best one.
+    const next = pickPreferredProfileDatabaseSnapshot(dbPath, "open", new Set([forOpen!.path]));
+    expect(next?.kind).toBe("healthy-boot");
+    expect(next?.fileName).toContain("2026-08-10T10-00-00-000Z");
   });
 
   it("restores a snapshot by quarantining the live DB then copying the file", () => {

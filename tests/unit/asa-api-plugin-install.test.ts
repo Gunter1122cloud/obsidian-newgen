@@ -1,6 +1,6 @@
 import { createWriteStream } from "node:fs";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -74,6 +74,56 @@ describe("asa-api-plugin-install", () => {
         ),
       ),
     ).toBe(true);
+  });
+
+  it("reinstall keeps the operator's config and data files and replaces binaries", async () => {
+    root = await mkdtemp(join(tmpdir(), "yark-asa-plugin-re-"));
+    const installDir = join(root, "install");
+    const pluginDir = join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi", "Plugins", "Shop");
+    await mkdir(join(pluginDir, "data"), { recursive: true });
+    await writeFile(join(pluginDir, "Shop.dll"), "old-dll");
+    await writeFile(join(pluginDir, "Old.pdb"), "old-pdb");
+    await writeFile(join(pluginDir, "config.json"), '{"db":"secret"}');
+    await writeFile(join(pluginDir, "data", "shop.db"), "rows");
+    await writeFile(join(pluginDir, "readme.txt"), "old readme");
+
+    const zipPath = join(root, "Shop.zip");
+    await writeZip(zipPath, [
+      { name: "Shop/Shop.dll", body: "new-dll" },
+      { name: "Shop/config.json", body: '{"db":""}' },
+      { name: "Shop/readme.txt", body: "new readme" },
+    ]);
+
+    await installAsaApiPluginFromZip(installDir, zipPath);
+
+    expect(readFileSync(join(pluginDir, "Shop.dll"), "utf8")).toBe("new-dll");
+    expect(existsSync(join(pluginDir, "Old.pdb"))).toBe(false);
+    expect(readFileSync(join(pluginDir, "config.json"), "utf8")).toBe('{"db":"secret"}');
+    expect(readFileSync(join(pluginDir, "config.json.new"), "utf8")).toBe('{"db":""}');
+    expect(readFileSync(join(pluginDir, "data", "shop.db"), "utf8")).toBe("rows");
+    expect(readFileSync(join(pluginDir, "readme.txt"), "utf8")).toBe("new readme");
+    const arkApi = join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi");
+    expect(readdirSync(arkApi).filter((n) => n.startsWith(".yark-plugin-swap-"))).toEqual([]);
+  });
+
+  it("reinstall of a parked plugin keeps its config and enables the new copy", async () => {
+    root = await mkdtemp(join(tmpdir(), "yark-asa-plugin-park-"));
+    const installDir = join(root, "install");
+    const arkApi = join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi");
+    const parked = join(arkApi, "Disabled_Plugins", "Shop");
+    await mkdir(parked, { recursive: true });
+    await writeFile(join(parked, "Shop.dll"), "old-dll");
+    await writeFile(join(parked, "config.json"), '{"db":"secret"}');
+
+    const zipPath = join(root, "Shop.zip");
+    await writeZip(zipPath, [{ name: "Shop/Shop.dll", body: "new-dll" }]);
+
+    const status = await installAsaApiPluginFromZip(installDir, zipPath);
+    expect(status.plugins).toHaveLength(1);
+    expect(status.plugins[0]?.enabled).toBe(true);
+    expect(existsSync(parked)).toBe(false);
+    expect(readFileSync(join(arkApi, "Plugins", "Shop", "config.json"), "utf8")).toBe('{"db":"secret"}');
+    expect(existsSync(join(arkApi, "Plugins", "Shop", "config.json.new"))).toBe(false);
   });
 
   it("installs a flat zip with a single dll at the root", async () => {

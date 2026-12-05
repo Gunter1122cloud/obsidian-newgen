@@ -5,6 +5,16 @@ const AUTH_RESPONSE = 2;
 const EXEC_COMMAND = 2;
 const RESPONSE_VALUE = 0;
 
+/** Smallest legal packet: id + type + two NUL terminators. */
+const MIN_PACKET_SIZE = 10;
+/**
+ * Upper bound for one packet's `size` field. Source RCON bodies are ≤ 4 KiB per
+ * packet; ASA can send larger single replies (ListPlayers on full servers), so
+ * allow headroom while still refusing absurd sizes that would grow the buffer
+ * without bound.
+ */
+const MAX_PACKET_SIZE = 1024 * 1024;
+
 function encodePacket(id: number, type: number, body: string): Buffer {
   const bodyBuf = Buffer.from(body, "utf8");
   const buf = Buffer.alloc(14 + bodyBuf.length);
@@ -33,6 +43,8 @@ export class RconClient {
   private pending = new Map<number, { resolve: (body: string) => void; reject: (err: Error) => void }>();
   /** Source RCON is single-flight; overlapping sends corrupt reply matching. */
   private sendChain: Promise<void> = Promise.resolve();
+  /** Request id of the in-flight SERVERDATA_AUTH, or null once settled. */
+  private authPendingId: number | null = null;
 
   constructor(
     private readonly host: string,
@@ -68,6 +80,7 @@ export class RconClient {
 
       this.log(`[RconClient] Authenticating...`);
       const authId = this.nextId++;
+      this.authPendingId = authId;
       const response = await this.sendPacket(authId, AUTH, this.password);
       if (response === null) {
         console.error(`[RconClient] Authentication rejected`);
@@ -166,7 +179,18 @@ export class RconClient {
   private onData(chunk: Buffer): void {
     this.buffer = Buffer.concat([this.buffer, chunk]);
     for (;;) {
-      const packet = this.tryReadPacket();
+      let packet: Packet | null;
+      try {
+        packet = this.tryReadPacket();
+      } catch (err) {
+        // Malformed framing: the stream cannot be resynchronised. Drop the socket
+        // so pending commands fail fast and the session manager reconnects.
+        this.buffer = Buffer.alloc(0);
+        const socket = this.socket;
+        this.failAll(err instanceof Error ? err : new Error(String(err)));
+        socket?.destroy();
+        return;
+      }
       if (packet === null) break;
       this.dispatch(packet);
     }
@@ -175,6 +199,9 @@ export class RconClient {
   private tryReadPacket(): Packet | null {
     if (this.buffer.length < 4) return null;
     const size = this.buffer.readInt32LE(0);
+    if (size < MIN_PACKET_SIZE || size > MAX_PACKET_SIZE) {
+      throw new Error(`Invalid RCON packet size ${size}`);
+    }
     if (this.buffer.length < 4 + size) return null;
     const id = this.buffer.readInt32LE(4);
     const type = this.buffer.readInt32LE(8);
@@ -186,16 +213,16 @@ export class RconClient {
   private dispatch(packet: Packet): void {
     if (packet.type === AUTH_RESPONSE) {
       if (packet.id === -1) {
-        // Auth failed: reject all pending auth waiters.
-        for (const [id, waiter] of this.pending) {
-          waiter.resolve(null as unknown as string);
-          this.pending.delete(id);
-        }
+        // Auth failed: resolve the pending auth waiter with null (rejected password).
         for (const waiter of this.pending.values()) {
-          waiter.reject(new Error("RCON authentication failed"));
+          waiter.resolve(null as unknown as string);
         }
         this.pending.clear();
+        this.authPendingId = null;
         return;
+      }
+      if (packet.id === this.authPendingId) {
+        this.authPendingId = null;
       }
       const waiter = this.pending.get(packet.id);
       if (waiter !== undefined) {
@@ -205,6 +232,12 @@ export class RconClient {
       return;
     }
     if (packet.type === RESPONSE_VALUE) {
+      // Source servers send an empty RESPONSE_VALUE echoing the auth id before the
+      // AUTH_RESPONSE. Only AUTH_RESPONSE may settle the auth request; otherwise a
+      // wrong password would look authenticated.
+      if (packet.id === this.authPendingId) {
+        return;
+      }
       const waiter = this.pending.get(packet.id);
       if (waiter !== undefined) {
         this.pending.delete(packet.id);

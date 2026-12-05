@@ -107,7 +107,8 @@ function readVersionFromExecutable(binaryPath: string): string | null {
     return null;
   }
 
-  const escapedPath = binaryPath.replace(/'/g, "''");
+  // Windows PowerShell also ends a '...' string at U+2018..U+201B; double those too.
+  const escapedPath = binaryPath.replace(/['‘’‚‛]/g, "$&$&");
   try {
     const raw = execFileSync(
       "powershell.exe",
@@ -136,7 +137,8 @@ async function readVersionFromExecutableAsync(binaryPath: string): Promise<strin
     return null;
   }
 
-  const escapedPath = binaryPath.replace(/'/g, "''");
+  // Windows PowerShell also ends a '...' string at U+2018..U+201B; double those too.
+  const escapedPath = binaryPath.replace(/['‘’‚‛]/g, "$&$&");
   try {
     const { stdout } = await execFileBounded(
       "powershell.exe",

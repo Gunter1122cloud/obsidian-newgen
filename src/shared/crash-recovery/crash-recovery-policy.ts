@@ -20,6 +20,14 @@ export const DEFAULT_CRASH_RECOVERY = {
   stabilitySeconds: 600,
 } as const;
 
+/**
+ * After the quick attempts are used up, crash recovery keeps trying at this
+ * slow, fixed interval instead of giving up. A boot that fails for an outside
+ * reason (CurseForge or Steam down, network blip) then recovers on its own
+ * once the outage ends. Pause or Off still stop it.
+ */
+export const CRASH_RECOVERY_SLOW_RETRY_SECONDS = 15 * 60;
+
 export function defaultCrashRecoveryPolicy(serverId: string, updatedAt: string): CrashRecoveryPolicy {
   return {
     serverId,

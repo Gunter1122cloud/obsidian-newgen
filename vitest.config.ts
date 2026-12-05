@@ -41,6 +41,7 @@ export default defineConfig({
           name: "node",
           include: ["tests/**/*.test.ts"],
           environment: "node",
+          setupFiles: [resolve(__dirname, "tests/setup-web-storage.ts")],
           // SQLite boot/snapshot/migration suites can exceed 5s on CI under parallel load.
           testTimeout: 15_000,
         },
@@ -51,7 +52,10 @@ export default defineConfig({
           name: "renderer",
           include: ["src/renderer/src/**/*.test.ts", "src/renderer/src/**/*.test.tsx"],
           environment: "jsdom",
-          setupFiles: [resolve(__dirname, "src/renderer/src/test/setup.ts")],
+          setupFiles: [
+            resolve(__dirname, "tests/setup-web-storage.ts"),
+            resolve(__dirname, "src/renderer/src/test/setup.ts"),
+          ],
         },
       },
     ],

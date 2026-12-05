@@ -3,12 +3,13 @@ import type { ChildProcess } from "node:child_process";
 
 const ADOPT_POLL_MS = 2000;
 
-function pidAlive(pid: number): boolean {
+/** EPERM means the PID exists but belongs to another user / elevation level — still alive. */
+export function pidAlive(pid: number, probe: (pid: number) => void = (target) => process.kill(target, 0)): boolean {
   try {
-    process.kill(pid, 0);
+    probe(pid);
     return true;
-  } catch {
-    return false;
+  } catch (error: unknown) {
+    return (error as NodeJS.ErrnoException | null)?.code === "EPERM";
   }
 }
 
@@ -67,6 +68,8 @@ export function createAdoptedChildHandle(pid: number): ChildProcess {
         return false;
       }
     },
+    /** The PID was verified to belong to another process now: report the server as exited. */
+    markGone: (): void => markExited(0),
     unref: (): ChildProcess => child,
     ref: (): ChildProcess => child,
     disconnect: (): void => undefined,

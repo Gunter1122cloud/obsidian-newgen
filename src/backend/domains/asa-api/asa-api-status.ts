@@ -46,7 +46,7 @@ async function listPluginDirs(root: string): Promise<string[]> {
  * - `Plugins\Name.disabled` (early YARK rename)
  * - `Win64\Disabled_Plugins\Name` (brief layout before sibling-of-Plugins)
  */
-async function migrateLegacyDisabledPluginFolders(installDir: string): Promise<void> {
+export async function migrateLegacyDisabledPluginFolders(installDir: string): Promise<void> {
   const pluginsRoot = asaApiPluginsDir(installDir);
   const disabledRoot = asaApiDisabledPluginsDir(installDir);
 

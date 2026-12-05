@@ -31,7 +31,9 @@ export function ServerFormMapsSearchDetailStep(props: Props): ReactElement {
   };
 
   const updatedLabel =
-    detail.dateModified === new Date(0).toISOString() ? "Unknown" : new Date(detail.dateModified).toLocaleDateString();
+    detail.dateModified === new Date(0).toISOString()
+      ? "Unknown"
+      : new Date(detail.dateModified).toLocaleDateString("en-US");
 
   return (
     <div className={classes.modalStep}>
@@ -63,7 +65,7 @@ export function ServerFormMapsSearchDetailStep(props: Props): ReactElement {
                 <CopyMetadataRow label="Project ID" value={detail.id} failureMessage="Could not copy Project ID" />
               </Stack>
               <Text size="xs" c="dimmed">
-                {detail.downloadCount.toLocaleString()} downloads · Updated {updatedLabel}
+                {detail.downloadCount.toLocaleString("en-US")} downloads · Updated {updatedLabel}
               </Text>
             </Stack>
           )}

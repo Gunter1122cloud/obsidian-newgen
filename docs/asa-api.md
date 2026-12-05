@@ -84,6 +84,14 @@ Workspace tab **Ark Server API** (last in the workspace row):
    `Name.dll`). Off moves the folder to sibling `ArkApi\Disabled_Plugins\`. Trash
    permanently deletes (confirm; server stopped). Legacy `Plugins\Name.disabled`
    and older `Win64\Disabled_Plugins` migrate on read/toggle.
+   Re-adding a zip for an installed (or parked) plugin keeps the operator's files:
+   config files (`.json`, `.ini`, `.cfg`, `.conf`, `.yaml`/`.yml`, `.toml`) stay as
+   they were and the zip's differing copy lands beside them as `<file>.new`;
+   files the zip does not ship (logs, databases) are kept; `.dll`/`.pdb`/`.exe`
+   always come from the zip. The new copy is staged in
+   `ArkApi\.yark-plugin-swap-*` and swapped in by rename; if the swap fails
+   (e.g. a file is locked) the previous folder is restored unchanged. The
+   reinstalled plugin ends up enabled in `Plugins`.
 
 Confirms (Remove, Clear cache, Delete plugin) use `AppPanelConfirmModal`
 (same chrome as What's new / Quit YARK).

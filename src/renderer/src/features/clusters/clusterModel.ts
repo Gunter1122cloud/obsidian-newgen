@@ -3,7 +3,7 @@ import type { ClusterComplianceReport, ServerProfile } from "@shared/types";
 export function formatCheckedAt(iso: string): string {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return iso;
-  return date.toLocaleString();
+  return date.toLocaleString("en-US");
 }
 
 export function sharedClusterDir(members: ServerProfile[]): string | null {

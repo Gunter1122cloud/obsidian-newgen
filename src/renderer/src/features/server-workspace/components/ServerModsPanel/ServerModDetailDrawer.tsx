@@ -217,13 +217,16 @@ export function ServerModDetailDrawer(props: Props): ReactElement {
                   </Button>
                 </Group>
                 <Stack gap="xs" className={classes.detailDrawerMeta}>
-                  <MetaRow label="Downloads" value={noPage ? "Unknown" : detail.downloadCount.toLocaleString()} />
+                  <MetaRow
+                    label="Downloads"
+                    value={noPage ? "Unknown" : detail.downloadCount.toLocaleString("en-US")}
+                  />
                   <MetaRow
                     label="Updated"
                     value={
                       noPage || detail.dateModified === new Date(0).toISOString()
                         ? "Unknown"
-                        : new Date(detail.dateModified).toLocaleString()
+                        : new Date(detail.dateModified).toLocaleString("en-US")
                     }
                   />
                   {!noPage && <MetaRow label="Slug" value={detail.slug} mono />}

@@ -86,12 +86,14 @@ function listProfileDatabaseSnapshots(dbPath: string): ProfileDatabaseSnapshotIn
  * Choose which snapshot YARK should offer first:
  * - migrate failure → newest `pre-migrate`, else newest anything
  * - open failure → newest `healthy-boot`, else newest anything
+ * Snapshots in `exclude` (already restored and failed this boot) are skipped.
  */
 export function pickPreferredProfileDatabaseSnapshot(
   dbPath: string,
   failureKind: DatabaseBootFailureKind,
+  exclude: ReadonlySet<string> = new Set(),
 ): ProfileDatabaseSnapshotInfo | null {
-  const snapshots = listProfileDatabaseSnapshots(dbPath);
+  const snapshots = listProfileDatabaseSnapshots(dbPath).filter((snapshot) => !exclude.has(snapshot.path));
   if (snapshots.length === 0) {
     return null;
   }

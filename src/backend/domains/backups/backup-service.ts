@@ -1,5 +1,4 @@
 import { EventEmitter } from "node:events";
-import { rm } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 import { formatPlayerSessionNotes } from "@shared/backups/backup-player-meta";
 import type {
@@ -37,7 +36,8 @@ import { planBackupCleanup, summarizeCleanupPlan, type BackupCleanupPlanItem } f
 import { ALL_BACKUP_KINDS, assertRetainCount } from "./backup-policy-helpers";
 import { BackupCreatePipeline, resolveServerBackupRoot } from "./backup-create-pipeline";
 import { BackupPortabilityOps } from "./backup-portability-ops";
-import { BackupRetention } from "./backup-retention";
+import { BackupRetention, backupRemovalDeps } from "./backup-retention";
+import { describeKeptBackupFiles, removeBackupFilesSafely, type BackupRemovalDeps } from "./backup-delete-guard";
 import { BackupScheduleRuntime } from "./backup-schedule-runtime";
 import { BackupFleetOps } from "./backup-fleet-ops";
 
@@ -460,6 +460,10 @@ export class BackupService extends EventEmitter {
     return updated;
   }
 
+  private removalDeps(): BackupRemovalDeps {
+    return backupRemovalDeps({ servers: this.servers, backups: this.backups });
+  }
+
   /** Effective folder for new backups (custom policy dir or `{installDir}\\Backups`). */
   resolveBackupRootDir(serverId: string): string {
     const server = this.mustServer(serverId);
@@ -516,16 +520,20 @@ export class BackupService extends EventEmitter {
 
     for (const item of plan) {
       if (item.backup.status === "running") continue;
-      await rm(item.backup.path, { recursive: true, force: true });
+      const outcome = await removeBackupFilesSafely(item.backup, this.removalDeps());
       this.backups.deleteBackupRecord(item.backup.id);
       deleted += 1;
-      freedBytes += Math.max(0, item.backup.sizeBytes);
+      if (outcome === "removed") {
+        freedBytes += Math.max(0, item.backup.sizeBytes);
+      }
       touched.add(item.backup.serverId);
       this.servers.addEvent(
         item.backup.serverId,
         "backup_deleted",
         "info",
-        `Cleanup removed ${item.backup.kind} backup (${item.reason}): ${basename(item.backup.path)}`,
+        outcome === "removed"
+          ? `Cleanup removed ${item.backup.kind} backup (${item.reason}): ${basename(item.backup.path)}`
+          : `Cleanup dropped ${item.backup.kind} backup entry (${item.reason}; ${describeKeptBackupFiles(outcome)}): ${item.backup.path}`,
       );
     }
 
@@ -552,14 +560,16 @@ export class BackupService extends EventEmitter {
       if (backup.status === "running") {
         throw new Error(`Cannot delete a running backup: ${backupId}`);
       }
-      await rm(backup.path, { recursive: true, force: true });
+      const outcome = await removeBackupFilesSafely(backup, this.removalDeps());
       this.backups.deleteBackupRecord(backupId);
       deleted += 1;
       this.servers.addEvent(
         serverId,
         "backup_deleted",
         "info",
-        `Backup deleted: ${basename(backup.path)} (${backup.kind})`,
+        outcome === "removed"
+          ? `Backup deleted: ${basename(backup.path)} (${backup.kind})`
+          : `Backup entry removed (${backup.kind}; ${describeKeptBackupFiles(outcome)}): ${backup.path}`,
       );
     }
     if (deleted > 0) {
@@ -574,7 +584,7 @@ export class BackupService extends EventEmitter {
     const failed = this.backups.listFailed(serverId, kind);
     if (failed.length === 0) return 0;
     for (const backup of failed) {
-      await rm(backup.path, { recursive: true, force: true });
+      await removeBackupFilesSafely(backup, this.removalDeps());
       this.backups.deleteBackupRecord(backup.id);
       this.servers.addEvent(
         serverId,

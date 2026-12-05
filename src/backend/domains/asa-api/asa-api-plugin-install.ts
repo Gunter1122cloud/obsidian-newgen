@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, rename, rm, stat } from "node:fs/promises";
-import { basename, extname, join } from "node:path";
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } from "node:fs/promises";
+import { basename, dirname, extname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { extractZip } from "../backups/backup-archive";
 import type { AsaApiStatus } from "@shared/types";
 import { asaApiDisabledPluginsDir, asaApiPluginsDir } from "./asa-api-paths";
-import { readAsaApiStatus } from "./asa-api-status";
+import { migrateLegacyDisabledPluginFolders, readAsaApiStatus } from "./asa-api-status";
 
 const IGNORED_TOP_LEVEL = new Set(["__macosx", ".ds_store", "thumbs.db"]);
 
@@ -73,16 +73,69 @@ export async function resolvePluginPayloadFromStaging(stagingDir: string): Promi
   throw new Error("Plugin zip must contain either one plugin folder (with Name.dll) or a single .dll at the root.");
 }
 
-async function moveDirContents(fromDir: string, toDir: string): Promise<void> {
-  await mkdir(toDir, { recursive: true });
-  for (const name of await readdir(fromDir)) {
-    await rename(join(fromDir, name), join(toDir, name));
+/** Files that belong to the plugin package and are always replaced on reinstall. */
+const PACKAGE_BINARY_EXTENSIONS = new Set([".dll", ".pdb", ".exe"]);
+/** Operator-edited settings: an existing copy wins over the one in the new zip. */
+const OPERATOR_CONFIG_EXTENSIONS = new Set([".json", ".ini", ".cfg", ".conf", ".yaml", ".yml", ".toml"]);
+/** Suffix for the zip's own copy of a config file the operator already has. */
+const ASA_API_PLUGIN_NEW_CONFIG_SUFFIX = ".new";
+
+async function listFilesRecursive(dir: string, prefix = ""): Promise<string[]> {
+  const out: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const rel = prefix.length === 0 ? entry.name : join(prefix, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...(await listFilesRecursive(join(dir, entry.name), rel)));
+    } else if (entry.isFile()) {
+      out.push(rel);
+    }
   }
+  return out;
+}
+
+async function sameFileContent(a: string, b: string): Promise<boolean> {
+  const [left, right] = await Promise.all([readFile(a), readFile(b)]);
+  return left.equals(right);
+}
+
+/**
+ * Carry the operator's files from the old install into the staged new copy:
+ * - config files (`config.json` etc.) keep the operator's version; the zip's
+ *   differing copy is kept next to it as `<file>.new`;
+ * - files the zip does not ship (logs, databases, extra configs) are kept;
+ * - binaries (`.dll`/`.pdb`/`.exe`) always come from the zip.
+ */
+async function carryOverOperatorFiles(oldDir: string, newDir: string): Promise<void> {
+  const newFiles = new Set((await listFilesRecursive(newDir)).map((rel) => rel.toLowerCase()));
+  for (const rel of await listFilesRecursive(oldDir)) {
+    const ext = extname(rel).toLowerCase();
+    if (PACKAGE_BINARY_EXTENSIONS.has(ext)) continue;
+    const from = join(oldDir, rel);
+    const to = join(newDir, rel);
+    if (newFiles.has(rel.toLowerCase())) {
+      if (!OPERATOR_CONFIG_EXTENSIONS.has(ext)) continue;
+      if (await sameFileContent(from, to)) continue;
+      await copyFile(to, `${to}${ASA_API_PLUGIN_NEW_CONFIG_SUFFIX}`);
+    }
+    await mkdir(dirname(to), { recursive: true });
+    await copyFile(from, to);
+  }
+}
+
+function describeSwapError(error: unknown): string {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
+    return "a plugin file is in use (stop the server and close any open plugin files, then try again)";
+  }
+  return error instanceof Error ? error.message : String(error);
 }
 
 /**
  * Install an AsaApi plugin from a local zip into `ArkApi\\Plugins\\<Name>`.
- * Replaces an existing Plugins or Disabled_Plugins copy of the same name.
+ * Replaces an existing Plugins or Disabled_Plugins copy of the same name,
+ * keeping the operator's config and data files (see `carryOverOperatorFiles`).
+ * The new copy is staged next to `Plugins` and swapped in with renames; if the
+ * swap fails, the previous folders are restored.
  */
 export async function installAsaApiPluginFromZip(installDir: string, zipPath: string): Promise<AsaApiStatus> {
   const trimmedZip = zipPath.trim();
@@ -106,22 +159,60 @@ export async function installAsaApiPluginFromZip(installDir: string, zipPath: st
     const dest = join(pluginsRoot, payload.pluginName);
     const disabledDest = join(disabledRoot, payload.pluginName);
 
+    await migrateLegacyDisabledPluginFolders(installDir);
     await mkdir(pluginsRoot, { recursive: true });
-    if (existsSync(disabledDest)) {
-      await rm(disabledDest, { recursive: true, force: true });
-    }
-    if (existsSync(dest)) {
-      await rm(dest, { recursive: true, force: true });
+
+    // Stage beside Plugins (same volume) so the final step is a rename. AsaApi
+    // only loads from Plugins, so the swap folder is never picked up.
+    const swapRoot = await mkdtemp(join(dirname(pluginsRoot), ".yark-plugin-swap-"));
+    const staged = join(swapRoot, "new");
+    try {
+      await cp(payload.sourceDir, staged, {
+        recursive: true,
+        filter: (src) => src === payload.sourceDir || !isIgnoredTopLevelName(basename(src)),
+      });
+      const previous = existsSync(dest) ? dest : existsSync(disabledDest) ? disabledDest : null;
+      if (previous !== null) {
+        await carryOverOperatorFiles(previous, staged);
+      }
+    } catch (error) {
+      await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+      throw error;
     }
 
-    if (payload.flatLayout) {
-      await moveDirContents(payload.sourceDir, dest);
-    } else if (basename(payload.sourceDir).toLowerCase() === payload.pluginName.toLowerCase()) {
-      await rename(payload.sourceDir, dest);
-    } else {
-      // Folder name did not match DLL — install under the DLL-derived name.
-      await moveDirContents(payload.sourceDir, dest);
+    const parked: Array<{ from: string; to: string }> = [];
+    try {
+      for (const [current, parkName] of [
+        [dest, "old-enabled"],
+        [disabledDest, "old-disabled"],
+      ] as const) {
+        if (!existsSync(current)) continue;
+        const to = join(swapRoot, parkName);
+        await rename(current, to);
+        parked.push({ from: current, to });
+      }
+      await rename(staged, dest);
+    } catch (error) {
+      const restoreFailures: string[] = [];
+      for (const { from, to } of parked.reverse()) {
+        try {
+          await rename(to, from);
+        } catch {
+          restoreFailures.push(from);
+        }
+      }
+      if (restoreFailures.length > 0) {
+        throw new Error(
+          `Plugin "${payload.pluginName}" install failed (${describeSwapError(error)}) and the previous copy ` +
+            `could not be put back. It is kept in ${swapRoot}; move it back to ${restoreFailures.join(", ")}.`,
+        );
+      }
+      await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+      throw new Error(
+        `Plugin "${payload.pluginName}" was not installed: ${describeSwapError(error)}. The previous copy is unchanged.`,
+      );
     }
+    await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
   } finally {
     await rm(staging, { recursive: true, force: true }).catch(() => undefined);
   }

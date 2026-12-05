@@ -4,6 +4,7 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager, UnexpectedManagedExit } from "../../infra/process/process-manager";
 import type { InstanceLockManager } from "../../orchestration/instance-lock-manager";
 import type { InstanceService } from "../instances/instance-service";
+import { CRASH_RECOVERY_SLOW_RETRY_SECONDS } from "@shared/crash-recovery/crash-recovery-policy";
 import { crashRecoveryBlockReason, planCrashRecovery } from "./crash-recovery-plan";
 
 interface PendingRestart {
@@ -30,6 +31,8 @@ export class CrashRecoveryService {
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Scheduled retries surfaced to the UI via {@link annotateStatus}. */
   private readonly pending = new Map<string, PendingRestart>();
+  /** Last start error per server, so slow retries report a reason only once. */
+  private readonly lastStartFailure = new Map<string, string>();
   private maintenanceActive: (serverId: string) => boolean = () => false;
   private runtimeChange: (serverId: string) => void = () => {};
   private started = false;
@@ -85,6 +88,7 @@ export class CrashRecoveryService {
     }
     this.timers.clear();
     this.pending.clear();
+    this.lastStartFailure.clear();
   }
 
   getPolicy(serverId: string): CrashRecoveryPolicy {
@@ -158,26 +162,48 @@ export class CrashRecoveryService {
     }
 
     const name = this.servers.get(payload.serverId)?.name ?? payload.serverId;
-    this.repo.recordAttempt(payload.serverId, plan.attempts, payload.lastError);
+    // In slow mode store one past the budget, so the next crash knows the
+    // "switched to slow retries" warning was already sent.
+    this.repo.recordAttempt(
+      payload.serverId,
+      plan.kind === "exhausted" ? plan.maxAttempts + 1 : plan.attempts,
+      payload.lastError,
+    );
 
     if (plan.kind === "exhausted") {
-      this.servers.addEvent(
-        payload.serverId,
-        "auto_restart_exhausted",
-        "warning",
-        `YARK stopped restarting "${name}" after ${plan.maxAttempts} failed tries`,
-        {
-          what: "Crash recovery used every restart try without the server staying up.",
-          cause: payload.lastError,
-          suggestion:
-            "Fix the cause of the crash, then Reset tries (or start the server by hand) to arm crash recovery again.",
-          context: {
-            attempts: plan.attempts,
-            maxAttempts: plan.maxAttempts,
-            phase: payload.phase,
+      const slowMinutes = Math.round(plan.delayMs / 60_000);
+      if (plan.justExhausted) {
+        this.servers.addEvent(
+          payload.serverId,
+          "auto_restart_exhausted",
+          "warning",
+          `"${name}" did not stay up after ${plan.maxAttempts} quick restarts — YARK will keep trying every ${slowMinutes} min`,
+          {
+            what: "Crash recovery used its quick restart tries without the server staying up, so it switched to slow retries.",
+            cause: payload.lastError,
+            suggestion:
+              "Check Logs → Runtime for the cause (e.g. CurseForge or Steam unreachable). Pause crash recovery to stop the retries.",
+            context: {
+              attempts: plan.attempts,
+              maxAttempts: plan.maxAttempts,
+              phase: payload.phase,
+              slowRetryMinutes: slowMinutes,
+            },
           },
-        },
-      );
+        );
+      } else {
+        this.servers.addEvent(
+          payload.serverId,
+          "auto_restart_scheduled",
+          "info",
+          `"${name}" crashed again — YARK will start it again in ${slowMinutes} min (slow retry)`,
+          {
+            what: "The server crashed after its quick restart tries were used up; crash recovery retries slowly.",
+            context: { maxAttempts: plan.maxAttempts, delaySeconds: Math.round(plan.delayMs / 1000), slow: true },
+          },
+        );
+      }
+      this.scheduleTimer(payload.serverId, plan.delayMs, plan.attempts, plan.maxAttempts, payload.lastError);
       return;
     }
 
@@ -256,21 +282,31 @@ export class CrashRecoveryService {
 
     try {
       await this.instances.start(serverId);
+      this.lastStartFailure.delete(serverId);
     } catch (error: unknown) {
       const detail = error instanceof Error ? error.message : String(error);
-      this.servers.addEvent(
-        serverId,
-        "auto_restart_failed",
-        "error",
-        `YARK could not start "${server.name}" again (attempt ${attempt} of ${maxAttempts}): ${detail}`,
-        {
-          what: "Crash recovery could not start the server again after a crash.",
-          cause: detail,
-          suggestion:
-            "Open Logs → Runtime and check the install, then start the server by hand. YARK will not try again until the next crash.",
-          context: { attempt, maxAttempts },
-        },
-      );
+      const delayMs = CRASH_RECOVERY_SLOW_RETRY_SECONDS * 1000;
+      const slowMinutes = Math.round(delayMs / 60_000);
+      // Retrying every 15 min must not flood Events: report each new reason once.
+      if (this.lastStartFailure.get(serverId) !== detail) {
+        this.lastStartFailure.set(serverId, detail);
+        this.servers.addEvent(
+          serverId,
+          "auto_restart_failed",
+          "error",
+          `YARK could not start "${server.name}" again (attempt ${attempt} of ${maxAttempts}): ${detail} — trying again every ${slowMinutes} min`,
+          {
+            what: "Crash recovery could not start the server again after a crash.",
+            cause: detail,
+            suggestion:
+              "Open Logs → Runtime and check the install. YARK keeps retrying; start the server by hand or pause crash recovery to stop it.",
+            context: { attempt, maxAttempts, slowRetryMinutes: slowMinutes },
+          },
+        );
+      }
+      if (this.started && !this.timers.has(serverId)) {
+        this.scheduleTimer(serverId, delayMs, attempt, maxAttempts, detail);
+      }
     }
   }
 

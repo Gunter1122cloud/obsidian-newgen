@@ -45,7 +45,7 @@ export function ServerFormMapsSearchCard(props: Props): ReactElement {
           {(mod.authors ?? []).join(", ") || "Unknown author"}
         </Text>
         <Text size="xs" c="dimmed">
-          {mod.downloadCount.toLocaleString()} downloads
+          {mod.downloadCount.toLocaleString("en-US")} downloads
         </Text>
         {token?.source === "labeled" ? (
           <Text className={classes.tokenOk}>Map Name: {token.token}</Text>

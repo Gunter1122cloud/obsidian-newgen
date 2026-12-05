@@ -127,13 +127,13 @@ function catalogFor(event: AppEvent): AppEventDetails {
       return {
         what: "Crash recovery could not start the server again.",
         suggestion:
-          "Open Logs → Runtime and check the install, then start the server by hand. YARK will not try again until the next crash.",
+          "Open Logs → Runtime and check the install. YARK keeps retrying every 15 minutes; start the server by hand or pause crash recovery to stop it.",
       };
     case "auto_restart_exhausted":
       return {
-        what: "Crash recovery used every restart try without the server staying up.",
+        what: "Crash recovery used its quick restart tries without the server staying up, so it now retries every 15 minutes.",
         suggestion:
-          "Fix the cause of the crash, then Reset tries on the Maintenance tab (or start the server by hand) to arm crash recovery again.",
+          "Check Logs → Runtime for the cause (e.g. CurseForge or Steam unreachable). Pause crash recovery on the Maintenance tab to stop the retries, or Reset tries to get the quick ones back.",
       };
     case "server_enabled":
       return {

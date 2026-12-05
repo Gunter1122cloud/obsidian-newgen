@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
@@ -74,3 +74,20 @@ it.skipIf(process.platform !== "win32")(
   },
   60_000,
 );
+
+it.skipIf(process.platform !== "win32")("does not cache a failed credential read", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "newgen-curseforge-retry-"));
+  // A directory where the key file should be makes readFile fail with EISDIR.
+  const file = join(dir, "curseforge-key.dpapi");
+  try {
+    await mkdir(file);
+    const store = createLocalCurseForgeKeyStore({ file });
+    await expect(store.read()).rejects.toThrow("Could not read the local CurseForge credential");
+    await rm(file, { recursive: true, force: true });
+    // The transient failure must not stick: the next read sees the missing file.
+    expect(await store.read()).toBeNull();
+    expect(await store.status()).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
