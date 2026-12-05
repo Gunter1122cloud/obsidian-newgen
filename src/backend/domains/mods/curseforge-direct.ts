@@ -66,18 +66,43 @@ function category(value: Row): ModCategory {
   };
 }
 
+/** Longest Retry-After we wait in-line before one retry; longer waits fail fast. */
+const MAX_INLINE_RETRY_WAIT_MS = 2_000;
+const DEFAULT_RETRY_WAIT_MS = 1_000;
+
+function isTransientStatus(status: number): boolean {
+  return status === 429 || status === 502 || status === 503 || status === 504;
+}
+
+/** Retry-After in ms (delta-seconds or HTTP date); default when absent or invalid. */
+function retryAfterMs(response: Response): number {
+  const raw = response.headers.get("retry-after")?.trim();
+  if (raw === undefined || raw.length === 0) return DEFAULT_RETRY_WAIT_MS;
+  if (/^\d+$/.test(raw)) return Number(raw) * 1000;
+  const at = Date.parse(raw);
+  return Number.isNaN(at) ? DEFAULT_RETRY_WAIT_MS : Math.max(0, at - Date.now());
+}
+
 async function request(fetchImpl: typeof fetch, key: string, path: string, body?: string): Promise<Row> {
   let response: Response;
-  try {
-    response = await fetchImpl(API + path, {
-      method: body === undefined ? "GET" : "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json", "x-api-key": key },
-      body,
-      redirect: "error",
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch {
-    throw new Error("Could not reach the official CurseForge API.");
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      response = await fetchImpl(API + path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json", "x-api-key": key },
+        body,
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new Error("Could not reach the official CurseForge API.");
+    }
+    // One short retry for a rate limit / gateway hiccup; long waits fail fast
+    // so the Mod Center keeps its previous results instead of hanging.
+    if (response.ok || !isTransientStatus(response.status) || attempt > 0) break;
+    const waitMs = retryAfterMs(response);
+    if (waitMs > MAX_INLINE_RETRY_WAIT_MS) break;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
   }
   if (!response.ok) throw new Error(`CurseForge API returned HTTP ${response.status}.`);
   try {

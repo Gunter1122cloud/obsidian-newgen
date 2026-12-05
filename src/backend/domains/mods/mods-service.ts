@@ -309,6 +309,8 @@ export class ModsService {
 
   private async fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
     const key = await this.directApiKey?.();
+    // A saved personal key never falls back to the proxy (0.32.0 design);
+    // transient 429/5xx get one short in-line retry inside fetchDirectCurseForge.
     if (key) return (await fetchDirectCurseForge(this.fetchImpl, key, path, init)) as T;
     const base = this.getBaseUrl();
     if (base === null) throw new MetadataServiceNotConfiguredError();
