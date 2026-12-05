@@ -9,6 +9,26 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Crash recovery no longer gives up after the quick restart attempts: it keeps retrying every 15 minutes until the server stays up, and a failed start is retried instead of waiting for the next crash. A server whose boot failed because CurseForge or Steam was briefly unreachable now comes back on its own.
+- A short CurseForge rate limit or gateway error (429/502/503/504) on the personal API key is retried once before Mod Center shows an error.
+- A failed read of the saved CurseForge key is no longer cached until restart; the next request tries again.
+- Re-adding an AsaApi plugin zip keeps the operator's `config.json` and other settings and data files (the zip's differing copy is saved as `<file>.new`), and a failed swap restores the previous plugin folder.
+- Backup retention, cleanup and manual delete never remove live server data or another server's archives; disk reconcile no longer adopts them.
+- Crash-recovery process rows survive a failed Windows process query, non-ASCII install paths match, and a reused PID is never force-stopped.
+- RCON rejects out-of-range packet sizes and reports a wrong password as rejected instead of stalling.
+- SteamCMD installs and copies work in folders whose names contain typographic quotes or square brackets.
+- Restoring a profile database snapshot that also fails no longer offers the same snapshot again; the next one is offered.
+- Downloading an app update found through the GitHub fallback loads the update feed first instead of failing with "check first".
+- Deleting a server's install files is blocked when another profile uses the same folder in different letter case, or a folder nested inside it.
+- Discord control request receipts older than one hour are pruned instead of accumulating forever.
+- Numbers and dates use a fixed `en-US` format regardless of the Windows locale.
+
+### Changed
+
+- The test suite runs on Node 25+ (jsdom Web Storage restored in setup), and the Python CI-script tests are skipped when no Python 3 is installed.
+
 ## [0.32.0] - 2026-12-04
 
 ### Added

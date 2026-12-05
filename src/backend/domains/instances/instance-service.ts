@@ -362,8 +362,6 @@ export class InstanceService extends EventEmitter {
     }
 
     const installDir = assertSafeInstallDirForWipe(profile.installDir);
-    // Case-insensitive, and also a folder nested in (or containing) another
-    // server's install: either way the wipe would delete its files (L9).
     const shared = this.repo.list().filter((item) => item.id !== id && installDirsOverlap(item.installDir, installDir));
     if (shared.length > 0) {
       const names = shared.map((item) => item.name).join(", ");

@@ -78,7 +78,7 @@ const PACKAGE_BINARY_EXTENSIONS = new Set([".dll", ".pdb", ".exe"]);
 /** Operator-edited settings: an existing copy wins over the one in the new zip. */
 const OPERATOR_CONFIG_EXTENSIONS = new Set([".json", ".ini", ".cfg", ".conf", ".yaml", ".yml", ".toml"]);
 /** Suffix for the zip's own copy of a config file the operator already has. */
-export const ASA_API_PLUGIN_NEW_CONFIG_SUFFIX = ".new";
+const ASA_API_PLUGIN_NEW_CONFIG_SUFFIX = ".new";
 
 async function listFilesRecursive(dir: string, prefix = ""): Promise<string[]> {
   const out: string[] = [];

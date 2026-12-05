@@ -15,11 +15,15 @@ const QUERY_ATTEMPT_TIMEOUTS_MS = [5_000, 10_000, 20_000] as const;
 export type ProcessIdentityRunner = (script: string, timeoutMs: number) => Promise<string>;
 
 const runPowerShell: ProcessIdentityRunner = async (script, timeoutMs) => {
-  const { stdout } = await execFileBounded("powershell.exe", ["-NoProfile", "-NoLogo", "-NonInteractive", "-Command", script], {
-    timeoutMs,
-    maxBuffer: 1024 * 1024,
-    windowsHide: true,
-  });
+  const { stdout } = await execFileBounded(
+    "powershell.exe",
+    ["-NoProfile", "-NoLogo", "-NonInteractive", "-Command", script],
+    {
+      timeoutMs,
+      maxBuffer: 1024 * 1024,
+      windowsHide: true,
+    },
+  );
   return stdout;
 };
 
