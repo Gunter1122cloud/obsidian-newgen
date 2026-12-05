@@ -15,7 +15,7 @@ import { syncAsaApiVersionDllForProfile } from "../asa-api/asa-api-inject";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { applyProfileOwnedKeysToGameUserSettings } from "../config/ini-compose";
 import { defaultGameIni, defaultGameUserSettingsIni } from "@shared/ini/ini-defaults";
 import type { BackupService } from "../backups/backup-service";
@@ -28,7 +28,7 @@ import { findPortConflicts, validateProfileInput } from "./validation";
 import { checkClusterCompliance } from "../cluster/compliance";
 import type { ListedPlayer } from "../backups/list-players";
 import type { BanListEntry } from "./ban-list";
-import { assertSafeInstallDirForWipe, installDirKey } from "./install-dir-safety";
+import { assertSafeInstallDirForWipe, installDirKey, installDirsOverlap } from "./install-dir-safety";
 import { assertNotInsideAsaInstall } from "./import-existing-install";
 import type { DeleteLocalModFoldersResult } from "../mods/asa-mod-local-files";
 import {
@@ -362,7 +362,9 @@ export class InstanceService extends EventEmitter {
     }
 
     const installDir = assertSafeInstallDirForWipe(profile.installDir);
-    const shared = this.repo.list().filter((item) => item.id !== id && resolve(item.installDir) === installDir);
+    // Case-insensitive, and also a folder nested in (or containing) another
+    // server's install: either way the wipe would delete its files (L9).
+    const shared = this.repo.list().filter((item) => item.id !== id && installDirsOverlap(item.installDir, installDir));
     if (shared.length > 0) {
       const names = shared.map((item) => item.name).join(", ");
       throw new Error(

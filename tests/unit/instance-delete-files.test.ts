@@ -136,6 +136,32 @@ describe("InstanceService.delete", () => {
     await expect(access(join(installDir, "marker.txt"), fsConstants.F_OK)).resolves.toBeUndefined();
   });
 
+  it.each([
+    ["different letter case", (dir: string) => dir.toUpperCase()],
+    ["a folder nested inside", (dir: string) => join(dir, "ShooterGame")],
+  ])("does not wipe disk when another profile uses %s (L9)", async (_label, otherDir) => {
+    const installDir = await mkdtemp(join(tmpdir(), "ark-delete-overlap-"));
+    tmpDirs.push(installDir);
+    await writeFile(join(installDir, "marker.txt"), "x", "utf8");
+
+    const profile = makeProfile(installDir, "srv-a");
+    const other = makeProfile(otherDir(installDir), "srv-b");
+    other.name = "Other";
+
+    const repo = {
+      get: vi.fn((id: string) => (id === profile.id ? profile : null)),
+      list: vi.fn(() => [profile, other]),
+      delete: vi.fn(() => true),
+      addEvent: vi.fn(),
+    } as unknown as ServerRepository;
+    const processes = { on: vi.fn(), isActive: vi.fn(() => false) } as unknown as ProcessManager;
+
+    const service = makeService(repo, processes);
+    await expect(service.delete(profile.id, { deleteInstallFiles: true })).rejects.toThrow(/also used by: Other/i);
+    expect(repo.delete).not.toHaveBeenCalled();
+    await expect(access(join(installDir, "marker.txt"), fsConstants.F_OK)).resolves.toBeUndefined();
+  });
+
   it("allows profile-only remove when another profile shares the same installDir", async () => {
     const installDir = await mkdtemp(join(tmpdir(), "ark-delete-shared-keep-"));
     tmpDirs.push(installDir);

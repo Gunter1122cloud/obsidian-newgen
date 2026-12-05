@@ -6,6 +6,18 @@ export function installDirKey(installDir: string): string {
   return resolve(installDir).toLowerCase();
 }
 
+/**
+ * True when two install folders are the same, or one is inside the other,
+ * compared case-insensitively (Windows). Deleting either would remove files
+ * the other server uses.
+ */
+export function installDirsOverlap(a: string, b: string): boolean {
+  const left = installDirKey(a).replace(/[/\\]+$/, "");
+  const right = installDirKey(b).replace(/[/\\]+$/, "");
+  const inside = (parent: string, child: string) => child.startsWith(`${parent}\\`) || child.startsWith(`${parent}/`);
+  return left === right || inside(left, right) || inside(right, left);
+}
+
 /** True for `H:\`, `H:`, or a path that resolves to a volume root. */
 export function isWindowsDriveRoot(pathValue: string): boolean {
   const resolved = resolve(pathValue);
