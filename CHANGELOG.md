@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-05
+
 ### Fixed
 
 - Crash recovery no longer gives up after the quick restart attempts: it keeps retrying every 15 minutes until the server stays up, and a failed start is retried instead of waiting for the next crash. A server whose boot failed because CurseForge or Steam was briefly unreachable now comes back on its own.
@@ -1231,6 +1233,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - Tracked in-repo TODO / historical planning docs (moved to local agent context).
 
 [Unreleased]: #unreleased
+[0.32.1]: #0321---2026-12-05
 [0.32.0]: #0320---2026-12-04
 [0.31.0]: #0310---2026-12-03
 [0.26.1]: #0261---2026-11-03

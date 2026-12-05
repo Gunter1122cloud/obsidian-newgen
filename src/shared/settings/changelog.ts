@@ -27,6 +27,22 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.32.1",
+    date: "2026-12-05",
+    sections: [
+      {
+        title: "Fixed",
+        items: [
+          "Crash recovery no longer gives up after its quick restarts: it keeps trying every 15 minutes, so a server that failed to boot while CurseForge or Steam was down comes back on its own.",
+          "Mod Center retries a short CurseForge rate limit once, and a failed read of the saved key is retried instead of sticking until restart.",
+          "Re-adding an AsaApi plugin zip keeps your config and data files and restores the old folder if the swap fails.",
+          "Backups never delete live server data or another server's archives, and deleting install files is blocked when another server uses the same folder.",
+          "Steadier RCON, SteamCMD paths with quotes or brackets, database snapshot restore, and app update downloads.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.32.0",
     date: "2026-12-04",
     sections: [
