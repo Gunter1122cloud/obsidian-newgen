@@ -248,4 +248,47 @@ describe("openDatabaseWithOperatorRecovery", () => {
       db.close();
     }
   });
+
+  it("does not offer a snapshot again after restoring it failed (L7)", async () => {
+    const snapshots = [
+      { path: "/snap/newest.db", fileName: "newest.db", kind: "healthy-boot" as const },
+      { path: "/snap/older.db", fileName: "older.db", kind: "healthy-boot" as const },
+    ];
+    const pickSnapshot = vi.fn(
+      (_dbPath: string, _kind: string, exclude: ReadonlySet<string> = new Set()) =>
+        snapshots.find((s) => !exclude.has(s.path)) ?? null,
+    );
+    const restored: string[] = [];
+    const restoreSnapshot = vi.fn((_dbPath: string, snapshotPath: string) => {
+      restored.push(snapshotPath);
+      return { quarantinedPaths: [], restoredFrom: snapshotPath };
+    });
+    const fakeDb = {} as never;
+    const open = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new DatabaseBootError("open", "db", new Error("corrupt"));
+      })
+      .mockImplementationOnce(() => {
+        throw new DatabaseBootError("open", "db", new Error("snapshot also corrupt"));
+      })
+      .mockImplementationOnce(() => fakeDb);
+    const ui: DatabaseRecoveryUi = {
+      promptRecovery: vi.fn().mockResolvedValue("restore"),
+      revealDatabase: vi.fn(),
+      quitApp: vi.fn(),
+    };
+
+    const db = await openDatabaseWithOperatorRecovery("db", ui, {
+      open,
+      pickSnapshot: pickSnapshot as never,
+      restoreSnapshot: restoreSnapshot as never,
+      quarantine: vi.fn() as never,
+    });
+
+    expect(db).toBe(fakeDb);
+    expect(restored).toEqual(["/snap/newest.db", "/snap/older.db"]);
+    const secondPromptExcluded = vi.mocked(ui.promptRecovery).mock.calls[1]?.[1];
+    expect([...(secondPromptExcluded ?? [])]).toEqual(["/snap/newest.db"]);
+  });
 });

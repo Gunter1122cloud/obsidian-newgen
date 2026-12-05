@@ -19,8 +19,16 @@ export class DatabaseRecoveryAbortedError extends Error {
   }
 }
 
+/** Snapshot picker; `exclude` holds snapshot paths that already failed this boot. */
+type PickSnapshot = (
+  dbPath: string,
+  kind: DatabaseBootError["kind"],
+  exclude?: ReadonlySet<string>,
+) => ProfileDatabaseSnapshotInfo | null;
+
 export interface DatabaseRecoveryUi {
-  promptRecovery(error: DatabaseBootError): Promise<DatabaseRecoveryChoice>;
+  /** `failedSnapshots`: restored this boot and still failed — do not offer them again. */
+  promptRecovery(error: DatabaseBootError, failedSnapshots?: ReadonlySet<string>): Promise<DatabaseRecoveryChoice>;
   revealDatabase(dbPath: string): void;
   quitApp(): void;
 }
@@ -28,7 +36,7 @@ export interface DatabaseRecoveryUi {
 export type OpenDatabaseWithRecoveryDeps = {
   open?: (path: string, options?: OpenDatabaseOptions) => DatabaseSync;
   quarantine?: typeof quarantineProfileDatabase;
-  pickSnapshot?: (dbPath: string, kind: DatabaseBootError["kind"]) => ProfileDatabaseSnapshotInfo | null;
+  pickSnapshot?: PickSnapshot;
   restoreSnapshot?: typeof restoreProfileDatabaseFromSnapshot;
 };
 
@@ -51,9 +59,12 @@ export async function openDatabaseWithOperatorRecovery(
   } catch (firstError) {
     let error =
       firstError instanceof DatabaseBootError ? firstError : new DatabaseBootError("open", dbPath, firstError);
+    // A snapshot that was restored and still failed is not offered again, so
+    // "Restore snapshot" moves on to the next one instead of looping (L7).
+    const failedSnapshots = new Set<string>();
 
     for (;;) {
-      const choice = await ui.promptRecovery(error);
+      const choice = await ui.promptRecovery(error, failedSnapshots);
       if (choice === "quit") {
         ui.quitApp();
         throw new DatabaseRecoveryAbortedError();
@@ -64,7 +75,7 @@ export async function openDatabaseWithOperatorRecovery(
       }
 
       if (choice === "restore") {
-        const preferred = pickSnapshot(dbPath, error.kind);
+        const preferred = pickSnapshot(dbPath, error.kind, failedSnapshots);
         if (!preferred) {
           error = new DatabaseBootError(
             error.kind,
@@ -77,6 +88,7 @@ export async function openDatabaseWithOperatorRecovery(
           restoreSnapshot(dbPath, preferred.path, { quarantine });
           return open(dbPath);
         } catch (retryError) {
+          failedSnapshots.add(preferred.path);
           error =
             retryError instanceof DatabaseBootError ? retryError : new DatabaseBootError("open", dbPath, retryError);
           continue;
@@ -124,13 +136,13 @@ export function createElectronDatabaseRecoveryUi(deps: {
   showMessageBox: DialogShowMessageBox;
   showItemInFolder: (fullPath: string) => void;
   quitApp: () => void;
-  pickSnapshot?: (dbPath: string, kind: DatabaseBootError["kind"]) => ProfileDatabaseSnapshotInfo | null;
+  pickSnapshot?: PickSnapshot;
 }): DatabaseRecoveryUi {
   const pickSnapshot = deps.pickSnapshot ?? pickPreferredProfileDatabaseSnapshot;
 
   return {
-    async promptRecovery(error) {
-      const preferred = pickSnapshot(error.dbPath, error.kind);
+    async promptRecovery(error, failedSnapshots) {
+      const preferred = pickSnapshot(error.dbPath, error.kind, failedSnapshots);
       const reason = operatorFacingDatabaseBootReason(error);
       const headline =
         error.kind === "migrate" ? "YARK couldn't update its save file." : "YARK can't open its save file.";
