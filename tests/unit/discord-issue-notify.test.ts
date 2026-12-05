@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { hasPython3 } from "../helpers/python";
 
 const script = join(process.cwd(), "scripts/ci/discord-issue-notify.py").replace(/\\/g, "/");
 
@@ -62,7 +63,7 @@ function runScript(env: NodeJS.ProcessEnv): { status: number | null; stdout: str
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-describe("discord-issue-notify should_notify", () => {
+describe.skipIf(!hasPython3)("discord-issue-notify should_notify", () => {
   it("accepts a human other than the owner", () => {
     expect(call("mod.should_notify(data['login'], data['type'])", { login: "ada", type: "User" })).toBe(true);
   });
@@ -81,7 +82,7 @@ describe("discord-issue-notify should_notify", () => {
   });
 });
 
-describe("discord-issue-notify message", () => {
+describe.skipIf(!hasPython3)("discord-issue-notify message", () => {
   it("names the issue, author, and canonical link without a raw mention", () => {
     const message = call("mod.build_message(data['number'], data['title'], data['url'], data['author'])", {
       number: 42,
@@ -103,7 +104,7 @@ describe("discord-issue-notify message", () => {
   });
 });
 
-describe("discord-issue-notify main", () => {
+describe.skipIf(!hasPython3)("discord-issue-notify main", () => {
   it("skips the owner without a Discord token", () => {
     const result = runScript({
       ISSUE_NUMBER: "9",

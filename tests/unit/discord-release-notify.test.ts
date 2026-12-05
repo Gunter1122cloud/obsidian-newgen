@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { hasPython3 } from "../helpers/python";
 
 const script = join(process.cwd(), "scripts/ci/discord-release-notify.py").replace(/\\/g, "/");
 
@@ -77,7 +78,7 @@ print(json.dumps(mod.filter_release_notes_body(sys.stdin.read())))
   return JSON.parse(runPython(py, body).trim()) as string;
 }
 
-describe("discord-release-notify filter_release_notes_body", () => {
+describe.skipIf(!hasPython3)("discord-release-notify filter_release_notes_body", () => {
   it("drops the SemVer cut PR bullet from auto-generated notes", () => {
     const input = [
       "## What's Changed",
@@ -123,7 +124,7 @@ const sampleChangelogTs = [
   "];",
 ].join("\n");
 
-describe("discord-release-notify curated What's new", () => {
+describe.skipIf(!hasPython3)("discord-release-notify curated What's new", () => {
   it("extracts only the released version and stops at the next entry", () => {
     const sections = runScript(
       'mod.parse_whats_new_sections(data["ts"], data["version"])',
