@@ -32,6 +32,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - Download Cancel and Pause stop only the affected server's backup jobs.
 - Quitting the app waits for move installation, restore, delete and AsaApi work. SteamCMD downloads still let you quit and resume on the next launch.
 - The Maintenance tab and the crash recovery settings no longer revert a setting you just changed when a refresh returns late.
+- Hovering a tab in the top navigation no longer covers its name with a tooltip.
 - A recovered world-backup failure shows as a warning, not critical, in the backup overview.
 - A failed SteamCMD reinstall puts the previous `steamcmd.exe` back.
 - Lighter background work: the player-session profile scan runs once a minute, and the Backups panel refresh fallback runs every 60 seconds.
