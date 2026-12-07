@@ -584,7 +584,9 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.setAdminList, ipcArgSchemas[IPC.setAdminList], async ([serverId, config]) =>
-    setAdminListConfig(instances.installDirFor(serverId), config),
+    setAdminListConfig(instances.installDirFor(serverId), config, null, null, (transform) =>
+      ini.transformGameUserSettings(serverId, transform),
+    ),
   );
 
   handleValidated(IPC.validateAdminListUrl, ipcArgSchemas[IPC.validateAdminListUrl], async ([serverId, url]) => {

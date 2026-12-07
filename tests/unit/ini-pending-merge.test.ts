@@ -152,3 +152,30 @@ describe("IniService pending flush keeps edits made on disk meanwhile (N-H4)", (
     expect(gus).toContain("TamingSpeedMultiplier=9");
   });
 });
+
+describe("IniService.transformGameUserSettings (N-M6 admin list)", () => {
+  it("queues a draft while running and leaves the live file alone", async () => {
+    const installDir = mkdtempSync(join(tmpdir(), "yark-merge-"));
+    dirs.push(installDir);
+    const cfg = join(installDir, "ShooterGame", "Saved", "Config", "WindowsServer");
+    mkdirSync(cfg, { recursive: true });
+    writeFileSync(join(cfg, "GameUserSettings.ini"), "[ServerSettings]\nXPMultiplier=1\n", "utf8");
+    writeFileSync(join(cfg, "Game.ini"), "", "utf8");
+
+    const profile = makeProfile(installDir);
+    const repo = { get: () => profile, addEvent: vi.fn() } as unknown as ServerRepository;
+    let active = true;
+    const service = new IniService(repo, new InstanceLockManager(), {
+      pending: new PendingServerIniRepository(openDatabase(":memory:")),
+      isServerActive: () => active,
+    });
+
+    await service.transformGameUserSettings(profile.id, (text) => `${text}AdminListURL="https://x/list.txt"\n`);
+    expect(service.hasPendingServerIni(profile.id)).toBe(true);
+    expect(readFileSync(join(cfg, "GameUserSettings.ini"), "utf8")).not.toContain("AdminListURL");
+
+    active = false;
+    await service.flushPendingServerIni(profile.id);
+    expect(readFileSync(join(cfg, "GameUserSettings.ini"), "utf8")).toContain('AdminListURL="https://x/list.txt"');
+  });
+});

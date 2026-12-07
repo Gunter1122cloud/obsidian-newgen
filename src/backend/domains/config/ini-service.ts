@@ -161,6 +161,25 @@ export class IniService extends EventEmitter {
     );
   }
 
+  /**
+   * Rewrite GameUserSettings.ini text through the normal save gate: instance
+   * lock, mutation chain, and a pending draft while the server runs (audit
+   * N-M6 — admin-list settings used to write the live file directly).
+   */
+  async transformGameUserSettings(
+    serverId: string,
+    transform: (text: string) => string,
+  ): Promise<ServerIniSemanticSaveResult> {
+    return this.locks.withLock(serverId, "ini-save", () =>
+      this.withIniMutation(serverId, async () => {
+        const current = await this.readServerIni(serverId);
+        const next = transform(current.payload.gameUserSettings);
+        const sanitized = sanitizeServerIniPayload({ ...current.payload, gameUserSettings: next });
+        return this.commitSanitizedPayload(serverId, current, sanitized);
+      }),
+    );
+  }
+
   private assertIniPayloadWithinLimit(payload: ServerIniPayload): void {
     if (payload.gameUserSettings.length > MAX_INI_FILE_CHARS || payload.game.length > MAX_INI_FILE_CHARS) {
       throw new Error(`INI save exceeds ${MAX_INI_FILE_CHARS} characters per file`);
