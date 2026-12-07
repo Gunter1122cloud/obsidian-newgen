@@ -92,6 +92,12 @@ export function buildBackupServerHealthRow(input: BuildBackupServerHealthRowInpu
     return backupFinishedAt(row) >= dayAgoIso;
   });
   const failedWorld24h = failed24h.filter((row) => row.kind === "world");
+  // A world failure that a later completed world backup already superseded is
+  // history, not an outage: it still counts in failed24h (warning), not critical.
+  const latestWorldStamp = latestWorld === null ? null : backupFinishedAt(latestWorld);
+  const unrecoveredWorldFailures = failedWorld24h.filter(
+    (row) => latestWorldStamp === null || backupFinishedAt(row) > latestWorldStamp,
+  );
   const latest = pickLatestFinishedBackup(records);
   const usedBytes = completed.reduce((sum, row) => sum + Math.max(0, row.sizeBytes), 0);
 
@@ -117,7 +123,7 @@ export function buildBackupServerHealthRow(input: BuildBackupServerHealthRowInpu
     destinationOk: input.destinationOk,
     stale,
     failed24h: counts.failed24h,
-    failedWorld24h: failedWorld24h.length,
+    failedWorld24h: unrecoveredWorldFailures.length,
     scheduleEnabled: policy.enabled,
     hasWorldBackup: latestWorld !== null,
     serverRunning: input.serverRunning,
