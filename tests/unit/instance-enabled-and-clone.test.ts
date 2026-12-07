@@ -433,6 +433,35 @@ describe("InstanceService cloning", () => {
     expect(seedCloneIniFiles).not.toHaveBeenCalled();
   });
 
+  it("starts a clone with auto-start off and keeps a copied world out of the cluster (N-M2)", async () => {
+    const source = profile({ autoStart: true, clusterId: "uk", clusterDir: "D:\\Cluster" });
+    const { service, repo } = harness([source]);
+    const params = {
+      sessionName: "Winter Session",
+      gamePort: 7787,
+      queryPort: 27025,
+      rconPort: 27030,
+    };
+
+    const plain = await service.cloneWithParams(source.id, { ...params, name: "Plain", installDir: "D:/A/" });
+    expect(plain.autoStart).toBe(false);
+    expect(plain.clusterId).toBe("uk");
+
+    const copied = await service.cloneWithParams(source.id, {
+      ...params,
+      name: "Copied",
+      gamePort: 7797,
+      queryPort: 27035,
+      rconPort: 27040,
+      installDir: "D:/B/",
+      copyInstallFolder: true,
+    });
+    expect(copied.autoStart).toBe(false);
+    expect(copied.clusterId).toBeNull();
+    expect(copied.clusterDir).toBeNull();
+    expect(repo.create).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects copying the install folder while the source server is running", async () => {
     const source = profile();
     const { service, processes, repo } = harness([source]);

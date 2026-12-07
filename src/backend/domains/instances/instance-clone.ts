@@ -141,10 +141,15 @@ export class InstanceClone {
   }
 
   private async createCloneProfile(source: ServerProfile, params: CloneParams): Promise<ServerProfile> {
-    const input = this.buildCloneInput(source, {
+    const base = this.buildCloneInput(source, {
       ...params,
       installDir: normalizeWindowsPath(params.installDir),
     });
+    // Audit N-M2: a folder copy duplicates the saved world. Keeping the
+    // source's cluster would let the same world run twice in one cluster
+    // (upload/download duplication), so the copy starts outside the cluster.
+    const input: ServerProfileInput =
+      params.copyInstallFolder === true ? { ...base, clusterId: null, clusterDir: null } : base;
     this.deps.assertValidInput(input);
     this.deps.assertUniqueName(input.name);
     await this.deps.assertCreateInstallTarget(input.installDir);
@@ -174,7 +179,8 @@ export class InstanceClone {
       disabledMods: [...(source.disabledMods ?? [])],
       passiveMods: [...(source.passiveMods ?? [])],
       modMetadataCache: { ...(source.modMetadataCache ?? {}) },
-      autoStart: source.autoStart,
+      // Never boot a fresh clone on the next manager start (audit N-M2).
+      autoStart: false,
       useAsaApi: source.useAsaApi === true,
       useAsaApiLoader: source.useAsaApiLoader === true,
     };
@@ -357,7 +363,9 @@ export class InstanceClone {
   }
 
   private recordCreated(profile: ServerProfile, copiedFolder: boolean): void {
-    const copiedNote = copiedFolder ? ", install folder copied" : "";
+    const copiedNote = copiedFolder
+      ? ", install folder copied; not in any cluster and auto-start off — add it to a cluster only if the copied world should run alongside the original"
+      : ", auto-start off";
     this.deps.repo.addEvent(
       profile.id,
       "server_created",
