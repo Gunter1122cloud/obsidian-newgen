@@ -254,6 +254,59 @@
   background-color: var(--mantine-color-default-hover);
 }
 
+/* The running job is the page's subject: a hero card with large art, title and progress. */
+.rowButton[data-kind="active"],
+.rowButton[data-kind="interrupted"] {
+  min-height: 112px;
+  padding: 16px 18px;
+  border-radius: 9px;
+}
+
+.rowButton[data-kind="active"] .rowHit,
+.rowButton[data-kind="interrupted"] .rowHit {
+  grid-template-columns: auto minmax(0, 1fr) minmax(220px, 440px) 64px;
+  gap: 18px;
+}
+
+.rowButton[data-kind="active"] .rowThumb,
+.rowButton[data-kind="interrupted"] .rowThumb {
+  width: 132px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.rowButton[data-kind="active"] .rowTitleText,
+.rowButton[data-kind="interrupted"] .rowTitleText {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.rowButton[data-kind="active"] .rowMeta,
+.rowButton[data-kind="interrupted"] .rowMeta {
+  margin-top: 4px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.rowButton[data-kind="active"] .rowPercent,
+.rowButton[data-kind="interrupted"] .rowPercent {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Queued rows get breathing room instead of a thin list line. */
+.queueRowList .rowButton:not([data-kind="active"], [data-kind="interrupted"]) {
+  min-height: 60px;
+  padding: 10px 14px;
+}
+
+@media (max-width: 900px) {
+  .rowButton[data-kind="active"] .rowHit,
+  .rowButton[data-kind="interrupted"] .rowHit {
+    grid-template-columns: auto minmax(0, 1fr) 56px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rowButton[data-flip] {
     transition: none;

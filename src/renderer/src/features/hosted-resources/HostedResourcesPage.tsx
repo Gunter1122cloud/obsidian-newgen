@@ -74,7 +74,7 @@ export function HostedResourcesPage({ onOpenReference = () => undefined }: Props
     );
 
   return (
-    <PageScaffold title="Hosted Resources" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Hosted Resources" fillViewport edgeToEdge framed showHeader={false}>
       <div className={classes.pageShell} data-hosted-resources-page>
         <AppPageHeader
           title="Hosted Resources"

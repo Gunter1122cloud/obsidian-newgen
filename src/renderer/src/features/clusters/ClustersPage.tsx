@@ -54,7 +54,7 @@ export function ClustersPage(props: Props): ReactElement {
   const activeClusterId = resolveActiveClusterId(sortedReports, selectedClusterId);
 
   return (
-    <PageScaffold title="Clusters" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Clusters" fillViewport edgeToEdge framed showHeader={false}>
       <div className={classes.pageShell} data-clusters-page>
         <AppPageHeader title="Clusters" />
 

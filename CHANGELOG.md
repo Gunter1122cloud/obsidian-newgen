@@ -9,6 +9,15 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Backups, Logs, Downloads, Clusters, Settings and Hosted resources use a centred, framed layout with a metal header plate, matching Overview and the server workspace.
+- Backup health cards show the map art, the latest backup and the counts as chips. Logs and backup cards get a colour rail by severity or health.
+- The active and the interrupted download are shown as a larger row with a bigger progress bar.
+- Cluster transfer limits read as "1 day" (the exact seconds are in the tooltip). Remove server is no longer a red button.
+- Stopped servers on Overview show slots, mods, cluster and version. The fleet counts are larger.
+- Force close and Delete server sit in a separate Danger zone at the bottom of the workspace quick actions.
+
 ### Fixed
 
 - A crash during a maintenance window or while another task holds the server is retried after 60 seconds instead of leaving the server down.

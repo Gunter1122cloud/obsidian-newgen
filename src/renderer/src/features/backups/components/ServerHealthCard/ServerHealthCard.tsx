@@ -3,6 +3,7 @@ import { ArrowSquareOut, FloppyDisk, FolderOpen, HardDrives } from "@phosphor-ic
 import { Button, Group, NumberInput, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { AppSurfaceCard } from "@ui/AppSurfaceCard/AppSurfaceCard";
 import { AppSwitch } from "@ui/AppSwitch/AppSwitch";
+import { MapArtThumb } from "@ui/MapArtThumb/MapArtThumb";
 import { PathField } from "@ui/PathField/PathField";
 import { ReadonlyPath } from "@ui/ReadonlyPath/ReadonlyPath";
 import { StatusWord } from "@ui/StatusWord/StatusWord";
@@ -39,46 +40,77 @@ function healthTone(health: BackupServerHealth["health"]): "ok" | "warn" | "dang
   return "neutral";
 }
 
-export function ServerHealthCard(props: ServerHealthCardProps): ReactElement {
-  const { row, draft } = props;
+function HealthChip(props: { label: string; value: string; tone?: "danger" }): ReactElement {
   return (
-    <AppSurfaceCard radius={0}>
+    <span className={classes.healthChip} data-tone={props.tone}>
+      <span className={classes.healthChipLabel}>{props.label}</span>
+      <span className={classes.healthChipValue}>{props.value}</span>
+    </span>
+  );
+}
+
+export function ServerHealthCard(props: ServerHealthCardProps): ReactElement {
+  const { row, draft, server } = props;
+  const mapModId = server?.mapModId ?? null;
+  return (
+    <AppSurfaceCard radius={0} className={classes.healthCard} data-backup-health={row.health}>
       <Stack gap="sm">
-        <Group justify="space-between" align="flex-start" wrap="wrap">
-          <div>
-            <Group gap="xs">
-              <HardDrives size={16} />
+        <div className={classes.healthHead}>
+          {server !== undefined ? (
+            <MapArtThumb
+              mapId={server.map}
+              mapModId={mapModId}
+              modThumbnailUrl={mapModId !== null ? (server.modMetadataCache?.[mapModId]?.thumbnailUrl ?? null) : null}
+              size="lg"
+              shape="rounded"
+              decorative
+              className={classes.healthThumb}
+            />
+          ) : (
+            <span className={classes.healthThumbFallback} aria-hidden>
+              <HardDrives size={22} />
+            </span>
+          )}
+          <div className={classes.healthIdentity}>
+            <Group gap="xs" wrap="wrap">
               <Title order={4}>{row.serverName}</Title>
-              {props.server?.enabled === false && (
+              {server?.enabled === false && (
                 <Text size="xs" c="dimmed">
                   Inactive
                 </Text>
               )}
-              {row.health !== "ok" ? (
-                <Tooltip label={backupHealthTooltip(row.health)} multiline maw={320} withArrow>
-                  <StatusWord tone={healthTone(row.health)}>{backupHealthLabel(row.health)}</StatusWord>
-                </Tooltip>
-              ) : null}
+              <Tooltip label={backupHealthTooltip(row.health)} multiline maw={320} withArrow>
+                <StatusWord tone={healthTone(row.health)}>{backupHealthLabel(row.health)}</StatusWord>
+              </Tooltip>
             </Group>
-            <Text size="sm" c="dimmed" mb={4}>
-              Destination
+            <Text size="sm" className={classes.healthLatest}>
+              {row.latest === null ? (
+                "No backup yet"
+              ) : (
+                <>
+                  <strong>{formatBackupWhenLabel(row.latest.createdAt).primary}</strong>
+                  {` · ${formatBackupKindLabel(row.latest.kind)} · ${formatBackupTypeLabel(row.latest.type)} · ${row.latest.status}`}
+                </>
+              )}
             </Text>
-            <ReadonlyPath value={row.resolvedRoot} compact />
-            <Text size="xs" c="dimmed">
-              Latest:{" "}
-              {row.latest === null
-                ? "none"
-                : `${formatBackupWhenLabel(row.latest.createdAt).primary} (${formatBackupKindLabel(row.latest.kind)} · ${formatBackupTypeLabel(row.latest.type)} · ${row.latest.status})`}
-              {row.policy.enabled ? ` · Schedule ${row.policy.intervalMinutes}m` : " · Schedule off"}
-            </Text>
-            <Text size="xs" c="dimmed">
-              Counts – world {row.counts.world} · players {row.counts.players} · ini {row.counts.ini}
-              {row.counts.failed24h > 0 ? ` · failed 24h ${row.counts.failed24h}` : ""}
-              {" · "}
-              used {formatBackupBytes(row.usedBytes)}
-            </Text>
+            <div className={classes.healthChips}>
+              <HealthChip label="World" value={String(row.counts.world)} />
+              <HealthChip label="Players" value={String(row.counts.players)} />
+              <HealthChip label="INI" value={String(row.counts.ini)} />
+              <HealthChip label="Used" value={formatBackupBytes(row.usedBytes)} />
+              <HealthChip label="Schedule" value={row.policy.enabled ? `${row.policy.intervalMinutes}m` : "off"} />
+              {row.counts.failed24h > 0 && (
+                <HealthChip label="Failed 24h" value={String(row.counts.failed24h)} tone="danger" />
+              )}
+            </div>
+            <div className={classes.healthDestination}>
+              <Text size="xs" c="dimmed" span>
+                Destination
+              </Text>
+              <ReadonlyPath value={row.resolvedRoot} compact />
+            </div>
           </div>
-          <Group gap="xs">
+          <Group gap="xs" className={classes.healthActions}>
             <Button variant="default" leftSection={<ArrowSquareOut size={16} />} onClick={props.onOpenServer}>
               Open in server
             </Button>
@@ -99,7 +131,7 @@ export function ServerHealthCard(props: ServerHealthCardProps): ReactElement {
               </Button>
             ) : null}
           </Group>
-        </Group>
+        </div>
 
         {props.expanded && draft !== undefined && (
           <Stack gap="sm">

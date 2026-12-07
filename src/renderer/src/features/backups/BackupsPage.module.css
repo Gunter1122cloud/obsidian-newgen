@@ -392,6 +392,130 @@
   background-position: center, center;
 }
 
+/* Per-server backup card: map art, health word, the last backup up front, counters as chips. */
+.healthHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.healthThumb,
+.healthThumbFallback {
+  width: 92px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.healthThumbFallback {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--app-color-border-subtle);
+  color: var(--app-color-muted);
+}
+
+.healthIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.healthLatest strong {
+  font-weight: 650;
+  color: var(--app-color-text);
+}
+
+.healthChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.healthChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--app-color-panel) 70%, transparent);
+}
+
+.healthChipLabel {
+  color: var(--app-color-muted);
+}
+
+.healthChipValue {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.healthChip[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--app-color-danger-bright) 60%, transparent);
+  color: var(--app-color-danger-bright);
+}
+
+.healthDestination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.healthDestination > :last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.healthActions {
+  justify-content: flex-end;
+}
+
+/* A left rail carries health at a glance, like the server cards' status. */
+.healthCard[data-backup-health="ok"] {
+  box-shadow: inset 3px 0 0 var(--app-color-ok);
+}
+
+.healthCard[data-backup-health="warning"] {
+  box-shadow: inset 3px 0 0 var(--app-color-warn);
+}
+
+.healthCard[data-backup-health="critical"] {
+  box-shadow: inset 3px 0 0 var(--app-color-danger-bright);
+}
+
+@media (max-width: 1100px) {
+  .healthHead {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .healthActions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* Framed page: the scroll column becomes one readable plate, so section labels
+ * ("Volumes", "Servers") and hints never sit on the scene art. */
+:global([data-mantine-color-scheme="dark"]) .toolShell .content {
+  padding: 14px;
+  border: 1px solid #8398aa55;
+  border-radius: 9px;
+  background: linear-gradient(155deg, #1c2b39f0, #111b25f2);
+  box-shadow: 0 5px 15px #09131d66;
+}
+
+@media (forced-colors: active) {
+  :global([data-mantine-color-scheme="dark"]) .toolShell .content {
+    background: Canvas;
+  }
+}
+
 :global([data-mantine-color-scheme="dark"]) .cleanupPreview {
   border: 1px solid rgba(190, 158, 96, 0.2);
   background-image: linear-gradient(145deg, rgba(190, 158, 96, 0.12), rgba(8, 10, 11, 0.78));

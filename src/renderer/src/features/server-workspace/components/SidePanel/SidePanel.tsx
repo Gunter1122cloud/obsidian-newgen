@@ -253,10 +253,13 @@ export function SidePanel(props: Props): ReactElement {
           >
             Copy configuration
           </Button>
+        </Stack>
+        <Stack gap={6} className={classes.dangerZone} role="group" aria-label="Danger zone">
+          <Text className={classes.dangerTitle}>Danger zone</Text>
           <Button
             size="sm"
             color="red"
-            variant="filled"
+            variant="light"
             fullWidth
             justify="flex-start"
             leftSection={<Power size={14} />}
@@ -269,7 +272,7 @@ export function SidePanel(props: Props): ReactElement {
           <Button
             size="sm"
             color="red"
-            variant="filled"
+            variant="light"
             fullWidth
             justify="flex-start"
             leftSection={<Trash size={14} />}

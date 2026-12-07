@@ -182,7 +182,8 @@ describe("SidePanel", () => {
 
     const deleteButton = screen.getByRole("button", { name: "Delete server" });
     expect(deleteButton).toBeEnabled();
-    expect(deleteButton).toHaveAttribute("data-variant", "filled");
+    expect(deleteButton).toHaveAttribute("data-variant", "light");
+    expect(screen.getByRole("group", { name: "Danger zone" })).toContainElement(deleteButton);
     await user.click(deleteButton);
     expect(onDelete).toHaveBeenCalledTimes(1);
   });

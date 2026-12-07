@@ -1,4 +1,4 @@
-import { Clock, Cpu, Memory, Users } from "@phosphor-icons/react";
+import { Clock, Cpu, Memory, PuzzlePiece, ShareNetwork, Tag, Users } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactElement } from "react";
 import { formatServerUptime } from "@shared/server/server-uptime";
 import { useNewGenVisualPreferences } from "@app/NewGenVisualPreferences";
@@ -85,6 +85,48 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
   if (props.overview === true) {
     const active = props.status === "running" || props.status === "starting";
     const sample = active && props.processMetrics?.error == null ? props.processMetrics : null;
+    if (!active) {
+      // A stopped server has no live readings: four dashes said nothing. Show what the
+      // operator checks before starting it instead (slots, mods, cluster, build).
+      return (
+        <div className={classes.metaGrid} {...{ [META_GRID_ATTR]: true }} data-meta-cols="8" data-overview-offline>
+          <div className={classes.telemetryRail}>
+            <ServerCardMetaItem
+              label="Slots"
+              value={props.server.maxPlayers > 0 ? String(props.server.maxPlayers) : "–"}
+              icon={<Users size={16} />}
+            />
+            <ServerCardMetaItem
+              label="Mods"
+              value={String(props.server.mods.length)}
+              icon={<PuzzlePiece size={16} />}
+            />
+            <ServerCardMetaItem
+              label="Cluster"
+              value={props.server.clusterId ?? "–"}
+              icon={<ShareNetwork size={16} />}
+            />
+            <ServerCardMetaItem
+              label="Version"
+              value={props.localVersion ?? "–"}
+              tone={props.versionMetaTone}
+              hint={props.versionRefreshHint}
+              icon={<Tag size={16} />}
+            />
+          </div>
+          <details className={classes.commandDisclosure}>
+            <summary>{text("Details", "Részletek")}</summary>
+            <div className={classes.commandDetails}>
+              <ServerCardMetaItem
+                label="Map"
+                value={formatMapDisplayName(props.server.map)}
+                tooltip={props.server.map}
+              />
+            </div>
+          </details>
+        </div>
+      );
+    }
     return (
       <div className={classes.metaGrid} {...{ [META_GRID_ATTR]: true }} data-meta-cols="8" data-overview-telemetry>
         <div className={classes.telemetryRail}>
