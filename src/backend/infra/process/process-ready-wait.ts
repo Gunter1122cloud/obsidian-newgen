@@ -32,6 +32,11 @@ export interface ReadyWaitManaged {
   runtimePorts: { rconPort: number };
   /** Live admin password; refreshed with {@link runtimePorts} while starting. */
   adminPassword: string;
+  /**
+   * Set when readiness timed out and YARK is killing the process: the exit
+   * that follows is a failed start (crash recovery must see it), not a stop.
+   */
+  readinessTimedOut?: boolean;
 }
 
 export interface ReadyWaitTiming {
@@ -175,6 +180,7 @@ export async function waitUntilReady(
       }
 
       managed.status = "error";
+      managed.readinessTimedOut = true;
       managed.lastError = formatReadyTimeoutError();
       host.appendRuntimeLog(profile.id, "error", managed.lastError);
       host.clearProcessCheckpoint(profile.id);

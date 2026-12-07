@@ -120,4 +120,20 @@ describe("BackupCriticalQueue", () => {
       expect(queue.getCriticalJobs()).toEqual([]);
     },
   );
+
+  it("cancels only the named server's pending jobs (N-L9)", () => {
+    const executor: BackupCriticalJobExecutor = {
+      resumePreUpdateBackupJob: vi.fn(),
+      resumeRestoreJob: vi.fn(),
+    };
+    const queue = createQueue(makeRestoreJob("pending", "queued"), executor);
+
+    expect(queue.requestCancel("srv-other")).toBe(false);
+    expect(queue.getCriticalJobs()[0]).toMatchObject({ status: "pending" });
+    expect(queue.hasServerWork("srv-1")).toBe(true);
+
+    expect(queue.requestCancel("srv-1")).toBe(true);
+    expect(queue.getCriticalJobs()[0]).toMatchObject({ status: "cancelled" });
+    expect(queue.hasServerWork("srv-1")).toBe(false);
+  });
 });

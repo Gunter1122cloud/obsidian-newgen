@@ -15,13 +15,7 @@ import {
 
 export type MembershipCandidate = CreateClusterCandidate;
 
-export {
-  pruneSelectedServerIds,
-  resolveSelectedCandidates,
-  toggleSelectedServerId,
-  buildCreateClusterInput,
-  serverProfileToInput,
-};
+export { pruneSelectedServerIds, resolveSelectedCandidates, toggleSelectedServerId, buildCreateClusterInput };
 
 /** Add is allowed when the cluster has one shared directory (canonical ID is the report id). */
 export function canAddServersToCluster(members: ServerProfile[]): boolean {

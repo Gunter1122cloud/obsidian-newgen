@@ -454,7 +454,7 @@ describe("ClustersPage", () => {
     });
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
       pickPath,
     };
 
@@ -493,9 +493,11 @@ describe("ClustersPage", () => {
     await user.click(within(dialog).getByRole("button", { name: /^create cluster$/i }));
 
     expect(updateServer).toHaveBeenCalledTimes(2);
+    // Cluster-only patch so other profile groups are not rewritten (N-L11).
     expect(updateServer).toHaveBeenCalledWith(
       "island",
       expect.objectContaining({
+        group: "cluster",
         clusterId: "ember-nexus-1000",
         clusterDir: "D:\\ASA\\Clusters\\Ember",
       }),
@@ -552,7 +554,7 @@ describe("ClustersPage", () => {
     });
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
       pickPath,
     };
 
@@ -614,7 +616,7 @@ describe("ClustersPage", () => {
     }));
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
     };
 
     render(
@@ -666,7 +668,7 @@ describe("ClustersPage", () => {
     });
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
     };
 
     render(
@@ -850,7 +852,7 @@ describe("ClustersPage", () => {
     }));
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
       getClusterIniTemplate: vi.fn(async () => ({
         ok: true,
         data: {
@@ -930,7 +932,7 @@ describe("ClustersPage", () => {
     }));
     window.api = {
       ...window.api,
-      updateServer,
+      updateServerPatch: updateServer,
     };
 
     render(

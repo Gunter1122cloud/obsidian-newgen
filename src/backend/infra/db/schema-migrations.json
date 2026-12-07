@@ -130,5 +130,9 @@
   {
     "version": 33,
     "sql": "ALTER TABLE maintenance_policies ADD COLUMN additional_restart_timers_json TEXT NOT NULL DEFAULT '[]';\nALTER TABLE maintenance_policies ADD COLUMN primary_restart_enabled INTEGER NOT NULL DEFAULT 1;"
+  },
+  {
+    "version": 34,
+    "sql": "ALTER TABLE pending_server_ini ADD COLUMN base_game_user_settings_ini TEXT;\nALTER TABLE pending_server_ini ADD COLUMN base_game_ini TEXT;"
   }
 ]

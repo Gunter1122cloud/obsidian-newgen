@@ -459,6 +459,28 @@
   margin-bottom: 6px;
 }
 
+/* The server name is short: a bounded column keeps the message next to it instead of
+ * half a screen away on wide windows. */
 .fleetRow {
   gap: var(--app-space-sm);
+  grid-template-columns: 7.5rem 6.5rem minmax(8rem, 13rem) minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .fleetRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Severity rail: problems stand out while scanning, info stays quiet. */
+.fleetAccordionItem[data-severity="error"] {
+  box-shadow: inset 3px 0 0 var(--app-color-danger-bright);
+}
+
+.fleetAccordionItem[data-severity="warning"] {
+  box-shadow: inset 3px 0 0 var(--app-color-warn);
+}
+
+.fleetAccordionItem[data-severity="info"] {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--app-color-muted) 45%, transparent);
 }

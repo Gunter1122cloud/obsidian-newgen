@@ -196,8 +196,9 @@ describe("ClusterTributePanel", () => {
 
     expect(screen.getAllByText(/missing/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("row", { name: /The Island/ })).toBeInTheDocument();
-    expect(screen.getAllByText(/86,400 seconds \(1 day\)/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/172,800 seconds \(2 days\)/).length).toBeGreaterThan(0);
+    // Readable duration in the cell; the saved seconds stay available as its tooltip.
+    expect(screen.getAllByText("1 day")[0]).toHaveAttribute("title", "86,400 seconds");
+    expect(screen.getAllByText("2 days")[0]).toHaveAttribute("title", "172,800 seconds");
     expect(screen.queryByRole("button", { name: /edit settings for this map/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove servers" })).toHaveAttribute("data-variant", "filled");
   });

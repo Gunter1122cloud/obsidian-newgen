@@ -180,6 +180,10 @@ export async function installAsaApiPluginFromZip(installDir: string, zipPath: st
       throw error;
     }
 
+    // An update of a plugin the operator disabled stays disabled (audit N-L10);
+    // a new plugin, or one that is enabled, lands in Plugins as before.
+    const keepDisabled = !existsSync(dest) && existsSync(disabledDest);
+    const target = keepDisabled ? disabledDest : dest;
     const parked: Array<{ from: string; to: string }> = [];
     try {
       for (const [current, parkName] of [
@@ -191,7 +195,7 @@ export async function installAsaApiPluginFromZip(installDir: string, zipPath: st
         await rename(current, to);
         parked.push({ from: current, to });
       }
-      await rename(staged, dest);
+      await rename(staged, target);
     } catch (error) {
       const restoreFailures: string[] = [];
       for (const { from, to } of parked.reverse()) {

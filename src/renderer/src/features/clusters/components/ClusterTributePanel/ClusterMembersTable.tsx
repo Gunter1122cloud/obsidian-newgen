@@ -46,13 +46,13 @@ const SETTING_LABELS: Record<ClusterWideTributeKey, string> = {
   MaxTributeCharacters: "Survivor upload slots",
 };
 
-function displayValue(key: ClusterWideTributeKey, value: string | null): string {
-  if (value === null) return "Missing";
+function displayValue(key: ClusterWideTributeKey, value: string | null): { label: string; detail: string | null } {
+  if (value === null) return { label: "Missing", detail: null };
   const expirationKey = TRIBUTE_EXPIRATION_KEYS.find((candidate) => candidate === key);
   if (expirationKey !== undefined) {
     return formatTributeExpiration(value, tributeSettingMeta(expirationKey).defaultValue, expirationKey);
   }
-  return value;
+  return { label: value, detail: null };
 }
 
 function differsFromTemplate(
@@ -237,9 +237,12 @@ export function ClusterMembersTable(props: Props): ReactElement {
                         memberStatus[key],
                         firstValue,
                       );
+                      const shown = displayValue(key, value);
                       return (
                         <Table.Td key={key} className={differsFromExpected ? classes.differentCell : undefined}>
-                          <Text size="sm">{displayValue(key, value)}</Text>
+                          <Text size="sm" fw={550} title={shown.detail ?? undefined}>
+                            {shown.label}
+                          </Text>
                           {value === null && (
                             <Text size="xs" c="dimmed">
                               Catalog default: {tributeSettingMeta(key).defaultValue}
@@ -296,7 +299,7 @@ export function ClusterMembersTable(props: Props): ReactElement {
                           label={`Remove ${member.name}`}
                           tooltip={removeReason ?? `Remove ${member.name} from this cluster`}
                           icon={<X size={15} weight="bold" />}
-                          color="red"
+                          color="gray"
                           disabled={removeReason !== null}
                           onClick={() => props.onRemoveServer(member.id)}
                         />

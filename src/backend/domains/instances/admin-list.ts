@@ -696,6 +696,12 @@ export async function setAdminListConfig(
   input: AdminListConfigInput,
   asaMirrorRoot?: string | null,
   loopbackBaseUrl?: string | null,
+  /**
+   * Route the GUS rewrite through IniService (lock + pending draft while the
+   * server runs — audit N-M6). Without it the file is written directly, which
+   * is only safe for a stopped server.
+   */
+  writeGameUserSettings?: (transform: (text: string) => string) => Promise<unknown>,
 ): Promise<AdminListState> {
   const mode = classifyAdminListUrl(input.adminListUrl);
   if (mode === "misconfigured") {
@@ -704,16 +710,8 @@ export async function setAdminListConfig(
 
   const previous = await readGusIntervalAndUrl(installDir);
   const interval = clampUpdateAllowedCheatersInterval(input.updateAllowedCheatersInterval);
-  const gusPath = gameUserSettingsIniPath(installDir);
-  await mkdir(dirname(gusPath), { recursive: true });
 
-  let text = existsSync(gusPath) ? await readFile(gusPath, "utf8") : "";
-  if (text.trim().length === 0) {
-    text = "[ServerSettings]\n";
-  }
-
-  // Drop every AdminListURL row so a leftover duplicate cannot keep remote mode.
-  text = clearAllAdminListUrlKeys(text);
+  let urlValue: string | null = null;
   if (mode === "local") {
     const unwrapped = unwrapIniUrl(input.adminListUrl);
     if (isBlankOrNaUrl(unwrapped)) {
@@ -721,22 +719,32 @@ export async function setAdminListConfig(
     } else if (/^file:\/\//i.test(unwrapped)) {
       // Legacy file:// pointer — normalize to the canonical space-free form.
       await syncAdminListAsaPointer(installDir, asaMirrorRoot);
-      text = setIniTextValue(
-        text,
-        "ServerSettings",
-        "AdminListURL",
-        formatLocalAdminListFileUrlForIni(installDir, {
-          asaMirrorRoot,
-          loopbackBaseUrl,
-        }),
-      );
+      urlValue = formatLocalAdminListFileUrlForIni(installDir, { asaMirrorRoot, loopbackBaseUrl });
     }
   } else {
     // remote + loopback: keep the operator's http(s) URL verbatim.
-    text = setIniTextValue(text, "ServerSettings", "AdminListURL", formatAdminListUrlForIni(input.adminListUrl));
+    urlValue = formatAdminListUrlForIni(input.adminListUrl);
   }
-  text = setIniTextValue(text, "ServerSettings", "UpdateAllowedCheatersInterval", String(interval));
-  await writeFile(gusPath, text.endsWith("\n") ? text : `${text}\n`, "utf8");
+
+  const transform = (source: string): string => {
+    let text = source.trim().length === 0 ? "[ServerSettings]\n" : source;
+    // Drop every AdminListURL row so a leftover duplicate cannot keep remote mode.
+    text = clearAllAdminListUrlKeys(text);
+    if (urlValue !== null) {
+      text = setIniTextValue(text, "ServerSettings", "AdminListURL", urlValue);
+    }
+    text = setIniTextValue(text, "ServerSettings", "UpdateAllowedCheatersInterval", String(interval));
+    return text.endsWith("\n") ? text : `${text}\n`;
+  };
+
+  if (writeGameUserSettings !== undefined) {
+    await writeGameUserSettings(transform);
+  } else {
+    const gusPath = gameUserSettingsIniPath(installDir);
+    await mkdir(dirname(gusPath), { recursive: true });
+    const text = existsSync(gusPath) ? await readFile(gusPath, "utf8") : "";
+    await writeFile(gusPath, transform(text), "utf8");
+  }
 
   if (
     mode === "local" &&

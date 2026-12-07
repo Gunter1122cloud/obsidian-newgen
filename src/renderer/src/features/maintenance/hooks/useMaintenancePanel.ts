@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MaintenancePolicy, MaintenancePolicyStatus } from "@shared/types";
 import { defaultMaintenancePolicy } from "@shared/maintenance/maintenance-policy";
 import { modals } from "@mantine/modals";
@@ -35,6 +35,19 @@ function pollIntervalMs(phase: MaintenancePolicyStatus["countdownPhase"]): numbe
   return 10_000;
 }
 
+/**
+ * Run one policy write. The generation moves on both sides of the request, so
+ * a poll that started before or while it ran is dropped when it returns.
+ */
+async function runPolicyWrite<T>(generation: { current: number }, request: () => Promise<T>): Promise<T> {
+  generation.current += 1;
+  try {
+    return await request();
+  } finally {
+    generation.current += 1;
+  }
+}
+
 export function useMaintenancePanel(serverId: string) {
   const [policy, setPolicy] = useState<MaintenancePolicyStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,8 +56,15 @@ export function useMaintenancePanel(serverId: string) {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
 
+  // A poll that started before or during a write must not land after it: its
+  // stale policy would undo the optimistic change on screen, and the next
+  // `patch` would build its full write from that stale copy.
+  const writeGeneration = useRef(0);
+
   const load = useCallback(async () => {
+    const generation = writeGeneration.current;
     const result = await window.api.getMaintenancePolicy(serverId);
+    if (generation !== writeGeneration.current) return;
     if (!result.ok) {
       setError(result.error ?? "Could not load maintenance policy");
       setPolicy(idleStatus(serverId));
@@ -103,7 +123,7 @@ export function useMaintenancePanel(serverId: string) {
       if (withBusy) setBusy(true);
       setError(null);
       try {
-        const result = await window.api.setMaintenancePolicy(serverId, next);
+        const result = await runPolicyWrite(writeGeneration, () => window.api.setMaintenancePolicy(serverId, next));
         if (!result.ok) {
           setError(result.error ?? "Could not save maintenance policy");
           return false;
@@ -135,7 +155,7 @@ export function useMaintenancePanel(serverId: string) {
     setBusy(true);
     setError(null);
     try {
-      const result = await window.api.clearMaintenanceSchedulePause(serverId);
+      const result = await runPolicyWrite(writeGeneration, () => window.api.clearMaintenanceSchedulePause(serverId));
       if (!result.ok) {
         setError(result.error ?? "Could not resume schedules");
         return;
@@ -150,7 +170,7 @@ export function useMaintenancePanel(serverId: string) {
     setBusy(true);
     setError(null);
     try {
-      const result = await window.api.cancelMaintenanceUpcoming(serverId);
+      const result = await runPolicyWrite(writeGeneration, () => window.api.cancelMaintenanceUpcoming(serverId));
       if (!result.ok) {
         setError(result.error ?? "Could not cancel countdown");
         return;
@@ -173,7 +193,7 @@ export function useMaintenancePanel(serverId: string) {
           setBusy(true);
           setError(null);
           try {
-            const result = await window.api.runMaintenanceRestartNow(serverId);
+            const result = await runPolicyWrite(writeGeneration, () => window.api.runMaintenanceRestartNow(serverId));
             if (!result.ok) {
               setError(result.error ?? "Could not start restart now");
               return;
@@ -200,7 +220,7 @@ export function useMaintenancePanel(serverId: string) {
           setBusy(true);
           setError(null);
           try {
-            const result = await window.api.runMaintenanceUpdateNow(serverId);
+            const result = await runPolicyWrite(writeGeneration, () => window.api.runMaintenanceUpdateNow(serverId));
             if (!result.ok) {
               setError(result.error ?? "Could not start update now");
               return;

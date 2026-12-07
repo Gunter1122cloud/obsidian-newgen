@@ -277,6 +277,9 @@ export class MaintenanceUpdateRuntime {
   cancelUpcoming(serverId: string): void {
     const active = this.active.get(serverId);
     if (active === undefined) return;
+    // Audit N-M4: once the update itself runs (server already stopped), a
+    // stale renderer Cancel must not drop the job and leave the map down.
+    if (!isUpdateCountdownBroadcastPhase(active.phase)) return;
     active.cancelRequested = true;
     this.clearTimer(active);
     this.releaseAvailability(active.availabilityKey);

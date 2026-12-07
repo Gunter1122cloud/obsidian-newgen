@@ -129,7 +129,27 @@ describe("MaintenanceUpdateRuntime T0 stop-before-queue (#489)", () => {
     }
   });
 
-  it("does not enqueue when cancelled during stop", async () => {
+  it("still cancels during the warning countdown", async () => {
+    vi.useFakeTimers();
+    try {
+      const policy = {
+        ...defaultMaintenancePolicy("s1", "2026-01-01T00:00:00.000Z"),
+        updateEnabled: true,
+      };
+      const { runtime, instances, updates } = makeRuntime(policy);
+
+      await runtime.runUpdateNow("s1");
+      runtime.cancelUpcoming("s1");
+      await vi.advanceTimersByTimeAsync(12_000);
+
+      expect(instances.stop).not.toHaveBeenCalled();
+      expect(updates.enqueueUpdateForMaintenance).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("ignores a late cancel during stop so the stopped server still gets its update (N-M4)", async () => {
     vi.useFakeTimers();
     try {
       const policy = {
@@ -145,7 +165,7 @@ describe("MaintenanceUpdateRuntime T0 stop-before-queue (#489)", () => {
       await vi.advanceTimersByTimeAsync(12_000);
 
       expect(instances.stop).toHaveBeenCalled();
-      expect(updates.enqueueUpdateForMaintenance).not.toHaveBeenCalled();
+      expect(updates.enqueueUpdateForMaintenance).toHaveBeenCalledWith("s1", { wasRunning: true });
     } finally {
       vi.useRealTimers();
     }

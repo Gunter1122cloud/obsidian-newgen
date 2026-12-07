@@ -190,7 +190,7 @@ describe("CrashRecoveryService", () => {
     expect(h.repo.getPolicy("s1").attempts).toBe(1);
   });
 
-  it("skips a retry when maintenance becomes active inside the backoff window", async () => {
+  it("holds a retry while maintenance is active and restarts once it ends", async () => {
     enable(h.repo);
     let maintenance = false;
     h.service.setMaintenanceActiveCheck(() => maintenance);
@@ -200,16 +200,68 @@ describe("CrashRecoveryService", () => {
     maintenance = true;
     await vi.advanceTimersByTimeAsync(30_000);
     expect(h.start).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(h.start).not.toHaveBeenCalled();
+
+    maintenance = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(h.start).toHaveBeenCalledWith("s1");
   });
 
-  it("skips while a lifecycle lock is held", async () => {
+  it("recovers a crash that happens during a maintenance window (N-H1)", async () => {
+    enable(h.repo);
+    let maintenance = true;
+    h.service.setMaintenanceActiveCheck(() => maintenance);
+    crash(h.processes);
+    expect(h.events).toHaveLength(0);
+    expect(h.service.annotateStatus(h.processes.getStatus("s1") as never).crashRecovery?.reason).toContain(
+      "Maintenance",
+    );
+    await vi.advanceTimersByTimeAsync(180_000);
+    expect(h.start).not.toHaveBeenCalled();
+
+    maintenance = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(h.events.at(-1)?.type).toBe("auto_restart_scheduled");
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(h.start).toHaveBeenCalledWith("s1");
+  });
+
+  it("does not restart after maintenance if maintenance already brought the server back", async () => {
+    enable(h.repo);
+    let maintenance = true;
+    h.service.setMaintenanceActiveCheck(() => maintenance);
+    crash(h.processes);
+    h.processes.active = true;
+    maintenance = false;
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(h.start).not.toHaveBeenCalled();
+  });
+
+  it("defers while a lifecycle lock is held, then recovers (N-M3)", async () => {
     enable(h.repo);
     await h.locks.withLock("s1", "restart", async () => {
       crash(h.processes);
     });
     expect(h.events).toHaveLength(0);
-    await vi.advanceTimersByTimeAsync(60_000);
     expect(h.start).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(h.events.at(-1)?.type).toBe("auto_restart_scheduled");
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(h.start).toHaveBeenCalledWith("s1");
+  });
+
+  it("keeps the crash-time uptime when a deferred crash is re-planned", async () => {
+    enable(h.repo);
+    h.repo.recordAttempt("s1", 2, "old");
+    let maintenance = true;
+    h.service.setMaintenanceActiveCheck(() => maintenance);
+    crash(h.processes);
+    // Downtime longer than the stability window must not reset the budget.
+    await vi.advanceTimersByTimeAsync(900_000);
+    maintenance = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(h.events.at(-1)?.message).toContain("attempt 3 of 3");
   });
 
   it("does not restart when the operator already started the server", async () => {

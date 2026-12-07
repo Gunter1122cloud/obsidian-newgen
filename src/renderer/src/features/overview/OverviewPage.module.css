@@ -374,7 +374,7 @@
 /* Compact V3 working deck, with the winter scene visible around it. */
 .pageShell {
   width: min(100%, 1660px);
-  padding: clamp(24px, 7.5vh, 92px) 28px 24px;
+  padding: clamp(16px, 3.5vh, 40px) 28px 24px;
 }
 
 :global([data-mantine-color-scheme="dark"]) .header {
@@ -501,9 +501,10 @@
   width: min(100%, 1600px);
 }
 
+/* A short breath of scene under the top bar; a taller band read as empty space. */
 @media (min-width: 1500px) {
   .pageShell {
-    padding-top: 98px;
+    padding-top: 40px;
   }
 }
 

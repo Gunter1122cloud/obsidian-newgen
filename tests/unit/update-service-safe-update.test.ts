@@ -480,7 +480,8 @@ describe("UpdateService safe update orchestration", () => {
     ).performVerifyServerFiles(h.profile.id, job);
 
     expect(h.instances.stop).not.toHaveBeenCalled();
-    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id);
+    // Audit N-M1: a slow boot must not be killed after 90 s mid-restart.
+    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, { keepProcessOnReadinessTimeout: true });
     expect(job.context.wasRunning).toBe(true);
     expect(h.order).toEqual(["steam", "start"]);
   });
@@ -1031,6 +1032,42 @@ describe("UpdateService safe update orchestration", () => {
       expect.objectContaining({ onProgressMessage: expect.any(Function) }),
     );
     expect(h.order).toEqual(["stop", "pre_update", "steam", "restore", "start"]);
+  });
+
+  it("forgets the pre-update backups once the rollback restart runs, so a retry backs up fresh (N-L5)", async () => {
+    const h = createHarness({
+      wasRunning: true,
+      steam: { code: 1, stderr: "boom" },
+    });
+    dirs.push(h.logDir);
+    const now = new Date().toISOString();
+    const job = {
+      id: "update-nl5",
+      type: "update" as const,
+      serverId: h.profile.id,
+      attempts: 0,
+      maxAttempts: 3,
+      status: "running" as const,
+      phase: "queued",
+      createdAt: now,
+      updatedAt: now,
+      lastError: null,
+      recoveryReason: null,
+      idempotencyKey: `update:${h.profile.id}:`,
+      operatorRetryAllowed: false,
+      context: { wasRunning: true } as { wasRunning: boolean; preUpdateBackupIds?: string[] },
+    };
+
+    await expect(
+      (
+        h.service as unknown as {
+          performUpdateServer: (serverId: string, input: typeof job) => Promise<void>;
+        }
+      ).performUpdateServer(h.profile.id, job),
+    ).rejects.toThrow(/SteamCMD exited with code 1/);
+
+    expect(h.order).toEqual(["stop", "pre_update", "steam", "restore", "start"]);
+    expect(job.context.preUpdateBackupIds).toEqual([]);
   });
 
   it("verify stops and restarts when running, without pre_update or rollback", async () => {

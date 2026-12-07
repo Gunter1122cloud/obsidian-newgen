@@ -13,7 +13,6 @@ import {
   pruneSelectedServerIds,
   remainingMemberCountAfterRemove,
   resolveSelectedCandidates,
-  serverProfileToInput,
   toggleSelectedServerId,
 } from "../../membershipModel";
 import classes from "../CreateClusterModal/CreateClusterModal.module.css";
@@ -70,12 +69,20 @@ export function RemoveServersModal(props: Props): ReactElement {
         const applied: ServerProfile[] = [];
         for (const candidate of selected) {
           const input = buildLeaveClusterInput(candidate.server);
-          const result = await window.api.updateServer(candidate.server.id, input);
+          const result = await window.api.updateServerPatch(candidate.server.id, {
+            group: "cluster",
+            clusterId: input.clusterId,
+            clusterDir: input.clusterDir,
+          });
           if (!result.ok) {
             const failMessage = result.error ?? "Could not remove servers from the cluster";
             const rollbackFailures: string[] = [];
             for (const previous of [...applied].reverse()) {
-              const rollback = await window.api.updateServer(previous.id, serverProfileToInput(previous));
+              const rollback = await window.api.updateServerPatch(previous.id, {
+                group: "cluster",
+                clusterId: previous.clusterId,
+                clusterDir: previous.clusterDir,
+              });
               if (!rollback.ok) rollbackFailures.push(previous.name);
             }
             if (rollbackFailures.length > 0) {

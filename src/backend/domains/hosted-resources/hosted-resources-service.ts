@@ -250,9 +250,27 @@ export class HostedResourcesService {
   publishContent(
     resourceId: string,
     content: string,
-    metadataInput?: { displayName: string; notes: string; tags: string[]; kind?: string | null },
+    metadataInput?: {
+      displayName: string;
+      notes: string;
+      tags: string[];
+      kind?: string | null;
+      expectedPublishedRevisionId?: string | null;
+    },
   ): HostedResourceDto {
     const resource = this.mustGetResource(resourceId);
+    const expectedRevisionId = metadataInput?.expectedPublishedRevisionId;
+    if (expectedRevisionId !== undefined) {
+      // The editor publishes a whole body it loaded earlier; another writer (the
+      // Survivors admin star, a revision restore) may have published since. Refuse
+      // instead of silently reverting that change.
+      const live = this.deps.repo.getPublishedRevision(resourceId)?.id ?? null;
+      if (live !== expectedRevisionId) {
+        throw new Error(
+          "This resource changed since you opened it (another edit published a new revision). Close the editor and open it again to edit the latest content.",
+        );
+      }
+    }
     this.assertValidContent(resource.format, content);
     // Omitted kind keeps the stored one; an explicit `null` untypes on purpose, matching
     // `updateMetadata`, so the editor's "clear the type then save" path actually clears it.

@@ -47,6 +47,8 @@ export interface HostedResourceEditorDraft {
   content: string;
   notes: string;
   tagsText: string;
+  /** Published revision the publish editor loaded; guards against overwriting a newer publish. */
+  baseRevisionId?: string | null;
 }
 
 export interface HostedResourcesController {
@@ -222,6 +224,14 @@ export function useHostedResourcesPage(): HostedResourcesController {
   }, []);
 
   const openEdit = useCallback(async (resource: HostedResourceDto) => {
+    // Read the live revision id before the body: the card list is not refreshed when the
+    // Survivors admin star publishes, and a stale id would only cause a spurious conflict.
+    // Reading it first means a publish in between can only make the guard stricter.
+    const fresh = await attempt(() => window.api.getHostedResourcesOverview());
+    const baseRevisionId = fresh.ok
+      ? (fresh.data.resources.find((row) => row.id === resource.id)?.publishedRevisionId ??
+        resource.publishedRevisionId)
+      : resource.publishedRevisionId;
     const result = await attempt(() => window.api.getHostedResourceContent(resource.id));
     if (!result.ok) {
       showOperatorError(result.error, "Could not load the published content");
@@ -236,6 +246,7 @@ export function useHostedResourcesPage(): HostedResourcesController {
       content: result.data,
       notes: resource.notes,
       tagsText: resource.tags.join(", "),
+      baseRevisionId,
     });
   }, []);
 
@@ -279,10 +290,13 @@ export function useHostedResourcesPage(): HostedResourcesController {
                 notes: editor.notes,
                 tags,
                 kind: editor.kind,
+                ...(editor.baseRevisionId !== undefined ? { expectedPublishedRevisionId: editor.baseRevisionId } : {}),
               }),
         );
         if (!result.ok) {
           showOperatorError(result.error, "Could not publish the resource");
+          // A conflict means the list is stale too; refresh so reopening loads the live revision.
+          if (editor.mode === "publish") void reload({ quiet: true });
           return;
         }
         showOperatorToast({

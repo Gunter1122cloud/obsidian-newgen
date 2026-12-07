@@ -106,7 +106,7 @@ describe("asa-api-plugin-install", () => {
     expect(readdirSync(arkApi).filter((n) => n.startsWith(".yark-plugin-swap-"))).toEqual([]);
   });
 
-  it("reinstall of a parked plugin keeps its config and enables the new copy", async () => {
+  it("reinstall of a parked plugin keeps its config and stays disabled (N-L10)", async () => {
     root = await mkdtemp(join(tmpdir(), "yark-asa-plugin-park-"));
     const installDir = join(root, "install");
     const arkApi = join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi");
@@ -120,10 +120,11 @@ describe("asa-api-plugin-install", () => {
 
     const status = await installAsaApiPluginFromZip(installDir, zipPath);
     expect(status.plugins).toHaveLength(1);
-    expect(status.plugins[0]?.enabled).toBe(true);
-    expect(existsSync(parked)).toBe(false);
-    expect(readFileSync(join(arkApi, "Plugins", "Shop", "config.json"), "utf8")).toBe('{"db":"secret"}');
-    expect(existsSync(join(arkApi, "Plugins", "Shop", "config.json.new"))).toBe(false);
+    expect(status.plugins[0]?.enabled).toBe(false);
+    expect(existsSync(join(arkApi, "Plugins", "Shop"))).toBe(false);
+    expect(readFileSync(join(parked, "Shop.dll"), "utf8")).toBe("new-dll");
+    expect(readFileSync(join(parked, "config.json"), "utf8")).toBe('{"db":"secret"}');
+    expect(existsSync(join(parked, "config.json.new"))).toBe(false);
   });
 
   it("installs a flat zip with a single dll at the root", async () => {

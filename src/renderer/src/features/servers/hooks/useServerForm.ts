@@ -14,6 +14,7 @@ import { showOperatorToast } from "@ui/operatorToast";
 import { runWithFinally } from "@renderer/shared/async/runWithFinally";
 import { openUnsavedLeaveModal } from "@features/server-workspace/openUnsavedLeaveModal";
 import {
+  rebaseServerFormOnLatest,
   serverFormToInput,
   toServerFormState,
   resolveCreatePortFields,
@@ -302,13 +303,20 @@ export function useServerForm(options: UseServerFormOptions): {
     setSaving(true);
     return runWithFinally(
       async () => {
-        const input = serverFormToInput(state, isCreate, options.initial);
+        // Untouched fields come from the latest profile, so a save here cannot
+        // revert mods, cluster, or auto-start changed elsewhere meanwhile.
+        const effective =
+          options.initial === null
+            ? state
+            : rebaseServerFormOnLatest(state, initialStateRef.current, toServerFormState(options.initial));
+        const input = serverFormToInput(effective, isCreate, options.initial);
         const result =
           options.initial === null
             ? await window.api.createServer(input)
             : await window.api.updateServer(options.initial.id, input);
         if (result.ok) {
-          initialStateRef.current = state;
+          if (effective !== state) setState(effective);
+          initialStateRef.current = effective;
           dirtyRef.current = false;
           onDirtyChange?.(false);
           if (options.initial === null) {

@@ -30,7 +30,7 @@ export function BackupsPage(props: Props): ReactElement {
   const fleet = useBackupsPageFleet(props.servers);
 
   return (
-    <PageScaffold title="Backups" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Backups" fillViewport edgeToEdge framed showHeader={false}>
       <div className={classes.toolShell} data-backups-page>
         <AppPageHeader
           title="Backups"

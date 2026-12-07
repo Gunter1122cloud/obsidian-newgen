@@ -107,7 +107,30 @@ type ServerProfileAsaApiPatch = {
   useAsaApiLoader: boolean;
 };
 
-export type ServerProfilePatch = ServerProfileLaunchPatch | ServerProfileModsPatch | ServerProfileAsaApiPatch;
+/** Cluster membership only, so cluster modals do not rewrite other groups (audit N-L11). */
+type ServerProfileClusterPatch = {
+  group: "cluster";
+  clusterId: string | null;
+  clusterDir: string | null;
+};
+
+/** Session identity the INI-import report reconciles with the files (audit N-L11). */
+type ServerProfileIdentityPatch = {
+  group: "identity";
+  sessionName: string;
+  gamePort: number;
+  queryPort: number;
+  rconPort: number;
+  adminPassword: string;
+  serverPassword: string | null;
+};
+
+export type ServerProfilePatch =
+  | ServerProfileLaunchPatch
+  | ServerProfileModsPatch
+  | ServerProfileAsaApiPatch
+  | ServerProfileClusterPatch
+  | ServerProfileIdentityPatch;
 
 /** One native AsaApi plugin folder under Win64\\ArkApi\\Plugins (#243). */
 export interface AsaApiPluginInfo {

@@ -92,7 +92,7 @@ describe("PlayerSessionWatcher", () => {
       .mockResolvedValueOnce("0. Alice, 76561198000000000\n1. Bob, 76561198000000001\n")
       .mockResolvedValueOnce("0. Bob, 76561198000000001\n");
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
 
     await watcher.tick();
     expect(createPlayerSessionBackup).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("PlayerSessionWatcher", () => {
 
     vi.spyOn(rconClient, "rconExec").mockResolvedValue("0. Alice, 76561198000000000\n");
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
     await watcher.tick(); // seed
     expect(createPlayerSessionBackup).not.toHaveBeenCalled();
 
@@ -152,7 +152,7 @@ describe("PlayerSessionWatcher", () => {
     // RCON always empty — short join/leave never observed.
     vi.spyOn(rconClient, "rconExec").mockResolvedValue("No Players Connected");
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
     await watcher.tick(); // seed online + profile mtimes
     expect(createPlayerSessionBackup).not.toHaveBeenCalled();
 
@@ -183,7 +183,7 @@ describe("PlayerSessionWatcher", () => {
 
     vi.spyOn(rconClient, "rconExec").mockResolvedValue("No Players Connected");
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
     await watcher.tick(); // seed
     expect(createPlayerSessionBackup).not.toHaveBeenCalled();
 
@@ -193,6 +193,32 @@ describe("PlayerSessionWatcher", () => {
 
     await watcher.tick();
     expect(createPlayerSessionBackup).toHaveBeenCalledWith(profile.id, "disconnect", "76561198000000000", null);
+    watcher.stop();
+  });
+
+  it("runs the profile file scan at most once per scan interval (N-L6)", async () => {
+    const createPlayerSessionBackup = vi.fn().mockResolvedValue(null);
+    const backups = { createPlayerSessionBackup } as unknown as BackupService;
+    const servers = {
+      list: vi.fn(() => [profile]),
+      addEvent: vi.fn(),
+    } as unknown as ServerRepository;
+    const processes = Object.assign(new EventEmitter(), {
+      applyRuntimePorts: vi.fn((p: ServerProfile) => p),
+      getStatus: vi.fn(() => runningStatus(profile.id)),
+    }) as unknown as ProcessManager;
+    const profilePath = join(installDir, "ShooterGame", "Saved", "SavedArks", "76561198000000000.arkprofile");
+    await writeFile(profilePath, "OLD", "utf8");
+    const past = new Date(Date.now() - 60_000);
+    await utimes(profilePath, past, past);
+    vi.spyOn(rconClient, "rconExec").mockResolvedValue("No Players Connected");
+
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 10_000, 60_000);
+    await watcher.tick(); // seed scan
+    const now = new Date();
+    await utimes(profilePath, now, now);
+    await watcher.tick(); // within the scan interval: RCON only
+    expect(createPlayerSessionBackup).not.toHaveBeenCalled();
     watcher.stop();
   });
 
@@ -211,7 +237,7 @@ describe("PlayerSessionWatcher", () => {
 
     vi.spyOn(rconClient, "rconExec").mockResolvedValue("0. Alice, 76561198000000000\n");
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
     const pushes: unknown[] = [];
     watcher.on("players-updated", (payload) => {
       pushes.push(payload);
@@ -241,7 +267,7 @@ describe("PlayerSessionWatcher", () => {
       })),
     }) as unknown as ProcessManager;
 
-    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000);
+    const watcher = new PlayerSessionWatcher(backups, servers, processes, 60_000, 0);
     const pushes: unknown[] = [];
     watcher.on("players-updated", (payload) => {
       pushes.push(payload);

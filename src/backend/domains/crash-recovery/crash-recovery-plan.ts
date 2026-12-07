@@ -30,6 +30,18 @@ export function crashRecoveryBlockReason(input: CrashRecoveryEligibilityInput): 
   return null;
 }
 
+/** How long to wait before re-checking a crash that a transient gate held back. */
+export const CRASH_RECOVERY_DEFER_MS = 60_000;
+
+/**
+ * Transient gates (an instance lock or a Maintenance window) only delay crash
+ * recovery: the server still crashed and must come back once the gate clears.
+ * Operator choices (disabled, paused, a stop in progress) end recovery.
+ */
+export function isTransientCrashRecoveryBlock(reason: CrashRecoverySkipReason): boolean {
+  return reason === "locked" || reason === "maintenance";
+}
+
 export type CrashRecoveryPlan =
   | { kind: "skip"; reason: CrashRecoverySkipReason }
   | {

@@ -370,11 +370,14 @@ export class ConfigTransferService {
           {
             mods: source.mods,
             disabledMods: source.disabledMods ?? [],
+            // Same inputs as the commit, so the preview matches what is written (audit N-L4).
+            passiveMods: source.passiveMods ?? [],
             modMetadataCache: source.modMetadataCache ?? {},
           },
           {
             mods: target.mods,
             disabledMods: target.disabledMods ?? [],
+            passiveMods: target.passiveMods ?? [],
             modMetadataCache: target.modMetadataCache ?? {},
           },
           selection.mods.strategy,

@@ -95,7 +95,12 @@ export function buildSteamCmdInstallPowerShell(steamcmdDir: string): string {
     "  try { Rename-Item -LiteralPath $candidateExe -NewName 'steamcmd.exe.bak' -Force -ErrorAction Stop } catch {}",
     "}",
     // -Path would treat [ ] in the folder name as wildcards; enumerate literally instead.
-    "Get-ChildItem -LiteralPath $extract -Force | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force }",
+    // A failed copy must not leave the PC without steamcmd.exe: put the old one back.
+    "try { Get-ChildItem -LiteralPath $extract -Force | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force } } catch {",
+    "  $restoreExe = Join-Path $target 'steamcmd.exe.bak'",
+    "  if ((Test-Path -LiteralPath $restoreExe) -and -not (Test-Path -LiteralPath $candidateExe)) { Rename-Item -LiteralPath $restoreExe -NewName 'steamcmd.exe' -Force -ErrorAction SilentlyContinue }",
+    "  throw",
+    "}",
     "if (Test-Path -LiteralPath $extract) { Remove-Item -LiteralPath $extract -Recurse -Force }",
     "if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }",
     "$backupExe = Join-Path $target 'steamcmd.exe.bak'",

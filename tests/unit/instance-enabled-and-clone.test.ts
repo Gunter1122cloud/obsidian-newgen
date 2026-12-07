@@ -433,6 +433,39 @@ describe("InstanceService cloning", () => {
     expect(seedCloneIniFiles).not.toHaveBeenCalled();
   });
 
+  it("starts a clone with auto-start off and keeps a copied world out of the cluster (N-M2)", async () => {
+    const source = profile({ autoStart: true, clusterId: "uk", clusterDir: "D:\\Cluster" });
+    const { service, repo } = harness([source]);
+    const params = {
+      sessionName: "Winter Session",
+      gamePort: 7787,
+      queryPort: 27025,
+      rconPort: 27030,
+    };
+
+    const plain = await service.cloneWithParams(source.id, {
+      ...params,
+      name: "Plain",
+      installDir: "D:/Custom/CloneA/",
+    });
+    expect(plain.autoStart).toBe(false);
+    expect(plain.clusterId).toBe("uk");
+
+    const copied = await service.cloneWithParams(source.id, {
+      ...params,
+      name: "Copied",
+      gamePort: 7797,
+      queryPort: 27035,
+      rconPort: 27040,
+      installDir: "D:/Custom/CloneB/",
+      copyInstallFolder: true,
+    });
+    expect(copied.autoStart).toBe(false);
+    expect(copied.clusterId).toBeNull();
+    expect(copied.clusterDir).toBeNull();
+    expect(repo.create).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects copying the install folder while the source server is running", async () => {
     const source = profile();
     const { service, processes, repo } = harness([source]);
@@ -502,5 +535,90 @@ describe("InstanceService cloning", () => {
       }),
     ).rejects.toThrow(/incomplete clone was removed/i);
     expect(repo.delete).toHaveBeenCalled();
+  });
+});
+
+describe("InstanceService exclusive file work (audit N-H6 / N-M9)", () => {
+  it("refuses restore/AsaApi work while the server runs", async () => {
+    const source = profile();
+    const { service, processes } = harness([source]);
+    vi.mocked(processes.isActive).mockReturnValue(true);
+    const work = vi.fn(async () => "done");
+
+    await expect(service.withExclusiveServerFiles(source.id, "restore", work)).rejects.toThrow(/Stop the server first/);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it("holds the instance lock so a concurrent locked operation fails fast", async () => {
+    const source = profile();
+    const { service, locks } = harness([source]);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const running = service.withExclusiveServerFiles(source.id, "restore", () => gate.then(() => "ok"));
+
+    await expect(locks.withLock(source.id, "start", async () => "started")).rejects.toThrow();
+    release();
+    await expect(running).resolves.toBe("ok");
+  });
+
+  it("blocks app quit while restore/AsaApi/move file work holds the lock (N-L7)", async () => {
+    const source = profile();
+    const { service, locks } = harness([source]);
+    expect(service.shouldBlockAppQuit()).toBe(false);
+    // SteamCMD jobs are durable and resume on the next launch; a download may run
+    // for hours, so they must never hold quit.
+    for (const purpose of ["install-files", "update", "verify-files"]) {
+      let release: () => void = () => undefined;
+      const held = locks.withLock(
+        source.id,
+        purpose,
+        () =>
+          new Promise<void>((resolve) => {
+            release = resolve;
+          }),
+      );
+      expect(service.shouldBlockAppQuit()).toBe(false);
+      release();
+      await held;
+    }
+    for (const purpose of ["restore", "asa-api-install", "move-install", "delete"]) {
+      let release: () => void = () => undefined;
+      const held = locks.withLock(
+        source.id,
+        purpose,
+        () =>
+          new Promise<void>((resolve) => {
+            release = resolve;
+          }),
+      );
+      expect(service.shouldBlockAppQuit()).toBe(true);
+      release();
+      await held;
+      expect(service.shouldBlockAppQuit()).toBe(false);
+    }
+  });
+
+  it("refuses delete while another job for the server is queued", async () => {
+    const source = profile();
+    const { service, repo } = harness([source]);
+
+    await expect(service.delete(source.id, { deleteInstallFiles: false }, { hasOtherJob: () => true })).rejects.toThrow(
+      /install\/update job/,
+    );
+    expect(repo.delete).not.toHaveBeenCalled();
+  });
+
+  it("refuses delete while backup work runs and deletes once idle", async () => {
+    const source = profile();
+    const { service, repo, backups } = harness([source]);
+    vi.mocked(backups.hasServerWork).mockReturnValue(true);
+    await expect(service.delete(source.id, { deleteInstallFiles: false })).rejects.toThrow(/backup or restore job/);
+    expect(repo.delete).not.toHaveBeenCalled();
+
+    vi.mocked(backups.hasServerWork).mockReturnValue(false);
+    await service.delete(source.id, { deleteInstallFiles: false });
+    expect(repo.delete).toHaveBeenCalledWith(source.id);
   });
 });

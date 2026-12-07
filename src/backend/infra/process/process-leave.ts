@@ -55,7 +55,7 @@ export interface ProcessLeaveHost {
   stopManagedCapture(serverId: string, managed: LeaveManagedProcess): void;
   deleteManaged(serverId: string): void;
   emitStatus(serverId: string): void;
-  createAdoptedChild(pid: number): ChildProcess;
+  createAdoptedChild(pid: number, osCreationTime?: string): ChildProcess;
   setManaged(serverId: string, managed: LeaveManagedProcess): void;
   writeProcessCheckpoint(
     serverId: string,
@@ -245,7 +245,7 @@ export async function reattachManagedProcess(
     queryOs,
     record.loaderIdentity,
   );
-  const child = host.createAdoptedChild(gameRecord.pid);
+  const child = host.createAdoptedChild(gameRecord.pid, gameRecord.osCreationTime ?? undefined);
   const runtimePorts = record.runtimePorts ?? {
     gamePort: profile.gamePort,
     queryPort: profile.queryPort,

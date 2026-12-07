@@ -221,7 +221,7 @@ export function DownloadsPage(props: Props): ReactElement {
   );
 
   return (
-    <PageScaffold title="Downloads" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Downloads" fillViewport edgeToEdge framed showHeader={false}>
       <div
         className={classes.downloadsLayout}
         data-downloads-page

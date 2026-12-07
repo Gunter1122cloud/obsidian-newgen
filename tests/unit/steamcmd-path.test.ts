@@ -116,6 +116,15 @@ describe("buildSteamCmdInstallPowerShell", () => {
     expect(script).toContain("Get-ChildItem -LiteralPath $extract");
     expect(script).toContain("Copy-Item -LiteralPath $_.FullName");
   });
+
+  it("puts the old steamcmd.exe back when the copy fails", () => {
+    const script = buildSteamCmdInstallPowerShell("C:\\steamcmd");
+    const copyAt = script.indexOf("Copy-Item -LiteralPath $_.FullName");
+    const restoreAt = script.indexOf("Rename-Item -LiteralPath $restoreExe -NewName 'steamcmd.exe'");
+    expect(script.lastIndexOf("try {", copyAt)).toBeGreaterThan(-1);
+    expect(restoreAt).toBeGreaterThan(copyAt);
+    expect(script.indexOf("throw", restoreAt)).toBeGreaterThan(restoreAt);
+  });
 });
 
 describe("isSteamCmdVerifyExitAcceptable", () => {

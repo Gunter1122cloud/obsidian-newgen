@@ -89,6 +89,58 @@ describe("buildBackupServerHealthRow", () => {
     expect(row.stale).toBe(true);
     expect(row.health).toBe("warning");
   });
+
+  it("is critical only while a world failure is newer than the latest completed world backup", () => {
+    const policy = {
+      serverId: "srv-1",
+      enabled: true,
+      intervalMinutes: 60,
+      retainCountWorld: 2,
+      retainCountPlayers: 2,
+      retainCountIni: 2,
+      backupDir: null,
+      protectNewManualWorld: false,
+      protectNewManualIni: false,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    const record = (id: string, status: "completed" | "failed", at: string) =>
+      ({
+        id,
+        serverId: "srv-1",
+        type: "scheduled",
+        kind: "world",
+        path: `C:\\Backups\\${id}.zip`,
+        sizeBytes: 1,
+        status,
+        createdAt: at,
+        completedAt: at,
+        notes: null,
+        mapToken: null,
+        isProtected: false,
+        operatorNote: "",
+      }) as unknown as Parameters<typeof buildBackupServerHealthRow>[0]["records"][number];
+    const failed = record("f1", "failed", "2026-01-01T10:00:00.000Z");
+    const recovered = record("ok2", "completed", "2026-01-01T11:00:00.000Z");
+    const nowMs = Date.parse("2026-01-01T11:30:00.000Z");
+    const base = {
+      serverId: "srv-1",
+      serverName: "Island",
+      policy,
+      resolvedRoot: "C:\\Backups",
+      destinationOk: true,
+      serverRunning: true,
+      schedulePaused: false,
+      nowMs,
+    };
+
+    const afterRecovery = buildBackupServerHealthRow({ ...base, records: [failed, recovered], latestWorld: recovered });
+    expect(afterRecovery.counts.failed24h).toBe(1);
+    expect(afterRecovery.health).toBe("warning");
+
+    const older = record("ok0", "completed", "2026-01-01T09:00:00.000Z");
+    const stillFailing = buildBackupServerHealthRow({ ...base, records: [older, failed], latestWorld: older });
+    expect(stillFailing.health).toBe("critical");
+  });
 });
 
 describe("filterDismissedFleetAlerts", () => {

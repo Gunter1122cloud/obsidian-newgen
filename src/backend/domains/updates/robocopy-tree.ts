@@ -8,7 +8,7 @@
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { constants as osConstants, setPriority } from "node:os";
-import { resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { assertNoReparsePointAncestors, assertNoReparsePointsUnderRoot } from "../../infra/fs/reparse-points";
 
 /** Threads for robocopy — leave disk headroom so Electron stays responsive. */
@@ -68,6 +68,24 @@ export interface RobocopyTreeOptions {
 }
 
 /**
+ * Robocopy `/XD` matches a bare directory name anywhere, or a full path; a
+ * relative path such as `ShooterGame\Saved` matches nothing (audit N-M5).
+ * Relative entries with a separator become full source and dest paths so
+ * only that subtree is skipped; bare names pass through unchanged.
+ */
+export function robocopyExcludeDirArgs(source: string, dest: string, excludeDirs: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const entry of excludeDirs) {
+    if (isAbsolute(entry) || !/[\\/]/.test(entry)) {
+      out.push(entry);
+      continue;
+    }
+    out.push(join(source, entry), join(dest, entry));
+  }
+  return out;
+}
+
+/**
  * Copies `source` → `dest` with robocopy `/E` (includes empty dirs) and `/XJ`
  * (excludes junctions / reparse points from the source traversal).
  * Does not delete extras at destination.
@@ -122,7 +140,7 @@ export async function robocopyTree(
       dest,
       "/E",
       "/XJ",
-      ...(excludeDirs.length > 0 ? ["/XD", ...excludeDirs] : []),
+      ...(excludeDirs.length > 0 ? ["/XD", ...robocopyExcludeDirArgs(source, dest, excludeDirs)] : []),
       "/R:2",
       "/W:2",
       `/MT:${threads}`,

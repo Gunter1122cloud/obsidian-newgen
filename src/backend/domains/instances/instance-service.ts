@@ -9,12 +9,11 @@ import type {
   ServerRuntimeInfo,
   StartServerOptions,
 } from "@shared/types";
-import { EMPTY_WIPE_STALE_MESSAGE } from "@shared/types";
 import { applyServerProfilePatch } from "@shared/server/server-profile";
 import { syncAsaApiVersionDllForProfile } from "../asa-api/asa-api-inject";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { applyProfileOwnedKeysToGameUserSettings } from "../config/ini-compose";
 import { defaultGameIni, defaultGameUserSettingsIni } from "@shared/ini/ini-defaults";
@@ -28,7 +27,7 @@ import { findPortConflicts, validateProfileInput } from "./validation";
 import { checkClusterCompliance } from "../cluster/compliance";
 import type { ListedPlayer } from "../backups/list-players";
 import type { BanListEntry } from "./ban-list";
-import { assertSafeInstallDirForWipe, installDirKey, installDirsOverlap } from "./install-dir-safety";
+import { installDirKey } from "./install-dir-safety";
 import { assertNotInsideAsaInstall } from "./import-existing-install";
 import type { DeleteLocalModFoldersResult } from "../mods/asa-mod-local-files";
 import {
@@ -47,6 +46,7 @@ import { InstanceCreate } from "./instance-create";
 import { InstanceRcon, type RconExecOptions } from "./instance-rcon";
 import { InstanceClone, type CloneParams } from "./instance-clone";
 import { InstanceStop, type StopServerOptions } from "./instance-stop";
+import { InstanceDelete, QUIT_BLOCKING_LOCK_PURPOSES, type DeleteServerOptions } from "./instance-delete";
 import { ENRICHED_INSTALL_INSPECT, InstanceFleetInstall } from "./instance-fleet-install";
 import {
   defaultResolveOpenNativeConsole,
@@ -72,6 +72,7 @@ export class InstanceService extends EventEmitter {
   private readonly rcon: InstanceRcon;
   private readonly clones: InstanceClone;
   private readonly stops: InstanceStop;
+  private readonly deletes: InstanceDelete;
   private readonly resolveOpenNativeConsole: () => boolean;
   private readonly syncProfileOwnedKeys?: InstanceServiceOptions["syncProfileOwnedKeys"];
   /** Tracks process status so starting→running can re-heal GUS after ASA rewrite. */
@@ -106,6 +107,14 @@ export class InstanceService extends EventEmitter {
       emitProgress: (payload) => this.emit("stop-progress", payload),
       flushPendingServerIni: options?.flushPendingServerIni,
     });
+    this.deletes = new InstanceDelete({
+      repo,
+      processes,
+      backups,
+      locks,
+      isStopInProgress: (id) => this.isStopInProgress(id),
+      isCloneCopyBusy: () => this.clones.isCopyBusy(),
+    });
     this.clones = new InstanceClone({
       repo,
       processes,
@@ -116,7 +125,9 @@ export class InstanceService extends EventEmitter {
       assertCreateInstallTarget: (installDir) => this.creates.assertCreateInstallTarget(installDir),
       assertNoPortConflicts: (input) => this.creates.assertNoPortConflicts(input),
       assertUniqueName: (name) => this.creates.assertUniqueName(name),
-      deleteProfile: (id, options) => this.delete(id, options),
+      // Clone rollback removes its own half-made profile while the copy flag
+      // is still set, so it skips the "clone copy running" guard of delete().
+      deleteProfile: (id, options) => this.deletes.deleteUnderLock(id, options),
       isStopInProgress: (id) => this.isStopInProgress(id),
       emitProgress: (payload) => this.emit("clone-progress", payload),
     });
@@ -292,7 +303,17 @@ export class InstanceService extends EventEmitter {
       }
       const merged = await prepare(applyServerProfilePatch(existing, patch), existing);
       if (patch.group === "asaApi") {
-        syncAsaApiVersionDllForProfile(existing.installDir, merged);
+        const synced = syncAsaApiVersionDllForProfile(existing.installDir, merged);
+        if (synced === "parked") {
+          this.repo.addEvent(
+            id,
+            "server_updated",
+            "warning",
+            `Version.dll renamed to Version.dll.yark-off for "${existing.name}" — AsaApi plugins will not load until AsaApi is turned back on`,
+          );
+        } else if (synced === "restored") {
+          this.repo.addEvent(id, "server_updated", "info", `Version.dll restored for "${existing.name}" (AsaApi on)`);
+        }
       }
       return this.update(id, merged);
     });
@@ -336,51 +357,13 @@ export class InstanceService extends EventEmitter {
     await assertNotInsideAsaInstall(installDir);
   }
 
-  async delete(id: string, options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean }): Promise<void> {
-    if (this.processes.isActive(id)) {
-      throw new Error("Cannot delete a server while it is running");
-    }
-    const profile = this.repo.get(id);
-    if (profile === null) return;
+  /** Exclusive file work (restore, AsaApi, …) under the per-server lock (audit N-H6 / N-H7). */
+  withExclusiveServerFiles<T>(id: string, purpose: string, work: () => Promise<T>): Promise<T> {
+    return this.deletes.withExclusiveServerFiles(id, purpose, work);
+  }
 
-    if (!options.deleteInstallFiles) {
-      this.repo.delete(id);
-      this.repo.addEvent(
-        null,
-        "server_deleted",
-        "info",
-        `Server "${profile.name}" removed from YARK (files kept at ${profile.installDir})`,
-      );
-      return;
-    }
-
-    if (options.requireEmptyInstall === true) {
-      const installation = await inspectServerInstallationAsync(id, profile.installDir, { bypassCache: true });
-      if (installation.health !== "empty") {
-        throw new Error(EMPTY_WIPE_STALE_MESSAGE);
-      }
-    }
-
-    const installDir = assertSafeInstallDirForWipe(profile.installDir);
-    const shared = this.repo.list().filter((item) => item.id !== id && installDirsOverlap(item.installDir, installDir));
-    if (shared.length > 0) {
-      const names = shared.map((item) => item.name).join(", ");
-      throw new Error(
-        `Cannot delete "${installDir}" from disk: also used by: ${names}. Remove or change those profiles first.`,
-      );
-    }
-
-    if (existsSync(installDir)) {
-      await rm(installDir, { recursive: true, force: true });
-    }
-
-    this.repo.delete(id);
-    this.repo.addEvent(
-      null,
-      "server_deleted",
-      "info",
-      `Server "${profile.name}" deleted (profile + files at ${installDir})`,
-    );
+  delete(id: string, options: DeleteServerOptions, busy?: { hasOtherJob?: (id: string) => boolean }): Promise<void> {
+    return this.deletes.delete(id, options, busy);
   }
 
   /** Clones a profile with a derived name and ports shifted +10. */
@@ -425,7 +408,14 @@ export class InstanceService extends EventEmitter {
       const backupFailure = await this.stops.withCriticalJob(id, async () => {
         const outcome = await this.stops.enqueue(id, false);
         if (outcome === "killed") {
-          throw new Error("Restart aborted: SaveWorld failed and the process was force-killed");
+          // The process is already gone; aborting would only leave the server
+          // down. Bring it back from its last save and say so.
+          this.repo.addEvent(
+            id,
+            "server_stopped",
+            "warning",
+            `Restart of "${this.mustGet(id).name}": SaveWorld and DoExit failed, the process was force-killed — starting again from the last save`,
+          );
         }
         if (outcome === "absent" || outcome === "noop") {
           throw new Error("Restart aborted: server is not running");
@@ -589,7 +579,12 @@ export class InstanceService extends EventEmitter {
    * lock still held across the post-backup → start window.
    */
   shouldBlockAppQuit(): boolean {
-    return this.isStopInProgress() || this.locks.hasPurpose("restart") || this.clones.isCopyBusy();
+    return (
+      this.isStopInProgress() ||
+      this.locks.hasPurpose("restart") ||
+      this.clones.isCopyBusy() ||
+      QUIT_BLOCKING_LOCK_PURPOSES.some((purpose) => this.locks.hasPurpose(purpose))
+    );
   }
 
   async waitForStopJobs(): Promise<void> {

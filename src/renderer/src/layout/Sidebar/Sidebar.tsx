@@ -436,8 +436,9 @@ export function Sidebar(props: Props): ReactElement {
               aria-label={text(item.label, labels[item.id])}
               leftSection={
                 // Icon rail wraps the whole link in a tooltip below; nesting another here
-                // would stack two tooltips on the same hover.
-                iconMode ? (
+                // would stack two tooltips on the same hover. The horizontal bar prints the
+                // label under the icon, so an icon tooltip there would cover that label.
+                iconMode || props.horizontal ? (
                   icon
                 ) : (
                   <Tooltip
@@ -455,6 +456,17 @@ export function Sidebar(props: Props): ReactElement {
               onClick={() => props.onNavigate(item.id)}
             />
           );
+          if (props.horizontal && !iconMode) {
+            // Only Resources has more to say than its visible label (experimental + health);
+            // open it below the whole tab so it never covers the label.
+            return item.id === "hostedResources" ? (
+              <Tooltip key={item.id} label={itemTooltip} position="bottom" withArrow openDelay={300} offset={6}>
+                {link}
+              </Tooltip>
+            ) : (
+              <Fragment key={item.id}>{link}</Fragment>
+            );
+          }
           if (!iconMode) {
             return (
               <Fragment key={item.id}>

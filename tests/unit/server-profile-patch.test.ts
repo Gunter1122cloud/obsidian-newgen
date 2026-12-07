@@ -231,3 +231,21 @@ describe("normalizeDisabledMods (#637)", () => {
     expect(normalizeDisabledMods(["111", "111"], ["111"])).toEqual(["111"]);
   });
 });
+
+describe("cluster profile patch (N-L11)", () => {
+  it("changes only cluster membership and keeps every other group", () => {
+    const now = "2026-12-07T00:00:00.000Z";
+    const existing: ServerProfile = {
+      ...input({ extraArgs: ["-NoBattlEye"], mods: ["111"], disabledMods: [], clusterId: null, clusterDir: null }),
+      id: "srv",
+      enabled: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const patch = { group: "cluster" as const, clusterId: "uk", clusterDir: "D:\\Cluster" };
+    expect(isServerProfilePatch(patch)).toBe(true);
+    expect(isServerProfilePatch({ group: "cluster", clusterId: 5, clusterDir: null })).toBe(false);
+    const merged = applyServerProfilePatch(existing, patch);
+    expect(merged).toEqual({ ...serverProfileToInput(existing), clusterId: "uk", clusterDir: "D:\\Cluster" });
+  });
+});

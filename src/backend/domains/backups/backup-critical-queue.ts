@@ -63,7 +63,8 @@ export class BackupCriticalQueue {
     }
   }
   hasServerWork(serverId: string): boolean {
-    if (this.waiters.has(serverId)) return true;
+    // `waiters` is keyed by job id, so it says nothing per server; the queue
+    // rows below are the real signal (audit N-L8).
     return this.queue.some(
       (job) =>
         job.serverId === serverId &&
@@ -159,18 +160,27 @@ export class BackupCriticalQueue {
     this.deps.scheduleProcess();
     return await completion;
   }
-  requestCancel(): boolean {
+  /**
+   * Cancel pending jobs and stop the running one between steps. With
+   * `serverId`, only that server's jobs are touched, so cancelling one
+   * server's update no longer drops other servers' backups (audit N-L9).
+   */
+  requestCancel(serverId?: string): boolean {
     const actionable = this.queue.filter(
       (job) =>
-        job.status === "pending" ||
-        job.status === "retrying" ||
-        (job.status === "running" && job.phase !== "applying-restore"),
+        (serverId === undefined || job.serverId === serverId) &&
+        (job.status === "pending" ||
+          job.status === "retrying" ||
+          (job.status === "running" && job.phase !== "applying-restore")),
     );
     if (actionable.length === 0 && !this.cancelRequested) {
       return false;
     }
 
-    this.cancelRequested = true;
+    const running = this.queue.find((job) => job.status === "running");
+    if (serverId === undefined || running?.serverId === serverId) {
+      this.cancelRequested = true;
+    }
     for (const job of actionable) {
       if (job.status === "pending" || job.status === "retrying") {
         job.status = "cancelled";

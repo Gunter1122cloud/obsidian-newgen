@@ -22,6 +22,8 @@ export interface GracefulStopHandle {
 export type BeginGracefulStopResult =
   | { phase: "saved"; handle: GracefulStopHandle }
   | { phase: "killed"; handle: null }
+  /** SaveWorld failed but DoExit (which saves) closed the server cleanly. */
+  | { phase: "exited"; handle: null }
   | { phase: "absent"; handle: null };
 
 export type FinishGracefulStopResult = "stopped" | "already_exited" | "replaced";
@@ -167,7 +169,9 @@ export async function beginGracefulStop(
       stuck(host, profile, managed, "Could not terminate process after RCON SaveWorld failed");
     }
     releaseIfCurrent(host, profile, managed);
-    return { phase: "killed", handle: null };
+    // DoExit saves the world on its way out, so a clean close is a normal stop,
+    // not a force-kill (restart used to abort here and leave the server down).
+    return outcome === "exited" ? { phase: "exited", handle: null } : { phase: "killed", handle: null };
   }
 }
 

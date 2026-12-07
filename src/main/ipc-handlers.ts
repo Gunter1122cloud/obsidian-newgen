@@ -176,9 +176,14 @@ export function registerIpcHandlers(
     instances.setServerEnabled(id, enabled),
   );
 
-  handleValidated(IPC.serversDelete, ipcArgSchemas[IPC.serversDelete], ([id, options]) =>
-    instances.delete(id, options),
-  );
+  handleValidated(IPC.serversDelete, ipcArgSchemas[IPC.serversDelete], ([id, options]) => {
+    if (moveInstall.isBusy(id)) {
+      throw new Error("Cannot delete a server while its installation is being moved");
+    }
+    return instances.delete(id, options, {
+      hasOtherJob: (serverId) => updates.hasOccupyingFilesJob(serverId),
+    });
+  });
 
   handleValidated(IPC.serversClone, ipcArgSchemas[IPC.serversClone], ([id]) => instances.clone(id));
 
@@ -339,10 +344,12 @@ export function registerIpcHandlers(
       }
     };
     try {
-      return await asaApi.install(installDir, {
-        serverId: id,
-        onProgress: sendProgress,
-      });
+      return await instances.withExclusiveServerFiles(id, "asa-api-install", () =>
+        asaApi.install(installDir, {
+          serverId: id,
+          onProgress: sendProgress,
+        }),
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       sendProgress({
@@ -365,7 +372,9 @@ export function registerIpcHandlers(
       throw new Error("Stop the server before uninstalling AsaApi");
     }
     const installDir = instances.installDirFor(id);
-    const status = await asaApi.uninstall(installDir);
+    const status = await instances.withExclusiveServerFiles(id, "asa-api-uninstall", () =>
+      asaApi.uninstall(installDir),
+    );
     const existing = repo.get(id);
     if (existing !== null && (existing.useAsaApi === true || existing.useAsaApiLoader === true)) {
       await instances.updatePatch(id, {
@@ -385,7 +394,9 @@ export function registerIpcHandlers(
         throw new Error("Stop the server before enabling or disabling AsaApi plugins");
       }
       const installDir = instances.installDirFor(id);
-      return asaApi.setPluginEnabled(installDir, pluginName, enabled);
+      return instances.withExclusiveServerFiles(id, "asa-api-plugin", () =>
+        asaApi.setPluginEnabled(installDir, pluginName, enabled),
+      );
     },
   );
 
@@ -397,7 +408,9 @@ export function registerIpcHandlers(
         throw new Error("Stop the server before deleting AsaApi plugins");
       }
       const installDir = instances.installDirFor(id);
-      return asaApi.deletePlugin(installDir, pluginName);
+      return instances.withExclusiveServerFiles(id, "asa-api-plugin", () =>
+        asaApi.deletePlugin(installDir, pluginName),
+      );
     },
   );
 
@@ -421,7 +434,9 @@ export function registerIpcHandlers(
       return null;
     }
     const installDir = instances.installDirFor(id);
-    return asaApi.installPluginFromZip(installDir, zipPath);
+    return instances.withExclusiveServerFiles(id, "asa-api-plugin", () =>
+      asaApi.installPluginFromZip(installDir, zipPath),
+    );
   });
 
   handleValidated(IPC.serversAsaApiOpenWin64, ipcArgSchemas[IPC.serversAsaApiOpenWin64], async ([id]) => {
@@ -569,7 +584,9 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.setAdminList, ipcArgSchemas[IPC.setAdminList], async ([serverId, config]) =>
-    setAdminListConfig(instances.installDirFor(serverId), config),
+    setAdminListConfig(instances.installDirFor(serverId), config, null, null, (transform) =>
+      ini.transformGameUserSettings(serverId, transform),
+    ),
   );
 
   handleValidated(IPC.validateAdminListUrl, ipcArgSchemas[IPC.validateAdminListUrl], async ([serverId, url]) => {
@@ -1041,11 +1058,11 @@ export function registerIpcHandlers(
     return backups.createManualBackup(serverId, kinds ?? undefined);
   });
 
-  handleValidated(IPC.backupsDelete, ipcArgSchemas[IPC.backupsDelete], ([serverId, backupIds]) => {
+  handleValidated(IPC.backupsDelete, ipcArgSchemas[IPC.backupsDelete], ([serverId, backupIds, options]) => {
     if (instances.isStopInProgress(serverId)) {
       throw new Error("Cannot delete backups while stop backup is in progress");
     }
-    return backups.deleteBackups(serverId, backupIds);
+    return backups.deleteBackups(serverId, backupIds, { allowProtected: options?.allowProtected === true });
   });
 
   handleValidated(IPC.backupsDeleteFailed, ipcArgSchemas[IPC.backupsDeleteFailed], ([serverId, kind]) => {
@@ -1059,7 +1076,11 @@ export function registerIpcHandlers(
     if (instances.isStopInProgress(serverId)) {
       throw new Error("Cannot restore while stop backup is in progress");
     }
-    return backups.restoreBackup(serverId, backupId, options ?? undefined);
+    // Hold the server lock for the whole restore so nothing can start the
+    // server on half-restored saves (audit N-H6).
+    return instances.withExclusiveServerFiles(serverId, "restore", () =>
+      backups.restoreBackup(serverId, backupId, options ?? undefined),
+    );
   });
 
   handleValidated(IPC.backupsGetPolicy, ipcArgSchemas[IPC.backupsGetPolicy], ([serverId]) =>

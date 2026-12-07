@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CrashRecoveryPolicy } from "@shared/types";
 import { defaultCrashRecoveryPolicy } from "@shared/crash-recovery/crash-recovery-policy";
 
@@ -11,9 +11,17 @@ export function useCrashRecoveryPanel(serverId: string) {
   const [policy, setPolicy] = useState<CrashRecoveryPolicy | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * Bumped before and after every write. A poll that started before (or during) a
+   * write is dropped, so it can neither revert an optimistic toggle nor seed the next
+   * patch with the stale policy (which would write the old value back).
+   */
+  const writeGenerationRef = useRef(0);
 
   const load = useCallback(async () => {
+    const generation = writeGenerationRef.current;
     const result = await window.api.getCrashRecoveryPolicy(serverId);
+    if (generation !== writeGenerationRef.current) return;
     if (!result.ok) {
       setError(result.error ?? "Could not load crash recovery policy");
       setPolicy(defaultCrashRecoveryPolicy(serverId, new Date().toISOString()));
@@ -60,6 +68,7 @@ export function useCrashRecoveryPanel(serverId: string) {
     async (next: PolicyWrite, withBusy = true) => {
       if (withBusy) setBusy(true);
       setError(null);
+      writeGenerationRef.current += 1;
       try {
         const result = await window.api.setCrashRecoveryPolicy(serverId, next);
         if (!result.ok) {
@@ -69,6 +78,7 @@ export function useCrashRecoveryPanel(serverId: string) {
         setPolicy(result.data);
         return true;
       } finally {
+        writeGenerationRef.current += 1;
         if (withBusy) setBusy(false);
       }
     },
@@ -96,6 +106,7 @@ export function useCrashRecoveryPanel(serverId: string) {
   const resetAttempts = useCallback(async () => {
     setBusy(true);
     setError(null);
+    writeGenerationRef.current += 1;
     try {
       const result = await window.api.resetCrashRecoveryAttempts(serverId);
       if (!result.ok) {
@@ -104,6 +115,7 @@ export function useCrashRecoveryPanel(serverId: string) {
       }
       setPolicy(result.data);
     } finally {
+      writeGenerationRef.current += 1;
       setBusy(false);
     }
   }, [serverId]);

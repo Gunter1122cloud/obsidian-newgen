@@ -101,9 +101,20 @@
   grid-row: 2;
 }
 
+/* The count is the instrument reading, so it leads; the label stays a quiet caption. */
 .cell :global([data-clickable] > div > p) {
-  font-size: 21px;
+  font-size: 28px;
+  font-weight: 700;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.cell :global([data-clickable] > p > span) {
+  color: #c4ced8;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .cell + .cell::before {

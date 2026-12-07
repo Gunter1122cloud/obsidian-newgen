@@ -37,6 +37,7 @@ export function DownloadRowButton(props: {
   onOpenInLogs: () => void;
 }): ReactElement {
   const { row } = props;
+  const prominent = row.kind === "active" || row.kind === "interrupted";
   return (
     <div
       className={withAppSurface(appRaisedSurfaceClass, classes.rowButton)}
@@ -50,7 +51,7 @@ export function DownloadRowButton(props: {
             mapId={row.mapId}
             mapModId={row.mapModId}
             modThumbnailUrl={row.modThumbnailUrl}
-            size={row.kind === "active" || row.kind === "interrupted" ? "md" : "sm"}
+            size={prominent ? "lg" : "sm"}
             shape="rounded"
             decorative
             className={classes.rowThumb}
@@ -66,7 +67,7 @@ export function DownloadRowButton(props: {
           {row.percent !== null ? (
             <Progress
               value={row.percent}
-              size={row.kind === "active" || row.kind === "interrupted" ? "md" : "sm"}
+              size={prominent ? "lg" : "sm"}
               radius="xl"
               striped
               animated={row.kind === "active"}

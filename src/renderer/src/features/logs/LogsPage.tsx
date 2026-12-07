@@ -115,7 +115,7 @@ export function LogsPage(props: Props): ReactElement {
   const collapsedFleetEvents = useMemo(() => collapseConsecutiveEvents(filteredFleetEvents), [filteredFleetEvents]);
 
   return (
-    <PageScaffold title="Logs" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Logs" fillViewport edgeToEdge framed showHeader={false}>
       <div className={classes.pageShell} data-logs-page>
         <AppPageHeader
           title="Logs"
@@ -220,6 +220,7 @@ export function LogsPage(props: Props): ReactElement {
                         <Accordion.Item
                           key={event.id}
                           value={String(event.id)}
+                          data-severity={event.severity}
                           className={expandedEventId === event.id ? classes.eventRowFocused : undefined}
                         >
                           <Accordion.Control>

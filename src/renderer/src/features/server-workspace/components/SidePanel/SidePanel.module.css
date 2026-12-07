@@ -54,6 +54,40 @@
   color: #d8bd83;
 }
 
+/* Destructive actions sit apart from the routine ones so a stray click lands on Copy, not Delete. */
+.dangerZone {
+  margin-top: var(--app-space-sm);
+  padding-top: var(--app-space-sm);
+  border-top: 1px solid rgba(224, 92, 80, 0.38);
+}
+
+.dangerTitle {
+  font-size: var(--app-font-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mantine-color-red-5);
+}
+
+:global([data-mantine-color-scheme="dark"]) .dangerTitle {
+  color: #e8897d;
+}
+
+/* The shared metal button skin would make these look like the routine actions above. */
+:global([data-mantine-color-scheme="dark"])
+  .dangerZone
+  :global(.mantine-Button-root:not(:disabled):not([data-disabled])) {
+  background: linear-gradient(145deg, #603c3c, #392a2e) !important;
+  border-color: #995c5b !important;
+  color: #ffc0ba !important;
+}
+
+:global([data-mantine-color-scheme="dark"]) .dangerZone :global(.mantine-Button-root:is(:disabled, [data-disabled])) {
+  background: #3a3033 !important;
+  border-color: #6e4a4a66 !important;
+  color: #b69a98 !important;
+}
+
 :global([data-mantine-color-scheme="dark"]) .panel,
 :global([data-mantine-color-scheme="dark"]) .card:global(.mantine-Card-root) {
   background: var(--newgen-metal-panel);

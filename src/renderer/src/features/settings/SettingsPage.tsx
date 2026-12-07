@@ -133,7 +133,7 @@ export function SettingsPage(props: Props): ReactElement {
   };
 
   return (
-    <PageScaffold title="Settings" fillViewport edgeToEdge showHeader={false}>
+    <PageScaffold title="Settings" fillViewport edgeToEdge framed showHeader={false}>
       <div className={classes.layout} data-settings-page>
         <AppSurfaceCard tone="chrome" fill radius={0} padding="sm" className={classes.navCard}>
           <div className={classes.navPane}>

@@ -180,7 +180,7 @@ describe("BackupsPage", () => {
     ).not.toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "The Island" })).toBeInTheDocument();
     expect(screen.getByText("0/1")).toBeInTheDocument();
-    expect(screen.getByText(/Schedule off/i)).toBeInTheDocument();
+    expect(screen.getByText("Schedule").parentElement).toHaveTextContent(/Schedule\s*off/i);
     expect(screen.getByText("Destination")).toBeInTheDocument();
     expect(screen.getByText("C:/ARK/srv-1/Backups")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /create backup/i })).not.toBeInTheDocument();

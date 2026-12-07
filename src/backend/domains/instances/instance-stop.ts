@@ -195,19 +195,29 @@ export class InstanceStop {
         return "killed";
       }
 
-      this.emitProgress(
-        progress({
-          active: true,
-          phase: "stopping",
-          label: "Waiting for the server to close…",
-          percent: 25,
-        }),
-      );
-      const finishResult = await this.dependencies.processes.finishGracefulStop(runtimeProfile, preparation.handle);
-      if (finishResult === "replaced") {
-        throw new Error("The original process was replaced during stop; the new process was left running");
+      if (preparation.phase === "exited") {
+        // SaveWorld was unavailable, but DoExit saved and closed the server.
+        this.dependencies.repo.addEvent(
+          id,
+          "server_stopped",
+          "warning",
+          `Server "${profile.name}": RCON SaveWorld failed, but DoExit saved and closed the server cleanly`,
+        );
+      } else {
+        this.emitProgress(
+          progress({
+            active: true,
+            phase: "stopping",
+            label: "Waiting for the server to close…",
+            percent: 25,
+          }),
+        );
+        const finishResult = await this.dependencies.processes.finishGracefulStop(runtimeProfile, preparation.handle);
+        if (finishResult === "replaced") {
+          throw new Error("The original process was replaced during stop; the new process was left running");
+        }
+        exitedExternally = finishResult === "already_exited";
       }
-      exitedExternally = finishResult === "already_exited";
 
       if (wantBackup) {
         try {

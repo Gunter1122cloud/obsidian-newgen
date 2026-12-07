@@ -1,7 +1,16 @@
 import { EventEmitter } from "node:events";
 import type { ChildProcess } from "node:child_process";
+import type { LiveProcessIdentity } from "@shared/settings/left-running";
 
 const ADOPT_POLL_MS = 2000;
+/** Every Nth poll (~60 s) re-checks the OS creation time; a WMI query is too heavy for every 2 s. */
+const IDENTITY_CHECK_EVERY_POLLS = 30;
+
+export interface AdoptedChildIdentityCheck {
+  /** OS creation time recorded when the PID was adopted. */
+  expectedOsCreationTime: string;
+  queryIdentity: (pid: number) => Promise<LiveProcessIdentity | null>;
+}
 
 /** EPERM means the PID exists but belongs to another user / elevation level — still alive. */
 export function pidAlive(pid: number, probe: (pid: number) => void = (target) => process.kill(target, 0)): boolean {
@@ -21,7 +30,7 @@ export function pidAlive(pid: number, probe: (pid: number) => void = (target) =>
  * server (do not unref): an unref'd timer could be GC'd and miss process death.
  * {@link markExited} clears the interval when the PID disappears or kill succeeds.
  */
-export function createAdoptedChildHandle(pid: number): ChildProcess {
+export function createAdoptedChildHandle(pid: number, identity?: AdoptedChildIdentityCheck): ChildProcess {
   const child = new EventEmitter() as ChildProcess;
   let exitCode: number | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -75,11 +84,34 @@ export function createAdoptedChildHandle(pid: number): ChildProcess {
     disconnect: (): void => undefined,
   });
 
+  let polls = 0;
+  let identityCheckRunning = false;
   timer = setInterval(() => {
     if (!pidAlive(pid)) {
       // Unexpected disappearance (not a tracked graceful stop signal).
       markExited(1);
+      return;
     }
+    polls += 1;
+    if (identity === undefined || identityCheckRunning || polls % IDENTITY_CHECK_EVERY_POLLS !== 0) return;
+    // `kill(pid, 0)` cannot tell a reused PID from the server (audit N-L3):
+    // compare the OS creation time now and then. An unreadable identity
+    // (osCreationTime null) is not treated as death.
+    identityCheckRunning = true;
+    void identity
+      .queryIdentity(pid)
+      .then((live) => {
+        if (
+          live === null ||
+          (live.osCreationTime !== null && live.osCreationTime !== identity.expectedOsCreationTime)
+        ) {
+          markExited(1);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        identityCheckRunning = false;
+      });
   }, ADOPT_POLL_MS);
   // Intentionally referenced — see createAdoptedChildHandle docs.
 

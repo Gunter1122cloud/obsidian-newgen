@@ -32,6 +32,7 @@ import {
 } from "../model/serverBackupPanelModel";
 
 const POLICY_AUTOSAVE_MS = 450;
+const BACKUP_PANEL_FALLBACK_POLL_MS = 60_000;
 
 export interface UseServerBackupPanelOptions {
   server: ServerProfile;
@@ -140,9 +141,11 @@ export function useServerBackupPanel(options: UseServerBackupPanelOptions) {
   }, [server.id, server.updatedAt, load]);
 
   useEffect(() => {
+    // `onBackupsChanged` pushes every change; this poll is only a fallback.
+    // Each list call reconciles against the disk, so keep it rare (audit N-L12).
     const timer = window.setInterval(() => {
       void load(server.id, { quiet: true });
-    }, 12_000);
+    }, BACKUP_PANEL_FALLBACK_POLL_MS);
     return () => window.clearInterval(timer);
   }, [server.id, load]);
 

@@ -5,7 +5,12 @@ import type { ProcessManager, UnexpectedManagedExit } from "../../infra/process/
 import type { InstanceLockManager } from "../../orchestration/instance-lock-manager";
 import type { InstanceService } from "../instances/instance-service";
 import { CRASH_RECOVERY_SLOW_RETRY_SECONDS } from "@shared/crash-recovery/crash-recovery-policy";
-import { crashRecoveryBlockReason, planCrashRecovery } from "./crash-recovery-plan";
+import {
+  CRASH_RECOVERY_DEFER_MS,
+  crashRecoveryBlockReason,
+  isTransientCrashRecoveryBlock,
+  planCrashRecovery,
+} from "./crash-recovery-plan";
 
 interface PendingRestart {
   attempt: number;
@@ -133,7 +138,9 @@ export class CrashRecoveryService {
   }
 
   private readonly onUnexpectedExit = (payload: UnexpectedManagedExit): void => {
-    this.handleCrash(payload);
+    // A process that never became ready was not a healthy run, however long it
+    // tried (a 10-minute readiness timeout must not reset the attempt budget).
+    this.handleCrash(payload, payload.phase === "starting" ? 0 : this.uptimeMsFor(payload.serverId));
   };
 
   /**
@@ -146,17 +153,32 @@ export class CrashRecoveryService {
     if (this.pending.has(info.serverId)) this.clearPending(info.serverId);
   };
 
-  private handleCrash(payload: UnexpectedManagedExit): void {
+  /**
+   * `uptimeMs` is captured when the crash is first seen: the dead managed entry
+   * keeps its old startedAt, so re-measuring on a deferred re-check would count
+   * the downtime as uptime and wrongly reset the attempt budget.
+   */
+  private handleCrash(
+    payload: UnexpectedManagedExit,
+    uptimeMs: number | null = this.uptimeMsFor(payload.serverId),
+  ): void {
+    if (!this.started) return;
     const policy = this.repo.getPolicy(payload.serverId);
     const plan = planCrashRecovery({
       policy,
       serverEnabled: this.servers.get(payload.serverId)?.enabled === true,
-      uptimeMs: this.uptimeMsFor(payload.serverId),
+      uptimeMs,
       stopInProgress: this.instances.isStopInProgress(payload.serverId),
       locked: this.locks.isLocked(payload.serverId),
       maintenanceActive: this.maintenanceActive(payload.serverId),
     });
     if (plan.kind === "skip") {
+      if (isTransientCrashRecoveryBlock(plan.reason) && this.servers.get(payload.serverId) !== null) {
+        // A Maintenance window or a short lock must not leave a crashed server
+        // down for good: look again once the gate has had time to clear.
+        this.deferCrash(payload, uptimeMs, plan.reason);
+        return;
+      }
       this.clearPending(payload.serverId);
       return;
     }
@@ -225,6 +247,32 @@ export class CrashRecoveryService {
     this.scheduleTimer(payload.serverId, plan.delayMs, plan.attempts, plan.maxAttempts, payload.lastError);
   }
 
+  private deferCrash(payload: UnexpectedManagedExit, uptimeMs: number | null, reason: string): void {
+    const serverId = payload.serverId;
+    this.clearTimer(serverId);
+    const policy = this.repo.getPolicy(serverId);
+    this.pending.set(serverId, {
+      attempt: Math.min(policy.attempts + 1, policy.maxAttempts),
+      maxAttempts: policy.maxAttempts,
+      restartAtMs: Date.now() + CRASH_RECOVERY_DEFER_MS,
+      reason:
+        reason === "maintenance"
+          ? "Waiting for the Maintenance window to finish"
+          : "Waiting for another server operation to finish",
+    });
+    this.runtimeChange(serverId);
+    const timer = setTimeout(() => {
+      this.timers.delete(serverId);
+      this.pending.delete(serverId);
+      this.runtimeChange(serverId);
+      // Maintenance (or the operator) may have started it in the meantime.
+      if (!this.started || this.processes.isActive(serverId)) return;
+      this.handleCrash(payload, uptimeMs);
+    }, CRASH_RECOVERY_DEFER_MS);
+    timer.unref?.();
+    this.timers.set(serverId, timer);
+  }
+
   private scheduleTimer(
     serverId: string,
     delayMs: number,
@@ -276,9 +324,25 @@ export class CrashRecoveryService {
       locked: this.locks.isLocked(serverId),
       maintenanceActive: this.maintenanceActive(serverId),
     });
-    // Operator started it again, disabled/paused, or maintenance took over.
-    if (blocked !== null || server === null) return;
+    if (server === null) return;
+    // Operator started it again (or maintenance did): nothing left to recover.
     if (this.processes.isActive(serverId)) return;
+    if (blocked !== null) {
+      // A lock or Maintenance window only delays the retry; dropping it here
+      // left a crashed server down with no event and no further attempt.
+      if (isTransientCrashRecoveryBlock(blocked)) {
+        this.scheduleTimer(
+          serverId,
+          CRASH_RECOVERY_DEFER_MS,
+          attempt,
+          maxAttempts,
+          blocked === "maintenance"
+            ? "Waiting for the Maintenance window to finish"
+            : "Waiting for another server operation to finish",
+        );
+      }
+      return;
+    }
 
     try {
       await this.instances.start(serverId);

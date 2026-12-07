@@ -15,6 +15,22 @@ import {
   type StructuredLaunchArgs,
 } from "@shared/asa/structured-launch-options";
 
+/**
+ * `path` re-rooted from `oldRoot` to `newRoot` when it lies inside `oldRoot`
+ * (Windows, case-insensitive, either slash); otherwise `null`.
+ */
+export function rebaseInstallPath(path: string, oldRoot: string, newRoot: string): string | null {
+  const trimSlash = (value: string): string => value.replace(/[\\/]+$/, "");
+  const oldNorm = trimSlash(oldRoot).replace(/\//g, "\\");
+  const pathNorm = path.replace(/\//g, "\\");
+  if (oldNorm.length === 0) return null;
+  const lowerPath = pathNorm.toLowerCase();
+  const lowerOld = oldNorm.toLowerCase();
+  if (lowerPath === lowerOld) return trimSlash(newRoot);
+  if (!lowerPath.startsWith(`${lowerOld}\\`)) return null;
+  return `${trimSlash(newRoot)}${pathNorm.slice(oldNorm.length)}`;
+}
+
 interface ServerRow {
   id: string;
   name: string;
@@ -253,11 +269,42 @@ export class ServerRepository {
   }
 
   /** Narrow path update used by Move installation after verified copy. */
+  /**
+   * Point the profile at a new install folder. Backup rows (and a custom backup
+   * folder) that lived under the old install are re-pointed in the same
+   * transaction: otherwise they turn "missing on disk", the moved archives are
+   * re-imported as new unprotected rows, and retention can delete archives the
+   * operator had protected (audit N-H5).
+   */
   updateInstallDir(id: string, installDir: string): ServerProfile | null {
     const existing = this.get(id);
     if (existing === null) return null;
     const updatedAt = new Date().toISOString();
-    this.db.prepare(`UPDATE servers SET install_dir = ?, updated_at = ? WHERE id = ?`).run(installDir, updatedAt, id);
+    this.db.exec("BEGIN;");
+    try {
+      this.db.prepare(`UPDATE servers SET install_dir = ?, updated_at = ? WHERE id = ?`).run(installDir, updatedAt, id);
+      const backups = this.db.prepare(`SELECT id, path FROM backups WHERE server_id = ?`).all(id) as Array<{
+        id: string;
+        path: string;
+      }>;
+      const updateBackupPath = this.db.prepare(`UPDATE backups SET path = ? WHERE id = ?`);
+      for (const row of backups) {
+        const moved = rebaseInstallPath(row.path, existing.installDir, installDir);
+        if (moved !== null) updateBackupPath.run(moved, row.id);
+      }
+      const policy = this.db.prepare(`SELECT backup_dir FROM backup_policies WHERE server_id = ?`).get(id) as
+        { backup_dir: string | null } | undefined;
+      if (policy?.backup_dir != null) {
+        const movedDir = rebaseInstallPath(policy.backup_dir, existing.installDir, installDir);
+        if (movedDir !== null) {
+          this.db.prepare(`UPDATE backup_policies SET backup_dir = ? WHERE server_id = ?`).run(movedDir, id);
+        }
+      }
+      this.db.exec("COMMIT;");
+    } catch (error) {
+      this.db.exec("ROLLBACK;");
+      throw error;
+    }
     return this.get(id);
   }
 

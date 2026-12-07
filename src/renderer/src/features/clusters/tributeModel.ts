@@ -222,9 +222,17 @@ export function formatTributeDuration(seconds: number, key: ClusterWideTributeKe
   return parts.join(", ");
 }
 
-export function formatTributeExpiration(seconds: string | null, fallback: string, key: ClusterWideTributeKey): string {
+/**
+ * Table copy for an expiration: the readable duration ("1 day") as the value, with the
+ * saved seconds ("86,400 seconds") kept for a tooltip, since the INI stores seconds.
+ */
+export function formatTributeExpiration(
+  seconds: string | null,
+  fallback: string,
+  key: ClusterWideTributeKey,
+): { label: string; detail: string | null } {
   const value = Number(seconds ?? fallback);
-  if (!Number.isFinite(value)) return seconds ?? "Missing";
+  if (!Number.isFinite(value)) return { label: seconds ?? "Missing", detail: null };
   const savedValue = `${value.toLocaleString("en-US")} second${Math.abs(value) === 1 ? "" : "s"}`;
-  return `${savedValue} (${formatTributeDuration(value, key)})`;
+  return { label: formatTributeDuration(value, key), detail: savedValue };
 }

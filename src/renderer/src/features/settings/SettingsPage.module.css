@@ -428,6 +428,16 @@
   background: var(--newgen-metal-panel) !important;
 }
 
+/* The content panel matches the category rail: same edge, same radius, same top line. */
+:global([data-mantine-color-scheme="dark"]) .layout .panel {
+  max-width: none;
+  margin-inline: 0;
+  border: 1px solid var(--newgen-metal-edge);
+  border-radius: 12px;
+  background: linear-gradient(155deg, #1c2b39f2, #121c26f4);
+  box-shadow: 0 5px 15px #09131d66;
+}
+
 :global([data-mantine-color-scheme="dark"]) .settingRow,
 :global([data-mantine-color-scheme="dark"]) .settingGroup,
 :global([data-mantine-color-scheme="dark"]) .settingBlock {
