@@ -27,6 +27,30 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.33.0",
+    date: "2026-12-07",
+    sections: [
+      {
+        title: "Changed",
+        items: [
+          "Backups, Logs, Downloads, Clusters, Settings and Hosted resources share the framed Monolith layout of Overview and the server workspace.",
+          "Richer backup health cards, severity rails in Logs, and a larger row for the running download.",
+          "Stopped servers on Overview show slots, mods, cluster and version. Force close and Delete server sit in a separate Danger zone.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "A crash during maintenance or while another task holds the server is retried, and a server killed at the readiness timeout is restarted.",
+          "INI changes queued while the server runs no longer overwrite edits made to the files by hand.",
+          "Move installation keeps backup locations and protection. Restore, delete and AsaApi work wait for other jobs on the same server.",
+          "Reinstalling AsaApi keeps your config.json files, and disabled plugins stay disabled after an update.",
+          "Panels and editors no longer undo a change you just made when an older refresh or an open editor arrives late.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.32.1",
     date: "2026-12-05",
     sections: [

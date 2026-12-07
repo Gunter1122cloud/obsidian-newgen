@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-07
+
 ### Changed
 
 - Backups, Logs, Downloads, Clusters, Settings and Hosted resources use a centred, framed layout with a metal header plate, matching Overview and the server workspace.
@@ -1270,6 +1272,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - Tracked in-repo TODO / historical planning docs (moved to local agent context).
 
 [Unreleased]: #unreleased
+[0.33.0]: #0330---2026-12-07
 [0.32.1]: #0321---2026-12-05
 [0.32.0]: #0320---2026-12-04
 [0.31.0]: #0310---2026-12-03
