@@ -17,6 +17,7 @@ import {
 import { IniConflictReviewError } from "@shared/ini/ini-conflict";
 import { applyIniSemanticOps, collectIniSemanticConflicts, type IniSemanticOp } from "@shared/ini/ini-semantic-ops";
 import { sanitizeServerIniPayload } from "@shared/ini/ini-text";
+import { threeWayMergeIniPayload } from "@shared/ini/ini-three-way-merge";
 import type { ServerIniChangedPush } from "@shared/ipc";
 import { MAX_INI_FILE_CHARS } from "@shared/ipc/primitives";
 import type {
@@ -186,7 +187,10 @@ export class IniService extends EventEmitter {
       const queued = this.withProfileOwnedKeys(serverId, sanitized);
       // Validate after profile-owned keys — passwords/SessionName can grow the string (#667).
       this.assertIniPayloadWithinLimit(queued);
-      this.options.pending.upsert(serverId, queued);
+      // The first draft of a queue remembers the disk it started from so flush
+      // can merge only what was changed (N-H4); later saves keep that base.
+      const base = current.pending ? null : (await this.readDiskSnapshot(serverId)).payload;
+      this.options.pending.upsert(serverId, queued, base);
       this.repo.addEvent(
         serverId,
         "server_updated",
@@ -267,7 +271,7 @@ export class IniService extends EventEmitter {
       if (this.options === undefined) {
         throw new Error("Pending INI queue is not configured");
       }
-      this.options.pending.upsert(serverId, next);
+      this.options.pending.upsert(serverId, next, pending === null ? disk.payload : null);
       this.emitChanged(serverId, true);
       return;
     }
@@ -304,7 +308,15 @@ export class IniService extends EventEmitter {
     }
 
     const disk = await this.readDiskSnapshot(serverId);
-    const sanitized = this.withProfileOwnedKeys(serverId, sanitizeServerIniPayload(pending.payload));
+    const draft = sanitizeServerIniPayload(pending.payload);
+    // Merge only the queued changes onto the current files, so edits made on
+    // disk after the draft was queued survive the flush (N-H4). Drafts from
+    // older builds have no base and keep the whole-file behaviour.
+    const merged =
+      pending.base === null
+        ? { payload: draft, conflicts: [] }
+        : threeWayMergeIniPayload(sanitizeServerIniPayload(pending.base), draft, disk.payload);
+    const sanitized = this.withProfileOwnedKeys(serverId, merged.payload);
     const preview = this.previewWithCurrent(disk.payload, sanitized);
     if (!preview.valid) {
       throw new Error(`Invalid pending INI: ${preview.issues.map((i) => `${i.fileKey}: ${i.message}`).join(" | ")}`);
@@ -318,6 +330,15 @@ export class IniService extends EventEmitter {
       "info",
       `Pending INI applied to disk (${preview.changedCount} changes)`,
     );
+    if (merged.conflicts.length > 0) {
+      const keys = merged.conflicts.map((c) => `${c.section}/${c.key}`);
+      this.repo.addEvent(
+        serverId,
+        "server_updated",
+        "warning",
+        `Pending INI overrode ${keys.length} key(s) that were also changed on disk while the server ran: ${keys.slice(0, 10).join(", ")}${keys.length > 10 ? ", …" : ""}`,
+      );
+    }
     this.emitChanged(serverId, false);
     return true;
   }
