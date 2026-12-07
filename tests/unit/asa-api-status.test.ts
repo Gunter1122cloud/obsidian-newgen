@@ -127,18 +127,34 @@ describe("asa-api inject mode", () => {
     const active = join(win64, "Version.dll");
     const disabled = join(win64, "Version.dll.yark-off");
     await writeFile(active, "v");
+    await mkdir(join(win64, "ArkApi"), { recursive: true });
+    await writeFile(join(win64, "ArkApi", "AsaApi.dll"), "core");
 
-    syncAsaApiVersionDll(root, "off");
+    expect(syncAsaApiVersionDll(root, "off")).toBe("parked");
     expect(existsSync(active)).toBe(false);
     expect(existsSync(disabled)).toBe(true);
 
-    syncAsaApiVersionDll(root, "versionDll");
+    expect(syncAsaApiVersionDll(root, "versionDll")).toBe("restored");
     expect(existsSync(active)).toBe(true);
     expect(existsSync(disabled)).toBe(false);
 
     syncAsaApiVersionDll(root, "loader");
     expect(existsSync(active)).toBe(false);
     expect(existsSync(disabled)).toBe(true);
+  });
+
+  it("leaves a non-AsaApi Version.dll alone when AsaApi is off (N-M7)", async () => {
+    root = await mkdtemp(join(tmpdir(), "yark-asaapi-foreign-"));
+    const win64 = join(root, "ShooterGame", "Binaries", "Win64");
+    await mkdir(win64, { recursive: true });
+    const active = join(win64, "Version.dll");
+    await writeFile(active, "someone-else");
+
+    expect(syncAsaApiVersionDll(root, "off")).toBe("left-foreign");
+    expect(existsSync(active)).toBe(true);
+    // Loader mode must still park it: a side-loaded DLL breaks AsaApiLoader starts.
+    expect(syncAsaApiVersionDll(root, "loader")).toBe("parked");
+    expect(existsSync(active)).toBe(false);
   });
 
   it("prefers a fresh Version.dll over a stale YARK-off park when both exist", async () => {
@@ -149,6 +165,8 @@ describe("asa-api inject mode", () => {
     const disabled = join(win64, "Version.dll.yark-off");
     await writeFile(disabled, "OLD");
     await writeFile(active, "NEW");
+    await mkdir(join(win64, "ArkApi"), { recursive: true });
+    await writeFile(join(win64, "ArkApi", "AsaApi.dll"), "core");
 
     // Start / toggle with AsaApi off must park the fresh extract, not delete it.
     syncAsaApiVersionDll(root, "off");

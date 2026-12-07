@@ -140,7 +140,7 @@ export function startManagedProcess(
   }
   const injectMode = resolveAsaApiInjectMode(profile);
   const viaLoader = injectMode === "loader";
-  syncAsaApiVersionDll(profile.installDir, injectMode);
+  const versionDllSync = syncAsaApiVersionDll(profile.installDir, injectMode);
 
   const binary = resolveLaunchBinaryPath(profile);
   const gameBinary = serverBinaryPath(profile.installDir);
@@ -173,6 +173,19 @@ export function startManagedProcess(
 
   const asaApiLoading = injectMode !== "off";
   host.appendRuntimeLog(profile.id, "system", `Starting process ${binary}`);
+  if (versionDllSync === "parked") {
+    host.appendRuntimeLog(
+      profile.id,
+      "warning",
+      `Version.dll renamed to Version.dll.yark-off (${injectMode === "loader" ? "AsaApiLoader mode must not side-load it" : "AsaApi is off for this server"}). Turn AsaApi on in the AsaApi tab to load plugins again.`,
+    );
+  } else if (versionDllSync === "left-foreign") {
+    host.appendRuntimeLog(
+      profile.id,
+      "warning",
+      "AsaApi is off, but a Version.dll that is not the AsaApi loader is in Win64 — left untouched; it will still be side-loaded.",
+    );
+  }
   if (injectMode === "versionDll") {
     host.appendRuntimeLog(profile.id, "system", "AsaApi Version.dll mode — starting ArkAscendedServer.exe directly");
   } else if (viaLoader) {

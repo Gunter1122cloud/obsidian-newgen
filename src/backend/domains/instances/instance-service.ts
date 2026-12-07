@@ -294,7 +294,17 @@ export class InstanceService extends EventEmitter {
       }
       const merged = await prepare(applyServerProfilePatch(existing, patch), existing);
       if (patch.group === "asaApi") {
-        syncAsaApiVersionDllForProfile(existing.installDir, merged);
+        const synced = syncAsaApiVersionDllForProfile(existing.installDir, merged);
+        if (synced === "parked") {
+          this.repo.addEvent(
+            id,
+            "server_updated",
+            "warning",
+            `Version.dll renamed to Version.dll.yark-off for "${existing.name}" — AsaApi plugins will not load until AsaApi is turned back on`,
+          );
+        } else if (synced === "restored") {
+          this.repo.addEvent(id, "server_updated", "info", `Version.dll restored for "${existing.name}" (AsaApi on)`);
+        }
       }
       return this.update(id, merged);
     });

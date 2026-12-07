@@ -1,5 +1,5 @@
 import { existsSync, renameSync, rmSync } from "node:fs";
-import { asaApiVersionDllDisabledPath, asaApiVersionDllPath } from "./asa-api-paths";
+import { asaApiCoreDllPath, asaApiVersionDllDisabledPath, asaApiVersionDllPath } from "./asa-api-paths";
 
 export type AsaApiInjectMode = "off" | "versionDll" | "loader";
 
@@ -19,7 +19,16 @@ export function resolveAsaApiInjectMode(profile: { useAsaApi?: boolean; useAsaAp
  * Version.dll while a parked copy remained), prefer the active file — never
  * delete the fresh DLL in favor of a stale park.
  */
-export function syncAsaApiVersionDll(installDir: string, mode: AsaApiInjectMode): void {
+/**
+ * What the sync did, so callers can tell the operator (audit N-M7):
+ * - `parked`: Version.dll was renamed to `.yark-off`
+ * - `restored`: a parked copy was put back
+ * - `left-foreign`: AsaApi is off and Version.dll does not look like the
+ *   AsaApi loader (no ArkApi\AsaApi.dll), so it was left alone
+ */
+export type AsaApiVersionDllSyncResult = "none" | "parked" | "restored" | "left-foreign";
+
+export function syncAsaApiVersionDll(installDir: string, mode: AsaApiInjectMode): AsaApiVersionDllSyncResult {
   const active = asaApiVersionDllPath(installDir);
   const disabled = asaApiVersionDllDisabledPath(installDir);
 
@@ -28,11 +37,11 @@ export function syncAsaApiVersionDll(installDir: string, mode: AsaApiInjectMode)
       if (existsSync(disabled)) {
         rmSync(disabled, { force: true });
       }
-      return;
+      return "none";
     }
     if (existsSync(disabled)) {
       renameSync(disabled, active);
-      return;
+      return "restored";
     }
     throw new Error(
       `version.dll was not found at ${active}. Install AsaApi from the AsaApi tab (includes the Version.dll loader).`,
@@ -40,18 +49,24 @@ export function syncAsaApiVersionDll(installDir: string, mode: AsaApiInjectMode)
   }
 
   // off or loader — side-load must not fire when starting ArkAscendedServer.exe
-  if (!existsSync(active)) return;
+  if (!existsSync(active)) return "none";
+  if (mode === "off" && !existsSync(asaApiCoreDllPath(installDir))) {
+    // Not the AsaApi loader (or AsaApi was installed by hand elsewhere): an
+    // AsaApi-off profile has no reason to touch someone else's Version.dll.
+    return "left-foreign";
+  }
   if (existsSync(disabled)) {
     // Stale park + fresh extract: drop the park, then park the active copy.
     rmSync(disabled, { force: true });
   }
   renameSync(active, disabled);
+  return "parked";
 }
 
 /** Sync Version.dll from profile Load-on-Start / loader flags (#243). */
 export function syncAsaApiVersionDllForProfile(
   installDir: string,
   profile: { useAsaApi?: boolean; useAsaApiLoader?: boolean },
-): void {
-  syncAsaApiVersionDll(installDir, resolveAsaApiInjectMode(profile));
+): AsaApiVersionDllSyncResult {
+  return syncAsaApiVersionDll(installDir, resolveAsaApiInjectMode(profile));
 }
