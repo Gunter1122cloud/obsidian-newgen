@@ -101,7 +101,10 @@ export function createAdoptedChildHandle(pid: number, identity?: AdoptedChildIde
     void identity
       .queryIdentity(pid)
       .then((live) => {
-        if (live === null || (live.osCreationTime !== null && live.osCreationTime !== identity.expectedOsCreationTime)) {
+        if (
+          live === null ||
+          (live.osCreationTime !== null && live.osCreationTime !== identity.expectedOsCreationTime)
+        ) {
           markExited(1);
         }
       })

@@ -56,7 +56,6 @@ import {
 export type { StopServerOptions } from "./instance-stop";
 export type { InstanceServiceOptions } from "./instance-start-options";
 
-
 /**
  * Instance orchestration service: validated CRUD + lifecycle.
  */

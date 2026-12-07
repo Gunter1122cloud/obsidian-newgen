@@ -122,7 +122,12 @@ export function threeWayMergeIniPayload(
   draft: ServerIniPayload,
   disk: ServerIniPayload,
 ): { payload: ServerIniPayload; conflicts: IniMergeConflict[] } {
-  const gus = threeWayMergeIniText(base.gameUserSettings, draft.gameUserSettings, disk.gameUserSettings, "gameUserSettings");
+  const gus = threeWayMergeIniText(
+    base.gameUserSettings,
+    draft.gameUserSettings,
+    disk.gameUserSettings,
+    "gameUserSettings",
+  );
   const game = threeWayMergeIniText(base.game, draft.game, disk.game, "game");
   return {
     payload: { gameUserSettings: gus.text, game: game.text },

@@ -584,9 +584,9 @@ describe("InstanceService exclusive file work (audit N-H6 / N-M9)", () => {
     const source = profile();
     const { service, repo } = harness([source]);
 
-    await expect(
-      service.delete(source.id, { deleteInstallFiles: false }, { hasOtherJob: () => true }),
-    ).rejects.toThrow(/install\/update job/);
+    await expect(service.delete(source.id, { deleteInstallFiles: false }, { hasOtherJob: () => true })).rejects.toThrow(
+      /install\/update job/,
+    );
     expect(repo.delete).not.toHaveBeenCalled();
   });
 

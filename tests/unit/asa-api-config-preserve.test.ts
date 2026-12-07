@@ -3,10 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { zipDirectory } from "@backend/domains/backups/backup-archive";
-import {
-  extractZipPreservingConfigs,
-  isOperatorConfigFile,
-} from "@backend/domains/asa-api/asa-api-config-preserve";
+import { extractZipPreservingConfigs, isOperatorConfigFile } from "@backend/domains/asa-api/asa-api-config-preserve";
 
 const dirs: string[] = [];
 

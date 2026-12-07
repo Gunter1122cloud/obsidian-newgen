@@ -64,7 +64,11 @@ export class InstanceDelete {
     });
   }
 
-  async delete(id: string, options: DeleteServerOptions, busy?: { hasOtherJob?: (id: string) => boolean }): Promise<void> {
+  async delete(
+    id: string,
+    options: DeleteServerOptions,
+    busy?: { hasOtherJob?: (id: string) => boolean },
+  ): Promise<void> {
     if (this.deps.processes.isActive(id)) {
       throw new Error("Cannot delete a server while it is running");
     }
@@ -134,6 +138,11 @@ export class InstanceDelete {
     }
 
     repo.delete(id);
-    repo.addEvent(null, "server_deleted", "info", `Server "${profile.name}" deleted (profile + files at ${installDir})`);
+    repo.addEvent(
+      null,
+      "server_deleted",
+      "info",
+      `Server "${profile.name}" deleted (profile + files at ${installDir})`,
+    );
   }
 }

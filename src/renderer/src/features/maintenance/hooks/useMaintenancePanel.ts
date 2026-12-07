@@ -39,7 +39,7 @@ function pollIntervalMs(phase: MaintenancePolicyStatus["countdownPhase"]): numbe
  * Run one policy write. The generation moves on both sides of the request, so
  * a poll that started before or while it ran is dropped when it returns.
  */
-export async function runPolicyWrite<T>(generation: { current: number }, request: () => Promise<T>): Promise<T> {
+async function runPolicyWrite<T>(generation: { current: number }, request: () => Promise<T>): Promise<T> {
   generation.current += 1;
   try {
     return await request();

@@ -293,8 +293,7 @@ export class ServerRepository {
         if (moved !== null) updateBackupPath.run(moved, row.id);
       }
       const policy = this.db.prepare(`SELECT backup_dir FROM backup_policies WHERE server_id = ?`).get(id) as
-        | { backup_dir: string | null }
-        | undefined;
+        { backup_dir: string | null } | undefined;
       if (policy?.backup_dir != null) {
         const movedDir = rebaseInstallPath(policy.backup_dir, existing.installDir, installDir);
         if (movedDir !== null) {

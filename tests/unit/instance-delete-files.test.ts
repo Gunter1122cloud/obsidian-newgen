@@ -46,7 +46,9 @@ function makeProfile(installDir: string, id = "srv-1"): ServerProfile {
 }
 
 function makeService(repo: ServerRepository, processes: ProcessManager): InstanceService {
-  const backups = { hasServerWork: () => false } as unknown as import("@backend/domains/backups/backup-service").BackupService;
+  const backups = {
+    hasServerWork: () => false,
+  } as unknown as import("@backend/domains/backups/backup-service").BackupService;
   return new InstanceService(repo, processes, backups, new InstanceLockManager());
 }
 

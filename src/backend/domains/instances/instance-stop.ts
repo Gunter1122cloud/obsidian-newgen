@@ -212,10 +212,7 @@ export class InstanceStop {
             percent: 25,
           }),
         );
-        const finishResult = await this.dependencies.processes.finishGracefulStop(
-          runtimeProfile,
-          preparation.handle,
-        );
+        const finishResult = await this.dependencies.processes.finishGracefulStop(runtimeProfile, preparation.handle);
         if (finishResult === "replaced") {
           throw new Error("The original process was replaced during stop; the new process was left running");
         }

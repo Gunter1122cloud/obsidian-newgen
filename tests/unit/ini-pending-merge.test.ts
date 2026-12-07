@@ -84,7 +84,11 @@ describe("IniService pending flush keeps edits made on disk meanwhile (N-H4)", (
     const cfg = join(installDir, "ShooterGame", "Saved", "Config", "WindowsServer");
     mkdirSync(cfg, { recursive: true });
     writeFileSync(join(cfg, "GameUserSettings.ini"), "[ServerSettings]\nXPMultiplier=1\n", "utf8");
-    writeFileSync(join(cfg, "Game.ini"), "[/script/shootergame.shootergamemode]\nbUseSingleplayerSettings=False\n", "utf8");
+    writeFileSync(
+      join(cfg, "Game.ini"),
+      "[/script/shootergame.shootergamemode]\nbUseSingleplayerSettings=False\n",
+      "utf8",
+    );
 
     const profile = makeProfile(installDir);
     const repo = { get: () => profile, addEvent: vi.fn() } as unknown as ServerRepository;
@@ -120,7 +124,11 @@ describe("IniService pending flush keeps edits made on disk meanwhile (N-H4)", (
     dirs.push(installDir);
     const cfg = join(installDir, "ShooterGame", "Saved", "Config", "WindowsServer");
     mkdirSync(cfg, { recursive: true });
-    writeFileSync(join(cfg, "GameUserSettings.ini"), "[ServerSettings]\nXPMultiplier=1\nTamingSpeedMultiplier=1\n", "utf8");
+    writeFileSync(
+      join(cfg, "GameUserSettings.ini"),
+      "[ServerSettings]\nXPMultiplier=1\nTamingSpeedMultiplier=1\n",
+      "utf8",
+    );
     writeFileSync(join(cfg, "Game.ini"), "", "utf8");
 
     const profile = makeProfile(installDir);
