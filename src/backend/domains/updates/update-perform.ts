@@ -590,6 +590,14 @@ export class UpdatePerformer {
         if (wasRunning) {
           this.checkpointJob(job, "rollback-restarting-server");
           await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+          // The server plays on after the rollback restart, so the old
+          // pre-update backups go stale: a retry must take fresh ones, or a
+          // second rollback would drop the gameplay in between (audit N-L5).
+          if (job !== undefined) {
+            job.context.preUpdateBackupIds = [];
+            job.context.rollbackRestoredBackupIds = [];
+            this.checkpointJob(job, "rollback-restarting-server");
+          }
           const rollbackHealthy = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS, {
             ignoreCancellation: true,
           });
