@@ -116,6 +116,75 @@ export function toServerFormState(
   };
 }
 
+function sameIdList(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((id, index) => id === right[index]);
+}
+
+/**
+ * Put the operator's form edits on top of the latest saved profile.
+ *
+ * The workspace form is not remounted when mods, cluster, or auto-start change
+ * elsewhere (Mods tab, cluster modals), so its own copy of those fields can be
+ * stale. A field the operator did not touch takes the latest value; for the mod
+ * lists only the form's own adds, removes, and enable/disable flips are applied.
+ */
+export function rebaseServerFormOnLatest(
+  state: ServerFormState,
+  baseline: ServerFormState,
+  latest: ServerFormState,
+): ServerFormState {
+  const next = { ...latest };
+  const scalarKeys = (Object.keys(state) as Array<keyof ServerFormState>).filter(
+    (key) => key !== "mods" && key !== "disabledMods" && key !== "modMetadataCache",
+  );
+  for (const key of scalarKeys) {
+    if (state[key] !== baseline[key]) {
+      (next as Record<string, unknown>)[key] = state[key];
+    }
+  }
+
+  const modsTouched =
+    !sameIdList(state.mods, baseline.mods) ||
+    !sameIdList(state.disabledMods, baseline.disabledMods) ||
+    state.modMetadataCache !== baseline.modMetadataCache;
+  if (!modsTouched) return next;
+
+  const baseMods = new Set(baseline.mods);
+  const formMods = new Set(state.mods);
+  const removed = new Set(baseline.mods.filter((id) => !formMods.has(id)));
+  const added = state.mods.filter((id) => !baseMods.has(id));
+  const mods = [...latest.mods.filter((id) => !removed.has(id))];
+  for (const id of added) {
+    if (!mods.includes(id)) mods.push(id);
+  }
+
+  const baseDisabled = new Set(baseline.disabledMods);
+  const formDisabled = new Set(state.disabledMods);
+  const disabled = new Set(latest.disabledMods);
+  for (const id of state.mods) {
+    const wasDisabled = baseMods.has(id) ? baseDisabled.has(id) : null;
+    const isDisabled = formDisabled.has(id);
+    if (wasDisabled === isDisabled) continue;
+    if (isDisabled) disabled.add(id);
+    else disabled.delete(id);
+  }
+  const modSet = new Set(mods);
+  const modMetadataCache: Record<string, ModMetadata> = { ...latest.modMetadataCache };
+  for (const id of added) {
+    const detail = state.modMetadataCache[id];
+    if (detail !== undefined) modMetadataCache[id] = detail;
+  }
+  for (const id of Object.keys(modMetadataCache)) {
+    if (!modSet.has(id)) delete modMetadataCache[id];
+  }
+  return {
+    ...next,
+    mods,
+    disabledMods: [...disabled].filter((id) => modSet.has(id)),
+    modMetadataCache,
+  };
+}
+
 export function serverFormToInput(
   state: ServerFormState,
   isCreate: boolean,
