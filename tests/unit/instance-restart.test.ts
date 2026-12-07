@@ -259,24 +259,45 @@ describe("InstanceService.restart", () => {
     expect(processes.start).not.toHaveBeenCalled();
   });
 
-  it("aborts when SaveWorld fails and the process is force-killed", async () => {
+  it("still starts again (with a warning) when SaveWorld fails and the process is force-killed (N-H3)", async () => {
     const profile = makeProfile();
     const repo = makeRepo(profile);
     const processes = makeProcesses(profile);
-    vi.mocked(processes.beginGracefulStop).mockResolvedValue({
-      phase: "killed",
-      handle: null,
+    vi.mocked(processes.beginGracefulStop).mockImplementation(async () => {
+      vi.mocked(processes.isActive).mockReturnValue(false);
+      return { phase: "killed", handle: null };
     });
     const backups = {
-      createPreRestartBackup: vi.fn(),
+      createPreRestartBackup: vi.fn(async () => []),
     } as unknown as BackupService;
 
     const service = new InstanceService(repo, processes, backups, new InstanceLockManager());
 
-    await expect(service.restart(profile.id)).rejects.toThrow(/SaveWorld failed and the process was force-killed/);
-    expect(backups.createPreRestartBackup).not.toHaveBeenCalled();
-    expect(processes.start).not.toHaveBeenCalled();
+    await service.restart(profile.id);
     expect(processes.finishGracefulStop).not.toHaveBeenCalled();
+    expect(backups.createPreRestartBackup).toHaveBeenCalledTimes(1);
+    expect(processes.start).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(repo.addEvent).mock.calls.some((call) => String(call[3]).includes("force-killed"))).toBe(true);
+  });
+
+  it("restarts normally when SaveWorld fails but DoExit closes the server cleanly (N-H3)", async () => {
+    const profile = makeProfile();
+    const repo = makeRepo(profile);
+    const processes = makeProcesses(profile);
+    vi.mocked(processes.beginGracefulStop).mockImplementation(async () => {
+      vi.mocked(processes.isActive).mockReturnValue(false);
+      return { phase: "exited", handle: null };
+    });
+    const backups = {
+      createPreRestartBackup: vi.fn(async () => []),
+    } as unknown as BackupService;
+
+    const service = new InstanceService(repo, processes, backups, new InstanceLockManager());
+
+    await service.restart(profile.id);
+    expect(processes.finishGracefulStop).not.toHaveBeenCalled();
+    expect(backups.createPreRestartBackup).toHaveBeenCalledTimes(1);
+    expect(processes.start).toHaveBeenCalledTimes(1);
   });
 
   it("rejects when another instance lock is held", async () => {

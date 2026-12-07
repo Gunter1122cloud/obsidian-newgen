@@ -425,7 +425,14 @@ export class InstanceService extends EventEmitter {
       const backupFailure = await this.stops.withCriticalJob(id, async () => {
         const outcome = await this.stops.enqueue(id, false);
         if (outcome === "killed") {
-          throw new Error("Restart aborted: SaveWorld failed and the process was force-killed");
+          // The process is already gone; aborting would only leave the server
+          // down. Bring it back from its last save and say so.
+          this.repo.addEvent(
+            id,
+            "server_stopped",
+            "warning",
+            `Restart of "${this.mustGet(id).name}": SaveWorld and DoExit failed, the process was force-killed — starting again from the last save`,
+          );
         }
         if (outcome === "absent" || outcome === "noop") {
           throw new Error("Restart aborted: server is not running");

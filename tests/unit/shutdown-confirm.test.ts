@@ -165,6 +165,30 @@ describe("beginGracefulStop", () => {
     expect(host.logs).toContain("SaveWorld sent");
     expect(host.terminateManaged).not.toHaveBeenCalled();
   });
+
+  it("reports a clean DoExit close as exited, not killed, when SaveWorld fails (N-H3)", async () => {
+    const managed = managedProcess();
+    (managed.child as { exitCode: number | null }).exitCode = 0;
+    const host = stopHost(managed, () => `${CLOSING}\n${MUTEX}\n${CLOSED}`, {
+      executeRcon: vi.fn(async (_profile, command: string) => {
+        if (command === "SaveWorld") throw new Error("rcon down");
+        return "";
+      }),
+    });
+    await expect(beginGracefulStop(host, profile)).resolves.toEqual({ phase: "exited", handle: null });
+    expect(host.terminateManaged).not.toHaveBeenCalled();
+  });
+
+  it("still reports killed when DoExit also fails", async () => {
+    const managed = managedProcess();
+    const host = stopHost(managed, () => "", {
+      executeRcon: vi.fn(async () => {
+        throw new Error("rcon down");
+      }),
+    });
+    await expect(beginGracefulStop(host, profile)).resolves.toEqual({ phase: "killed", handle: null });
+    expect(host.terminateManaged).toHaveBeenCalled();
+  });
 });
 
 describe("finishGracefulStop", () => {
