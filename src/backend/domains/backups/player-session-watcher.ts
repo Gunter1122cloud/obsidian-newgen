@@ -14,6 +14,14 @@ const RCON_HOST = "127.0.0.1";
 const DEFAULT_POLL_MS = 10_000;
 const PLAYER_PROFILE_RE = /\.(arkprofile)(\.bak)?$/i;
 const RECENT_BACKUP_DEDUP_MS = 90_000;
+/**
+ * The `.arkprofile` safety-net scan walks SavedArks + SaveGames; doing that
+ * every RCON poll on every map was needless disk I/O (audit N-L6). ARK flushes
+ * profiles on save/leave, so a minute is plenty for a backstop.
+ */
+const DEFAULT_PROFILE_SCAN_MS = 60_000;
+/** SavedArks/<Map>/<id>.arkprofile sits at depth 1; leave room for cluster subfolders. */
+const PROFILE_SCAN_MAX_DEPTH = 3;
 
 /** Prefer persistent session; falls back to one-shot `rconExec`. */
 export type ListPlayersExecutor = (serverId: string) => Promise<string>;
@@ -44,6 +52,7 @@ export class PlayerSessionWatcher extends EventEmitter {
   private readonly onlineByServer = new Map<string, Map<string, ListedPlayer>>();
   private readonly profileMtimes = new Map<string, Map<string, number>>();
   private readonly profileScanSeeded = new Set<string>();
+  private readonly lastProfileScanAt = new Map<string, number>();
   private readonly recentSessionBackupAt = new Map<string, number>();
   private readonly rconFailStreak = new Map<string, number>();
   private readonly lastPlayersPush = new Map<string, { error: string | null; fingerprint: string }>();
@@ -54,6 +63,7 @@ export class PlayerSessionWatcher extends EventEmitter {
     private readonly servers: ServerRepository,
     private readonly processes: ProcessManager,
     private readonly pollMs = DEFAULT_POLL_MS,
+    private readonly profileScanMs = DEFAULT_PROFILE_SCAN_MS,
   ) {
     super();
   }
@@ -101,6 +111,7 @@ export class PlayerSessionWatcher extends EventEmitter {
     this.onlineByServer.clear();
     this.profileMtimes.clear();
     this.profileScanSeeded.clear();
+    this.lastProfileScanAt.clear();
     this.recentSessionBackupAt.clear();
     this.rconFailStreak.clear();
     this.lastPlayersPush.clear();
@@ -172,6 +183,7 @@ export class PlayerSessionWatcher extends EventEmitter {
       this.onlineByServer.delete(server.id);
       this.profileMtimes.delete(server.id);
       this.profileScanSeeded.delete(server.id);
+      this.lastProfileScanAt.delete(server.id);
       this.rconFailStreak.delete(server.id);
       // Avoid a quiet empty push every poll tick for stopped servers — that
       // was remounting workspace chrome (tooltips/menus) every ~10s.
@@ -224,7 +236,11 @@ export class PlayerSessionWatcher extends EventEmitter {
       }
     }
 
-    await this.scanProfileFiles(server);
+    const lastScan = this.lastProfileScanAt.get(server.id);
+    if (lastScan === undefined || Date.now() - lastScan >= this.profileScanMs) {
+      this.lastProfileScanAt.set(server.id, Date.now());
+      await this.scanProfileFiles(server);
+    }
   }
 
   private async flushOnlineAsDisconnect(serverId: string): Promise<void> {
@@ -335,14 +351,14 @@ function playerSearchRoots(server: ServerProfile): string[] {
   return [join(savedRoot, "SavedArks"), join(savedRoot, "SaveGames")];
 }
 
-async function listFilesRecursive(root: string): Promise<string[]> {
+async function listFilesRecursive(root: string, depth = 0): Promise<string[]> {
   if (!existsSync(root)) return [];
   const out: string[] = [];
   const entries = await readdir(root, { withFileTypes: true });
   for (const entry of entries) {
     const full = join(root, entry.name);
     if (entry.isDirectory()) {
-      out.push(...(await listFilesRecursive(full)));
+      if (depth < PROFILE_SCAN_MAX_DEPTH) out.push(...(await listFilesRecursive(full, depth + 1)));
     } else if (entry.isFile()) {
       out.push(full);
     }
