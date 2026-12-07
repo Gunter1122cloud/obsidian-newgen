@@ -443,7 +443,11 @@ describe("InstanceService cloning", () => {
       rconPort: 27030,
     };
 
-    const plain = await service.cloneWithParams(source.id, { ...params, name: "Plain", installDir: "D:/A/" });
+    const plain = await service.cloneWithParams(source.id, {
+      ...params,
+      name: "Plain",
+      installDir: "D:/Custom/CloneA/",
+    });
     expect(plain.autoStart).toBe(false);
     expect(plain.clusterId).toBe("uk");
 
@@ -453,7 +457,7 @@ describe("InstanceService cloning", () => {
       gamePort: 7797,
       queryPort: 27035,
       rconPort: 27040,
-      installDir: "D:/B/",
+      installDir: "D:/Custom/CloneB/",
       copyInstallFolder: true,
     });
     expect(copied.autoStart).toBe(false);
@@ -563,7 +567,23 @@ describe("InstanceService exclusive file work (audit N-H6 / N-M9)", () => {
     const source = profile();
     const { service, locks } = harness([source]);
     expect(service.shouldBlockAppQuit()).toBe(false);
-    for (const purpose of ["restore", "asa-api-install", "move-install", "update"]) {
+    // SteamCMD jobs are durable and resume on the next launch; a download may run
+    // for hours, so they must never hold quit.
+    for (const purpose of ["install-files", "update", "verify-files"]) {
+      let release: () => void = () => undefined;
+      const held = locks.withLock(
+        source.id,
+        purpose,
+        () =>
+          new Promise<void>((resolve) => {
+            release = resolve;
+          }),
+      );
+      expect(service.shouldBlockAppQuit()).toBe(false);
+      release();
+      await held;
+    }
+    for (const purpose of ["restore", "asa-api-install", "move-install", "delete"]) {
       let release: () => void = () => undefined;
       const held = locks.withLock(
         source.id,

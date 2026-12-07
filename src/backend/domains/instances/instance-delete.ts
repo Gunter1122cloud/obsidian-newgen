@@ -16,14 +16,14 @@ export interface DeleteServerOptions {
 /**
  * Lock purposes whose file work (robocopy children, half-extracted archives,
  * half-restored saves) must finish before the app quits (audit N-L7).
+ *
+ * SteamCMD jobs (install-files, update, verify-files, rollback recovery) are
+ * deliberately not listed: they are durable critical jobs that resume on the
+ * next launch, and a download can run for hours, so they must not hold quit.
  */
 export const QUIT_BLOCKING_LOCK_PURPOSES = [
   "move-install",
   "move-install-cleanup",
-  "install-files",
-  "update",
-  "verify-files",
-  "update-rollback-recovery",
   "restore",
   "delete",
   "asa-api-install",
