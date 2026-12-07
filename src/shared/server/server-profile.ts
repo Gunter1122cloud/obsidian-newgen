@@ -49,6 +49,13 @@ export function applyServerProfilePatch(existing: ServerProfile, patch: ServerPr
       useAsaApiLoader: patch.useAsaApiLoader === true,
     };
   }
+  if (patch.group === "cluster") {
+    return {
+      ...base,
+      clusterId: patch.clusterId,
+      clusterDir: patch.clusterDir,
+    };
+  }
   return {
     ...base,
     mods: patch.mods,
@@ -115,6 +122,12 @@ export function isServerProfilePatch(value: unknown): value is ServerProfilePatc
   }
   if (body.group === "asaApi") {
     return typeof body.useAsaApi === "boolean" && typeof body.useAsaApiLoader === "boolean";
+  }
+  if (body.group === "cluster") {
+    return (
+      (body.clusterId === null || typeof body.clusterId === "string") &&
+      (body.clusterDir === null || typeof body.clusterDir === "string")
+    );
   }
   return false;
 }

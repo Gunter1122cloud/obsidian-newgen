@@ -107,7 +107,18 @@ type ServerProfileAsaApiPatch = {
   useAsaApiLoader: boolean;
 };
 
-export type ServerProfilePatch = ServerProfileLaunchPatch | ServerProfileModsPatch | ServerProfileAsaApiPatch;
+/** Cluster membership only, so cluster modals do not rewrite other groups (audit N-L11). */
+type ServerProfileClusterPatch = {
+  group: "cluster";
+  clusterId: string | null;
+  clusterDir: string | null;
+};
+
+export type ServerProfilePatch =
+  | ServerProfileLaunchPatch
+  | ServerProfileModsPatch
+  | ServerProfileAsaApiPatch
+  | ServerProfileClusterPatch;
 
 /** One native AsaApi plugin folder under Win64\\ArkApi\\Plugins (#243). */
 export interface AsaApiPluginInfo {

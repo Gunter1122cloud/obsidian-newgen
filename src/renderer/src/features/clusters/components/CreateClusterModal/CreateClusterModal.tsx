@@ -16,7 +16,6 @@ import {
   sharedPrefillClusterDir,
   listKnownClusterIds,
   suggestClusterId,
-  serverProfileToInput,
   toggleSelectedServerId,
   type CreateClusterStep,
 } from "../../createClusterModel";
@@ -101,12 +100,20 @@ export function CreateClusterModal(props: Props): ReactElement {
         const applied: ServerProfile[] = [];
         for (const candidate of selected) {
           const input = buildCreateClusterInput(candidate.server, clusterId, clusterDir);
-          const result = await window.api.updateServer(candidate.server.id, input);
+          const result = await window.api.updateServerPatch(candidate.server.id, {
+            group: "cluster",
+            clusterId: input.clusterId,
+            clusterDir: input.clusterDir,
+          });
           if (!result.ok) {
             const failMessage = result.error ?? "Could not create the cluster";
             const rollbackFailures: string[] = [];
             for (const previous of [...applied].reverse()) {
-              const rollback = await window.api.updateServer(previous.id, serverProfileToInput(previous));
+              const rollback = await window.api.updateServerPatch(previous.id, {
+                group: "cluster",
+                clusterId: previous.clusterId,
+                clusterDir: previous.clusterDir,
+              });
               if (!rollback.ok) {
                 rollbackFailures.push(previous.name);
               }
