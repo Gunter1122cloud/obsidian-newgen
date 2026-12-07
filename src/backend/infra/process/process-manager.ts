@@ -8,7 +8,7 @@ import {
 } from "@shared/settings/left-running";
 import { rconExec } from "../rcon/rcon-client";
 import type { AsaStartupFailure } from "@shared/asa/asa-startup-failure";
-import { createAdoptedChildHandle } from "./adopted-child";
+import { createAdoptedChildHandle, type AdoptedChildIdentityCheck } from "./adopted-child";
 import { killWinProcessTreeAsync } from "./kill-win-process-tree";
 import { queryWindowsProcessIdentity } from "./windows-process-identity";
 import { windowsProcessHasMainWindow } from "./windows-process-main-window";
@@ -84,7 +84,7 @@ export interface ProcessManagerOptions {
   /** Process factory override for lifecycle tests. */
   spawnProcess?: typeof spawnAsaProcess;
   /** Adopted-PID handle factory (Leave reattach tests). */
-  createAdoptedChild?: (pid: number) => ChildProcess;
+  createAdoptedChild?: (pid: number, identity?: AdoptedChildIdentityCheck) => ChildProcess;
   /** OS identity probe (crash-recovery checkpoints / Leave snapshot). */
   queryOsIdentity?: (pid: number) => Promise<LiveProcessIdentity | null>;
   /**
@@ -122,7 +122,7 @@ export class ProcessManager extends EventEmitter {
   private readonly readyProbeMinWaitMs: number;
   private readonly readySettleMs: number;
   private readonly spawnProcess: typeof spawnAsaProcess;
-  private readonly createAdoptedChild: (pid: number) => ChildProcess;
+  private readonly createAdoptedChild: (pid: number, identity?: AdoptedChildIdentityCheck) => ChildProcess;
   private readonly queryOsIdentity: (pid: number) => Promise<LiveProcessIdentity | null>;
   private readonly hasMainWindow: (pid: number) => Promise<boolean>;
   private readonly onProcessCheckpoint: ((record: LeftRunningProcessIdentity) => void) | null;
@@ -443,7 +443,13 @@ export class ProcessManager extends EventEmitter {
         this.processes.delete(serverId);
       },
       emitStatus: (serverId) => this.emitStatus(serverId),
-      createAdoptedChild: (pid) => this.createAdoptedChild(pid),
+      createAdoptedChild: (pid, osCreationTime) =>
+        this.createAdoptedChild(
+          pid,
+          osCreationTime === undefined
+            ? undefined
+            : { expectedOsCreationTime: osCreationTime, queryIdentity: (target) => this.queryOsIdentity(target) },
+        ),
       setManaged: (serverId, managed) => {
         this.processes.set(serverId, managed);
       },
