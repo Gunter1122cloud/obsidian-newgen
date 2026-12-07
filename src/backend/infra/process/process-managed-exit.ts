@@ -18,6 +18,8 @@ export interface ManagedExitProcess {
   logTailer: { stop(): void } | null;
   installDir: string;
   logSessionAnchor: AsaLogSessionAnchor;
+  /** See ReadyWaitManaged.readinessTimedOut. */
+  readinessTimedOut?: boolean;
 }
 
 export interface ManagedExitHost {
@@ -46,7 +48,11 @@ export function handleManagedProcessExit(
   code: number | null,
 ): void {
   const wasStopping = managed.status === "stopping";
-  const wasStarting = managed.status === "starting";
+  // A readiness timeout flips the status to "error" before YARK kills the
+  // process; that exit is still a failed start and must reach crash recovery.
+  const readinessTimedOut = managed.readinessTimedOut === true && managed.status === "error";
+  const timeoutError = readinessTimedOut ? managed.lastError : null;
+  const wasStarting = managed.status === "starting" || readinessTimedOut;
   const wasRunning = managed.status === "running";
   managed.readinessGeneration += 1;
   managed.logTailer?.stop();
@@ -92,11 +98,14 @@ export function handleManagedProcessExit(
     }
   }
   managed.status = "error";
-  managed.lastError = planManagedExitLastError({
-    wasStarting,
-    exitCode: code,
-    diagnosisSummary: diagnosis?.summary ?? null,
-  });
+  managed.lastError =
+    diagnosis === null && timeoutError !== null
+      ? timeoutError
+      : planManagedExitLastError({
+          wasStarting,
+          exitCode: code,
+          diagnosisSummary: diagnosis?.summary ?? null,
+        });
   host.emitUnexpectedExit({
     serverId,
     exitCode: code,

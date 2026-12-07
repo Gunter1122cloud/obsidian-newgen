@@ -138,7 +138,9 @@ export class CrashRecoveryService {
   }
 
   private readonly onUnexpectedExit = (payload: UnexpectedManagedExit): void => {
-    this.handleCrash(payload);
+    // A process that never became ready was not a healthy run, however long it
+    // tried (a 10-minute readiness timeout must not reset the attempt budget).
+    this.handleCrash(payload, payload.phase === "starting" ? 0 : this.uptimeMsFor(payload.serverId));
   };
 
   /**
