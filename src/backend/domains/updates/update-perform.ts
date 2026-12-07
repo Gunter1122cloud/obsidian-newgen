@@ -478,8 +478,8 @@ export class UpdatePerformer {
             })
           ) {
             this.appendSteamCmdConsole(`Restarting "${server.name}" after pause (server was running before update)…`);
-            await this.instances.startForMaintenance(serverId);
-            const healthy = await this.waitForHealthy(serverId, 90_000, {
+            await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+            const healthy = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS, {
               ignoreCancellation: true,
             });
             if (healthy.outcome !== "running") {
@@ -502,8 +502,8 @@ export class UpdatePerformer {
             })
           ) {
             this.appendSteamCmdConsole(`Restarting "${server.name}" after cancel (server was running before update)…`);
-            await this.instances.startForMaintenance(serverId);
-            const healthy = await this.waitForHealthy(serverId, 90_000, {
+            await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+            const healthy = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS, {
               ignoreCancellation: true,
             });
             if (healthy.outcome !== "running") {
@@ -688,8 +688,8 @@ export class UpdatePerformer {
 
         if (wasRunning) {
           this.checkpointJob(job, "restarting-server");
-          await this.instances.startForMaintenance(serverId);
-          const healthy = await this.waitForHealthy(serverId, 90_000);
+          await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
+          const healthy = await this.waitForHealthy(serverId, UPDATE_SERVER_STARTUP_TIMEOUT_MS);
           if (healthy.outcome !== "running") {
             throw new Error("Verification OK but the server did not return to running");
           }
@@ -735,7 +735,7 @@ export class UpdatePerformer {
             })
           ) {
             try {
-              await this.instances.startForMaintenance(serverId);
+              await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
             } catch {
               // The pause error is more relevant.
             }
@@ -744,7 +744,7 @@ export class UpdatePerformer {
         }
         if (wasRunning && !this.processes.isActive(serverId)) {
           try {
-            await this.instances.startForMaintenance(serverId);
+            await this.instances.startForMaintenance(serverId, { keepProcessOnReadinessTimeout: true });
           } catch {
             // The original error is more relevant.
           }

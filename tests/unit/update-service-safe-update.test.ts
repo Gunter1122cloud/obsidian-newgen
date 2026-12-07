@@ -480,7 +480,8 @@ describe("UpdateService safe update orchestration", () => {
     ).performVerifyServerFiles(h.profile.id, job);
 
     expect(h.instances.stop).not.toHaveBeenCalled();
-    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id);
+    // Audit N-M1: a slow boot must not be killed after 90 s mid-restart.
+    expect(h.instances.startForMaintenance).toHaveBeenCalledWith(h.profile.id, { keepProcessOnReadinessTimeout: true });
     expect(job.context.wasRunning).toBe(true);
     expect(h.order).toEqual(["steam", "start"]);
   });
