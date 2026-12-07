@@ -201,14 +201,22 @@ export function createServerLogsPanelActions(options: ServerLogsPanelActionOptio
 
   const confirmClearBackups = () => {
     const all = logs?.backups ?? [];
-    const deletable = all.filter((backup) => backup.status !== "running");
+    const notRunning = all.filter((backup) => backup.status !== "running");
+    // Protected backups are only deleted from the Backups tab (audit N-M8).
+    const deletable = notRunning.filter((backup) => !backup.isProtected);
     const ids = deletable.map((backup) => backup.id);
     const count = deletable.length;
-    const skippedRunning = all.length - count;
+    const skippedRunning = all.length - notRunning.length;
+    const skippedProtected = notRunning.length - count;
     if (count === 0) {
       showOperatorToast({
         title: "Logs",
-        message: skippedRunning > 0 ? "Cannot delete backups while one is still running." : "No backups to delete.",
+        message:
+          skippedRunning > 0
+            ? "Cannot delete backups while one is still running."
+            : skippedProtected > 0
+              ? "Only protected backups are listed; delete those from the Backups tab."
+              : "No backups to delete.",
       });
       return;
     }
@@ -220,6 +228,9 @@ export function createServerLogsPanelActions(options: ServerLogsPanelActionOptio
         ` backup archive${count === 1 ? "" : "s"} from disk and the database? This cannot be undone.`,
         skippedRunning > 0
           ? ` ${skippedRunning} running backup${skippedRunning === 1 ? "" : "s"} will be skipped.`
+          : "",
+        skippedProtected > 0
+          ? ` ${skippedProtected} protected backup${skippedProtected === 1 ? "" : "s"} will be kept.`
           : "",
       ]),
       confirmLabel: "Delete backups",

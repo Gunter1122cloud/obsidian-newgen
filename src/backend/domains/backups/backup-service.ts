@@ -544,15 +544,23 @@ export class BackupService extends EventEmitter {
     return { deleted, freedBytes };
   }
 
-  async deleteBackups(serverId: string, backupIds: string[]): Promise<number> {
+  /**
+   * Delete catalog rows and their files. Protected backups are refused unless
+   * `allowProtected` (the Backups tab confirms them by name) — audit N-M8.
+   * Every id is checked before anything is removed.
+   */
+  async deleteBackups(
+    serverId: string,
+    backupIds: string[],
+    options: { allowProtected?: boolean } = {},
+  ): Promise<number> {
     this.mustServer(serverId);
     const uniqueIds = [...new Set(backupIds.filter((id) => id.trim().length > 0))];
     if (uniqueIds.length === 0) {
       throw new Error("No backups selected");
     }
 
-    let deleted = 0;
-    for (const backupId of uniqueIds) {
+    const targets = uniqueIds.map((backupId) => {
       const backup = this.backups.getBackup(backupId);
       if (backup === null || backup.serverId !== serverId) {
         throw new Error(`Backup not found: ${backupId}`);
@@ -560,6 +568,17 @@ export class BackupService extends EventEmitter {
       if (backup.status === "running") {
         throw new Error(`Cannot delete a running backup: ${backupId}`);
       }
+      if (backup.isProtected && options.allowProtected !== true) {
+        throw new Error(
+          `Backup ${basename(backup.path)} is protected — remove its protection or delete it from the Backups tab`,
+        );
+      }
+      return backup;
+    });
+
+    let deleted = 0;
+    for (const backup of targets) {
+      const backupId = backup.id;
       const outcome = await removeBackupFilesSafely(backup, this.removalDeps());
       this.backups.deleteBackupRecord(backupId);
       deleted += 1;

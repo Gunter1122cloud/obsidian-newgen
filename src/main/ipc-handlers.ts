@@ -1058,11 +1058,11 @@ export function registerIpcHandlers(
     return backups.createManualBackup(serverId, kinds ?? undefined);
   });
 
-  handleValidated(IPC.backupsDelete, ipcArgSchemas[IPC.backupsDelete], ([serverId, backupIds]) => {
+  handleValidated(IPC.backupsDelete, ipcArgSchemas[IPC.backupsDelete], ([serverId, backupIds, options]) => {
     if (instances.isStopInProgress(serverId)) {
       throw new Error("Cannot delete backups while stop backup is in progress");
     }
-    return backups.deleteBackups(serverId, backupIds);
+    return backups.deleteBackups(serverId, backupIds, { allowProtected: options?.allowProtected === true });
   });
 
   handleValidated(IPC.backupsDeleteFailed, ipcArgSchemas[IPC.backupsDeleteFailed], ([serverId, kind]) => {

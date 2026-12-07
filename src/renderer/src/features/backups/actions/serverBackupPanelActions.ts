@@ -186,7 +186,8 @@ export function createServerBackupPanelActions(options: BackupPanelActionOptions
 
   const deleteBackupsByIds = (backupIds: string[]) =>
     runBusy(async () => {
-      const result = await window.api.deleteBackups(server.id, backupIds);
+      // The confirm dialogs below name protected rows, so this path may delete them.
+      const result = await window.api.deleteBackups(server.id, backupIds, { allowProtected: true });
       if (!result.ok) {
         showBackupError(result.error ?? "Could not delete backups");
         return;

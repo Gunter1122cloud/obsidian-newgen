@@ -720,7 +720,12 @@ export interface RendererApi {
   runLogCleanup(options?: LogCleanupOptions): Promise<IpcResult<LogCleanupResult>>;
   listBackups(serverId: string, limit?: number): Promise<IpcResult<BackupRecord[]>>;
   createManualBackup(serverId: string, kinds?: BackupKind[]): Promise<IpcResult<BackupRecord[]>>;
-  deleteBackups(serverId: string, backupIds: string[]): Promise<IpcResult<number>>;
+  /** `allowProtected` only after the operator confirmed deleting protected backups (audit N-M8). */
+  deleteBackups(
+    serverId: string,
+    backupIds: string[],
+    options?: { allowProtected?: boolean },
+  ): Promise<IpcResult<number>>;
   deleteFailedBackups(serverId: string, kind: BackupKind): Promise<IpcResult<number>>;
   restoreBackup(serverId: string, backupId: string, options?: RestoreBackupOptions): Promise<IpcResult<void>>;
   getBackupPolicy(serverId: string): Promise<IpcResult<BackupPolicyStatus>>;

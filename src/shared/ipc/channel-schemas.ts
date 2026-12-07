@@ -492,10 +492,11 @@ export const ipcArgSchemas = {
   ]),
   [IPC.backupsList]: ipcTuple(serverIdSchema, z.number().int().positive().max(5_000).nullish()),
   [IPC.backupsCreate]: ipcTuple(serverIdSchema, z.array(backupKindSchema).max(3).nullish()),
-  [IPC.backupsDelete]: z.tuple([
+  [IPC.backupsDelete]: ipcTuple(
     serverIdSchema,
     z.array(nonEmptyStringSchema("Backup id", MAX_BACKUP_ID_LENGTH)).max(MAX_BACKUP_IDS_PER_REQUEST),
-  ]),
+    z.object({ allowProtected: z.boolean().optional() }).strict().nullish(),
+  ),
   [IPC.backupsDeleteFailed]: z.tuple([serverIdSchema, backupKindSchema]),
   [IPC.backupsRestore]: ipcTuple(
     serverIdSchema,

@@ -1697,6 +1697,23 @@ describe("BackupService kinds and retention", () => {
     );
   });
 
+  it("refuses a protected backup unless allowProtected, and deletes nothing of the batch (N-M8)", async () => {
+    const created = await service.createManualBackup(profile.id, ["world", "ini"]);
+    const [first, second] = created;
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    if (first === undefined || second === undefined) return;
+    service.setBackupProtection(profile.id, second.id, true, "pre-wipe keep");
+
+    await expect(service.deleteBackups(profile.id, [first.id, second.id])).rejects.toThrow(/protected/i);
+    expect(repo.getBackup(first.id)).not.toBeNull();
+    expect(repo.getBackup(second.id)).not.toBeNull();
+
+    const deleted = await service.deleteBackups(profile.id, [first.id, second.id], { allowProtected: true });
+    expect(deleted).toBe(2);
+    expect(repo.getBackup(second.id)).toBeNull();
+  });
+
   it("deletes multiple selected backups", async () => {
     const created = await service.createManualBackup(profile.id, ["world", "ini"]);
     const player = await service.createPlayerSessionBackup(profile.id, "connect", "76561198000000000", "Alice");
