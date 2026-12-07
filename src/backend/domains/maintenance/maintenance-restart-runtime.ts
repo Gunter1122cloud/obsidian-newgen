@@ -547,12 +547,20 @@ export class MaintenanceRestartRuntime {
 
     state.phase = "warning";
     const offsets = resolveWarningOffsetLabels(warnings, this.presetTableForSource(state.source));
-    for (const label of offsets) {
-      const offsetMs = parseMaintenanceOffsetToMs(label);
-      if (offsetMs === null) continue;
-      if (state.firedOffsets.has(label)) continue;
-      if (remainingMs > offsetMs) continue;
-
+    // Several offsets can be due at once when the countdown arms late (manager
+    // started mid-window). Announce only the nearest one; the earlier ones
+    // would repeat the same remaining time (audit N-L2).
+    const due = offsets
+      .map((label) => ({ label, offsetMs: parseMaintenanceOffsetToMs(label) }))
+      .filter(
+        (entry): entry is { label: string; offsetMs: number } =>
+          entry.offsetMs !== null && !state.firedOffsets.has(entry.label) && remainingMs <= entry.offsetMs,
+      )
+      .sort((a, b) => a.offsetMs - b.offsetMs);
+    for (const stale of due.slice(1)) {
+      state.firedOffsets.add(stale.label);
+    }
+    for (const { label } of due.slice(0, 1)) {
       let broadcastOk = true;
       let broadcastError = "";
       try {

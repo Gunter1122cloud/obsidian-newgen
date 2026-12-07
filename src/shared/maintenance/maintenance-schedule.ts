@@ -126,8 +126,10 @@ export const MAINTENANCE_RCON_SOFT_FAIL_LIMIT = 3;
 
 /**
  * Extra wait after the dedicated reports ready before DestroyWildDinos (#488).
- * Ready-wait already settles ~15s after first RCON; this gives wildlife spawn
- * a short additional window (product range ~15–30s).
+ * Deliberately ten minutes (a8d9afc7): wildlife and mod spawners finish
+ * populating before the wipe, so it does not run on a half-spawned map. The
+ * maintenance window stays "active" meanwhile; crash recovery defers rather
+ * than skips during it (audit N-H1 / N-L1).
  */
 export const MAINTENANCE_WIPE_POST_READY_MS = 10 * 60 * 1_000;
 

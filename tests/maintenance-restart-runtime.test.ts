@@ -390,6 +390,35 @@ describe("MaintenanceRestartRuntime", () => {
     }
   });
 
+  it("announces only the nearest due offset when the countdown arms late (N-L2)", async () => {
+    vi.useFakeTimers();
+    try {
+      // Armed 4 min before restart: 30m/15m/10m/5m are all past due.
+      const now = new Date(2026, 5, 1, 11, 56, 0, 0);
+      vi.setSystemTime(now);
+      const policy = {
+        ...defaultMaintenancePolicy("s1", "t"),
+        restartEnabled: true,
+        restartDaysOfWeek: [now.getDay()],
+        restartTimeLocal: "12:00",
+        restartWarnings: {
+          preset: "custom" as const,
+          customOffsets: ["30m", "15m", "10m", "5m", "2m"],
+          lastMinuteChat: false,
+          template: "Restart in {time}",
+        },
+      };
+      const { runtime, instances } = makeRuntime(policy);
+      await runtime.runScheduledCycle();
+      await vi.advanceTimersByTimeAsync(1_000);
+      const chats = instances.execRcon.mock.calls.filter(([, cmd]) => cmd.startsWith("ServerChat"));
+      expect(chats).toHaveLength(1);
+      runtime.cancelUpcoming("s1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("runs an additional daily timer without the primary timer's wipe", async () => {
     vi.useFakeTimers();
     try {
