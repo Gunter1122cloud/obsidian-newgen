@@ -260,6 +260,36 @@ describe("hosted resources repository", () => {
     ).toBeNull();
   });
 
+  it("refuses an editor publish based on a revision that is no longer live (lost update)", () => {
+    const harness = createHarness();
+    const resource = harness.service.createResource({ displayName: "Admins", format: "text", content: "EOSID1" });
+    const opened = resource.publishedRevisionId;
+    expect(opened).not.toBeNull();
+
+    // Another writer (e.g. the Survivors admin star) publishes while the editor is open.
+    const afterStar = harness.service.publishContent(resource.id, "EOSID1\nEOSID2");
+
+    expect(() =>
+      harness.service.publishContent(resource.id, "EOSID1\nEOSID9", {
+        displayName: "Admins",
+        notes: "",
+        tags: [],
+        expectedPublishedRevisionId: opened,
+      }),
+    ).toThrow(/changed since you opened it/);
+    expect(harness.service.getPublishedContent(resource.id)).toBe("EOSID1\nEOSID2");
+
+    // Based on the live revision, the publish goes through.
+    const ok = harness.service.publishContent(resource.id, "EOSID1\nEOSID2\nEOSID9", {
+      displayName: "Admins",
+      notes: "",
+      tags: [],
+      expectedPublishedRevisionId: afterStar.publishedRevisionId,
+    });
+    expect(ok.publishedRevisionId).not.toBe(afterStar.publishedRevisionId);
+    expect(harness.service.getPublishedContent(resource.id)).toBe("EOSID1\nEOSID2\nEOSID9");
+  });
+
   it("rejects a kind whose format does not match, and defaults to untyped", () => {
     const harness = createHarness();
     expect(() =>

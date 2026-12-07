@@ -797,7 +797,14 @@ export interface RendererApi {
   publishHostedResourceContent(
     resourceId: string,
     content: string,
-    metadata?: { displayName: string; notes: string; tags: string[]; kind?: HostedResourceKind | null },
+    metadata?: {
+      displayName: string;
+      notes: string;
+      tags: string[];
+      kind?: HostedResourceKind | null;
+      /** Revision the editor loaded; a different live revision rejects the publish (lost-update guard). */
+      expectedPublishedRevisionId?: string | null;
+    },
   ): Promise<IpcResult<HostedResourceDto>>;
   getHostedResourceContent(resourceId: string): Promise<IpcResult<string>>;
   publishHostedResourceRevision(resourceId: string, revisionId: string): Promise<IpcResult<HostedResourceDto>>;

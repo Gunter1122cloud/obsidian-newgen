@@ -564,6 +564,7 @@ export const ipcArgSchemas = {
         notes: z.string().max(HOSTED_RESOURCES_MAX_NOTES_LENGTH),
         tags: z.array(z.string().trim().min(1).max(HOSTED_RESOURCES_MAX_TAG_LENGTH)).max(HOSTED_RESOURCES_MAX_TAGS),
         kind: hostedResourceKindSchema.nullable().optional(),
+        expectedPublishedRevisionId: z.string().max(128).nullable().optional(),
       })
       .strict()
       .optional(),

@@ -28,6 +28,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 - A plugin that was disabled stays disabled after a zip update.
 - Cluster and INI import changes update only their own profile fields, so they no longer overwrite other profile edits.
 - Saving the Server form keeps mods, cluster and auto-start changes made elsewhere while the form was open. Only the fields you changed on the form are written.
+- Saving a Hosted Resource from its editor no longer undoes an admin added or removed with the Survivors star while the editor was open. The save is refused and you are asked to reopen the editor.
 - Download Cancel and Pause stop only the affected server's backup jobs.
 - Quitting the app waits for move installation, restore, delete and AsaApi work. SteamCMD downloads still let you quit and resume on the next launch.
 - The Maintenance tab no longer reverts a setting you just changed when a refresh returns late.

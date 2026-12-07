@@ -235,6 +235,40 @@ describe("HostedResourcesPage", () => {
     expect(within(dialog).getByLabelText("Type", { selector: "input" })).toHaveValue("Admin list");
   });
 
+  it("publishes an edit against the live revision read when the editor opened", async () => {
+    const user = userEvent.setup();
+    // The list still says rev-2, but the admin star already published rev-3.
+    const getHostedResourcesOverview = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, data: overview(false, [resource]) })
+      .mockResolvedValue({ ok: true, data: overview(false, [{ ...resource, publishedRevisionId: "rev-3" }]) });
+    const api = createRendererApiMock({
+      getHostedResourcesOverview,
+      getHostedResourceContent: vi.fn().mockResolvedValue({ ok: true, data: "EOSID1\nEOSID2\n" }),
+      publishHostedResourceContent: vi.fn().mockResolvedValue({ ok: true, data: resource }),
+    });
+    Object.defineProperty(window, "api", { configurable: true, value: api });
+
+    render(
+      <AppProviders>
+        <HostedResourcesPage />
+      </AppProviders>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Resource content"), "EOSID9");
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(api.publishHostedResourceContent).toHaveBeenCalledWith(
+        resource.id,
+        "EOSID1\nEOSID2\nEOSID9",
+        expect.objectContaining({ expectedPublishedRevisionId: "rev-3" }),
+      );
+    });
+  });
+
   it("shows host and resource state as badges, claiming health only after diagnostics", async () => {
     const user = userEvent.setup();
     const api = createRendererApiMock({
