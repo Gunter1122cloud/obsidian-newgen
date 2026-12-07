@@ -504,3 +504,51 @@ describe("InstanceService cloning", () => {
     expect(repo.delete).toHaveBeenCalled();
   });
 });
+
+describe("InstanceService exclusive file work (audit N-H6 / N-M9)", () => {
+  it("refuses restore/AsaApi work while the server runs", async () => {
+    const source = profile();
+    const { service, processes } = harness([source]);
+    vi.mocked(processes.isActive).mockReturnValue(true);
+    const work = vi.fn(async () => "done");
+
+    await expect(service.withExclusiveServerFiles(source.id, "restore", work)).rejects.toThrow(/Stop the server first/);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it("holds the instance lock so a concurrent locked operation fails fast", async () => {
+    const source = profile();
+    const { service, locks } = harness([source]);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const running = service.withExclusiveServerFiles(source.id, "restore", () => gate.then(() => "ok"));
+
+    await expect(locks.withLock(source.id, "start", async () => "started")).rejects.toThrow();
+    release();
+    await expect(running).resolves.toBe("ok");
+  });
+
+  it("refuses delete while another job for the server is queued", async () => {
+    const source = profile();
+    const { service, repo } = harness([source]);
+
+    await expect(
+      service.delete(source.id, { deleteInstallFiles: false }, { hasOtherJob: () => true }),
+    ).rejects.toThrow(/install\/update job/);
+    expect(repo.delete).not.toHaveBeenCalled();
+  });
+
+  it("refuses delete while backup work runs and deletes once idle", async () => {
+    const source = profile();
+    const { service, repo, backups } = harness([source]);
+    vi.mocked(backups.hasServerWork).mockReturnValue(true);
+    await expect(service.delete(source.id, { deleteInstallFiles: false })).rejects.toThrow(/backup or restore job/);
+    expect(repo.delete).not.toHaveBeenCalled();
+
+    vi.mocked(backups.hasServerWork).mockReturnValue(false);
+    await service.delete(source.id, { deleteInstallFiles: false });
+    expect(repo.delete).toHaveBeenCalledWith(source.id);
+  });
+});

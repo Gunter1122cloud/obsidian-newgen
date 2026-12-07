@@ -5,6 +5,7 @@ import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
 import { mkdir, rm } from "node:fs/promises";
 import { extractZip } from "../backups/backup-archive";
+import { extractZipPreservingConfigs } from "./asa-api-config-preserve";
 import { formatSteamCmdByteProgress } from "@shared/server/steamcmd-progress";
 import type { AsaApiInstallProgress, AsaApiStatus } from "@shared/types";
 import {
@@ -266,7 +267,9 @@ export async function installAsaApiIntoInstall(
     bytesTotal: downloadBudget,
     assetLabel: asaAsset.name,
   });
-  await extractZip(asaZip.zipPath, win64);
+  // Keep operator-edited configs (config.json, Permissions/config.json, …);
+  // the release copy lands next to them as `<file>.new`.
+  const { preservedConfigs } = await extractZipPreservingConfigs(asaZip.zipPath, win64);
 
   const versionZip = await obtainZip({
     cacheDir,
@@ -328,7 +331,10 @@ export async function installAsaApiIntoInstall(
 
   emit({
     phase: "finishing",
-    label: `Ark Server API ${asaRelease.tag_name || "latest"} is ready`,
+    label:
+      preservedConfigs.length > 0
+        ? `Ark Server API ${asaRelease.tag_name || "latest"} is ready — kept your ${preservedConfigs.join(", ")} (new defaults saved as .new)`
+        : `Ark Server API ${asaRelease.tag_name || "latest"} is ready`,
     percent: 100,
     bytesDownloaded: downloadBudget,
     bytesTotal: downloadBudget,

@@ -116,7 +116,9 @@ export class InstanceService extends EventEmitter {
       assertCreateInstallTarget: (installDir) => this.creates.assertCreateInstallTarget(installDir),
       assertNoPortConflicts: (input) => this.creates.assertNoPortConflicts(input),
       assertUniqueName: (name) => this.creates.assertUniqueName(name),
-      deleteProfile: (id, options) => this.delete(id, options),
+      // Clone rollback removes its own half-made profile while the copy flag
+      // is still set, so it skips the "clone copy running" guard of delete().
+      deleteProfile: (id, options) => this.locks.withLock(id, "delete", () => this.deleteLocked(id, options)),
       isStopInProgress: (id) => this.isStopInProgress(id),
       emitProgress: (payload) => this.emit("clone-progress", payload),
     });
@@ -336,7 +338,54 @@ export class InstanceService extends EventEmitter {
     await assertNotInsideAsaInstall(installDir);
   }
 
-  async delete(id: string, options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean }): Promise<void> {
+  /**
+   * Run file-level work (restore, AsaApi install, …) under the per-server lock
+   * so Start, crash recovery, maintenance, Move or Delete cannot run at the same
+   * time (audit N-H6 / N-H7). Refuses while the process is live or stopping.
+   */
+  async withExclusiveServerFiles<T>(id: string, purpose: string, work: () => Promise<T>): Promise<T> {
+    this.mustGet(id);
+    if (this.isStopInProgress(id)) {
+      throw new Error("Server stop and backup are still in progress");
+    }
+    return this.locks.withLock(id, purpose, async () => {
+      if (this.processes.isActive(id)) {
+        throw new Error("Stop the server first");
+      }
+      return work();
+    });
+  }
+
+  async delete(
+    id: string,
+    options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean },
+    busy?: { hasOtherJob?: (id: string) => boolean },
+  ): Promise<void> {
+    if (this.processes.isActive(id)) {
+      throw new Error("Cannot delete a server while it is running");
+    }
+    if (this.repo.get(id) === null) return;
+    if (this.isStopInProgress(id)) {
+      throw new Error("Cannot delete a server while its stop and backup are still in progress");
+    }
+    if (this.backups.hasServerWork(id)) {
+      throw new Error("Cannot delete a server while a backup or restore job is running");
+    }
+    if (this.clones.isCopyBusy()) {
+      throw new Error("Cannot delete a server while a clone copy is running");
+    }
+    if (busy?.hasOtherJob?.(id) === true) {
+      throw new Error("Cannot delete a server while an install/update job for it is queued or running");
+    }
+    // The lock keeps Start, Move, restore and updates out while files and the
+    // profile are removed (audit N-M9).
+    await this.locks.withLock(id, "delete", () => this.deleteLocked(id, options));
+  }
+
+  private async deleteLocked(
+    id: string,
+    options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean },
+  ): Promise<void> {
     if (this.processes.isActive(id)) {
       throw new Error("Cannot delete a server while it is running");
     }
