@@ -104,6 +104,7 @@ export function ServerCardMetaGrid(props: Props): ReactElement {
             <ServerCardMetaItem
               label="Cluster"
               value={props.server.clusterId ?? "–"}
+              tooltip={props.server.clusterId}
               icon={<ShareNetwork size={16} />}
             />
             <ServerCardMetaItem

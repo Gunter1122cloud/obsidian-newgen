@@ -1289,6 +1289,20 @@
   font-size: 16px !important;
 }
 
+/* A long cluster name must stop at its own cell, not run into Version. */
+.metaGrid[data-overview-offline] .telemetryRail .metaItem {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.metaGrid[data-overview-offline] .telemetryRail .metaValue {
+  display: block !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 :global([data-mantine-color-scheme="dark"])
   .commandActions
   :global(
