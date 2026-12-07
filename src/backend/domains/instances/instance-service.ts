@@ -9,12 +9,11 @@ import type {
   ServerRuntimeInfo,
   StartServerOptions,
 } from "@shared/types";
-import { EMPTY_WIPE_STALE_MESSAGE } from "@shared/types";
 import { applyServerProfilePatch } from "@shared/server/server-profile";
 import { syncAsaApiVersionDllForProfile } from "../asa-api/asa-api-inject";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { applyProfileOwnedKeysToGameUserSettings } from "../config/ini-compose";
 import { defaultGameIni, defaultGameUserSettingsIni } from "@shared/ini/ini-defaults";
@@ -28,7 +27,7 @@ import { findPortConflicts, validateProfileInput } from "./validation";
 import { checkClusterCompliance } from "../cluster/compliance";
 import type { ListedPlayer } from "../backups/list-players";
 import type { BanListEntry } from "./ban-list";
-import { assertSafeInstallDirForWipe, installDirKey, installDirsOverlap } from "./install-dir-safety";
+import { installDirKey } from "./install-dir-safety";
 import { assertNotInsideAsaInstall } from "./import-existing-install";
 import type { DeleteLocalModFoldersResult } from "../mods/asa-mod-local-files";
 import {
@@ -47,6 +46,7 @@ import { InstanceCreate } from "./instance-create";
 import { InstanceRcon, type RconExecOptions } from "./instance-rcon";
 import { InstanceClone, type CloneParams } from "./instance-clone";
 import { InstanceStop, type StopServerOptions } from "./instance-stop";
+import { InstanceDelete, QUIT_BLOCKING_LOCK_PURPOSES, type DeleteServerOptions } from "./instance-delete";
 import { ENRICHED_INSTALL_INSPECT, InstanceFleetInstall } from "./instance-fleet-install";
 import {
   defaultResolveOpenNativeConsole,
@@ -56,23 +56,6 @@ import {
 export type { StopServerOptions } from "./instance-stop";
 export type { InstanceServiceOptions } from "./instance-start-options";
 
-/**
- * Lock purposes whose file work (robocopy children, half-extracted archives,
- * half-restored saves) must finish before the app quits (audit N-L7).
- */
-const QUIT_BLOCKING_LOCK_PURPOSES = [
-  "move-install",
-  "move-install-cleanup",
-  "install-files",
-  "update",
-  "verify-files",
-  "update-rollback-recovery",
-  "restore",
-  "delete",
-  "asa-api-install",
-  "asa-api-uninstall",
-  "asa-api-plugin",
-] as const;
 
 /**
  * Instance orchestration service: validated CRUD + lifecycle.
@@ -90,6 +73,7 @@ export class InstanceService extends EventEmitter {
   private readonly rcon: InstanceRcon;
   private readonly clones: InstanceClone;
   private readonly stops: InstanceStop;
+  private readonly deletes: InstanceDelete;
   private readonly resolveOpenNativeConsole: () => boolean;
   private readonly syncProfileOwnedKeys?: InstanceServiceOptions["syncProfileOwnedKeys"];
   /** Tracks process status so starting→running can re-heal GUS after ASA rewrite. */
@@ -124,6 +108,14 @@ export class InstanceService extends EventEmitter {
       emitProgress: (payload) => this.emit("stop-progress", payload),
       flushPendingServerIni: options?.flushPendingServerIni,
     });
+    this.deletes = new InstanceDelete({
+      repo,
+      processes,
+      backups,
+      locks,
+      isStopInProgress: (id) => this.isStopInProgress(id),
+      isCloneCopyBusy: () => this.clones.isCopyBusy(),
+    });
     this.clones = new InstanceClone({
       repo,
       processes,
@@ -136,7 +128,7 @@ export class InstanceService extends EventEmitter {
       assertUniqueName: (name) => this.creates.assertUniqueName(name),
       // Clone rollback removes its own half-made profile while the copy flag
       // is still set, so it skips the "clone copy running" guard of delete().
-      deleteProfile: (id, options) => this.locks.withLock(id, "delete", () => this.deleteLocked(id, options)),
+      deleteProfile: (id, options) => this.deletes.deleteUnderLock(id, options),
       isStopInProgress: (id) => this.isStopInProgress(id),
       emitProgress: (payload) => this.emit("clone-progress", payload),
     });
@@ -366,98 +358,13 @@ export class InstanceService extends EventEmitter {
     await assertNotInsideAsaInstall(installDir);
   }
 
-  /**
-   * Run file-level work (restore, AsaApi install, …) under the per-server lock
-   * so Start, crash recovery, maintenance, Move or Delete cannot run at the same
-   * time (audit N-H6 / N-H7). Refuses while the process is live or stopping.
-   */
-  async withExclusiveServerFiles<T>(id: string, purpose: string, work: () => Promise<T>): Promise<T> {
-    this.mustGet(id);
-    if (this.isStopInProgress(id)) {
-      throw new Error("Server stop and backup are still in progress");
-    }
-    return this.locks.withLock(id, purpose, async () => {
-      if (this.processes.isActive(id)) {
-        throw new Error("Stop the server first");
-      }
-      return work();
-    });
+  /** Exclusive file work (restore, AsaApi, …) under the per-server lock (audit N-H6 / N-H7). */
+  withExclusiveServerFiles<T>(id: string, purpose: string, work: () => Promise<T>): Promise<T> {
+    return this.deletes.withExclusiveServerFiles(id, purpose, work);
   }
 
-  async delete(
-    id: string,
-    options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean },
-    busy?: { hasOtherJob?: (id: string) => boolean },
-  ): Promise<void> {
-    if (this.processes.isActive(id)) {
-      throw new Error("Cannot delete a server while it is running");
-    }
-    if (this.repo.get(id) === null) return;
-    if (this.isStopInProgress(id)) {
-      throw new Error("Cannot delete a server while its stop and backup are still in progress");
-    }
-    if (this.backups.hasServerWork(id)) {
-      throw new Error("Cannot delete a server while a backup or restore job is running");
-    }
-    if (this.clones.isCopyBusy()) {
-      throw new Error("Cannot delete a server while a clone copy is running");
-    }
-    if (busy?.hasOtherJob?.(id) === true) {
-      throw new Error("Cannot delete a server while an install/update job for it is queued or running");
-    }
-    // The lock keeps Start, Move, restore and updates out while files and the
-    // profile are removed (audit N-M9).
-    await this.locks.withLock(id, "delete", () => this.deleteLocked(id, options));
-  }
-
-  private async deleteLocked(
-    id: string,
-    options: { deleteInstallFiles: boolean; requireEmptyInstall?: boolean },
-  ): Promise<void> {
-    if (this.processes.isActive(id)) {
-      throw new Error("Cannot delete a server while it is running");
-    }
-    const profile = this.repo.get(id);
-    if (profile === null) return;
-
-    if (!options.deleteInstallFiles) {
-      this.repo.delete(id);
-      this.repo.addEvent(
-        null,
-        "server_deleted",
-        "info",
-        `Server "${profile.name}" removed from YARK (files kept at ${profile.installDir})`,
-      );
-      return;
-    }
-
-    if (options.requireEmptyInstall === true) {
-      const installation = await inspectServerInstallationAsync(id, profile.installDir, { bypassCache: true });
-      if (installation.health !== "empty") {
-        throw new Error(EMPTY_WIPE_STALE_MESSAGE);
-      }
-    }
-
-    const installDir = assertSafeInstallDirForWipe(profile.installDir);
-    const shared = this.repo.list().filter((item) => item.id !== id && installDirsOverlap(item.installDir, installDir));
-    if (shared.length > 0) {
-      const names = shared.map((item) => item.name).join(", ");
-      throw new Error(
-        `Cannot delete "${installDir}" from disk: also used by: ${names}. Remove or change those profiles first.`,
-      );
-    }
-
-    if (existsSync(installDir)) {
-      await rm(installDir, { recursive: true, force: true });
-    }
-
-    this.repo.delete(id);
-    this.repo.addEvent(
-      null,
-      "server_deleted",
-      "info",
-      `Server "${profile.name}" deleted (profile + files at ${installDir})`,
-    );
+  delete(id: string, options: DeleteServerOptions, busy?: { hasOtherJob?: (id: string) => boolean }): Promise<void> {
+    return this.deletes.delete(id, options, busy);
   }
 
   /** Clones a profile with a derived name and ports shifted +10. */
