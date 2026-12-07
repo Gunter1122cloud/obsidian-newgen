@@ -56,6 +56,17 @@ export function applyServerProfilePatch(existing: ServerProfile, patch: ServerPr
       clusterDir: patch.clusterDir,
     };
   }
+  if (patch.group === "identity") {
+    return {
+      ...base,
+      sessionName: patch.sessionName,
+      gamePort: patch.gamePort,
+      queryPort: patch.queryPort,
+      rconPort: patch.rconPort,
+      adminPassword: patch.adminPassword,
+      serverPassword: patch.serverPassword,
+    };
+  }
   return {
     ...base,
     mods: patch.mods,
@@ -122,6 +133,16 @@ export function isServerProfilePatch(value: unknown): value is ServerProfilePatc
   }
   if (body.group === "asaApi") {
     return typeof body.useAsaApi === "boolean" && typeof body.useAsaApiLoader === "boolean";
+  }
+  if (body.group === "identity") {
+    return (
+      typeof body.sessionName === "string" &&
+      Number.isInteger(body.gamePort) &&
+      Number.isInteger(body.queryPort) &&
+      Number.isInteger(body.rconPort) &&
+      typeof body.adminPassword === "string" &&
+      (body.serverPassword === null || typeof body.serverPassword === "string")
+    );
   }
   if (body.group === "cluster") {
     return (

@@ -92,7 +92,17 @@ export function ImportCompatibilityReport(props: {
     setPending(which);
     setActionError(null);
     try {
-      const result = await window.api.updateServer(server.id, input);
+      // Identity-only patch: the rest of the profile may have changed since
+      // this snapshot (launch autosave, mods), so it is not rewritten (N-L11).
+      const result = await window.api.updateServerPatch(server.id, {
+        group: "identity",
+        sessionName: input.sessionName,
+        gamePort: input.gamePort,
+        queryPort: input.queryPort,
+        rconPort: input.rconPort,
+        adminPassword: input.adminPassword,
+        serverPassword: input.serverPassword,
+      });
       if (!result.ok) {
         setActionError(result.error ?? "Could not update the server");
         return;

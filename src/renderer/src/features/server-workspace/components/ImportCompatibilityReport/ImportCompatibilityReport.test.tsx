@@ -48,7 +48,7 @@ function renderReport(gameUserSettings: string, game = "", servers: ServerProfil
       ok: true as const,
       data: { payload: { gameUserSettings, game } },
     })),
-    updateServer: vi.fn(async () => ({ ok: true as const, data: server })),
+    updateServerPatch: vi.fn(async () => ({ ok: true as const, data: server })),
     onServerIniChanged: vi.fn(() => () => undefined),
   });
   render(
@@ -105,7 +105,7 @@ ConfigOverrideItemMaxQuantity=(hello world)
     expect(
       await screen.findByText(/Port 7778 is already used by Other, so the NewGen profile can't use that game port/),
     ).toBeVisible();
-    expect(window.api.updateServer).not.toHaveBeenCalled();
+    expect(window.api.updateServerPatch).not.toHaveBeenCalled();
   });
 
   it("disables the other choice while an update is still running", async () => {
@@ -116,7 +116,7 @@ ConfigOverrideItemMaxQuantity=(hello world)
         ok: true as const,
         data: { payload: { gameUserSettings: matchingGus.replace("SessionName=Island", "SessionName=Old"), game: "" } },
       })),
-      updateServer: vi.fn(
+      updateServerPatch: vi.fn(
         () =>
           new Promise<{ ok: true; data: ServerProfile }>((resolve) => {
             release = resolve;
@@ -144,7 +144,7 @@ ConfigOverrideItemMaxQuantity=(hello world)
         ok: true as const,
         data: { payload: { gameUserSettings: matchingGus.replace("SessionName=Island", "SessionName=Old"), game: "" } },
       })),
-      updateServer: vi.fn(async () => {
+      updateServerPatch: vi.fn(async () => {
         throw new Error("ipc failed");
       }),
       onServerIniChanged: vi.fn(() => () => undefined),
@@ -175,7 +175,7 @@ ConfigOverrideItemMaxQuantity=(hello world)
     }));
     vi.stubGlobal("api", {
       readServerIni,
-      updateServer: vi.fn(async () => ({ ok: true as const, data: server })),
+      updateServerPatch: vi.fn(async () => ({ ok: true as const, data: server })),
       onServerIniChanged: vi.fn(() => () => undefined),
     });
     const view = render(
@@ -184,7 +184,7 @@ ConfigOverrideItemMaxQuantity=(hello world)
       </AppProviders>,
     );
     await user.click(await screen.findByRole("button", { name: "Use file values" }));
-    await waitFor(() => expect(window.api.updateServer).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(window.api.updateServerPatch).toHaveBeenCalledTimes(1));
     expect(readServerIni).toHaveBeenCalledTimes(1);
     view.rerender(
       <AppProviders>
@@ -204,10 +204,10 @@ ConfigOverrideItemMaxQuantity=(hello world)
     const user = setupUser();
     renderReport(matchingGus.replace("SessionName=Island", "SessionName=Old"));
     await user.click(await screen.findByRole("button", { name: "Keep profile values" }));
-    await waitFor(() => expect(window.api.updateServer).toHaveBeenCalledTimes(1));
-    expect(window.api.updateServer).toHaveBeenCalledWith(
+    await waitFor(() => expect(window.api.updateServerPatch).toHaveBeenCalledTimes(1));
+    expect(window.api.updateServerPatch).toHaveBeenCalledWith(
       "srv-a",
-      expect.objectContaining({ sessionName: "Island", gamePort: 7777 }),
+      expect.objectContaining({ group: "identity", sessionName: "Island", gamePort: 7777 }),
     );
   });
 });
