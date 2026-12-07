@@ -354,8 +354,8 @@ export class BackupService extends EventEmitter {
    * Abort pending backup critical jobs and signal running pre-apply work to stop
    * between kinds / packaging steps (does not interrupt `applying-restore`).
    */
-  requestCancel(): boolean {
-    return this.criticalQueue.requestCancel();
+  requestCancel(serverId?: string): boolean {
+    return this.criticalQueue.requestCancel(serverId);
   }
 
   async restoreBackupForRollbackRecovery(serverId: string, backupId: string): Promise<void> {

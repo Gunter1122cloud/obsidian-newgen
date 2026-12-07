@@ -43,7 +43,7 @@ export async function cancelSteamCmd(host: SteamCmdControlHost): Promise<boolean
   }
 
   host.setCancelRequested(true);
-  host.backups.requestCancel();
+  host.backups.requestCancel(cancelScopeServerId(host, runningJob));
   host.stopDiskProgressMonitor();
   host.appendSteamCmdConsole(
     `Cancelling operation (steamcmd=${host.progressRuntime.getActiveSteamCmd()?.child.pid ?? "n/a"}, sync=${host.progressRuntime.getActiveSyncChild()?.pid ?? "n/a"}, jobs=${host.getQueue().length})`,
@@ -108,7 +108,7 @@ export async function pauseSteamCmd(host: SteamCmdControlHost): Promise<boolean>
   }
 
   host.setPauseRequested(true);
-  host.backups.requestCancel();
+  host.backups.requestCancel(cancelScopeServerId(host, runningJob));
   host.stopDiskProgressMonitor();
   host.appendSteamCmdConsole(
     `Pausing operation (steamcmd=${host.progressRuntime.getActiveSteamCmd()?.child.pid ?? "n/a"}, sync=${host.progressRuntime.getActiveSyncChild()?.pid ?? "n/a"})`,
@@ -136,6 +136,16 @@ export async function pauseSteamCmd(host: SteamCmdControlHost): Promise<boolean>
   host.setPausedProgress();
   host.emitProgress(true);
   return true;
+}
+
+/**
+ * Server whose backup jobs a Downloads Cancel/Pause may stop: the running
+ * update job's or the syncing server's. Undefined (all servers) only when
+ * there is no such server, i.e. the operator is cancelling a standalone
+ * backup/restore from the same control.
+ */
+function cancelScopeServerId(host: SteamCmdControlHost, runningJob: UpdateCriticalJob | undefined): string | undefined {
+  return runningJob?.serverId ?? host.progressRuntime.getSyncingServerId() ?? undefined;
 }
 
 async function killProcessTree(child: ChildProcess): Promise<void> {
