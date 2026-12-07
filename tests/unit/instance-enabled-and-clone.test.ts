@@ -559,6 +559,27 @@ describe("InstanceService exclusive file work (audit N-H6 / N-M9)", () => {
     await expect(running).resolves.toBe("ok");
   });
 
+  it("blocks app quit while restore/AsaApi/move file work holds the lock (N-L7)", async () => {
+    const source = profile();
+    const { service, locks } = harness([source]);
+    expect(service.shouldBlockAppQuit()).toBe(false);
+    for (const purpose of ["restore", "asa-api-install", "move-install", "update"]) {
+      let release: () => void = () => undefined;
+      const held = locks.withLock(
+        source.id,
+        purpose,
+        () =>
+          new Promise<void>((resolve) => {
+            release = resolve;
+          }),
+      );
+      expect(service.shouldBlockAppQuit()).toBe(true);
+      release();
+      await held;
+      expect(service.shouldBlockAppQuit()).toBe(false);
+    }
+  });
+
   it("refuses delete while another job for the server is queued", async () => {
     const source = profile();
     const { service, repo } = harness([source]);

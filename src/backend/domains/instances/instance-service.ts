@@ -57,6 +57,24 @@ export type { StopServerOptions } from "./instance-stop";
 export type { InstanceServiceOptions } from "./instance-start-options";
 
 /**
+ * Lock purposes whose file work (robocopy children, half-extracted archives,
+ * half-restored saves) must finish before the app quits (audit N-L7).
+ */
+const QUIT_BLOCKING_LOCK_PURPOSES = [
+  "move-install",
+  "move-install-cleanup",
+  "install-files",
+  "update",
+  "verify-files",
+  "update-rollback-recovery",
+  "restore",
+  "delete",
+  "asa-api-install",
+  "asa-api-uninstall",
+  "asa-api-plugin",
+] as const;
+
+/**
  * Instance orchestration service: validated CRUD + lifecycle.
  */
 export class InstanceService extends EventEmitter {
@@ -655,7 +673,12 @@ export class InstanceService extends EventEmitter {
    * lock still held across the post-backup → start window.
    */
   shouldBlockAppQuit(): boolean {
-    return this.isStopInProgress() || this.locks.hasPurpose("restart") || this.clones.isCopyBusy();
+    return (
+      this.isStopInProgress() ||
+      this.locks.hasPurpose("restart") ||
+      this.clones.isCopyBusy() ||
+      QUIT_BLOCKING_LOCK_PURPOSES.some((purpose) => this.locks.hasPurpose(purpose))
+    );
   }
 
   async waitForStopJobs(): Promise<void> {
