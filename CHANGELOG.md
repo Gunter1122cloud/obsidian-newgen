@@ -9,6 +9,31 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- A crash during a maintenance window or while another task holds the server is retried after 60 seconds instead of leaving the server down.
+- A server killed at the 10-minute readiness timeout counts as a crash and is restarted. A restart that had to force-stop the server still starts it again, with a warning event.
+- A failed SaveWorld no longer aborts a restart when the server then exits cleanly.
+- INI changes queued while the server runs no longer overwrite edits made to the files by hand. On stop, only the keys the queued draft changed are written. If both sides changed the same key, the queued value wins and a warning event is added.
+- Move installation keeps backup locations and backup protection.
+- Manual restore, server delete and AsaApi install, uninstall and plugin changes wait for other work on that server instead of running beside it.
+- Reinstalling AsaApi keeps your `config.json` and `Permissions/config.json`. The new default copy is saved next to them as `<file>.new`.
+- Restarts after an update, verify, pause or cancel get the full readiness window.
+- A clone is created with auto-start off. A clone that copies the server folder has no cluster, so the same world cannot run twice in one cluster.
+- A countdown cancel that arrives after the update has started is refused, so the server is not left stopped.
+- Backups and copies really skip `ShooterGame\Saved` when it is excluded.
+- AdminListURL changes on a running server are queued like other INI changes.
+- With AsaApi off, a `Version.dll` that AsaApi did not install is left alone. Parking or restoring AsaApi's DLL is logged.
+- Protected backups are deleted only from the Backups tab. "Delete all listed backups" in Logs skips them.
+- A plugin that was disabled stays disabled after a zip update.
+- Cluster and INI import changes update only their own profile fields, so they no longer overwrite other profile edits.
+- Download Cancel and Pause stop only the affected server's backup jobs.
+- Quitting the app waits for move, update, restore, delete and AsaApi work.
+- The Maintenance tab no longer reverts a setting you just changed when a refresh returns late.
+- A recovered world-backup failure shows as a warning, not critical, in the backup overview.
+- A failed SteamCMD reinstall puts the previous `steamcmd.exe` back.
+- Lighter background work: the player-session profile scan runs once a minute, and the Backups panel refresh fallback runs every 60 seconds.
+
 ## [0.32.1] - 2026-12-05
 
 ### Fixed
