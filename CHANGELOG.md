@@ -11,6 +11,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ### Added
 
+- Official **Dragontopia** map (`Dragontopia_WP`) in the map picker, with map art. Taken from upstream YARK (#735).
 - AsaApi plugins can be **loaded, unloaded and reloaded on a running server** over RCON (`plugins.load` / `plugins.unload`) from the AsaApi tab, with a 60 s reply wait. Taken from upstream YARK (#731); the NewGen staged plugin swap is kept.
 
 ## [0.35.0] - 2026-12-17

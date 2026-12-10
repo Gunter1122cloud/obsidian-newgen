@@ -104,6 +104,7 @@ merchandise or marketing for YARK itself.
 | `Genesis_WP.webp`       | Genesis        |
 | `LostColony_WP.webp`    | Lost Colony    |
 | `Valguero_WP.webp`      | Valguero       |
+| `Dragontopia_WP.webp`   | Dragontopia    |
 
 Each asset is derived from Studio Wildcard’s promotional / key art for the
 corresponding ARK: Survival Ascended map, resized for in-app map identification
