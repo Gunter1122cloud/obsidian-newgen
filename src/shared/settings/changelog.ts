@@ -27,6 +27,18 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.33.1",
+    date: "2026-12-16",
+    sections: [
+      {
+        title: "Fixed",
+        items: [
+          "Server updates are no longer missed when steamcmd.net lags behind Steam: the public build is also read straight from Steam with SteamCMD, and the newer build wins.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.33.0",
     date: "2026-12-07",
     sections: [
