@@ -221,7 +221,122 @@ export async function readOfficialArkVersionCached(force = false): Promise<Offic
   return officialVersionCache.inFlight;
 }
 
+/** SteamCMD is heavy (spawns a process), so the direct Steam probe refreshes less often. */
+const SECONDARY_BUILD_TTL_MS = 30 * 60 * 1000;
+/** A forced check waits this long for SteamCMD before answering with what it has. */
+const SECONDARY_BUILD_FORCE_WAIT_MS = 45_000;
+
+type BuildSource = () => Promise<string | null>;
+
+const secondaryBuildCache: {
+  source: BuildSource | null;
+  value: string | null;
+  checkedAt: number;
+  inFlight: Promise<string | null> | null;
+} = {
+  source: null,
+  value: null,
+  checkedAt: 0,
+  inFlight: null,
+};
+
+/**
+ * Registers a second public-build source that asks Steam directly (SteamCMD
+ * `app_info_print`). steamcmd.net can lag a release by hours; the newer of the
+ * two buildids wins, so a stale mirror can no longer hide an update.
+ */
+export function setSecondaryOfficialBuildSource(source: BuildSource | null): void {
+  secondaryBuildCache.source = source;
+  secondaryBuildCache.value = null;
+  secondaryBuildCache.checkedAt = 0;
+  secondaryBuildCache.inFlight = null;
+}
+
+function buildNumber(label: string | null): number | null {
+  const match = label?.match(/(\d+)\s*$/);
+  if (match?.[1] === undefined) {
+    return null;
+  }
+  const id = Number(match[1]);
+  return Number.isFinite(id) ? id : null;
+}
+
+/** Newer of two `build <id>` labels; a missing side never hides the other. */
+export function newerOfficialBuild(a: string | null, b: string | null): string | null {
+  const aId = buildNumber(a);
+  const bId = buildNumber(b);
+  if (aId === null) {
+    return bId === null ? (a ?? b) : b;
+  }
+  if (bId === null) {
+    return a;
+  }
+  return bId > aId ? b : a;
+}
+
+function refreshSecondaryBuild(): Promise<string | null> {
+  const source = secondaryBuildCache.source;
+  if (source === null) {
+    return Promise.resolve(null);
+  }
+  if (secondaryBuildCache.inFlight !== null) {
+    return secondaryBuildCache.inFlight;
+  }
+  secondaryBuildCache.inFlight = source()
+    .catch(() => null)
+    .then((value) => {
+      if (value !== null) {
+        secondaryBuildCache.value = value;
+        secondaryBuildCache.checkedAt = Date.now();
+      } else {
+        // Failed run: retry after ~5 minutes instead of the full window.
+        secondaryBuildCache.checkedAt = Date.now() - SECONDARY_BUILD_TTL_MS + 5 * 60 * 1000;
+      }
+      return secondaryBuildCache.value;
+    })
+    .finally(() => {
+      secondaryBuildCache.inFlight = null;
+    });
+  return secondaryBuildCache.inFlight;
+}
+
+/**
+ * Last known direct-Steam build. Stale values refresh in the background so a
+ * normal poll never waits on SteamCMD; a forced check waits a bounded time.
+ */
+async function readSecondaryBuild(force: boolean): Promise<string | null> {
+  if (secondaryBuildCache.source === null) {
+    return null;
+  }
+  const stale = Date.now() - secondaryBuildCache.checkedAt >= SECONDARY_BUILD_TTL_MS;
+  if (!force && !stale) {
+    return secondaryBuildCache.value;
+  }
+  const refresh = refreshSecondaryBuild();
+  if (!force) {
+    return secondaryBuildCache.value;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<string | null>((resolve) => {
+    timer = setTimeout(() => resolve(secondaryBuildCache.value), SECONDARY_BUILD_FORCE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([refresh, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Public ASA buildid: the newer of steamcmd.net and (when registered) a direct
+ * SteamCMD `app_info_print` probe.
+ */
 export async function readOfficialArkBuildCached(force = false): Promise<string | null> {
+  const [primary, secondary] = await Promise.all([readPrimaryOfficialArkBuild(force), readSecondaryBuild(force)]);
+  return newerOfficialBuild(primary, secondary);
+}
+
+async function readPrimaryOfficialArkBuild(force: boolean): Promise<string | null> {
   const now = Date.now();
   if (!force && now - officialBuildCache.checkedAt < OFFICIAL_VERSION_TTL_MS) {
     return officialBuildCache.value;

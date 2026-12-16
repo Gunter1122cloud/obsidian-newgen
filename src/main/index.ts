@@ -38,6 +38,8 @@ import { OPEN_NATIVE_CONSOLE_SETTING_KEY, parseOpenNativeConsolePref } from "../
 import { LogsService } from "../backend/domains/logs/logs-service";
 import { LogRetentionScheduler } from "../backend/domains/logs/log-retention-scheduler";
 import { UpdateService } from "../backend/domains/updates/update-service";
+import { SteamCmdBuildProbe } from "../backend/domains/updates/steamcmd-build-probe";
+import { setSecondaryOfficialBuildSource } from "../backend/domains/instances/official-ark-probe";
 import { MoveInstallService } from "../backend/domains/instances/move-install-service";
 import { ModsService } from "../backend/domains/mods/mods-service";
 import { createLocalCurseForgeKeyStore } from "./local-curseforge-key";
@@ -483,6 +485,12 @@ if (isPrimaryInstance) {
       join(userData, "update-logs"),
       join(userData, "steamcmd"),
     );
+    // steamcmd.net can lag a Steam release by hours; also ask Steam directly.
+    const steamBuildProbe = new SteamCmdBuildProbe({
+      probeHome: join(userData, "steamcmd-build-probe"),
+      findSteamCmdExecutable: () => updateService.findSteamCmdExecutableCached(),
+    });
+    setSecondaryOfficialBuildSource(() => steamBuildProbe.readPublicBuild());
     const maintenanceService = new MaintenanceService(maintenanceRepo, repo, processManager, instances, updateService);
     const maintenanceScheduler = new MaintenanceScheduler(maintenanceService);
     const crashRecoveryService = new CrashRecoveryService(crashRecoveryRepo, repo, processManager, instances, locks);
