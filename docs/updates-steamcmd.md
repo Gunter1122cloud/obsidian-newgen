@@ -110,15 +110,17 @@ Pre-update archives use backup type `pre_update` and kind `world`
 
 ## Update availability (not SteamCMD)
 
-| Signal               | Source                                                                                                              | Used for    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Local Steam build    | `{installDir}/steamapps/appmanifest_2430930.acf` → `build N` only (never shared SteamCMD / content-cache manifests) | Compare     |
-| Public Steam build   | `https://api.steamcmd.net/v1/info/2430930` (public branch `buildid`)                                                | Compare     |
-| Official ARK Version | Wildcard `https://cdn2.arkdedicated.com/asa/officialserverstatus.ini`                                               | **UI only** |
+| Signal               | Source                                                                                                                                                 | Used for    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| Local Steam build    | `{installDir}/steamapps/appmanifest_2430930.acf` → `build N` only (never shared SteamCMD / content-cache manifests)                                    | Compare     |
+| Public Steam build   | Newer of `https://api.steamcmd.net/v1/info/2430930` (public branch `buildid`) and a direct SteamCMD `+app_info_update 1 +app_info_print 2430930` probe | Compare     |
+| Official ARK Version | Wildcard `https://cdn2.arkdedicated.com/asa/officialserverstatus.ini`                                                                                  | **UI only** |
 
 `isServerUpdateAvailable` / `getServerUpdateState` compare **Steam builds only**. Local build **≥** official counts as current (SteamCMD can finish before the public probe catches up — #490). Never treat runtime `ARK Version` vs an official/live server version as an update decision — staggered ASA rollouts make those non-equivalent.
 
 After Update/Verify, when the install-dir appmanifest is newer than `version.txt` / logs that feed the Version cell, the card keeps the **“Version refreshes after you start”** hint while Steam is already current so the UI does not look settled on a stale ARK label (#490).
+
+The direct SteamCMD probe exists because steamcmd.net can lag a Steam release by hours (2026-12-16: v102.5 / build 27425485 was live on Steam while steamcmd.net still served 27369476, so every server read as current). It runs from its own SteamCMD home (`{userData}/steamcmd-build-probe`, a copy of the configured `steamcmd.exe`) so it never contends with an update job, caches for **30 minutes**, refreshes in the background on normal polls and is awaited for at most **45 s** on a forced check. If SteamCMD is not configured or the probe fails, the steamcmd.net value is used alone.
 
 Official version and official build each cache for **15 minutes** in-process (`OFFICIAL_VERSION_TTL_MS`). `servers:installation` accepts `forceOfficialCheck` to bypass (used by **Check server updates**, **Update All**, and **Check installs**). The status line is also parsed for network state (`Online` / `Deploying` / `Offline`); Deploying tints the sidebar version and shows a pulsing indicator.
 

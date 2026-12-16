@@ -9,6 +9,10 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Server updates are no longer missed when steamcmd.net lags behind Steam. The public build is now also read straight from Steam with SteamCMD (`app_info_print`), and the newer build wins. On 2026-12-16 the v102.5 release showed every server as up to date for hours.
+
 ## [0.33.0] - 2026-12-07
 
 ### Changed
