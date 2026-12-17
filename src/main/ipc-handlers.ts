@@ -50,6 +50,11 @@ import {
 } from "../shared/settings/open-native-console";
 import { LAST_SEEN_CHANGELOG_VERSION_SETTING_KEY } from "../shared/settings/changelog";
 import {
+  PLAYER_SESSION_SAVE_MODE_SETTING_KEY,
+  parsePlayerSessionSaveMode,
+  type PlayerSessionSaveMode,
+} from "../shared/settings/player-session-save-mode";
+import {
   ONBOARDING_SETTING_KEY,
   parseOnboardingRecord,
   serializeOnboardingRecord,
@@ -716,6 +721,21 @@ export function registerIpcHandlers(
     ([enabled]): boolean => {
       settings.set("optimizeRamBeforeStart", enabled ? "1" : "0");
       return enabled;
+    },
+  );
+
+  handleValidated(
+    IPC.appGetPlayerSessionSaveMode,
+    ipcArgSchemas[IPC.appGetPlayerSessionSaveMode],
+    (): PlayerSessionSaveMode => parsePlayerSessionSaveMode(settings.get(PLAYER_SESSION_SAVE_MODE_SETTING_KEY)),
+  );
+  handleValidated(
+    IPC.appSetPlayerSessionSaveMode,
+    ipcArgSchemas[IPC.appSetPlayerSessionSaveMode],
+    ([mode]): PlayerSessionSaveMode => {
+      const next = parsePlayerSessionSaveMode(mode);
+      settings.set(PLAYER_SESSION_SAVE_MODE_SETTING_KEY, next);
+      return next;
     },
   );
 

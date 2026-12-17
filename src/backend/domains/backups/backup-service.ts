@@ -270,6 +270,7 @@ export class BackupService extends EventEmitter {
     event: "connect" | "disconnect",
     playerKey: string,
     playerName: string | null = null,
+    options?: { flush?: boolean },
   ): Promise<BackupRecord | null> {
     const key = normalizePlayerKey(playerKey);
     if (key.length === 0) {
@@ -277,8 +278,11 @@ export class BackupService extends EventEmitter {
     }
     const notes = formatPlayerSessionNotes(event, key, playerName);
     const type = event === "connect" ? "player_connect" : "player_disconnect";
-    // Same hot-path flush as createBackups — profiles may only exist in memory until SaveWorld.
-    await this.createPipeline.flushWorldIfActive(serverId);
+    // Legacy hot-path flush: a full SaveWorld stalls the map on every join/leave,
+    // so transfer-safe mode passes `flush: false` (ASA writes the profile on leave).
+    if (options?.flush !== false) {
+      await this.createPipeline.flushWorldIfActive(serverId);
+    }
     return this.createPipeline.createSingleBackup(serverId, type, "players", notes, {
       playerKey: key,
       waitForProfile: event === "disconnect",

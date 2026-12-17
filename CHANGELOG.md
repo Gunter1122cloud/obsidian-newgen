@@ -9,6 +9,20 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Joining or leaving a server no longer saves the whole world. Every map stalled for 0.3-1.3 s on each login and logout (ping spike), because the player-session watcher sent a full `SaveWorld` even with `-usestore`, where there is no `.arkprofile` to back up.
+- New setting **Settings → Profiles → World save when players join or leave**: Transfer-safe (default), Off, or Legacy (the old save on every join and leave).
+
+### Added
+
+- Transfer-safe saves: when a player arrives by cluster transfer (their transfer file in `<ClusterDir>/clusters/<id>` was just rewritten by the download), NewGen sends one `SaveWorld` on that map 60 s later. Arrivals before the save are combined into it, a map saves at most once every 3 minutes, only one map saves at a time, the save gets 120 s and one retry, and the result is written to Events. A transfer that lands while NewGen restarts or self-updates is caught on the first poll after start. If the cluster folder cannot be found, every arrival gets a save.
+- Transfer snapshots: changed, non-empty cluster transfer files are copied to `transfer-snapshots` in the app data folder after they stop changing (newest 10 per player, 14 days). The cluster folder itself is only read.
+
+### Fixed
+
+- Stopping or restarting a server no longer sends one extra `SaveWorld` per online player next to the graceful stop.
+
 ## [0.33.1] - 2026-12-16
 
 ### Fixed
