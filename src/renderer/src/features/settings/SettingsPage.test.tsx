@@ -39,6 +39,8 @@ function stubSettingsApi(overrides: Record<string, unknown> = {}): void {
     listAppDataFolders: vi.fn().mockResolvedValue({ ok: true, data: [] }),
     getOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOptimizeRamBeforeStart: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
+    getPlayerSessionSaveMode: vi.fn().mockResolvedValue({ ok: true, data: "transfer-safe" }),
+    setPlayerSessionSaveMode: vi.fn().mockImplementation(async (mode) => ({ ok: true, data: mode })),
     openAppDataFolder: vi.fn(),
     pickPath: vi.fn(),
     getDesktopShellPreferences: vi.fn().mockResolvedValue({
@@ -782,6 +784,19 @@ describe("SettingsPage", () => {
     await user.click(toggle);
     await waitFor(() => expect(toggle).toBeChecked());
     expect(window.api.setOptimizeRamBeforeStart).toHaveBeenCalledWith(true);
+  });
+
+  it("switches the join/leave world-save mode", async () => {
+    const user = userEvent.setup();
+    stubSettingsApi();
+    renderSettings();
+    await openCategory(user, "Profiles");
+    await waitFor(() => expect(window.api.getPlayerSessionSaveMode).toHaveBeenCalled());
+    const legacy = screen.getByRole("radio", { name: "Legacy" });
+    expect(screen.getByRole("radio", { name: "Transfer-safe" })).toBeChecked();
+    await user.click(legacy);
+    await waitFor(() => expect(window.api.setPlayerSessionSaveMode).toHaveBeenCalledWith("legacy"));
+    await waitFor(() => expect(legacy).toBeChecked());
   });
 
   it("prevents conflicting SteamCMD actions while installation is active", async () => {

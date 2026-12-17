@@ -24,6 +24,12 @@ import { MaintenanceRepository } from "../backend/infra/db/maintenance-repositor
 import { CrashRecoveryService } from "../backend/domains/crash-recovery/crash-recovery-service";
 import { CrashRecoveryRepository } from "../backend/infra/db/crash-recovery-repository";
 import { PlayerSessionWatcher } from "../backend/domains/backups/player-session-watcher";
+import { TransferSafeSaveScheduler } from "../backend/domains/backups/transfer-safe-save-scheduler";
+import { ClusterTransferSnapshotter } from "../backend/domains/backups/cluster-transfer-snapshots";
+import {
+  PLAYER_SESSION_SAVE_MODE_SETTING_KEY,
+  parsePlayerSessionSaveMode,
+} from "../shared/settings/player-session-save-mode";
 import { ProcessMetricsSampler } from "../backend/domains/instances/process-metrics-sampler";
 import { IniService } from "../backend/domains/config/ini-service";
 import { ClusterIniTemplateService } from "../backend/domains/config/cluster-ini-template-service";
@@ -548,6 +554,22 @@ if (isPrimaryInstance) {
     playerSessionWatcher.setListPlayersExecutor((serverId) =>
       instances.execRcon(serverId, "ListPlayers", { recordEvent: false }),
     );
+    // Join/leave no longer stalls the map: only cross-ARK arrivals get one
+    // delayed, coalesced SaveWorld (Settings → Profiles → player saves).
+    const transferSafeSaves = new TransferSafeSaveScheduler({
+      exec: (serverId, command, timeoutMs) => instances.execRcon(serverId, command, { recordEvent: false, timeoutMs }),
+      isRunning: (serverId) => processManager.getStatus(serverId).status === "running",
+      addEvent: (serverId, severity, message) =>
+        repo.addEvent(serverId, severity === "info" ? "rcon_command" : "error", severity, message),
+    });
+    const transferSnapshots = new ClusterTransferSnapshotter(join(userData, "transfer-snapshots"), {
+      onError: (message) => console.warn(`[transfer-snapshots] ${message}`),
+    });
+    playerSessionWatcher.configureSessionSaves({
+      getMode: () => parsePlayerSessionSaveMode(settings.get(PLAYER_SESSION_SAVE_MODE_SETTING_KEY)),
+      transferSaves: transferSafeSaves,
+      snapshots: transferSnapshots,
+    });
 
     backupScheduler.start();
     maintenanceScheduler.start();
@@ -1111,6 +1133,7 @@ if (isPrimaryInstance) {
       maintenanceScheduler.stop();
       crashRecoveryService.dispose();
       playerSessionWatcher.stop();
+      transferSafeSaves.dispose();
       processMetricsSampler.stop();
       void hostedResources.dispose();
       if (trayRefreshTimer !== null) {

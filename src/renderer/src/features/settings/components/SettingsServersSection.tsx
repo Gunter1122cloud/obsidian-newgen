@@ -1,7 +1,12 @@
 import { useNewGenLabel } from "@app/newGenLabels";
 import { useEffect, useState, type ReactElement } from "react";
 import { FolderOpen } from "@phosphor-icons/react";
-import { Button, Switch, Text, Title } from "@mantine/core";
+import { Button, SegmentedControl, Switch, Text, Title } from "@mantine/core";
+import {
+  DEFAULT_PLAYER_SESSION_SAVE_MODE,
+  isPlayerSessionSaveMode,
+  type PlayerSessionSaveMode,
+} from "@shared/settings/player-session-save-mode";
 import { AppPathRow } from "@ui/AppPathRow/AppPathRow";
 import { ReadonlyPath } from "@ui/ReadonlyPath/ReadonlyPath";
 import { DEFAULT_BASE_FOLDER_ATTR } from "../settingsTestIds";
@@ -23,6 +28,15 @@ export function SettingsServersSection(props: Props): ReactElement {
       ?.getOptimizeRamBeforeStart?.()
       .then((result) => {
         if (result.ok) setOptimizeRam(result.data);
+      })
+      .catch(() => undefined);
+  }, []);
+  const [saveMode, setSaveMode] = useState<PlayerSessionSaveMode>(DEFAULT_PLAYER_SESSION_SAVE_MODE);
+  useEffect(() => {
+    void window.api
+      ?.getPlayerSessionSaveMode?.()
+      .then((result) => {
+        if (result.ok) setSaveMode(result.data);
       })
       .catch(() => undefined);
   }, []);
@@ -69,6 +83,40 @@ export function SettingsServersSection(props: Props): ReactElement {
                   .setOptimizeRamBeforeStart(event.currentTarget.checked)
                   .then((result) => {
                     if (result.ok) setOptimizeRam(result.data);
+                  })
+                  .catch(() => undefined);
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={classes.settingRow}>
+          <div className={classes.settingCopy}>
+            <Text size="sm" fw={600}>
+              {tr("World save when players join or leave")}
+            </Text>
+            <Text size="xs" c="dimmed" mt={2}>
+              {tr(
+                "Transfer-safe: no save on login or logout; one delayed save after a cluster transfer arrival protects the character. Legacy saves the whole world on every join and leave (lag spike).",
+              )}
+            </Text>
+          </div>
+          <div className={classes.settingControl}>
+            <SegmentedControl
+              size="xs"
+              value={saveMode}
+              aria-label={tr("World save when players join or leave")}
+              data={[
+                { label: tr("Transfer-safe"), value: "transfer-safe" },
+                { label: tr("Off"), value: "off" },
+                { label: tr("Legacy"), value: "legacy" },
+              ]}
+              onChange={(value) => {
+                if (!isPlayerSessionSaveMode(value)) return;
+                void window.api
+                  .setPlayerSessionSaveMode(value)
+                  .then((result) => {
+                    if (result.ok) setSaveMode(result.data);
                   })
                   .catch(() => undefined);
               }}

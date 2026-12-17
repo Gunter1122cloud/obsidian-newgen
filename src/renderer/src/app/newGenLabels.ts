@@ -52,6 +52,12 @@ const HU: Readonly<Record<string, string>> = {
   "Show server console on start": "Szerverkonzol megjelenítése indításkor",
   "Show native console when a server starts": "Natív konzol megjelenítése indításkor",
   "Optimize system RAM before starting a server": "Rendszermemória optimalizálása szerverindítás előtt",
+  "World save when players join or leave": "Világmentés játékos be- és kilépésekor",
+  "Transfer-safe: no save on login or logout; one delayed save after a cluster transfer arrival protects the character. Legacy saves the whole world on every join and leave (lag spike).":
+    "Transzferbiztos: be- és kilépéskor nincs mentés; klaszterátvitellel érkező játékos után egy késleltetett mentés védi a karaktert. A régi mód minden be- és kilépésnél a teljes világot menti (laggal jár).",
+  "Transfer-safe": "Transzferbiztos",
+  Legacy: "Régi mód",
+  Off: "Ki",
   "Default base folder": "Alapértelmezett gyökérmappa",
   "New servers are created here, each in its own named subfolder.":
     "Az új szerverek itt jönnek létre, mindegyik a saját almappájában.",

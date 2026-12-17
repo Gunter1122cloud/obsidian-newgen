@@ -742,6 +742,15 @@ describe("BackupService kinds and retention", () => {
     expect(rconExec).toHaveBeenCalledWith("127.0.0.1", profile.rconPort, profile.adminPassword, "SaveWorld");
   });
 
+  it("skips SaveWorld for a player session backup with flush: false (transfer-safe mode)", async () => {
+    isActive.mockReturnValue(true);
+    const record = await service.createPlayerSessionBackup(profile.id, "disconnect", "76561198000000000", "Alice", {
+      flush: false,
+    });
+    expect(record).not.toBeNull();
+    expect(rconExec).not.toHaveBeenCalled();
+  });
+
   it("does not match other player profiles that share an id prefix", async () => {
     const mapDir = join(installDir, "ShooterGame", "Saved", "SavedArks", "TheIsland_WP");
     await writeFile(join(mapDir, "765611980000000001.arkprofile"), "PREFIXED", "utf8");

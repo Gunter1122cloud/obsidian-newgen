@@ -8,8 +8,30 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager } from "../../infra/process/process-manager";
 import { rconExec } from "../../infra/rcon/rcon-client";
 import { parseListPlayersResponse, type ListedPlayer } from "./list-players";
+import type { PlayerSessionSaveMode } from "@shared/settings/player-session-save-mode";
+import type { TransferSafeSaveScheduler } from "./transfer-safe-save-scheduler";
+import type { ClusterTransferSnapshotter } from "./cluster-transfer-snapshots";
+import { clusterTransferFile, resolveClusterTransferLocation, usesStoreSaves } from "./cluster-transfer-files";
 
 const RCON_HOST = "127.0.0.1";
+/** A transfer file rewritten this long before the join still counts (ListPlayers lag). */
+const ARRIVAL_LOOKBACK_MS = 120_000;
+/** After a NewGen start / self-update, catch transfers that happened while it was away. */
+const SEED_LOOKBACK_MS = 180_000;
+/** Players may sit on the spawn screen before downloading their survivor. */
+const ARRIVAL_WATCH_MS = 10 * 60_000;
+
+export interface SessionSaveConfig {
+  getMode: () => PlayerSessionSaveMode;
+  transferSaves: Pick<TransferSafeSaveScheduler, "request">;
+  snapshots?: Pick<ClusterTransferSnapshotter, "maybeScan"> | null;
+}
+
+interface TrackedArrival {
+  label: string;
+  sinceMs: number;
+  untilMs: number;
+}
 /** Fast enough to catch short join→leave sessions; still light on RCON. */
 const DEFAULT_POLL_MS = 10_000;
 const PLAYER_PROFILE_RE = /\.(arkprofile)(\.bak)?$/i;
@@ -57,6 +79,8 @@ export class PlayerSessionWatcher extends EventEmitter {
   private readonly rconFailStreak = new Map<string, number>();
   private readonly lastPlayersPush = new Map<string, { error: string | null; fingerprint: string }>();
   private listPlayersExecutor: ListPlayersExecutor | null = null;
+  private sessionSaves: SessionSaveConfig | null = null;
+  private readonly arrivals = new Map<string, Map<string, TrackedArrival>>();
 
   constructor(
     private readonly backups: BackupService,
@@ -74,6 +98,18 @@ export class PlayerSessionWatcher extends EventEmitter {
    */
   setListPlayersExecutor(executor: ListPlayersExecutor | null): void {
     this.listPlayersExecutor = executor;
+  }
+
+  /**
+   * Join/leave save policy. Unconfigured (tests, old wiring) keeps the legacy
+   * behaviour: a full SaveWorld + profile backup on every join and leave.
+   */
+  configureSessionSaves(config: SessionSaveConfig | null): void {
+    this.sessionSaves = config;
+  }
+
+  private saveMode(): PlayerSessionSaveMode {
+    return this.sessionSaves?.getMode() ?? "legacy";
   }
 
   getOnlinePlayers(serverId: string): ListedPlayer[] {
@@ -115,6 +151,7 @@ export class PlayerSessionWatcher extends EventEmitter {
     this.recentSessionBackupAt.clear();
     this.rconFailStreak.clear();
     this.lastPlayersPush.clear();
+    this.arrivals.clear();
   }
 
   private readonly onProcessStatus = (info: ServerRuntimeInfo): void => {
@@ -179,7 +216,8 @@ export class PlayerSessionWatcher extends EventEmitter {
         this.profileMtimes.has(server.id) ||
         this.profileScanSeeded.has(server.id) ||
         this.rconFailStreak.has(server.id);
-      await this.flushOnlineAsDisconnect(server.id);
+      await this.flushOnlineAsDisconnect(server);
+      this.arrivals.delete(server.id);
       this.onlineByServer.delete(server.id);
       this.profileMtimes.delete(server.id);
       this.profileScanSeeded.delete(server.id);
@@ -217,6 +255,7 @@ export class PlayerSessionWatcher extends EventEmitter {
       this.emitPlayersUpdated(server.id, this.getOnlinePlayers(server.id), message);
     }
 
+    const mode = this.saveMode();
     if (listed !== null) {
       const next = new Map(listed.map((player) => [player.key, player]));
       const previous = this.onlineByServer.get(server.id);
@@ -225,16 +264,24 @@ export class PlayerSessionWatcher extends EventEmitter {
       if (previous !== undefined) {
         for (const [key, player] of next) {
           if (!previous.has(key)) {
-            await this.safePlayerBackup(server.id, "connect", player);
+            await this.onArrival(server, player, mode, ARRIVAL_LOOKBACK_MS);
           }
         }
         for (const [key, player] of previous) {
           if (!next.has(key)) {
-            await this.safePlayerBackup(server.id, "disconnect", player);
+            await this.onDeparture(server, player, mode);
           }
         }
+      } else if (mode === "transfer-safe") {
+        // Seed tick: no backups, but a transfer that landed while NewGen was
+        // away (self-update, restart) still needs its world save.
+        for (const player of next.values()) this.trackArrival(server, player, SEED_LOOKBACK_MS);
       }
     }
+
+    if (mode === "transfer-safe") await this.checkArrivals(server);
+    if (mode !== "off") await this.scanClusterSnapshots(server);
+    if (mode === "off") return;
 
     const lastScan = this.lastProfileScanAt.get(server.id);
     if (lastScan === undefined || Date.now() - lastScan >= this.profileScanMs) {
@@ -243,11 +290,95 @@ export class PlayerSessionWatcher extends EventEmitter {
     }
   }
 
-  private async flushOnlineAsDisconnect(serverId: string): Promise<void> {
-    const previous = this.onlineByServer.get(serverId);
+  private async onArrival(
+    server: ServerProfile,
+    player: ListedPlayer,
+    mode: PlayerSessionSaveMode,
+    lookbackMs: number,
+  ): Promise<void> {
+    if (mode === "off") return;
+    if (mode === "legacy") {
+      await this.safePlayerBackup(server.id, "connect", player, true);
+      return;
+    }
+    this.trackArrival(server, player, lookbackMs);
+    if (!usesStoreSaves(server)) await this.safePlayerBackup(server.id, "connect", player, false);
+  }
+
+  private async onDeparture(server: ServerProfile, player: ListedPlayer, mode: PlayerSessionSaveMode): Promise<void> {
+    this.arrivals.get(server.id)?.delete(player.key);
+    if (mode === "off") return;
+    if (mode === "legacy") {
+      await this.safePlayerBackup(server.id, "disconnect", player, true);
+      return;
+    }
+    // Leaving never risks the character (it stays in the world): no SaveWorld.
+    if (!usesStoreSaves(server)) await this.safePlayerBackup(server.id, "disconnect", player, false);
+  }
+
+  /** Start watching a newly seen player's transfer file (transfer-safe mode). */
+  private trackArrival(server: ServerProfile, player: ListedPlayer, lookbackMs: number): void {
+    const location = resolveClusterTransferLocation(server);
+    if (location.kind === "none") return; // not clustered: nobody arrives by transfer
+    const label = player.name ?? player.key;
+    const file = clusterTransferFile(location, player.key);
+    if (location.kind === "unknown" || file === null || !existsSync(location.path)) {
+      // Cannot tell a transfer from a login: protect the character anyway.
+      this.sessionSaves?.transferSaves.request(server.id, label);
+      return;
+    }
+    const now = Date.now();
+    let tracked = this.arrivals.get(server.id);
+    if (tracked === undefined) {
+      tracked = new Map();
+      this.arrivals.set(server.id, tracked);
+    }
+    tracked.set(player.key, { label, sinceMs: now - lookbackMs, untilMs: now + ARRIVAL_WATCH_MS });
+  }
+
+  /** A transfer file rewritten since the join means the survivor was downloaded here. */
+  private async checkArrivals(server: ServerProfile): Promise<void> {
+    const tracked = this.arrivals.get(server.id);
+    if (tracked === undefined || tracked.size === 0) return;
+    const location = resolveClusterTransferLocation(server);
+    const now = Date.now();
+    for (const [key, arrival] of tracked) {
+      const file = clusterTransferFile(location, key);
+      let mtimeMs: number | null = null;
+      if (file !== null) {
+        try {
+          mtimeMs = (await stat(file)).mtimeMs;
+        } catch {
+          mtimeMs = null; // no transfer file yet
+        }
+      }
+      if (mtimeMs !== null && mtimeMs >= arrival.sinceMs) {
+        tracked.delete(key);
+        this.sessionSaves?.transferSaves.request(server.id, arrival.label);
+      } else if (now > arrival.untilMs) {
+        tracked.delete(key); // plain login, no download within the window
+      }
+    }
+  }
+
+  private async scanClusterSnapshots(server: ServerProfile): Promise<void> {
+    const snapshots = this.sessionSaves?.snapshots;
+    if (snapshots === undefined || snapshots === null) return;
+    const location = resolveClusterTransferLocation(server);
+    if (location.kind !== "dir") return;
+    // Throttled per folder inside the snapshotter; shared by every map of the cluster.
+    await snapshots.maybeScan(location.clusterId, location.path);
+  }
+
+  private async flushOnlineAsDisconnect(server: ServerProfile): Promise<void> {
+    const previous = this.onlineByServer.get(server.id);
     if (previous === undefined || previous.size === 0) return;
+    const mode = this.saveMode();
+    if (mode === "off") return;
+    // Stop / restart already saves the world: never add a SaveWorld per player.
+    if (mode !== "legacy" && usesStoreSaves(server)) return;
     for (const player of previous.values()) {
-      await this.safePlayerBackup(serverId, "disconnect", player);
+      await this.safePlayerBackup(server.id, "disconnect", player, mode === "legacy");
     }
   }
 
@@ -294,10 +425,15 @@ export class PlayerSessionWatcher extends EventEmitter {
       const isNew = prev === undefined;
       const changed = prev !== undefined && entry.mtimeMs > prev + 1;
       if (!isNew && !changed) continue;
-      await this.safePlayerBackup(server.id, "disconnect", {
-        key: entry.key,
-        name: null,
-      });
+      await this.safePlayerBackup(
+        server.id,
+        "disconnect",
+        {
+          key: entry.key,
+          name: null,
+        },
+        this.saveMode() === "legacy",
+      );
     }
   }
 
@@ -305,6 +441,7 @@ export class PlayerSessionWatcher extends EventEmitter {
     serverId: string,
     event: "connect" | "disconnect",
     player: ListedPlayer,
+    flush: boolean,
   ): Promise<void> {
     const dedupeKey = `${serverId}:${event}:${player.key}`;
     const last = this.recentSessionBackupAt.get(dedupeKey) ?? 0;
@@ -314,7 +451,9 @@ export class PlayerSessionWatcher extends EventEmitter {
     this.recentSessionBackupAt.set(dedupeKey, Date.now());
 
     try {
-      const record = await this.backups.createPlayerSessionBackup(serverId, event, player.key, player.name);
+      const record = flush
+        ? await this.backups.createPlayerSessionBackup(serverId, event, player.key, player.name)
+        : await this.backups.createPlayerSessionBackup(serverId, event, player.key, player.name, { flush: false });
       // Empty (no profile on disk) — allow a later retry once the file appears.
       if (record === null) {
         this.recentSessionBackupAt.delete(dedupeKey);

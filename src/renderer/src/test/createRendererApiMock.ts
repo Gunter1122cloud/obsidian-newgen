@@ -251,6 +251,8 @@ export function createRendererApiMock(overrides: Partial<RendererApi> = {}): Ren
     getOpenNativeConsole: vi.fn().mockResolvedValue({ ok: true, data: false }),
     getOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
+    getPlayerSessionSaveMode: vi.fn().mockResolvedValue({ ok: true, data: "transfer-safe" }),
+    setPlayerSessionSaveMode: vi.fn().mockImplementation((mode: string) => Promise.resolve({ ok: true, data: mode })),
     setOpenNativeConsole: vi.fn().mockResolvedValue({ ok: true, data: false }),
     getLastSeenChangelogVersion: vi.fn().mockResolvedValue({
       ok: true,

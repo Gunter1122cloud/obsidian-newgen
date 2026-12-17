@@ -65,6 +65,7 @@ import type {
 } from "./types";
 import type { AppUpdateStatus } from "./settings/app-update";
 import type { UiDensity } from "./settings/ui-density";
+import type { PlayerSessionSaveMode } from "./settings/player-session-save-mode";
 import type { AppearanceSettings } from "./settings/appearance";
 import type { DesktopShellPreferences } from "./settings/desktop-shell";
 import type { DiscordWebhookPreferences } from "./settings/discord-webhook";
@@ -162,6 +163,8 @@ export const IPC = {
   appSetAppearance: "app:set-appearance",
   appGetOptimizeRamBeforeStart: "app:get-optimize-ram-before-start",
   appSetOptimizeRamBeforeStart: "app:set-optimize-ram-before-start",
+  appGetPlayerSessionSaveMode: "app:get-player-session-save-mode",
+  appSetPlayerSessionSaveMode: "app:set-player-session-save-mode",
   appGetOpenNativeConsole: "app:get-open-native-console",
   appSetOpenNativeConsole: "app:set-open-native-console",
   appGetLastSeenChangelogVersion: "app:get-last-seen-changelog-version",
@@ -611,6 +614,8 @@ export interface RendererApi {
   getOpenNativeConsole(): Promise<IpcResult<boolean | null>>;
   getOptimizeRamBeforeStart(): Promise<IpcResult<boolean>>;
   setOptimizeRamBeforeStart(enabled: boolean): Promise<IpcResult<boolean>>;
+  getPlayerSessionSaveMode(): Promise<IpcResult<PlayerSessionSaveMode>>;
+  setPlayerSessionSaveMode(mode: PlayerSessionSaveMode): Promise<IpcResult<PlayerSessionSaveMode>>;
   setOpenNativeConsole(enabled: boolean): Promise<IpcResult<boolean>>;
   /** `null` when the operator has not dismissed What's new yet. */
   getLastSeenChangelogVersion(): Promise<IpcResult<string | null>>;
