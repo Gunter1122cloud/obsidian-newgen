@@ -27,6 +27,24 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.34.0",
+    date: "2026-12-17",
+    sections: [
+      {
+        title: "Highlights",
+        items: [
+          "Settings → Profiles → World save when players join or leave: Transfer-safe (default), Off or Legacy. Logins and logouts no longer save the whole world, which removes the lag spike every player felt when someone joined or left.",
+          "Transfer-safe saves protect characters that arrive by cluster transfer: one save on that map about a minute after the download, combined for players arriving together, at most once every 3 minutes per map and one map at a time. The result is shown in Events.",
+          "Cluster transfer files are copied to transfer-snapshots in the app data folder after each upload (newest 10 per player, 14 days), so a lost upload can be put back.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: ["Stopping or restarting a server no longer sends one extra world save per online player."],
+      },
+    ],
+  },
+  {
     version: "0.33.1",
     date: "2026-12-16",
     sections: [

@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-17
+
 ### Changed
 
 - Joining or leaving a server no longer saves the whole world. Every map stalled for 0.3-1.3 s on each login and logout (ping spike), because the player-session watcher sent a full `SaveWorld` even with `-usestore`, where there is no `.arkprofile` to back up.
