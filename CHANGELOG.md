@@ -9,6 +9,14 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Frozen server watchdog (Settings → Profiles): a server counts as frozen when RCON does not answer and ShooterGame.log stops being written (ASA logs a ServerPerf line every minute) for 3 minutes. NewGen reports it in Events and on Discord (crash toggle), and in Restart mode (default) restarts it once after 10 minutes through the normal restart path. If only RCON is stuck while the log is still written, it is reported once and never restarted. Stops, restarts and maintenance are ignored.
+
+### Changed
+
+- Transfer-safe saves are skipped when ASA's own autosave finished at least 30 s after the arrival, so a transfer no longer causes a second save right after an autosave.
+
 ## [0.34.0] - 2026-12-17
 
 ### Changed

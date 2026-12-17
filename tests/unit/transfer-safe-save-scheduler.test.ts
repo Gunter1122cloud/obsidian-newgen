@@ -128,6 +128,43 @@ describe("TransferSafeSaveScheduler", () => {
     expect(deps.addEvent).toHaveBeenCalledWith("rag", "warning", expect.stringContaining("did not confirm"));
   });
 
+  it("skips the save when an ASA autosave finished well after the arrival", async () => {
+    const arrivalAt = Date.now();
+    const deps = makeDeps({ lastWorldSaveAt: vi.fn().mockResolvedValue(arrivalAt + 45_000) });
+    const scheduler = new TransferSafeSaveScheduler(deps, { delayMs: 60_000 });
+    scheduler.request("rag", "Alice");
+    await advance(60_000);
+    await scheduler.idle();
+    expect(deps.exec).not.toHaveBeenCalled();
+    expect(deps.addEvent).toHaveBeenCalledWith("rag", "info", expect.stringContaining("autosave already saved"));
+  });
+
+  it("still saves when the last world write is too close to (or before) the arrival", async () => {
+    const arrivalAt = Date.now();
+    const lastWorldSaveAt = vi
+      .fn()
+      .mockResolvedValueOnce(arrivalAt + 10_000)
+      .mockResolvedValueOnce(arrivalAt - 60_000);
+    const deps = makeDeps({ lastWorldSaveAt });
+    const scheduler = new TransferSafeSaveScheduler(deps, { delayMs: 60_000, minIntervalMs: 0 });
+    scheduler.request("rag", "Alice");
+    await advance(60_000);
+    await scheduler.idle();
+    scheduler.request("rag", "Bob");
+    await advance(60_000);
+    await scheduler.idle();
+    expect(deps.exec).toHaveBeenCalledTimes(2);
+  });
+
+  it("saves when the save-file check throws", async () => {
+    const deps = makeDeps({ lastWorldSaveAt: vi.fn().mockRejectedValue(new Error("EBUSY")) });
+    const scheduler = new TransferSafeSaveScheduler(deps, { delayMs: 1_000 });
+    scheduler.request("rag", "Alice");
+    await advance(1_000);
+    await scheduler.idle();
+    expect(deps.exec).toHaveBeenCalledTimes(1);
+  });
+
   it("dispose cancels pending saves", async () => {
     const deps = makeDeps();
     const scheduler = new TransferSafeSaveScheduler(deps, { delayMs: 1_000 });

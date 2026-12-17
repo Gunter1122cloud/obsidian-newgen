@@ -55,6 +55,11 @@ import {
   type PlayerSessionSaveMode,
 } from "../shared/settings/player-session-save-mode";
 import {
+  HANG_WATCHDOG_MODE_SETTING_KEY,
+  parseHangWatchdogMode,
+  type HangWatchdogMode,
+} from "../shared/settings/hang-watchdog";
+import {
   ONBOARDING_SETTING_KEY,
   parseOnboardingRecord,
   serializeOnboardingRecord,
@@ -738,6 +743,14 @@ export function registerIpcHandlers(
       return next;
     },
   );
+  handleValidated(IPC.appGetHangWatchdogMode, ipcArgSchemas[IPC.appGetHangWatchdogMode], (): HangWatchdogMode =>
+    parseHangWatchdogMode(settings.get(HANG_WATCHDOG_MODE_SETTING_KEY)),
+  );
+  handleValidated(IPC.appSetHangWatchdogMode, ipcArgSchemas[IPC.appSetHangWatchdogMode], ([mode]): HangWatchdogMode => {
+    const next = parseHangWatchdogMode(mode);
+    settings.set(HANG_WATCHDOG_MODE_SETTING_KEY, next);
+    return next;
+  });
 
   handleValidated(IPC.appGetOpenNativeConsole, ipcArgSchemas[IPC.appGetOpenNativeConsole], (): boolean | null => {
     return parseStoredOpenNativeConsole(settings.get(OPEN_NATIVE_CONSOLE_SETTING_KEY));

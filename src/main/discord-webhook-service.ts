@@ -76,6 +76,20 @@ export class DiscordWebhookService {
     );
   }
 
+  /** Frozen server (watchdog). Uses the crash toggle: same urgency for the operator. */
+  notifyUnresponsive(payload: { serverId: string; serverName: string; message: string }): void {
+    this.enqueue(
+      "serverCrashed",
+      `${payload.serverId}:unresponsive`,
+      {
+        title: "Server not responding",
+        description: safeText(payload.message),
+        color: 0xed4245,
+      },
+      { server: payload.serverName, detail: payload.message },
+    );
+  }
+
   notifyClosedByUser(payload: DiscordClosedByUserPayload): void {
     this.enqueue(
       "serverClosedByUser",

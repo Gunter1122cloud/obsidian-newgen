@@ -80,6 +80,7 @@ export class PlayerSessionWatcher extends EventEmitter {
   private readonly lastPlayersPush = new Map<string, { error: string | null; fingerprint: string }>();
   private listPlayersExecutor: ListPlayersExecutor | null = null;
   private sessionSaves: SessionSaveConfig | null = null;
+  private rconHealthListener: ((serverId: string, ok: boolean) => void) | null = null;
   private readonly arrivals = new Map<string, Map<string, TrackedArrival>>();
 
   constructor(
@@ -106,6 +107,11 @@ export class PlayerSessionWatcher extends EventEmitter {
    */
   configureSessionSaves(config: SessionSaveConfig | null): void {
     this.sessionSaves = config;
+  }
+
+  /** Receives every ListPlayers outcome (hung-server watchdog). */
+  setRconHealthListener(listener: ((serverId: string, ok: boolean) => void) | null): void {
+    this.rconHealthListener = listener;
   }
 
   private saveMode(): PlayerSessionSaveMode {
@@ -238,8 +244,10 @@ export class PlayerSessionWatcher extends EventEmitter {
       const response = await this.fetchListPlayers(server);
       listed = parseListPlayersResponse(response);
       this.rconFailStreak.set(server.id, 0);
+      this.rconHealthListener?.(server.id, true);
       this.emitPlayersUpdated(server.id, listed, null);
     } catch (error) {
+      this.rconHealthListener?.(server.id, false);
       const streak = (this.rconFailStreak.get(server.id) ?? 0) + 1;
       this.rconFailStreak.set(server.id, streak);
       const message = error instanceof Error ? error.message : String(error);
