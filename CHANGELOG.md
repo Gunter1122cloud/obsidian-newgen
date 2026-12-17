@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-17
+
 ### Added
 
 - Frozen server watchdog (Settings → Profiles): a server counts as frozen when RCON does not answer and ShooterGame.log stops being written (ASA logs a ServerPerf line every minute) for 3 minutes. NewGen reports it in Events and on Discord (crash toggle), and in Restart mode (default) restarts it once after 10 minutes through the normal restart path. If only RCON is stuck while the log is still written, it is reported once and never restarted. Stops, restarts and maintenance are ignored.

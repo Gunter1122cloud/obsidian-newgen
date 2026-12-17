@@ -27,6 +27,24 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.35.0",
+    date: "2026-12-17",
+    sections: [
+      {
+        title: "Highlights",
+        items: [
+          "Settings → Profiles → Frozen server watchdog: when a server stops answering RCON and stops writing its log for 3 minutes, NewGen reports it in Events and on Discord, and in Restart mode brings it back after 10 minutes. If only RCON is stuck, it is reported and never restarted.",
+        ],
+      },
+      {
+        title: "Changed",
+        items: [
+          "A cluster transfer no longer causes a second world save when ASA's own autosave already saved the world after the player arrived.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.34.0",
     date: "2026-12-17",
     sections: [
