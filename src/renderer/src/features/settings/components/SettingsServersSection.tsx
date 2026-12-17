@@ -7,6 +7,7 @@ import {
   isPlayerSessionSaveMode,
   type PlayerSessionSaveMode,
 } from "@shared/settings/player-session-save-mode";
+import { DEFAULT_HANG_WATCHDOG_MODE, isHangWatchdogMode, type HangWatchdogMode } from "@shared/settings/hang-watchdog";
 import { AppPathRow } from "@ui/AppPathRow/AppPathRow";
 import { ReadonlyPath } from "@ui/ReadonlyPath/ReadonlyPath";
 import { DEFAULT_BASE_FOLDER_ATTR } from "../settingsTestIds";
@@ -32,6 +33,15 @@ export function SettingsServersSection(props: Props): ReactElement {
       .catch(() => undefined);
   }, []);
   const [saveMode, setSaveMode] = useState<PlayerSessionSaveMode>(DEFAULT_PLAYER_SESSION_SAVE_MODE);
+  const [watchdogMode, setWatchdogMode] = useState<HangWatchdogMode>(DEFAULT_HANG_WATCHDOG_MODE);
+  useEffect(() => {
+    void window.api
+      ?.getHangWatchdogMode?.()
+      .then((result) => {
+        if (result.ok) setWatchdogMode(result.data);
+      })
+      .catch(() => undefined);
+  }, []);
   useEffect(() => {
     void window.api
       ?.getPlayerSessionSaveMode?.()
@@ -117,6 +127,40 @@ export function SettingsServersSection(props: Props): ReactElement {
                   .setPlayerSessionSaveMode(value)
                   .then((result) => {
                     if (result.ok) setSaveMode(result.data);
+                  })
+                  .catch(() => undefined);
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={classes.settingRow}>
+          <div className={classes.settingCopy}>
+            <Text size="sm" fw={600}>
+              {tr("Frozen server watchdog")}
+            </Text>
+            <Text size="xs" c="dimmed" mt={2}>
+              {tr(
+                "A server counts as frozen when RCON does not answer and its log stops for 3 minutes; Restart brings it back after 10 minutes. If only RCON is stuck, it is reported and never restarted.",
+              )}
+            </Text>
+          </div>
+          <div className={classes.settingControl}>
+            <SegmentedControl
+              size="xs"
+              value={watchdogMode}
+              aria-label={tr("Frozen server watchdog")}
+              data={[
+                { label: tr("Restart"), value: "restart" },
+                { label: tr("Alert only"), value: "alert" },
+                { label: tr("Off"), value: "off" },
+              ]}
+              onChange={(value) => {
+                if (!isHangWatchdogMode(value)) return;
+                void window.api
+                  .setHangWatchdogMode(value)
+                  .then((result) => {
+                    if (result.ok) setWatchdogMode(result.data);
                   })
                   .catch(() => undefined);
               }}

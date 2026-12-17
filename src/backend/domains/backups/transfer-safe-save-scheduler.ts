@@ -8,7 +8,8 @@
  * - fold every arrival that happens before the save starts into that save,
  * - keep at least `minIntervalMs` between two saves of the same map,
  * - run at most one save at a time across all maps (global queue),
- * - give the save up to `timeoutMs` (big maps take seconds) and retry once.
+ * - give the save up to `timeoutMs` (big maps take seconds) and retry once,
+ * - skip it when ASA's own autosave already wrote the world after the arrival.
  */
 
 export interface TransferSafeSaveDeps {
@@ -16,6 +17,11 @@ export interface TransferSafeSaveDeps {
   exec(serverId: string, command: string, timeoutMs: number): Promise<string>;
   isRunning(serverId: string): boolean;
   addEvent(serverId: string, severity: "info" | "warning", message: string): void;
+  /**
+   * Epoch ms of the newest world save file write (`.ark` / `.arkrbf`), or null
+   * when unknown. Lets a save be skipped when an autosave already covered it.
+   */
+  lastWorldSaveAt?(serverId: string): Promise<number | null>;
 }
 
 export interface TransferSafeSaveOptions {
@@ -29,12 +35,15 @@ const TRANSFER_SAVE_DELAY_MS = 60_000;
 const TRANSFER_SAVE_MIN_INTERVAL_MS = 180_000;
 const TRANSFER_SAVE_TIMEOUT_MS = 120_000;
 const TRANSFER_SAVE_RETRY_DELAY_MS = 60_000;
+const AUTOSAVE_TRUST_MARGIN_MS = 30_000;
 
 interface PendingSave {
   timer: NodeJS.Timeout;
   dueAt: number;
   arrivals: Set<string>;
   attempt: number;
+  /** When the newest covered arrival was detected (after its download). */
+  latestArrivalAt: number;
 }
 
 export class TransferSafeSaveScheduler {
@@ -78,20 +87,33 @@ export class TransferSafeSaveScheduler {
     this.pending.clear();
   }
 
-  private schedule(serverId: string, arrivals: Iterable<string>, attempt: number, delayMs: number): void {
+  private schedule(
+    serverId: string,
+    arrivals: Iterable<string>,
+    attempt: number,
+    delayMs: number,
+    latestArrivalAt?: number,
+  ): void {
     if (this.disposed) return;
     const existing = this.pending.get(serverId);
+    const now = Date.now();
     if (existing !== undefined) {
       for (const arrival of arrivals) existing.arrivals.add(arrival);
       existing.attempt = Math.min(existing.attempt, attempt);
+      existing.latestArrivalAt = Math.max(existing.latestArrivalAt, latestArrivalAt ?? now);
       return;
     }
-    const now = Date.now();
     const last = this.lastStartedAt.get(serverId);
     const dueAt = Math.max(now + delayMs, last === undefined ? 0 : last + this.minIntervalMs);
     const timer = setTimeout(() => this.fire(serverId), dueAt - now);
     timer.unref?.();
-    this.pending.set(serverId, { timer, dueAt, arrivals: new Set(arrivals), attempt });
+    this.pending.set(serverId, {
+      timer,
+      dueAt,
+      arrivals: new Set(arrivals),
+      attempt,
+      latestArrivalAt: latestArrivalAt ?? now,
+    });
   }
 
   private fire(serverId: string): void {
@@ -99,15 +121,23 @@ export class TransferSafeSaveScheduler {
     if (entry === undefined) return;
     // Arrivals after this point need a new save: the running one may miss them.
     this.pending.delete(serverId);
-    const job = this.queue.then(() => this.run(serverId, entry.arrivals, entry.attempt));
+    const job = this.queue.then(() => this.run(serverId, entry.arrivals, entry.attempt, entry.latestArrivalAt));
     this.queue = job.catch(() => undefined);
   }
 
-  private async run(serverId: string, arrivals: Set<string>, attempt: number): Promise<void> {
+  private async run(serverId: string, arrivals: Set<string>, attempt: number, latestArrivalAt: number): Promise<void> {
     if (this.disposed) return;
     const who = Array.from(arrivals).slice(0, 5).join(", ") + (arrivals.size > 5 ? ` (+${arrivals.size - 5})` : "");
     if (!this.deps.isRunning(serverId)) {
       // Stop / restart saves the world itself; nothing to do.
+      return;
+    }
+    if (await this.autosaveCovered(serverId, latestArrivalAt)) {
+      this.deps.addEvent(
+        serverId,
+        "info",
+        `Transfer-safe save skipped for ${who}: ASA autosave already saved the world`,
+      );
       return;
     }
     const startedAt = Date.now();
@@ -132,7 +162,7 @@ export class TransferSafeSaveScheduler {
           `Transfer-safe world save failed for ${who} (${message}); retrying in ${Math.round(this.retryDelayMs / 1000)}s`,
         );
         this.lastStartedAt.delete(serverId);
-        this.schedule(serverId, arrivals, 1, this.retryDelayMs);
+        this.schedule(serverId, arrivals, 1, this.retryDelayMs, latestArrivalAt);
         return;
       }
       this.deps.addEvent(
@@ -140,6 +170,18 @@ export class TransferSafeSaveScheduler {
         "warning",
         `Transfer-safe world save failed for ${who}: ${message}. The next ASA autosave will persist the character.`,
       );
+    }
+  }
+
+  private async autosaveCovered(serverId: string, latestArrivalAt: number): Promise<boolean> {
+    if (this.deps.lastWorldSaveAt === undefined) return false;
+    try {
+      const savedAt = await this.deps.lastWorldSaveAt(serverId);
+      // The file is written after the in-memory snapshot is taken: only trust a
+      // write that finished well after the arrival, so its snapshot includes it.
+      return savedAt !== null && savedAt > latestArrivalAt + AUTOSAVE_TRUST_MARGIN_MS;
+    } catch {
+      return false;
     }
   }
 }

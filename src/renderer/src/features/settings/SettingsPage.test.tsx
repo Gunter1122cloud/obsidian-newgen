@@ -41,6 +41,8 @@ function stubSettingsApi(overrides: Record<string, unknown> = {}): void {
     setOptimizeRamBeforeStart: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
     getPlayerSessionSaveMode: vi.fn().mockResolvedValue({ ok: true, data: "transfer-safe" }),
     setPlayerSessionSaveMode: vi.fn().mockImplementation(async (mode) => ({ ok: true, data: mode })),
+    getHangWatchdogMode: vi.fn().mockResolvedValue({ ok: true, data: "restart" }),
+    setHangWatchdogMode: vi.fn().mockImplementation(async (mode) => ({ ok: true, data: mode })),
     openAppDataFolder: vi.fn(),
     pickPath: vi.fn(),
     getDesktopShellPreferences: vi.fn().mockResolvedValue({
@@ -784,6 +786,18 @@ describe("SettingsPage", () => {
     await user.click(toggle);
     await waitFor(() => expect(toggle).toBeChecked());
     expect(window.api.setOptimizeRamBeforeStart).toHaveBeenCalledWith(true);
+  });
+
+  it("switches the frozen server watchdog mode", async () => {
+    const user = userEvent.setup();
+    stubSettingsApi();
+    renderSettings();
+    await openCategory(user, "Profiles");
+    await waitFor(() => expect(window.api.getHangWatchdogMode).toHaveBeenCalled());
+    const group = screen.getByRole("radiogroup", { name: "Frozen server watchdog" });
+    expect(within(group).getByRole("radio", { name: "Restart" })).toBeChecked();
+    await user.click(within(group).getByRole("radio", { name: "Alert only" }));
+    await waitFor(() => expect(window.api.setHangWatchdogMode).toHaveBeenCalledWith("alert"));
   });
 
   it("switches the join/leave world-save mode", async () => {

@@ -26,6 +26,11 @@ import { CrashRecoveryRepository } from "../backend/infra/db/crash-recovery-repo
 import { PlayerSessionWatcher } from "../backend/domains/backups/player-session-watcher";
 import { TransferSafeSaveScheduler } from "../backend/domains/backups/transfer-safe-save-scheduler";
 import { ClusterTransferSnapshotter } from "../backend/domains/backups/cluster-transfer-snapshots";
+import { latestWorldSaveWriteAt } from "../backend/domains/backups/world-save-time";
+import { ServerHangWatchdog } from "../backend/domains/instances/server-hang-watchdog";
+import { asaPrimaryLogPath } from "../backend/infra/process/asa-log-tail";
+import { HANG_WATCHDOG_MODE_SETTING_KEY, parseHangWatchdogMode } from "../shared/settings/hang-watchdog";
+import { stat as statFile } from "node:fs/promises";
 import {
   PLAYER_SESSION_SAVE_MODE_SETTING_KEY,
   parsePlayerSessionSaveMode,
@@ -561,10 +566,41 @@ if (isPrimaryInstance) {
       isRunning: (serverId) => processManager.getStatus(serverId).status === "running",
       addEvent: (serverId, severity, message) =>
         repo.addEvent(serverId, severity === "info" ? "rcon_command" : "error", severity, message),
+      lastWorldSaveAt: async (serverId) => {
+        const server = repo.get(serverId);
+        return server === null ? null : latestWorldSaveWriteAt(server);
+      },
     });
     const transferSnapshots = new ClusterTransferSnapshotter(join(userData, "transfer-snapshots"), {
       onError: (message) => console.warn(`[transfer-snapshots] ${message}`),
     });
+    // Process alive but game thread stopped (no RCON, no log line): report, then restart.
+    const hangWatchdog = new ServerHangWatchdog({
+      listRunning: () =>
+        repo
+          .list()
+          .filter((profile) => processManager.getStatus(profile.id).status === "running")
+          .map((profile) => ({ id: profile.id, name: profile.name })),
+      logWrittenAt: async (serverId) => {
+        const profile = repo.get(serverId);
+        if (profile === null) return null;
+        try {
+          return (await statFile(asaPrimaryLogPath(profile.installDir))).mtimeMs;
+        } catch {
+          return null;
+        }
+      },
+      getMode: () => parseHangWatchdogMode(settings.get(HANG_WATCHDOG_MODE_SETTING_KEY)),
+      isBusy: (serverId) =>
+        maintenanceService.isMaintenanceActive(serverId) ||
+        instances.isStopInProgress(serverId) ||
+        locks.isLocked(serverId),
+      addEvent: (serverId, severity, message) =>
+        repo.addEvent(serverId, severity === "info" ? "server_started" : "error", severity, message),
+      notify: (serverId, serverName, message) => discordWebhook.notifyUnresponsive({ serverId, serverName, message }),
+      restart: (serverId) => instances.restart(serverId),
+    });
+    playerSessionWatcher.setRconHealthListener((serverId, ok) => hangWatchdog.noteRcon(serverId, ok));
     playerSessionWatcher.configureSessionSaves({
       getMode: () => parsePlayerSessionSaveMode(settings.get(PLAYER_SESSION_SAVE_MODE_SETTING_KEY)),
       transferSaves: transferSafeSaves,
@@ -575,6 +611,7 @@ if (isPrimaryInstance) {
     maintenanceScheduler.start();
     crashRecoveryService.start();
     playerSessionWatcher.start();
+    hangWatchdog.start();
     processMetricsSampler.start();
     const logRetentionScheduler = new LogRetentionScheduler(logsService);
     logRetentionScheduler.start();
@@ -1134,6 +1171,7 @@ if (isPrimaryInstance) {
       crashRecoveryService.dispose();
       playerSessionWatcher.stop();
       transferSafeSaves.dispose();
+      hangWatchdog.stop();
       processMetricsSampler.stop();
       void hostedResources.dispose();
       if (trayRefreshTimer !== null) {

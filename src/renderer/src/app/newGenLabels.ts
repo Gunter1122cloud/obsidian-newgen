@@ -58,6 +58,10 @@ const HU: Readonly<Record<string, string>> = {
   "Transfer-safe": "Transzferbiztos",
   Legacy: "Régi mód",
   Off: "Ki",
+  "Frozen server watchdog": "Lefagyott szerver figyelése",
+  "A server counts as frozen when RCON does not answer and its log stops for 3 minutes; Restart brings it back after 10 minutes. If only RCON is stuck, it is reported and never restarted.":
+    "Lefagyottnak számít a szerver, ha 3 percig nem válaszol RCON-on és a naplója sem íródik; Újraindítás módban 10 perc után újraindítja. Ha csak az RCON akad el, csak jelez, nem indít újra.",
+  "Alert only": "Csak jelzés",
   "Default base folder": "Alapértelmezett gyökérmappa",
   "New servers are created here, each in its own named subfolder.":
     "Az új szerverek itt jönnek létre, mindegyik a saját almappájában.",
