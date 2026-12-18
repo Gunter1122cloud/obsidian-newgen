@@ -3,7 +3,7 @@ import type { AppEvent } from "../types";
 /** Private bot channel an event is posted to (UK bot `obsidian-control.mjs` CHANNELS keys). */
 export type DiscordFeedChannel = "updates" | "alerts" | "audit";
 
-export interface DiscordFeedItem {
+interface DiscordFeedItem {
   id: number;
   createdAt: string;
   serverId: string | null;
@@ -21,7 +21,7 @@ export interface DiscordEventFeed {
   events: DiscordFeedItem[];
 }
 
-export const DISCORD_FEED_MAX_ITEMS = 20;
+const DISCORD_FEED_MAX_ITEMS = 20;
 const MESSAGE_MAX = 600;
 const DETAIL_MAX = 400;
 

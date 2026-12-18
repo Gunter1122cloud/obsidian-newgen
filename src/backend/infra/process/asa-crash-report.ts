@@ -7,7 +7,7 @@ const CRASH_CONTEXT_MAX_BYTES = 2 * 1024 * 1024;
 /** A crash report older than this when the process exits belongs to an earlier crash. */
 const CRASH_REPORT_MAX_AGE_MS = 15 * 60_000;
 
-export function asaCrashesDir(installDir: string): string {
+function asaCrashesDir(installDir: string): string {
   return join(installDir, "ShooterGame", "Saved", "Crashes");
 }
 
@@ -15,7 +15,7 @@ export function asaCrashesDir(installDir: string): string {
  * Newest `UECC-*` crash folder written after `notBeforeMs` (this session's
  * start) and within the last 15 minutes. Only reads that one folder level.
  */
-export function findLatestCrashContextPath(installDir: string, notBeforeMs: number, nowMs = Date.now()): string | null {
+function findLatestCrashContextPath(installDir: string, notBeforeMs: number, nowMs = Date.now()): string | null {
   const root = asaCrashesDir(installDir);
   if (!existsSync(root)) return null;
   let best: { path: string; mtimeMs: number } | null = null;

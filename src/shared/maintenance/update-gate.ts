@@ -7,12 +7,12 @@
  * fixed retry limit: the manager keeps retrying and re-checks every 10 minutes.
  */
 
-export type UpdateGateRole = "canary" | "follower";
+type UpdateGateRole = "canary" | "follower";
 
 /** Row state in the shared table. "unknown" = no row or the database could not be read. */
 export type UpdateGateState = "pending" | "green" | "failed" | "unknown";
 
-export interface UpdateGateDbConfig {
+interface UpdateGateDbConfig {
   host: string;
   port: number;
   user: string;
@@ -42,12 +42,11 @@ export interface UpdateGateStatus {
   lastError: string | null;
 }
 
-export const UPDATE_GATE_DEFAULT_TABLE = "newgen_update_gate";
-export const UPDATE_GATE_DEFAULT_CHECK_MINUTES = 10;
-export const UPDATE_GATE_DEFAULT_STABLE_MINUTES = 5;
+const UPDATE_GATE_DEFAULT_TABLE = "newgen_update_gate";
+const UPDATE_GATE_DEFAULT_CHECK_MINUTES = 10;
+const UPDATE_GATE_DEFAULT_STABLE_MINUTES = 5;
 
 const TABLE_NAME = /^[A-Za-z0-9_]{1,64}$/;
-const BUILD_ID = /^\d{1,20}$/;
 
 function positiveMinutes(value: unknown, fallback: number, max: number): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= max ? value : fallback;
@@ -81,10 +80,6 @@ export function parseUpdateGateConfig(raw: unknown): UpdateGateConfig | null {
     checkIntervalMs: positiveMinutes(r.checkIntervalMinutes, UPDATE_GATE_DEFAULT_CHECK_MINUTES, 120) * 60_000,
     stableMs: positiveMinutes(r.stableMinutes, UPDATE_GATE_DEFAULT_STABLE_MINUTES, 60) * 60_000,
   };
-}
-
-export function isGateBuildId(build: string | null | undefined): build is string {
-  return typeof build === "string" && BUILD_ID.test(build);
 }
 
 /** `build 21234567` (Steam probe label) or a bare number → the build id, else null. */

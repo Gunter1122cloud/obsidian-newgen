@@ -29,10 +29,7 @@ interface Props {
   onDeployed: () => void;
 }
 
-/**
- * Fleet view of one AsaApi plugin: build and config per server, the plugin
- * library, and deploy / roll back of a library build to chosen servers (#60).
- */
+/** One AsaApi plugin across servers: builds, configs, library, deploy and roll back (#60). */
 export function PluginFleetModal(props: Props): ReactElement {
   const tr = useNewGenLabel();
   const [report, setReport] = useState<AsaApiPluginFleetReport | null>(null);

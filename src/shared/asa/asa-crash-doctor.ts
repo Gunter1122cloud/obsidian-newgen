@@ -10,9 +10,9 @@
  * crashes.
  */
 
-export type CrashDoctorConfidence = "high" | "medium" | "low" | "none";
+type CrashDoctorConfidence = "high" | "medium" | "low" | "none";
 
-export interface CrashContextFrame {
+interface CrashContextFrame {
   module: string;
   /** Function text when the report has symbols (AsaApi frames usually do). */
   symbol: string | null;

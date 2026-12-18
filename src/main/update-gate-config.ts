@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseUpdateGateConfig, type UpdateGateConfig } from "../shared/maintenance/update-gate";
 
-export const UPDATE_GATE_CONFIG_FILE = "update-gate.json";
+const UPDATE_GATE_CONFIG_FILE = "update-gate.json";
 
 /**
  * Canary update gate (#11). Off unless `update-gate.json` is provisioned in the

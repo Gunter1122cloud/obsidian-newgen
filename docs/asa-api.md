@@ -204,4 +204,3 @@ AsaApi tab → **Plugin fleet** opens a fleet-wide view of one plugin:
   Stopped: swap only. Disabled plugins stay in `Disabled_Plugins`. Operator
   configs are kept (same carry-over as Add zip). Each server gets a
   `plugin_deployed` event.
-

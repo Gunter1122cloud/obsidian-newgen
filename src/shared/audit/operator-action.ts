@@ -58,7 +58,7 @@ export function planOperatorActionEvent(input: {
 }
 
 /** Event types the Logs "Actions" filter shows: what someone (or the schedule) did. */
-export const AUDIT_EVENT_TYPES: ReadonlySet<AppEvent["type"]> = new Set<AppEvent["type"]>([
+const AUDIT_EVENT_TYPES: ReadonlySet<AppEvent["type"]> = new Set<AppEvent["type"]>([
   "operator_action",
   "plugin_deployed",
   "rcon_command",
