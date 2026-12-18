@@ -2,6 +2,9 @@ import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
   "Plugin fleet": "Plugin-flotta",
+  "Export CSV": "CSV-export",
+  "CSV exported": "CSV elmentve",
+  "Operator actions": "Műveletek",
   "Compare one AsaApi plugin across all servers and deploy a build from the plugin library.":
     "Egy AsaApi-plugin összevetése az összes szerveren, és egy build kiosztása a plugin-könyvtárból.",
   "Add zip to library": "Zip hozzáadása a könyvtárhoz",

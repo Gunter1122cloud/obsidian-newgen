@@ -121,6 +121,7 @@ export function createRendererApiMock(overrides: Partial<RendererApi> = {}): Ren
     openAsaApiWin64: vi.fn(),
     openAsaApiPlugins: vi.fn(),
     clearAsaApiCache: vi.fn().mockResolvedValue({ ok: true, data: undefined }),
+    exportEventsCsv: vi.fn().mockResolvedValue({ ok: true, data: null }),
     getAsaApiPluginFleet: vi.fn().mockResolvedValue({ ok: true, data: { generatedAtUtc: "", plugins: [] } }),
     addAsaApiPluginLibraryZip: vi.fn().mockResolvedValue({ ok: true, data: null }),
     snapshotAsaApiPlugin: vi.fn(),

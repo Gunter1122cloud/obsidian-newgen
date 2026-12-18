@@ -135,6 +135,7 @@ const api: RendererApi = {
   editAdminListMember: (serverId: string, id: string, action, name) =>
     ipcRenderer.invoke(IPC.adminListEditMember, serverId, id, action, name),
   recentEvents: (limit: number) => ipcRenderer.invoke(IPC.eventsRecent, limit),
+  exportEventsCsv: (limit: number, auditOnly: boolean) => ipcRenderer.invoke(IPC.eventsExportCsv, limit, auditOnly),
   pickPath: (kind, defaultPath, title) => ipcRenderer.invoke(IPC.pickPath, kind, defaultPath, title),
   pickFolder: async (defaultPath) => {
     const result = await ipcRenderer.invoke(IPC.pickPath, "directory", defaultPath, undefined);

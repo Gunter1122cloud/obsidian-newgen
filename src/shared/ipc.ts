@@ -165,6 +165,7 @@ export const IPC = {
   learnAdminListNames: "admin-list:learn-names",
   adminListEditMember: "admin-list:edit-member",
   eventsRecent: "events:recent",
+  eventsExportCsv: "events:export-csv",
   pickPath: "fs:pick-path",
   appListDataFolders: "app:list-data-folders",
   appOpenDataFolder: "app:open-data-folder",
@@ -619,6 +620,7 @@ export interface RendererApi {
     name?: string,
   ): Promise<IpcResult<AdminListStateDto>>;
   recentEvents(limit: number): Promise<IpcResult<AppEvent[]>>;
+  exportEventsCsv(limit: number, auditOnly: boolean): Promise<IpcResult<{ path: string; rows: number } | null>>;
   pickPath(kind: PickPathKind, defaultPath?: string, title?: string): Promise<IpcResult<string | null>>;
   pickFolder(defaultPath?: string): Promise<string | null>;
   listAppDataFolders(): Promise<IpcResult<AppDataFolderInfo[]>>;

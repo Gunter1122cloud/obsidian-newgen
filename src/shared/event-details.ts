@@ -160,6 +160,10 @@ function catalogFor(event: AppEvent): AppEventDetails {
         what: "Operational log retention could not finish cleanly.",
         suggestion: "Check disk permissions on the update-logs folder, then retry Clean up now from Settings.",
       };
+    case "operator_action":
+      return {
+        what: "Someone started, stopped or restarted this server, or the schedule did. The source (app, Discord user, schedule) is in the details.",
+      };
     case "plugin_deployed":
       return {
         what: "An AsaApi plugin build from the plugin library was put on this server.",

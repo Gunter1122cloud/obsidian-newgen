@@ -97,6 +97,40 @@ describe("NewGen Discord control", () => {
     expect(handlers.restart).toHaveBeenCalledExactlyOnceWith(id);
   });
 
+  it("audits a Discord lifecycle action with the Discord user id", async () => {
+    const { instances } = fixture();
+    const audit = vi.fn();
+    await dispatchDiscordControl(
+      instances,
+      request,
+      "host",
+      () => true,
+      () => true,
+      new Map(),
+      audit,
+    );
+    expect(audit).toHaveBeenCalledExactlyOnceWith(id, "restart", user);
+  });
+
+  it("still runs the action when the audit writer throws", async () => {
+    const { handlers, instances } = fixture();
+    const audit = vi.fn(() => {
+      throw new Error("db locked");
+    });
+    expect(
+      await dispatchDiscordControl(
+        instances,
+        request,
+        "host",
+        () => true,
+        () => true,
+        new Map(),
+        audit,
+      ),
+    ).toMatchObject({ ok: true });
+    expect(handlers.restart).toHaveBeenCalledExactlyOnceWith(id);
+  });
+
   it("allows only fixed RCON commands for a tracked running server", async () => {
     const { handlers, instances } = fixture();
     for (const action of ["save", "wipe"]) {

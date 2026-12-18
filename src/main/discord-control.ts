@@ -111,6 +111,7 @@ export async function dispatchDiscordControl(
   claim: (id: string) => boolean,
   canExecute: () => boolean,
   priorMetrics = new Map<number, Metric>(),
+  audit?: (serverId: string, action: "start" | "stop" | "restart" | "save" | "wipe", userId: string) => void,
 ): Promise<unknown> {
   const profiles = instances.list();
   if (q.kind === "status") {
@@ -197,6 +198,11 @@ export async function dispatchDiscordControl(
   const id = q.mapIds[0]!;
   if (!canExecute()) return denied("UM-DC-MANAGER-CLOSING");
   if (!claim(q.requestId)) return denied("UM-DC-DUPLICATE-REQUEST");
+  try {
+    audit?.(id, q.action as "start" | "stop" | "restart" | "save" | "wipe", q.userId);
+  } catch {
+    // The audit row must never block the requested action.
+  }
   switch (q.action) {
     case "start":
       await instances.start(id);
@@ -254,6 +260,7 @@ export function startDiscordControl(
   profileRoot: string,
   instances: InstanceService,
   canExecute: () => boolean,
+  audit?: (serverId: string, action: "start" | "stop" | "restart" | "save" | "wipe", userId: string) => void,
 ): Server | null {
   const configPath = join(profileRoot, "discord-control.json");
   if (!existsSync(configPath)) return null;
@@ -311,7 +318,7 @@ export function startDiscordControl(
           void (async () => {
             const q = JSON.parse(bytes.subarray(4).toString("utf8")) as Request;
             if (!authorizeDiscordControl(s, q)) return denied("UM-DC-UNAUTHORIZED");
-            return dispatchDiscordControl(instances, q, hostname(), claim, canExecute, priorMetrics);
+            return dispatchDiscordControl(instances, q, hostname(), claim, canExecute, priorMetrics, audit);
           })().then(send, () => send(denied("UM-DC-REQUEST-FAILED-NO-REPLAY")));
         });
       },

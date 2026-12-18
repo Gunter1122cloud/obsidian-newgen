@@ -152,6 +152,7 @@ export const VALIDATED_IPC_CHANNELS = [
   IPC.learnAdminListNames,
   IPC.adminListEditMember,
   IPC.eventsRecent,
+  IPC.eventsExportCsv,
   IPC.appSetUiDensity,
   IPC.appSetAppearance,
   IPC.appSetOpenNativeConsole,
@@ -397,6 +398,7 @@ export const ipcArgSchemas = {
     z.string().max(MAX_STRING_PARAM_LENGTH).nullish(),
   ]),
   [IPC.eventsRecent]: z.tuple([z.number().int().positive().max(5_000)]),
+  [IPC.eventsExportCsv]: z.tuple([z.number().int().positive().max(5_000), z.boolean()]),
   [IPC.pickPath]: ipcTuple(
     pickPathKindSchema,
     z.string().max(MAX_PATH_LENGTH).nullish(),
