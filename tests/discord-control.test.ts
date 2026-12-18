@@ -97,6 +97,31 @@ describe("NewGen Discord control", () => {
     expect(handlers.restart).toHaveBeenCalledExactlyOnceWith(id);
   });
 
+  it("serves the event feed only to the status service user", async () => {
+    const { instances } = fixture();
+    const events = [{ id: 5, serverId: id, type: "plugin_deployed", severity: "info", message: "m", createdAt: "x" }];
+    const reader = vi.fn().mockReturnValue(events);
+    const q = { ...request, userId: service, channelId: status, roleIds: [], kind: "events", afterId: 4 };
+    expect(authorizeDiscordControl(config, q, now)).toBe(true);
+    expect(authorizeDiscordControl(config, { ...q, userId: user, channelId: control, roleIds: [admin] }, now)).toBe(
+      false,
+    );
+    const result = await dispatchDiscordControl(
+      instances,
+      q,
+      "host",
+      () => true,
+      () => true,
+      new Map(),
+      undefined,
+      reader,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      data: { hostId: "host", latestId: 5, events: [{ id: 5, serverName: "Island", channel: "updates" }] },
+    });
+  });
+
   it("audits a Discord lifecycle action with the Discord user id", async () => {
     const { instances } = fixture();
     const audit = vi.fn();

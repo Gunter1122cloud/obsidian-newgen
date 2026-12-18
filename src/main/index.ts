@@ -735,6 +735,7 @@ if (isPrimaryInstance) {
             });
             repo.addEvent(serverId, planned.type, planned.severity, planned.message, planned.details);
           },
+          (limit) => repo.recentEvents(limit),
         )
       : null;
 
