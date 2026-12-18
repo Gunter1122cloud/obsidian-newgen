@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createConnection } from "node:net";
+import {
+  ASA_API_PLUGIN_LIVE_RCON_TIMEOUT_MS,
+  isAsaApiPluginLiveRconCommand,
+} from "@shared/asa-api/asa-api-plugin-rcon";
 import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager } from "../../infra/process/process-manager";
@@ -89,9 +93,11 @@ export class InstanceRcon {
     }
 
     console.log(`[RCON] Sending to ${profile.name} (${RCON_HOST}:${profile.rconPort}): "${command}"`);
-    const response = await (options?.timeoutMs === undefined
+    const timeoutMs =
+      options?.timeoutMs ?? (isAsaApiPluginLiveRconCommand(command) ? ASA_API_PLUGIN_LIVE_RCON_TIMEOUT_MS : undefined);
+    const response = await (timeoutMs === undefined
       ? this.sessions.send(id, command)
-      : this.sessions.send(id, command, options.timeoutMs));
+      : this.sessions.send(id, command, timeoutMs));
     console.log(`[RCON] Response: "${response}"`);
 
     if (options?.recordEvent !== false) {

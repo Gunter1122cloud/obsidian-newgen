@@ -88,6 +88,7 @@
     "embla-carousel": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "mantine-datatable": "^9.8.4",
+    "mysql2": "^3.27.0",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1",
     "zod": "^3.24.0"

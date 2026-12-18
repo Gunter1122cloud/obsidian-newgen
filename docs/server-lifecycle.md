@@ -420,10 +420,14 @@ ports, RCON, and passwords onto GUS (not the template’s 7777 / 27015 / 27020 /
 
 1. Emit stop-progress (`saving`).
 2. `ProcessManager.beginGracefulStop` — status `stopping`, RCON `SaveWorld`,
-   then return an ownership handle for the exact child. This build of ASA does
-   not write `World Save Complete` to `ShooterGame.log`, so Stop does not wait
-   on that line. RCON `SaveWorld` failure → `DoExit`, then the same close wait
-   (no backup).
+   then wait until the map `{map}.ark` appears or its mtime moves (up to 3
+   minutes) before returning an ownership handle. This build of ASA does not
+   write `World Save Complete` to `ShooterGame.log`, so Stop confirms the disk
+   write via the file instead of that line. Sending `DoExit` in the same turn
+   as `SaveWorld` can start `Closing by request` before the world rewrite
+   finishes and roll back recent builds/position — under memory pressure an
+   existing `.ark` rewrite has needed ~30s.
+   RCON `SaveWorld` failure → `DoExit`, then the same close wait (no backup).
 3. `finishGracefulStop` validates the ownership handle, then `DoExit`. The log
    prints `Closing by request` when shutdown starts. A finished close also
    prints `Log file closed`. That line does not release the process; Stop waits
@@ -431,9 +435,8 @@ ports, RCON, and passwords onto GUS (not the template’s 7777 / 27015 / 27020 /
    process is still alive after 10 minutes. `Closing by request` alone does
    not start a 30s kill. After the process leaves, Runtime
    compares the map `.ark` mtime with the stamp taken before `SaveWorld` and
-   says whether that file was rewritten. This server build does not log the
-   save itself. Runtime logs the force-kill. A replacement process is left
-   untouched.
+   says whether that file was rewritten again during shutdown. Runtime logs the
+   force-kill. A replacement process is left untouched.
 4. Unless `{ backup: false }`, `BackupService.createPreStopBackup` packages
    stable stopped files (skip flush; kind world only — #518).
 5. Clear stop-progress. Event distinguishes saved, RCON-killed, externally

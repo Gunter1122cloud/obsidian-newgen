@@ -27,6 +27,7 @@ import {
   resolveAsaCacheSyncLabel,
   resolveAsaCacheSyncSkippedProgress,
 } from "./steamcmd-operator";
+import { classifySteamCmdFailure, STEAMCMD_MAX_RETRIES, steamCmdRetryDelayMs } from "./steamcmd-retry";
 
 export interface CommandResult {
   code: number;
@@ -56,7 +57,10 @@ export interface SteamCmdRunDependencies {
 export class SteamCmdRunner {
   private contentCacheUpdatedAtMs = 0;
 
-  constructor(private readonly deps: SteamCmdRunDependencies) {}
+  constructor(
+    private readonly deps: SteamCmdRunDependencies,
+    private readonly retryDelayMs: (retry: number) => number = steamCmdRetryDelayMs,
+  ) {}
 
   resetContentCache(): void {
     this.contentCacheUpdatedAtMs = 0;
@@ -166,7 +170,53 @@ export class SteamCmdRunner {
     return result;
   }
 
+  /**
+   * Run `app_update`, retrying transient SteamCMD failures (network, CDN,
+   * "Missing configuration", steamcmd.exe crash) up to {@link STEAMCMD_MAX_RETRIES}
+   * times. Disk-space and write errors fail at once. Cancel/Pause win over a wait.
+   */
   private async invokeSteamCmdAppUpdate(
+    steamcmdExe: string,
+    steamCmdHome: string,
+    forceInstallDir: string,
+    operation: "install-files" | "update" | "verify-files",
+    serverId: string,
+  ): Promise<CommandResult> {
+    for (let retry = 0; ; retry += 1) {
+      const result = await this.spawnAppUpdateOnce(steamcmdExe, steamCmdHome, forceInstallDir, operation, serverId);
+      if (result.code === 0) {
+        if (retry > 0) this.deps.appendSteamCmdConsole(`SteamCMD succeeded on retry ${retry}.`);
+        return result;
+      }
+      const failure = classifySteamCmdFailure(result.code, `${result.stdout}\n${result.stderr}`);
+      if (!failure.retryable) {
+        this.deps.appendSteamCmdConsole(`SteamCMD failed: ${failure.reason}. Not retried.`);
+        return result;
+      }
+      if (retry >= STEAMCMD_MAX_RETRIES) {
+        this.deps.appendSteamCmdConsole(`SteamCMD failed: ${failure.reason}. Gave up after ${retry} retries.`);
+        return result;
+      }
+      const waitMs = this.retryDelayMs(retry + 1);
+      this.deps.appendSteamCmdConsole(
+        `SteamCMD failed: ${failure.reason}. Retry ${retry + 1}/${STEAMCMD_MAX_RETRIES} in ${Math.round(waitMs / 1000)} s.`,
+        { forceProgressPush: true },
+      );
+      await this.waitForRetry(waitMs);
+    }
+  }
+
+  private async waitForRetry(waitMs: number): Promise<void> {
+    const deadline = Date.now() + waitMs;
+    while (Date.now() < deadline) {
+      if (this.deps.isPauseRequested()) throw new OperationPausedError();
+      if (this.deps.isCancelRequested()) throw new OperationCancelledError();
+      await new Promise<void>((resolve) => setTimeout(resolve, Math.min(500, Math.max(0, deadline - Date.now()))));
+    }
+    this.deps.assertNotCancelled();
+  }
+
+  private async spawnAppUpdateOnce(
     steamcmdExe: string,
     steamCmdHome: string,
     forceInstallDir: string,

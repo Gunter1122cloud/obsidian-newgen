@@ -561,6 +561,9 @@ export interface AppEvent {
     | "install_move_cleanup_failed"
     | "logs_retention_completed"
     | "logs_retention_failed"
+    | "plugin_deployed"
+    | "operator_action"
+    | "update_gate"
     | "error";
   severity: "info" | "warning" | "error";
   message: string;
@@ -1315,6 +1318,7 @@ export const KNOWN_MAPS = [
   "Genesis_WP",
   "LostColony_WP",
   "Valguero_WP",
+  "Dragontopia_WP",
 ] as const;
 
 /**
@@ -1335,6 +1339,7 @@ export const KNOWN_MAP_OPTIONS: ReadonlyArray<{
   { id: "Genesis_WP", label: "Genesis" },
   { id: "LostColony_WP", label: "Lost Colony" },
   { id: "Valguero_WP", label: "Valguero" },
+  { id: "Dragontopia_WP", label: "Dragontopia" },
 ];
 
 export const PORT_MIN = 1024;

@@ -1,5 +1,5 @@
 import { createWriteStream } from "node:fs";
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -143,5 +143,27 @@ describe("asa-api-plugin-install", () => {
         join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi", "Plugins", "CrossChat", "CrossChat.dll"),
       ),
     ).toBe(true);
+  });
+
+  it("replaces an existing Plugins folder of the same name", async () => {
+    root = await mkdtemp(join(tmpdir(), "yark-asa-plugin-replace-"));
+    const installDir = join(root, "install");
+    const firstZip = join(root, "v1.zip");
+    const secondZip = join(root, "v2.zip");
+    await writeZip(firstZip, [
+      { name: "ArkShop/ArkShop.dll", body: "v1" },
+      { name: "ArkShop/config.json", body: "{}" },
+    ]);
+    await writeZip(secondZip, [
+      { name: "ArkShop/ArkShop.dll", body: "v2-dll" },
+      { name: "ArkShop/config.json", body: '{"n":2}' },
+    ]);
+
+    await installAsaApiPluginFromZip(installDir, firstZip);
+    const status = await installAsaApiPluginFromZip(installDir, secondZip);
+    expect(status.plugins).toHaveLength(1);
+    expect(status.plugins[0]?.name).toBe("ArkShop");
+    const dllPath = join(installDir, "ShooterGame", "Binaries", "Win64", "ArkApi", "Plugins", "ArkShop", "ArkShop.dll");
+    expect(await readFile(dllPath, "utf8")).toBe("v2-dll");
   });
 });

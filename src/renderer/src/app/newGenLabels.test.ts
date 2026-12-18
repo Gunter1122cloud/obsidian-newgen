@@ -34,6 +34,7 @@ describe("NewGen visual presentation", () => {
       "Genesis_WP",
       "LostColony_WP",
       "Valguero_WP",
+      "Dragontopia_WP",
       "Asa_N_Chill_Hub",
     ]) {
       expect(resolveNewGenCover(map)).toBeTruthy();

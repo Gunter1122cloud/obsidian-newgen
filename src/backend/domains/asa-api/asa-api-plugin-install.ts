@@ -3,6 +3,7 @@ import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } fro
 import { basename, dirname, extname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { extractZip } from "../backups/backup-archive";
+import { isAsaApiPluginName } from "@shared/asa-api/asa-api-plugin-name";
 import type { AsaApiStatus } from "@shared/types";
 import { asaApiDisabledPluginsDir, asaApiPluginsDir } from "./asa-api-paths";
 import { migrateLegacyDisabledPluginFolders, readAsaApiStatus } from "./asa-api-status";
@@ -10,7 +11,7 @@ import { migrateLegacyDisabledPluginFolders, readAsaApiStatus } from "./asa-api-
 const IGNORED_TOP_LEVEL = new Set(["__macosx", ".ds_store", "thumbs.db"]);
 
 function isSafePluginName(name: string): boolean {
-  return name.trim().length > 0 && !/[\\/]/.test(name) && !name.includes("..") && name !== "." && name !== "..";
+  return isAsaApiPluginName(name);
 }
 
 function isIgnoredTopLevelName(name: string): boolean {
@@ -125,17 +126,14 @@ async function carryOverOperatorFiles(oldDir: string, newDir: string): Promise<v
 function describeSwapError(error: unknown): string {
   const code = (error as NodeJS.ErrnoException | null)?.code;
   if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
-    return "a plugin file is in use (stop the server and close any open plugin files, then try again)";
+    return "a plugin file is in use (Unload the plugin via RCON or stop the server, close any open plugin files, then try again)";
   }
   return error instanceof Error ? error.message : String(error);
 }
 
 /**
- * Install an AsaApi plugin from a local zip into `ArkApi\\Plugins\\<Name>`.
- * Replaces an existing Plugins or Disabled_Plugins copy of the same name,
- * keeping the operator's config and data files (see `carryOverOperatorFiles`).
- * The new copy is staged next to `Plugins` and swapped in with renames; if the
- * swap fails, the previous folders are restored.
+ * Install an AsaApi plugin from a local zip into `ArkApi\Plugins\<Name>`.
+ * See {@link installAsaApiPluginFromDir} for the swap and carry-over rules.
  */
 export async function installAsaApiPluginFromZip(installDir: string, zipPath: string): Promise<AsaApiStatus> {
   const trimmedZip = zipPath.trim();
@@ -154,72 +152,95 @@ export async function installAsaApiPluginFromZip(installDir: string, zipPath: st
   try {
     await extractZip(trimmedZip, staging);
     const payload = await resolvePluginPayloadFromStaging(staging);
-    const pluginsRoot = asaApiPluginsDir(installDir);
-    const disabledRoot = asaApiDisabledPluginsDir(installDir);
-    const dest = join(pluginsRoot, payload.pluginName);
-    const disabledDest = join(disabledRoot, payload.pluginName);
-
-    await migrateLegacyDisabledPluginFolders(installDir);
-    await mkdir(pluginsRoot, { recursive: true });
-
-    // Stage beside Plugins (same volume) so the final step is a rename. AsaApi
-    // only loads from Plugins, so the swap folder is never picked up.
-    const swapRoot = await mkdtemp(join(dirname(pluginsRoot), ".yark-plugin-swap-"));
-    const staged = join(swapRoot, "new");
-    try {
-      await cp(payload.sourceDir, staged, {
-        recursive: true,
-        filter: (src) => src === payload.sourceDir || !isIgnoredTopLevelName(basename(src)),
-      });
-      const previous = existsSync(dest) ? dest : existsSync(disabledDest) ? disabledDest : null;
-      if (previous !== null) {
-        await carryOverOperatorFiles(previous, staged);
-      }
-    } catch (error) {
-      await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
-      throw error;
-    }
-
-    // An update of a plugin the operator disabled stays disabled (audit N-L10);
-    // a new plugin, or one that is enabled, lands in Plugins as before.
-    const keepDisabled = !existsSync(dest) && existsSync(disabledDest);
-    const target = keepDisabled ? disabledDest : dest;
-    const parked: Array<{ from: string; to: string }> = [];
-    try {
-      for (const [current, parkName] of [
-        [dest, "old-enabled"],
-        [disabledDest, "old-disabled"],
-      ] as const) {
-        if (!existsSync(current)) continue;
-        const to = join(swapRoot, parkName);
-        await rename(current, to);
-        parked.push({ from: current, to });
-      }
-      await rename(staged, target);
-    } catch (error) {
-      const restoreFailures: string[] = [];
-      for (const { from, to } of parked.reverse()) {
-        try {
-          await rename(to, from);
-        } catch {
-          restoreFailures.push(from);
-        }
-      }
-      if (restoreFailures.length > 0) {
-        throw new Error(
-          `Plugin "${payload.pluginName}" install failed (${describeSwapError(error)}) and the previous copy ` +
-            `could not be put back. It is kept in ${swapRoot}; move it back to ${restoreFailures.join(", ")}.`,
-        );
-      }
-      await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
-      throw new Error(
-        `Plugin "${payload.pluginName}" was not installed: ${describeSwapError(error)}. The previous copy is unchanged.`,
-      );
-    }
-    await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+    await installAsaApiPluginFromDir(installDir, payload.sourceDir, payload.pluginName);
   } finally {
     await rm(staging, { recursive: true, force: true }).catch(() => undefined);
   }
 
   return readAsaApiStatus(installDir);
+}
+
+/**
+ * Install the plugin files in `sourceDir` into `ArkApi\Plugins\<pluginName>`.
+ * Replaces an existing Plugins or Disabled_Plugins copy of the same name,
+ * keeping the operator's config and data files (see `carryOverOperatorFiles`).
+ * The new copy is staged next to `Plugins` and swapped in with renames; if the
+ * swap fails, the previous folders are restored. `sourceDir` is only read.
+ * Returns where the plugin ended up (a disabled plugin stays disabled).
+ */
+export async function installAsaApiPluginFromDir(
+  installDir: string,
+  sourceDir: string,
+  pluginName: string,
+): Promise<{ enabled: boolean }> {
+  if (!isSafePluginName(pluginName)) {
+    throw new Error("Invalid plugin name");
+  }
+  if (!existsSync(join(sourceDir, `${pluginName}.dll`))) {
+    throw new Error(`Plugin source has no ${pluginName}.dll`);
+  }
+  const pluginsRoot = asaApiPluginsDir(installDir);
+  const disabledRoot = asaApiDisabledPluginsDir(installDir);
+  const dest = join(pluginsRoot, pluginName);
+  const disabledDest = join(disabledRoot, pluginName);
+
+  await migrateLegacyDisabledPluginFolders(installDir);
+  await mkdir(pluginsRoot, { recursive: true });
+
+  // Stage beside Plugins (same volume) so the final step is a rename. AsaApi
+  // only loads from Plugins, so the swap folder is never picked up.
+  const swapRoot = await mkdtemp(join(dirname(pluginsRoot), ".yark-plugin-swap-"));
+  const staged = join(swapRoot, "new");
+  try {
+    await cp(sourceDir, staged, {
+      recursive: true,
+      filter: (src) => src === sourceDir || !isIgnoredTopLevelName(basename(src)),
+    });
+    const previous = existsSync(dest) ? dest : existsSync(disabledDest) ? disabledDest : null;
+    if (previous !== null) {
+      await carryOverOperatorFiles(previous, staged);
+    }
+  } catch (error) {
+    await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+    throw error;
+  }
+
+  // An update of a plugin the operator disabled stays disabled (audit N-L10);
+  // a new plugin, or one that is enabled, lands in Plugins as before.
+  const keepDisabled = !existsSync(dest) && existsSync(disabledDest);
+  const target = keepDisabled ? disabledDest : dest;
+  const parked: Array<{ from: string; to: string }> = [];
+  try {
+    for (const [current, parkName] of [
+      [dest, "old-enabled"],
+      [disabledDest, "old-disabled"],
+    ] as const) {
+      if (!existsSync(current)) continue;
+      const to = join(swapRoot, parkName);
+      await rename(current, to);
+      parked.push({ from: current, to });
+    }
+    await rename(staged, target);
+  } catch (error) {
+    const restoreFailures: string[] = [];
+    for (const { from, to } of parked.reverse()) {
+      try {
+        await rename(to, from);
+      } catch {
+        restoreFailures.push(from);
+      }
+    }
+    if (restoreFailures.length > 0) {
+      throw new Error(
+        `Plugin "${pluginName}" install failed (${describeSwapError(error)}) and the previous copy ` +
+          `could not be put back. It is kept in ${swapRoot}; move it back to ${restoreFailures.join(", ")}.`,
+      );
+    }
+    await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+    throw new Error(
+      `Plugin "${pluginName}" was not installed: ${describeSwapError(error)}. The previous copy is unchanged.`,
+    );
+  }
+  await rm(swapRoot, { recursive: true, force: true }).catch(() => undefined);
+  return { enabled: !keepDisabled };
 }

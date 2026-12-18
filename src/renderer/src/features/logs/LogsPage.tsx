@@ -7,6 +7,7 @@ import { PageScaffold } from "@layout/PageScaffold/PageScaffold";
 import type { AppEvent, ServerProfile } from "@shared/types";
 import { formatWhenLabel } from "@shared/format-log-datetime";
 import { collapseConsecutiveEvents, formatEventMessageForDisplay } from "@shared/event-details";
+import { isAuditEvent } from "@shared/audit/operator-action";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
 import { EmptyState } from "@ui/EmptyState/EmptyState";
@@ -19,7 +20,9 @@ import { EventSeverityMark } from "./components/EventSeverityMark/EventSeverityM
 import type { ServerLogsFocus } from "./ServerLogsPanel";
 import classes from "./LogsPage.module.css";
 
-type SeverityFilter = "problems" | "all" | "error" | "warning" | "info";
+type SeverityFilter = "problems" | "all" | "error" | "warning" | "info" | "actions";
+
+const FLEET_EVENT_LIMIT = 1000;
 type TimeFilter = "24h" | "7d" | "all";
 
 interface Props {
@@ -43,6 +46,24 @@ export function LogsPage(props: Props): ReactElement {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("24h");
   const [search, setSearch] = useState("");
   const [expandedEventId, setExpandedEventId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportNote, setExportNote] = useState<string | null>(null);
+
+  const exportCsv = async () => {
+    setExporting(true);
+    setExportNote(null);
+    await runWithFinally(
+      async () => {
+        const result = await window.api.exportEventsCsv(FLEET_EVENT_LIMIT, severityFilter === "actions");
+        if (!result.ok) {
+          setError(result.error ?? "Could not export events");
+          return;
+        }
+        if (result.data !== null) setExportNote(`${result.data.rows} → ${result.data.path}`);
+      },
+      () => setExporting(false),
+    );
+  };
 
   const serverById = useMemo(() => {
     const map = new Map<string, ServerProfile>();
@@ -59,7 +80,7 @@ export function LogsPage(props: Props): ReactElement {
     setError(null);
     await runWithFinally(
       async () => {
-        const result = await window.api.recentEvents(300);
+        const result = await window.api.recentEvents(FLEET_EVENT_LIMIT);
         if (opts?.cancelled?.() || generation !== loadGenerationRef.current) return;
         if (!result.ok) {
           setFleetEvents([]);
@@ -98,7 +119,9 @@ export function LogsPage(props: Props): ReactElement {
         const ts = new Date(event.createdAt).getTime();
         if (!Number.isFinite(ts) || ts < cutoffMs) return false;
       }
-      if (severityFilter === "problems") {
+      if (severityFilter === "actions") {
+        if (!isAuditEvent(event)) return false;
+      } else if (severityFilter === "problems") {
         if (event.severity !== "error" && event.severity !== "warning") return false;
       } else if (severityFilter !== "all" && event.severity !== severityFilter) {
         return false;
@@ -120,14 +143,24 @@ export function LogsPage(props: Props): ReactElement {
         <AppPageHeader
           title="Logs"
           actions={
-            <Button variant="default" onClick={() => void loadFleet()} disabled={loading}>
-              {tr("Reload")}
-            </Button>
+            <Group gap="sm">
+              <Button variant="default" onClick={() => void exportCsv()} disabled={exporting}>
+                {tr("Export CSV")}
+              </Button>
+              <Button variant="default" onClick={() => void loadFleet()} disabled={loading}>
+                {tr("Reload")}
+              </Button>
+            </Group>
           }
         />
 
         <Stack gap="sm" className={classes.logsContent}>
           {error !== null && <AppAlert color="red">{error}</AppAlert>}
+          {exportNote !== null && (
+            <AppAlert color="green">
+              {tr("CSV exported")}: {exportNote}
+            </AppAlert>
+          )}
 
           <div className={withAppSurface(appContentPaneClass, classes.fillPanel)}>
             <Stack gap="sm" className={classes.panelStack}>
@@ -142,6 +175,7 @@ export function LogsPage(props: Props): ReactElement {
                     data={[
                       { value: "all", label: tr("All severity") },
                       { value: "problems", label: tr("Problems") },
+                      { value: "actions", label: tr("Operator actions") },
                       { value: "error", label: tr("Errors") },
                       { value: "warning", label: tr("Warnings") },
                       { value: "info", label: tr("Info") },

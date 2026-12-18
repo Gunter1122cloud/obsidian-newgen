@@ -22,6 +22,19 @@ const SHUTDOWN_POLL_MS = 500;
  */
 export const SHUTDOWN_EXIT_TIMEOUT_MS = 10 * 60 * 1000;
 
+/**
+ * After RCON SaveWorld, wait for `{map}.ark` to appear or its mtime to move
+ * before DoExit. ASA acknowledges SaveWorld before the world file is rewritten;
+ * sending DoExit immediately can start `Closing by request` without a durable
+ * save (#700 removed the old fixed settle) and leave a light rollback of recent
+ * builds/position. Under memory pressure an existing world rewrite has been
+ * observed at ~30s, so the confirm budget is generous.
+ */
+export const WORLD_SAVE_CONFIRM_TIMEOUT_MS = 3 * 60_000;
+
+/** Poll interval while waiting for `{map}.ark` after SaveWorld. */
+const WORLD_SAVE_CONFIRM_POLL_MS = 500;
+
 export interface ShutdownLogState {
   /** DoExit was accepted. This is not proof the world file was written. */
   closingRequested: boolean;
@@ -105,6 +118,41 @@ export interface ShutdownWaitClock {
 }
 
 export type ShutdownWaitResult = "exited" | "log-closed" | "timeout";
+
+export type WorldSaveWaitResult = "updated" | "created" | "timeout";
+
+export interface WorldSaveWaitClock {
+  before: WorldSaveStamp | null;
+  readStamp: () => WorldSaveStamp | null;
+  sleep: (ms: number) => Promise<void>;
+  now: () => number;
+  timeoutMs?: number;
+  pollMs?: number;
+}
+
+/**
+ * Wait until `{map}.ark` appears (first save on a new map) or becomes newer than
+ * the pre-SaveWorld stamp. Times out after {@link WORLD_SAVE_CONFIRM_TIMEOUT_MS}.
+ */
+export async function waitForWorldSaveUpdate(input: WorldSaveWaitClock): Promise<WorldSaveWaitResult> {
+  const timeoutMs = input.timeoutMs ?? WORLD_SAVE_CONFIRM_TIMEOUT_MS;
+  const pollMs = input.pollMs ?? WORLD_SAVE_CONFIRM_POLL_MS;
+  const deadline = input.now() + timeoutMs;
+  for (;;) {
+    const after = input.readStamp();
+    if (input.before === null) {
+      if (after !== null) {
+        return "created";
+      }
+    } else if (after !== null && after.mtimeMs > input.before.mtimeMs) {
+      return "updated";
+    }
+    if (input.now() >= deadline) {
+      return "timeout";
+    }
+    await input.sleep(pollMs);
+  }
+}
 
 /**
  * After DoExit, wait until the process leaves. `Log file closed` is recorded

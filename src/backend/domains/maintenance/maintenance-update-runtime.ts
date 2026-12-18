@@ -24,6 +24,8 @@ import type { ProcessManager } from "../../infra/process/process-manager";
 import type { ServerRepository } from "../../infra/db/server-repository";
 import type { MaintenanceRepository } from "../../infra/db/maintenance-repository";
 import type { MaintenanceRestartRuntime } from "./maintenance-restart-runtime";
+import type { UpdateGateRuntime } from "./update-gate-runtime";
+import { gateBuildFromSteamLabel } from "@shared/maintenance/update-gate";
 
 interface ActiveUpdateCountdown {
   serverId: string;
@@ -76,6 +78,8 @@ export class MaintenanceUpdateRuntime {
   private readonly availabilityRetryAfterMs = new Map<string, number>();
   private steamAvailabilityCache: SteamAvailabilityCache | null = null;
   private peerPauseNotify: ((serverId: string) => void) | null = null;
+  /** Canary update gate (#11); null = every server updates on its own. */
+  private gate: UpdateGateRuntime | null = null;
 
   constructor(
     private readonly repo: MaintenanceRepository,
@@ -85,6 +89,10 @@ export class MaintenanceUpdateRuntime {
     private readonly updates: UpdateService,
     private readonly restarts: MaintenanceRestartRuntime,
   ) {}
+
+  setUpdateGate(gate: UpdateGateRuntime | null): void {
+    this.gate = gate;
+  }
 
   /** When this runtime hits the fail-streak pause, pause the peer job too. */
   setPeerPauseNotify(notify: (serverId: string) => void): void {
@@ -171,6 +179,15 @@ export class MaintenanceUpdateRuntime {
     const policies = this.repo.listPolicies();
     let installSnapshot: Awaited<ReturnType<InstanceService["installationInfo"]>> | null = null;
 
+    if (this.gate !== null) {
+      try {
+        // Does its work at most once per gate check interval.
+        await this.gate.tick();
+      } catch (error) {
+        console.error("Update gate check failed", error);
+      }
+    }
+
     for (const policy of policies) {
       try {
         if (!policy.updateEnabled) continue;
@@ -189,6 +206,13 @@ export class MaintenanceUpdateRuntime {
         const installation = installSnapshot.servers.find((row) => row.serverId === policy.serverId);
         if (!isServerUpdateAvailable(installation, installSnapshot.officialSteamBuild)) {
           continue;
+        }
+        // Canary gate (#11): only the canary map takes a new build before it runs green.
+        if (this.gate !== null) {
+          // Re-check at once when Steam has a build the gate has not looked at yet.
+          const steamBuild = gateBuildFromSteamLabel(installSnapshot.officialSteamBuild);
+          if (steamBuild !== null && steamBuild !== this.gate.status().build) await this.gate.tick(true);
+          if (!this.gate.mayAutoUpdate(policy.serverId, installSnapshot.officialSteamBuild)) continue;
         }
         const official = installSnapshot.officialSteamBuild ?? "unknown";
         const availabilityKey = `${policy.serverId}:${official}`;
@@ -547,7 +571,13 @@ export class MaintenanceUpdateRuntime {
 
   private scheduleAvailabilityRetry(availabilityKey: string): void {
     this.handledAvailability.add(availabilityKey);
-    this.availabilityRetryAfterMs.set(availabilityKey, Date.now() + MAINTENANCE_UPDATE_RETRY_COOLDOWN_MS);
+    const serverId = availabilityKey.slice(0, availabilityKey.lastIndexOf(":"));
+    // The canary retries on the gate's check interval (10 minutes by default).
+    const cooldown =
+      this.gate !== null && this.gate.isCanary(serverId)
+        ? this.gate.checkIntervalMs
+        : MAINTENANCE_UPDATE_RETRY_COOLDOWN_MS;
+    this.availabilityRetryAfterMs.set(availabilityKey, Date.now() + cooldown);
   }
 
   private releaseAvailability(availabilityKey: string): void {
@@ -565,11 +595,14 @@ export class MaintenanceUpdateRuntime {
       what: "A maintenance auto-update did not complete.",
       cause: message,
       suggestion:
-        streak >= MAINTENANCE_FAIL_LIMIT
-          ? "Automatic maintenance is paused for this YARK session — resume when ready."
-          : "Check Downloads / SteamCMD, then retry or wait for the next detection.",
+        this.gate?.isCanary(serverId) === true
+          ? "This is the canary map: NewGen retries the update on every gate check until it runs green."
+          : streak >= MAINTENANCE_FAIL_LIMIT
+            ? "Automatic maintenance is paused for this YARK session — resume when ready."
+            : "Check Downloads / SteamCMD, then retry or wait for the next detection.",
     });
-    if (streak >= MAINTENANCE_FAIL_LIMIT) {
+    // The canary has no fixed retry limit (#11): it keeps retrying until its build is green.
+    if (streak >= MAINTENANCE_FAIL_LIMIT && !(this.gate?.isCanary(serverId) ?? false)) {
       this.pausedServerIds.add(serverId);
       this.peerPauseNotify?.(serverId);
     }

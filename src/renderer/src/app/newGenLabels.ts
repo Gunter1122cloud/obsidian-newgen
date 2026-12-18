@@ -1,6 +1,55 @@
 import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 
 const HU: Readonly<Record<string, string>> = {
+  "Plugin fleet": "Plugin-flotta",
+  "Export CSV": "CSV-export",
+  "Update gate": "Frissítési kapu",
+  "Waiting for the first gate check.": "Várakozás az első ellenőrzésre.",
+  "Build {build} is green: every map may update.": "A(z) {build} build zöld: minden map frissülhet.",
+  "{canary} is not running on build {build}. The other maps wait; NewGen keeps retrying.":
+    "{canary} nem fut a(z) {build} builden. A többi map vár, a NewGen tovább próbálkozik.",
+  "{canary} is taking build {build} first. The other maps wait until it runs green.":
+    "{canary} kapja elsőként a(z) {build} buildet. A többi map vár, amíg zöld nem lesz.",
+  "No gate result for build {build} yet. The other maps wait.":
+    "A(z) {build} buildre még nincs kapu-eredmény. A többi map vár.",
+  "Release update by hand": "Frissítés engedése kézzel",
+  "Click again to let every map update": "Kattints újra: minden map frissülhet",
+  "CSV exported": "CSV elmentve",
+  "Operator actions": "Műveletek",
+  "Compare one AsaApi plugin across all servers and deploy a build from the plugin library.":
+    "Egy AsaApi-plugin összevetése az összes szerveren, és egy build kiosztása a plugin-könyvtárból.",
+  "Add zip to library": "Zip hozzáadása a könyvtárhoz",
+  "Open library folder": "Könyvtár mappa megnyitása",
+  "Confirm deploy": "Kiosztás megerősítése",
+  "Deploy to selected servers": "Kiosztás a kijelölt szerverekre",
+  Deploy: "Kiosztás:",
+  "server(s)": "szerver",
+  "Running servers: plugins.unload, file swap, plugins.load. If the new build does not load, the previous build is put back.":
+    "Futó szervereken: plugins.unload, fájlcsere, plugins.load. Ha az új build nem töltődik be, az előző kerül vissza.",
+  "Stopped servers get the files now; the build loads on their next start.":
+    "A leállított szerverek most kapják meg a fájlokat; a build a következő indításkor töltődik be.",
+  "Plugin configs stay as they are on each server.": "A plugin-configok minden szerveren változatlanok maradnak.",
+  Plugin: "Plugin",
+  "Different builds on servers": "Eltérő buildek a szervereken",
+  "Different configs on servers": "Eltérő configok a szervereken",
+  "Loading…": "Betöltés…",
+  "No AsaApi plugins found on any server or in the library.": "Egyik szerveren és a könyvtárban sincs AsaApi-plugin.",
+  "Installed build": "Telepített build",
+  Config: "Config",
+  State: "Állapot",
+  "Not installed": "Nincs telepítve",
+  "Save this server's build to the library": "A szerver buildjének mentése a könyvtárba",
+  "Save to library": "Mentés a könyvtárba",
+  "Plugin library": "Plugin-könyvtár",
+  "No builds yet. Add a zip, or save a server's current build.":
+    "Még nincs build. Adj hozzá egy zipet, vagy mentsd el egy szerver jelenlegi buildjét.",
+  "Remove this build from the library": "Build törlése a könyvtárból",
+  "Already on this build": "Már ez a build fut rajta",
+  "Installed (loads on next start)": "Telepítve (következő indításkor töltődik be)",
+  "Installed and loaded": "Telepítve és betöltve",
+  "Installed (plugin is disabled)": "Telepítve (a plugin ki van kapcsolva)",
+  "Did not load – previous build restored": "Nem töltődött be – az előző build visszaállítva",
+  Failed: "Sikertelen",
   "Your personal API key is stored for this Windows user only and retained across NewGen updates.":
     "A saját API-kulcs csak ehhez a Windows-fiókhoz kerül mentésre, és a NewGen frissítései után is megmarad.",
   "Checking CurseForge key status...": "CurseForge-kulcs ellenőrzése...",

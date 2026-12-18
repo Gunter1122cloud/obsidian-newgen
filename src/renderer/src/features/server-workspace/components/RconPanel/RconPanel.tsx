@@ -17,7 +17,7 @@ interface Props {
   runtime: ServerRuntimeInfo | null;
   rconHistory: RconHistoryEntry[];
   playerList: PlayerListState;
-  onSendRcon: (serverId: string, command: string) => Promise<boolean>;
+  onSendRcon: (serverId: string, command: string) => Promise<import("../../serverWorkspaceTypes").SendRconResult>;
   onClearRconHistory: (serverId: string) => void;
   onRconTabFocusChanged: (serverId: string, isFocused: boolean) => Promise<void>;
   onRefreshPlayers: (serverId: string) => Promise<void>;
@@ -94,8 +94,8 @@ export function RconPanel(props: Props): ReactElement {
     if (pendingSame) {
       return;
     }
-    const ok = await props.onSendRcon(props.server.id, trimmed);
-    if (ok) {
+    const result = await props.onSendRcon(props.server.id, trimmed);
+    if (result.ok) {
       setCommand("");
     }
   };

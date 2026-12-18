@@ -4,6 +4,12 @@ import type { SupplyCrateEdit } from "./ini/supply-crate-entries";
 import type { IniSemanticOp } from "./ini/ini-semantic-ops";
 import type { OnboardingRecord } from "./settings/onboarding";
 import type {
+  AsaApiPluginDeployRequest,
+  AsaApiPluginDeployResult,
+  AsaApiPluginFleetReport,
+  AsaApiPluginLibraryEntry,
+} from "./asa-api/asa-api-plugin-fleet";
+import type {
   AppEvent,
   AsaApiInstallProgress,
   AsaApiStatus,
@@ -64,6 +70,7 @@ import type {
   DeleteServerOptions,
 } from "./types";
 import type { AppUpdateStatus } from "./settings/app-update";
+import type { UpdateGateStatus } from "./maintenance/update-gate";
 import type { UiDensity } from "./settings/ui-density";
 import type { PlayerSessionSaveMode } from "./settings/player-session-save-mode";
 import type { HangWatchdogMode } from "./settings/hang-watchdog";
@@ -119,6 +126,12 @@ export const IPC = {
   serversAsaApiOpenWin64: "servers:asa-api-open-win64",
   serversAsaApiOpenPlugins: "servers:asa-api-open-plugins",
   serversAsaApiClearCache: "servers:asa-api-clear-cache",
+  asaApiPluginFleet: "asa-api:plugin-fleet",
+  asaApiPluginLibraryAddZip: "asa-api:plugin-library-add-zip",
+  asaApiPluginLibrarySnapshot: "asa-api:plugin-library-snapshot",
+  asaApiPluginLibraryRemove: "asa-api:plugin-library-remove",
+  asaApiPluginDeploy: "asa-api:plugin-deploy",
+  asaApiPluginLibraryOpen: "asa-api:plugin-library-open",
   serversStatuses: "servers:statuses",
   serversInstallation: "servers:installation",
   steamcmdStatus: "steamcmd:status",
@@ -153,6 +166,7 @@ export const IPC = {
   learnAdminListNames: "admin-list:learn-names",
   adminListEditMember: "admin-list:edit-member",
   eventsRecent: "events:recent",
+  eventsExportCsv: "events:export-csv",
   pickPath: "fs:pick-path",
   appListDataFolders: "app:list-data-folders",
   appOpenDataFolder: "app:open-data-folder",
@@ -239,6 +253,8 @@ export const IPC = {
   maintenanceRunRestartNow: "maintenance:run-restart-now",
   maintenanceRunRestartWarning: "maintenance:run-restart-warning",
   maintenanceRunUpdateNow: "maintenance:run-update-now",
+  updateGateStatus: "update-gate:status",
+  updateGateRelease: "update-gate:release",
   maintenanceCancelUpcoming: "maintenance:cancel-upcoming",
   crashRecoveryGetPolicy: "crash-recovery:get-policy",
   crashRecoverySetPolicy: "crash-recovery:set-policy",
@@ -551,6 +567,12 @@ export interface RendererApi {
   openAsaApiWin64(id: string): Promise<IpcResult<void>>;
   openAsaApiPlugins(id: string): Promise<IpcResult<void>>;
   clearAsaApiCache(): Promise<IpcResult<void>>;
+  getAsaApiPluginFleet(): Promise<IpcResult<AsaApiPluginFleetReport>>;
+  addAsaApiPluginLibraryZip(): Promise<IpcResult<AsaApiPluginLibraryEntry | null>>;
+  snapshotAsaApiPlugin(serverId: string, pluginName: string): Promise<IpcResult<AsaApiPluginLibraryEntry>>;
+  removeAsaApiPluginBuild(pluginName: string, buildId: string): Promise<IpcResult<void>>;
+  deployAsaApiPlugin(request: AsaApiPluginDeployRequest): Promise<IpcResult<AsaApiPluginDeployResult>>;
+  openAsaApiPluginLibrary(): Promise<IpcResult<void>>;
   installSteamCmd(): Promise<IpcResult<string>>;
   cancelSteamCmd(): Promise<IpcResult<boolean>>;
   pauseSteamCmd(): Promise<IpcResult<boolean>>;
@@ -601,6 +623,7 @@ export interface RendererApi {
     name?: string,
   ): Promise<IpcResult<AdminListStateDto>>;
   recentEvents(limit: number): Promise<IpcResult<AppEvent[]>>;
+  exportEventsCsv(limit: number, auditOnly: boolean): Promise<IpcResult<{ path: string; rows: number } | null>>;
   pickPath(kind: PickPathKind, defaultPath?: string, title?: string): Promise<IpcResult<string | null>>;
   pickFolder(defaultPath?: string): Promise<string | null>;
   listAppDataFolders(): Promise<IpcResult<AppDataFolderInfo[]>>;
@@ -758,6 +781,8 @@ export interface RendererApi {
   runMaintenanceRestartNow(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   runMaintenanceRestartWarning(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   runMaintenanceUpdateNow(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
+  updateGateStatus(): Promise<IpcResult<UpdateGateStatus | null>>;
+  releaseUpdateGate(build: string): Promise<IpcResult<UpdateGateStatus | null>>;
   cancelMaintenanceUpcoming(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   getCrashRecoveryPolicy(serverId: string): Promise<IpcResult<CrashRecoveryPolicy>>;
   setCrashRecoveryPolicy(

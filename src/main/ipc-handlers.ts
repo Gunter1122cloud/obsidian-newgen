@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, shell, type OpenDialogOptions, type SaveDialogOptions } from "electron";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { IPC, IPC_PUSH } from "../shared/ipc";
 import type { createLocalCurseForgeKeyStore } from "./local-curseforge-key";
 import { ipcArgSchemas } from "../shared/ipc/channel-schemas";
@@ -30,6 +31,19 @@ import type { LogsService } from "../backend/domains/logs/logs-service";
 import { normalizeModId, type ModsService } from "../backend/domains/mods/mods-service";
 import { NO_LOCAL_MOD_FILES_OPEN } from "../backend/domains/mods/asa-mod-local-files";
 import { AsaApiService } from "../backend/domains/asa-api/asa-api-service";
+import {
+  eventsToCsv,
+  isAuditEvent,
+  planOperatorActionEvent,
+  type OperatorAction,
+} from "../shared/audit/operator-action";
+import { AsaApiPluginLibrary } from "../backend/domains/asa-api/asa-api-plugin-library";
+import {
+  deployAsaApiPlugin,
+  readAsaApiPluginFleet,
+  snapshotServerPlugin,
+  type AsaApiPluginFleetDeps,
+} from "../backend/domains/asa-api/asa-api-plugin-fleet";
 import type { UpdateService } from "../backend/domains/updates/update-service";
 import type { MoveInstallService } from "../backend/domains/instances/move-install-service";
 import type { AppSettingsRepository } from "../backend/infra/db/app-settings-repository";
@@ -135,6 +149,28 @@ export function registerIpcHandlers(
   curseForgeKey: ReturnType<typeof createLocalCurseForgeKeyStore>,
 ): void {
   const asaApi = new AsaApiService(appDataFolders.asaApiCache);
+  const pluginLibrary = new AsaApiPluginLibrary(join(appDataFolders.app, "plugin-library"));
+  const pluginFleetDeps: AsaApiPluginFleetDeps = {
+    library: pluginLibrary,
+    servers: () =>
+      instances.list().map((profile) => ({
+        id: profile.id,
+        name: profile.name,
+        installDir: instances.installDirFor(profile.id),
+      })),
+    isRunning: (serverId) => instances.statuses().some((s) => s.serverId === serverId && s.processLive),
+    sendRcon: (serverId, command) => instances.sendRcon(serverId, command),
+    withExclusiveServerFiles: (serverId, purpose, work) => instances.withExclusiveServerFiles(serverId, purpose, work),
+    addEvent: (serverId, type, severity, message) => {
+      repo.addEvent(serverId, type, severity, message);
+      discordWebhook.notifyPluginDeployed({
+        serverId,
+        serverName: repo.get(serverId)?.name ?? serverId,
+        severity,
+        message,
+      });
+    },
+  };
 
   handleValidated(IPC.serversList, ipcArgSchemas[IPC.serversList], () => instances.list());
 
@@ -249,17 +285,30 @@ export function registerIpcHandlers(
     return instances.importExisting(enriched, options ?? undefined);
   });
 
-  handleValidated(IPC.serversStart, ipcArgSchemas[IPC.serversStart], ([id, options]) =>
-    instances.start(id, options ?? undefined),
-  );
+  const auditUiAction = (id: string, action: OperatorAction): void => {
+    const planned = planOperatorActionEvent({ source: "ui", action, serverName: repo.get(id)?.name ?? id });
+    repo.addEvent(id, planned.type, planned.severity, planned.message, planned.details);
+  };
 
-  handleValidated(IPC.serversStop, ipcArgSchemas[IPC.serversStop], ([id]) => instances.stop(id));
+  handleValidated(IPC.serversStart, ipcArgSchemas[IPC.serversStart], ([id, options]) => {
+    auditUiAction(id, "start");
+    return instances.start(id, options ?? undefined);
+  });
 
-  handleValidated(IPC.serversRestart, ipcArgSchemas[IPC.serversRestart], ([id, options]) =>
-    instances.restart(id, options ?? undefined),
-  );
+  handleValidated(IPC.serversStop, ipcArgSchemas[IPC.serversStop], ([id]) => {
+    auditUiAction(id, "stop");
+    return instances.stop(id);
+  });
 
-  handleValidated(IPC.serversKill, ipcArgSchemas[IPC.serversKill], ([id]) => instances.kill(id));
+  handleValidated(IPC.serversRestart, ipcArgSchemas[IPC.serversRestart], ([id, options]) => {
+    auditUiAction(id, "restart");
+    return instances.restart(id, options ?? undefined);
+  });
+
+  handleValidated(IPC.serversKill, ipcArgSchemas[IPC.serversKill], ([id]) => {
+    auditUiAction(id, "kill");
+    return instances.kill(id);
+  });
 
   handleValidated(IPC.serversInstallFiles, ipcArgSchemas[IPC.serversInstallFiles], ([id]) =>
     updates.installServerFiles(id),
@@ -425,9 +474,8 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.serversAsaApiAddPluginZip, ipcArgSchemas[IPC.serversAsaApiAddPluginZip], async ([id]) => {
-    if (instances.statuses().some((s) => s.serverId === id && s.processLive)) {
-      throw new Error("Stop the server before adding AsaApi plugins");
-    }
+    // AsaApi allows placing a new plugin under Plugins while the dedicated is live, then
+    // plugins.load via RCON. Replacing a loaded DLL still fails until Unload (or stop).
     const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
     const openOptions: OpenDialogOptions = {
       title: "Add AsaApi plugin zip",
@@ -456,6 +504,56 @@ export function registerIpcHandlers(
     const error = await shell.openPath(targetPath);
     if (error.length > 0) {
       throw new Error(`Could not open Win64 folder: ${error}`);
+    }
+  });
+
+  handleValidated(IPC.asaApiPluginFleet, ipcArgSchemas[IPC.asaApiPluginFleet], () =>
+    readAsaApiPluginFleet(pluginFleetDeps),
+  );
+
+  handleValidated(IPC.asaApiPluginLibraryAddZip, ipcArgSchemas[IPC.asaApiPluginLibraryAddZip], async () => {
+    const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+    const openOptions: OpenDialogOptions = {
+      title: "Add plugin zip to the plugin library",
+      properties: ["openFile"],
+      filters: [{ name: "ZIP archives", extensions: ["zip"] }],
+    };
+    const picked =
+      win !== undefined ? await dialog.showOpenDialog(win, openOptions) : await dialog.showOpenDialog(openOptions);
+    const zipPath = picked.canceled ? undefined : picked.filePaths[0];
+    if (zipPath === undefined || zipPath.length === 0) {
+      return null;
+    }
+    return pluginLibrary.addFromZip(zipPath);
+  });
+
+  handleValidated(
+    IPC.asaApiPluginLibrarySnapshot,
+    ipcArgSchemas[IPC.asaApiPluginLibrarySnapshot],
+    async ([serverId, pluginName]) =>
+      instances.withExclusiveServerFiles(serverId, "asa-api-plugin-snapshot", () =>
+        snapshotServerPlugin(pluginFleetDeps, serverId, pluginName),
+      ),
+  );
+
+  handleValidated(
+    IPC.asaApiPluginLibraryRemove,
+    ipcArgSchemas[IPC.asaApiPluginLibraryRemove],
+    async ([pluginName, buildId]) => {
+      await pluginLibrary.remove(pluginName, buildId);
+    },
+  );
+
+  handleValidated(IPC.asaApiPluginDeploy, ipcArgSchemas[IPC.asaApiPluginDeploy], async ([request]) =>
+    deployAsaApiPlugin(pluginFleetDeps, request),
+  );
+
+  handleValidated(IPC.asaApiPluginLibraryOpen, ipcArgSchemas[IPC.asaApiPluginLibraryOpen], async () => {
+    const target = pluginLibrary.rootDir();
+    await mkdir(target, { recursive: true });
+    const error = await shell.openPath(target);
+    if (error.length > 0) {
+      throw new Error(`Could not open the plugin library folder: ${error}`);
     }
   });
 
@@ -621,6 +719,22 @@ export function registerIpcHandlers(
   );
 
   handleValidated(IPC.eventsRecent, ipcArgSchemas[IPC.eventsRecent], ([limit]) => repo.recentEvents(limit));
+
+  handleValidated(IPC.eventsExportCsv, ipcArgSchemas[IPC.eventsExportCsv], async ([limit, auditOnly]) => {
+    const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+    const saveOptions: SaveDialogOptions = {
+      title: "Export events (CSV)",
+      defaultPath: `newgen-events-${fileStamp()}.csv`,
+      filters: [{ name: "CSV", extensions: ["csv"] }],
+    };
+    const picked =
+      win !== undefined ? await dialog.showSaveDialog(win, saveOptions) : await dialog.showSaveDialog(saveOptions);
+    if (picked.canceled || picked.filePath === undefined || picked.filePath.length === 0) return null;
+    const events = repo.recentEvents(limit).filter((event) => !auditOnly || isAuditEvent(event));
+    const csv = eventsToCsv(events, (id) => (id === null ? "" : (repo.get(id)?.name ?? id)));
+    await writeFile(picked.filePath, csv, "utf8");
+    return { path: picked.filePath, rows: events.length };
+  });
 
   handleValidated(IPC.pickPath, ipcArgSchemas[IPC.pickPath], async ([kind, defaultPath, title]) => {
     const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
@@ -1150,6 +1264,12 @@ export function registerIpcHandlers(
 
   handleValidated(IPC.maintenanceRunUpdateNow, ipcArgSchemas[IPC.maintenanceRunUpdateNow], ([serverId]) =>
     maintenance.runUpdateNow(serverId),
+  );
+
+  handleValidated(IPC.updateGateStatus, ipcArgSchemas[IPC.updateGateStatus], () => maintenance.updateGateStatus());
+
+  handleValidated(IPC.updateGateRelease, ipcArgSchemas[IPC.updateGateRelease], ([build]) =>
+    maintenance.releaseUpdateGate(build),
   );
 
   handleValidated(IPC.maintenanceCancelUpcoming, ipcArgSchemas[IPC.maintenanceCancelUpcoming], ([serverId]) =>

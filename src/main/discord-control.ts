@@ -7,6 +7,20 @@ import { parseListPlayersResponse } from "../backend/domains/backups/list-player
 import { join, isAbsolute } from "node:path";
 import { createServer, type Server, type TLSSocket } from "node:tls";
 import type { InstanceService } from "../backend/domains/instances/instance-service";
+import type { AppEvent } from "../shared/types";
+import { planDiscordEventFeed } from "../shared/discord/discord-event-feed";
+
+/** Discord-started lifecycle action, written to the NewGen audit log. */
+export type DiscordControlAudit = (
+  serverId: string,
+  action: "start" | "stop" | "restart" | "save" | "wipe",
+  userId: string,
+) => void;
+
+/** Newest-first event reader for the bot's notification feed. */
+export type DiscordEventReader = (limit: number) => AppEvent[];
+
+const EVENT_FEED_SCAN = 500;
 
 const MAX_FRAME = 16384;
 const snowflake = /^\d{17,20}$/;
@@ -45,6 +59,7 @@ type Request = {
   action?: string;
   mapIds?: string[];
   mapId?: string;
+  afterId?: number;
 };
 
 export function validDiscordControlSettings(s: ControlSettings): boolean {
@@ -85,7 +100,7 @@ export function authorizeDiscordControl(s: ControlSettings, q: Request, now = Da
     return false;
   }
   if (q.userId === s.serviceUserId) {
-    return q.channelId === s.statusChannelId && ["status", "players"].includes(q.kind);
+    return q.channelId === s.statusChannelId && ["status", "players", "events"].includes(q.kind);
   }
   return (
     q.channelId === s.controlChannelId &&
@@ -111,8 +126,21 @@ export async function dispatchDiscordControl(
   claim: (id: string) => boolean,
   canExecute: () => boolean,
   priorMetrics = new Map<number, Metric>(),
+  audit?: DiscordControlAudit,
+  readEvents?: DiscordEventReader,
 ): Promise<unknown> {
   const profiles = instances.list();
+  if (q.kind === "events") {
+    if (readEvents === undefined) return denied("UM-DC-METHOD-DENIED");
+    const names = new Map(profiles.map((p) => [p.id, p.name]));
+    const afterId = typeof q.afterId === "number" ? q.afterId : undefined;
+    return ok({
+      hostId,
+      ...planDiscordEventFeed(readEvents(EVENT_FEED_SCAN), afterId, (id) =>
+        id === null ? "NewGen" : (names.get(id) ?? "Removed server"),
+      ),
+    });
+  }
   if (q.kind === "status") {
     const states = new Map(instances.statuses().map((s) => [s.serverId, s]));
     const now = Date.now();
@@ -197,6 +225,11 @@ export async function dispatchDiscordControl(
   const id = q.mapIds[0]!;
   if (!canExecute()) return denied("UM-DC-MANAGER-CLOSING");
   if (!claim(q.requestId)) return denied("UM-DC-DUPLICATE-REQUEST");
+  try {
+    audit?.(id, q.action as "start" | "stop" | "restart" | "save" | "wipe", q.userId);
+  } catch {
+    // The audit row must never block the requested action.
+  }
   switch (q.action) {
     case "start":
       await instances.start(id);
@@ -254,6 +287,8 @@ export function startDiscordControl(
   profileRoot: string,
   instances: InstanceService,
   canExecute: () => boolean,
+  audit?: DiscordControlAudit,
+  readEvents?: DiscordEventReader,
 ): Server | null {
   const configPath = join(profileRoot, "discord-control.json");
   if (!existsSync(configPath)) return null;
@@ -311,7 +346,7 @@ export function startDiscordControl(
           void (async () => {
             const q = JSON.parse(bytes.subarray(4).toString("utf8")) as Request;
             if (!authorizeDiscordControl(s, q)) return denied("UM-DC-UNAUTHORIZED");
-            return dispatchDiscordControl(instances, q, hostname(), claim, canExecute, priorMetrics);
+            return dispatchDiscordControl(instances, q, hostname(), claim, canExecute, priorMetrics, audit, readEvents);
           })().then(send, () => send(denied("UM-DC-REQUEST-FAILED-NO-REPLAY")));
         });
       },

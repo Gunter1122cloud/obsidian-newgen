@@ -9,3 +9,10 @@ export interface RconHistoryEntry {
   response: string | null;
   error: string | null;
 }
+
+/** Result of a workspace RCON send (transport ok + response body for callers that parse it). */
+export type SendRconResult = {
+  ok: boolean;
+  response: string | null;
+  error: string | null;
+};

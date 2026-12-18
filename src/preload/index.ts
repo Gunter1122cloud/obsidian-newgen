@@ -3,6 +3,7 @@ import type { NamedEngramEdit } from "../shared/ini/engram-named-entries";
 import type { SupplyCrateEdit } from "../shared/ini/supply-crate-entries";
 import type { IniSemanticOp } from "../shared/ini/ini-semantic-ops";
 import { IPC, IPC_PUSH, type RendererApi } from "../shared/ipc";
+import type { AsaApiPluginDeployRequest } from "../shared/asa-api/asa-api-plugin-fleet";
 import type { AppUpdateStatus } from "../shared/settings/app-update";
 import type {
   BackupKind,
@@ -88,6 +89,14 @@ const api: RendererApi = {
   openAsaApiWin64: (id: string) => ipcRenderer.invoke(IPC.serversAsaApiOpenWin64, id),
   openAsaApiPlugins: (id: string) => ipcRenderer.invoke(IPC.serversAsaApiOpenPlugins, id),
   clearAsaApiCache: () => ipcRenderer.invoke(IPC.serversAsaApiClearCache),
+  getAsaApiPluginFleet: () => ipcRenderer.invoke(IPC.asaApiPluginFleet),
+  addAsaApiPluginLibraryZip: () => ipcRenderer.invoke(IPC.asaApiPluginLibraryAddZip),
+  snapshotAsaApiPlugin: (serverId: string, pluginName: string) =>
+    ipcRenderer.invoke(IPC.asaApiPluginLibrarySnapshot, serverId, pluginName),
+  removeAsaApiPluginBuild: (pluginName: string, buildId: string) =>
+    ipcRenderer.invoke(IPC.asaApiPluginLibraryRemove, pluginName, buildId),
+  deployAsaApiPlugin: (request: AsaApiPluginDeployRequest) => ipcRenderer.invoke(IPC.asaApiPluginDeploy, request),
+  openAsaApiPluginLibrary: () => ipcRenderer.invoke(IPC.asaApiPluginLibraryOpen),
   installSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdInstall),
   cancelSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdCancel),
   pauseSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdPause),
@@ -126,6 +135,7 @@ const api: RendererApi = {
   editAdminListMember: (serverId: string, id: string, action, name) =>
     ipcRenderer.invoke(IPC.adminListEditMember, serverId, id, action, name),
   recentEvents: (limit: number) => ipcRenderer.invoke(IPC.eventsRecent, limit),
+  exportEventsCsv: (limit: number, auditOnly: boolean) => ipcRenderer.invoke(IPC.eventsExportCsv, limit, auditOnly),
   pickPath: (kind, defaultPath, title) => ipcRenderer.invoke(IPC.pickPath, kind, defaultPath, title),
   pickFolder: async (defaultPath) => {
     const result = await ipcRenderer.invoke(IPC.pickPath, "directory", defaultPath, undefined);
@@ -244,6 +254,8 @@ const api: RendererApi = {
   runMaintenanceRestartNow: (serverId: string) => ipcRenderer.invoke(IPC.maintenanceRunRestartNow, serverId),
   runMaintenanceRestartWarning: (serverId: string) => ipcRenderer.invoke(IPC.maintenanceRunRestartWarning, serverId),
   runMaintenanceUpdateNow: (serverId: string) => ipcRenderer.invoke(IPC.maintenanceRunUpdateNow, serverId),
+  updateGateStatus: () => ipcRenderer.invoke(IPC.updateGateStatus),
+  releaseUpdateGate: (build: string) => ipcRenderer.invoke(IPC.updateGateRelease, build),
   cancelMaintenanceUpcoming: (serverId: string) => ipcRenderer.invoke(IPC.maintenanceCancelUpcoming, serverId),
   getCrashRecoveryPolicy: (serverId: string) => ipcRenderer.invoke(IPC.crashRecoveryGetPolicy, serverId),
   setCrashRecoveryPolicy: (serverId, policy) => ipcRenderer.invoke(IPC.crashRecoverySetPolicy, serverId, policy),

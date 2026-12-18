@@ -1,4 +1,4 @@
-type AsaStartupFailureKind = "mods_not_installed" | "fatal" | "generic";
+type AsaStartupFailureKind = "mods_not_installed" | "fatal" | "crash" | "generic";
 
 export interface AsaStartupFailure {
   kind: AsaStartupFailureKind;

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { isAsaApiPluginName } from "@shared/asa-api/asa-api-plugin-name";
 import type { AsaApiPluginInfo, AsaApiStatus } from "@shared/types";
 import {
   ASA_API_PLUGIN_DISABLED_SUFFIX,
@@ -15,7 +16,7 @@ import {
 } from "./asa-api-paths";
 
 function isSafePluginName(name: string): boolean {
-  return name.trim().length > 0 && !/[\\/]/.test(name) && !name.includes("..");
+  return isAsaApiPluginName(name);
 }
 
 function legacyDisabledPluginName(folderName: string): string | null {

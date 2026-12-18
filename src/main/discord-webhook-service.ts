@@ -103,6 +103,55 @@ export class DiscordWebhookService {
     );
   }
 
+  /** One message per scheduled restart window (restart + optional wild wipe). */
+  notifyMaintenance(payload: {
+    serverId: string;
+    serverName: string;
+    restartOk: boolean;
+    wipe: "off" | "ok" | "failed" | "skipped";
+    detail: string;
+  }): void {
+    const failed = !payload.restartOk || payload.wipe === "failed";
+    const wipeText =
+      payload.wipe === "ok"
+        ? " Wild dinos wiped."
+        : payload.wipe === "failed"
+          ? " Wild wipe failed."
+          : payload.wipe === "skipped"
+            ? " Wild wipe skipped."
+            : "";
+    const head = payload.restartOk ? "Scheduled restart done." : "Scheduled restart failed.";
+    const detail = payload.detail.trim().length > 0 ? ` ${safeText(payload.detail, 300)}` : "";
+    this.enqueue(
+      failed ? "maintenanceFailed" : "maintenanceCompleted",
+      payload.serverId,
+      {
+        title: failed ? "Scheduled restart problem" : "Scheduled restart",
+        description: `**${safeText(payload.serverName)}** — ${head}${wipeText}${detail}`,
+        color: failed ? 0xed4245 : 0x57f287,
+      },
+      { server: payload.serverName, detail: `${head}${wipeText}${detail}`.trim() },
+    );
+  }
+
+  notifyPluginDeployed(payload: {
+    serverId: string;
+    serverName: string;
+    severity: "info" | "warning" | "error";
+    message: string;
+  }): void {
+    this.enqueue(
+      "pluginDeployed",
+      `${payload.serverId}:${payload.message}`,
+      {
+        title: payload.severity === "info" ? "Plugin deployed" : "Plugin deploy problem",
+        description: `**${safeText(payload.serverName)}** — ${safeText(payload.message)}`,
+        color: payload.severity === "info" ? 0x5865f2 : payload.severity === "warning" ? 0xfee75c : 0xed4245,
+      },
+      { server: payload.serverName, detail: payload.message },
+    );
+  }
+
   notifyUpdate(payload: DiscordUpdateEventPayload): void {
     const event = this.updatePreference(payload);
     if (event === null) return;

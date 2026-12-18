@@ -7,6 +7,7 @@ import {
   delay,
   describeWorldSaveCheck,
   waitForCleanShutdown,
+  waitForWorldSaveUpdate,
   type ShutdownWaitResult,
   type WorldSaveStamp,
 } from "./shutdown-confirm";
@@ -159,6 +160,30 @@ export async function beginGracefulStop(
   try {
     await host.executeRcon(profile, "SaveWorld");
     host.appendRuntimeLog(profile.id, "system", "SaveWorld sent");
+    const saveWait = await waitForWorldSaveUpdate({
+      ...clock(host),
+      before: handle.worldSave,
+      readStamp: () => host.readWorldSaveStamp(profile),
+    });
+    if (saveWait === "updated" || saveWait === "created") {
+      const after = host.readWorldSaveStamp(profile);
+      const kind = saveWait === "created" ? "created" : "updated";
+      host.appendRuntimeLog(
+        profile.id,
+        "system",
+        after === null
+          ? `World save confirmed on disk (${kind})`
+          : `World save confirmed (${kind} ${after.fileName} @ ${new Date(after.mtimeMs).toISOString()})`,
+      );
+    } else {
+      host.appendRuntimeLog(
+        profile.id,
+        "warning",
+        handle.worldSave === null
+          ? "World save file did not appear after SaveWorld; continuing with DoExit"
+          : "World save file was not updated after SaveWorld; continuing with DoExit",
+      );
+    }
     return { phase: "saved", handle };
   } catch {
     // Prefer DoExit before force-kill when SaveWorld is unavailable (e.g. still

@@ -8,6 +8,7 @@ import astraeos from "@renderer/assets/monolith/Astraeos_WP.webp";
 import genesis from "@renderer/assets/maps/Genesis_WP.webp";
 import lostColony from "@renderer/assets/maps/LostColony_WP.webp";
 import valguero from "@renderer/assets/monolith/Valguero_WP.webp";
+import dragontopia from "@renderer/assets/maps/Dragontopia_WP.webp";
 import type { KNOWN_MAPS } from "@shared/types";
 
 type KnownMapId = (typeof KNOWN_MAPS)[number];
@@ -24,6 +25,7 @@ const MAP_ART_BY_ID = {
   Genesis_WP: genesis,
   LostColony_WP: lostColony,
   Valguero_WP: valguero,
+  Dragontopia_WP: dragontopia,
 } as const satisfies Record<KnownMapId, string>;
 
 /** URL for bundled map art, or `null` when unknown / missing. */

@@ -9,6 +9,22 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **Canary update gate**: one map (e.g. Aberration) takes a new ARK build first; every other map, on this manager and on other machines, auto-updates only after that map ran the build green (running for 5 minutes on the new build and answering RCON). The state is shared through a small MariaDB table, checked every 10 minutes. The canary has no fixed retry limit: a failed update is retried and a crashed canary is started again on every check, while the other maps wait. Overview shows the gate state and has a _Release update by hand_ button. Off unless `update-gate.json` is set up (see docs/maintenance.md).
+- **Operator action log**: Start, Stop, Restart and Force close from the app, lifecycle commands from the Discord control panel (with the Discord user id) and scheduled restarts (with the restart and wipe result) are logged as `operator_action` events. Logs → **Operator actions** filter shows who did what (also plugin deploys, RCON commands, backup restores, server edits and updates), and **Export CSV** saves the events (or only the actions, when that filter is on) to an Excel-safe CSV. The Logs page now loads the last 1000 events instead of 300.
+- **Crash Doctor**: when a server crashes, NewGen reads this session's Unreal crash report (`ShooterGame\Saved\Crashes\UECC-*\CrashContext.runtime-xml`) and records where it happened — the exception, the top of the call stack, the AsaApi hook it passed through (e.g. "while an RCON command was being handled") and the plugins in the stack, with a confidence level. A plugin is named as the cause only when its DLL is the top frame; plugins further down the hook chain are listed as "not proof". The diagnosis lands in the crash event, Runtime log and crash notifications.
+- **SteamCMD retries**: a transient `app_update` failure (download interrupted `state is 0x6xx`, Missing configuration, No subscription, login/network timeout, steamcmd.exe crash 0xC0000005, generic exit 6/7/8) is retried up to 2 times after 30 s and 90 s. Not enough disk space (0x202) and disk write failures fail at once with the reason. Cancel and Pause still win during the wait.
+- **Discord bot event feed**: the Discord control link answers a read-only `events` request from the bot's status service user with new NewGen events after a cursor (first poll returns only the baseline, so history is never replayed). Scheduled restart results, plugin deploys and updates go to the bot's updates channel, failures, crashes and exhausted auto-restarts to its alerts channel, and app-started Start/Stop/Restart/Force close to its admin log. Discord-started actions are not repeated (the bot logs those itself).
+- Discord notifications (Settings → Discord): **Scheduled restart done** / **Scheduled restart failed** send one message per map after the scheduled restart and its wild wipe (with the wipe result and the error text), and **Plugin deployed** reports Plugin fleet deploys and rollbacks.
+- **Plugin fleet** (AsaApi tab → Plugin fleet): one AsaApi plugin compared across every server — installed build (DLL SHA-256 + PluginInfo version) and config hash, with build and config drift marked. A **plugin library** in the app data folder keeps every build added from a zip or saved from a server. **Deploy** puts one library build on the chosen servers one at a time: running servers get `plugins.unload` → file swap → `plugins.load`, and if the new build does not load the previous build is put back and loaded; stopped servers get the files for their next start. Each server's previous build is saved to the library first, plugin configs stay as they are, and every deploy is logged as a `plugin_deployed` event.
+- Official **Dragontopia** map (`Dragontopia_WP`) in the map picker, with map art. Taken from upstream YARK (#735).
+- AsaApi plugins can be **loaded, unloaded and reloaded on a running server** over RCON (`plugins.load` / `plugins.unload`) from the AsaApi tab, with a 60 s reply wait. Taken from upstream YARK (#731); the NewGen staged plugin swap is kept.
+
+### Fixed
+
+- **Stop and restart** wait for the map `.ark` file to appear or update after `SaveWorld` (up to 3 minutes) before sending `DoExit`, so a slow world save no longer races the shutdown. Taken from upstream YARK (#737).
+
 ## [0.35.0] - 2026-12-17
 
 ### Added
@@ -178,6 +194,7 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ### Changed
 
+- Ark Server API **Add plugin zip** works while the server is running (AsaApi’s place-then-`plugins.load` path); replacing a loaded DLL still needs Unload or a stop, and Off/delete stay stop-gated (#544).
 - Dependencies: Mantine and mantine-datatable **9.8**, Electron **43.8.13**, React **19.3**, plus electron-builder/updater and tooling patches (knip, Playwright, Prettier, TypeScript-ESLint). Theme sets **cursorType pointer** so Button/ActionIcon keep the hand cursor after Mantine 9.8 stopped hardcoding it on UnstyledButton.
 
 ## [0.28.0] - 2026-11-25

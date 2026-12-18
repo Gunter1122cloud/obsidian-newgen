@@ -1,7 +1,7 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Button, Group, Loader, Progress, Stack, Text } from "@mantine/core";
-import { DownloadSimple, FolderOpen, Trash } from "@phosphor-icons/react";
-import type { ServerProfile } from "@shared/types";
+import { DownloadSimple, FolderOpen, Stack as StackIcon, Trash } from "@phosphor-icons/react";
+import type { ServerProfile, ServerRuntimeInfo } from "@shared/types";
 import { formatSteamCmdByteProgress, hasMeaningfulSteamCmdByteProgress } from "@shared/server/steamcmd-progress";
 import { useUiDensity } from "@app/AppProviders";
 import { AppAlert } from "@ui/AppAlert/AppAlert";
@@ -10,23 +10,30 @@ import { AppSurfaceCard } from "@ui/AppSurfaceCard/AppSurfaceCard";
 import { EmptyState } from "@ui/EmptyState/EmptyState";
 import { WorkspaceSectionHeader } from "@ui/WorkspaceSectionHeader/WorkspaceSectionHeader";
 import { asaApiConfirmCopy } from "./asaApiPanelModel";
+import { PluginFleetModal } from "./PluginFleetModal";
 import { ServerAsaApiInstalledSection } from "./ServerAsaApiInstalledSection";
 import { useServerAsaApiPanel } from "./useServerAsaApiPanel";
 import classes from "./ServerAsaApiPanel.module.css";
 
 interface Props {
   server: ServerProfile;
+  runtime: ServerRuntimeInfo | null;
   onServerUpdated: () => void;
+  onSendRcon: (serverId: string, command: string) => Promise<import("../../serverWorkspaceTypes").SendRconResult>;
 }
 
 export function ServerAsaApiPanel(props: Props): ReactElement {
   const density = useUiDensity();
   const inputSize: "xs" | "sm" = density === "compact" ? "xs" : "sm";
-  const panel = useServerAsaApiPanel(props.server, props.onServerUpdated);
+  const panel = useServerAsaApiPanel(props.server, props.onServerUpdated, {
+    runtime: props.runtime,
+    onSendRcon: props.onSendRcon,
+  });
   const confirmCopy = asaApiConfirmCopy(panel.confirm);
   const installedOnDisk = panel.status?.installedOnDisk === true;
   const asaOn = props.server.useAsaApi === true;
   const loaderOn = props.server.useAsaApiLoader === true;
+  const [fleetOpen, setFleetOpen] = useState(false);
 
   return (
     <>
@@ -45,6 +52,15 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
           actions={
             installedOnDisk ? (
               <Group gap="xs">
+                <Button
+                  size={inputSize}
+                  variant="default"
+                  leftSection={<StackIcon size={14} />}
+                  onClick={() => setFleetOpen(true)}
+                  data-testid="asa-api-open-plugin-fleet"
+                >
+                  Plugin fleet
+                </Button>
                 <Button
                   size={inputSize}
                   variant="default"
@@ -149,10 +165,15 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
                 loaderOn={loaderOn}
                 inputSize={inputSize}
                 locked={panel.locked}
+                serverRunning={panel.serverRunning}
+                rconConnected={panel.rconConnected}
+                liveBusy={panel.liveBusy}
+                isPluginLiveLoaded={panel.isPluginLiveLoaded}
                 isBusy={panel.isBusy}
                 persistAsaApiFlags={panel.persistAsaApiFlags}
                 onAddPluginZip={panel.onAddPluginZip}
                 onPluginEnabled={panel.onPluginEnabled}
+                onPluginLiveAction={panel.onPluginLiveAction}
                 onDeletePlugin={panel.onDeletePlugin}
                 onClearCache={panel.onClearCache}
               />
@@ -194,6 +215,12 @@ export function ServerAsaApiPanel(props: Props): ReactElement {
           </Text>
         ) : null}
       </AppPanelConfirmModal>
+      <PluginFleetModal
+        opened={fleetOpen}
+        onClose={() => setFleetOpen(false)}
+        initialPlugin={null}
+        onDeployed={() => void panel.refresh()}
+      />
     </>
   );
 }

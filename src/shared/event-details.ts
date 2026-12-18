@@ -160,6 +160,21 @@ function catalogFor(event: AppEvent): AppEventDetails {
         what: "Operational log retention could not finish cleanly.",
         suggestion: "Check disk permissions on the update-logs folder, then retry Clean up now from Settings.",
       };
+    case "operator_action":
+      return {
+        what: "Someone started, stopped or restarted this server, or the schedule did. The source (app, Discord user, schedule) is in the details.",
+      };
+    case "update_gate":
+      return {
+        what: "The canary update gate changed: one map takes a new ARK build first, the others update after it runs green.",
+        suggestion: "When the canary map does not come up, its crash event explains why.",
+      };
+    case "plugin_deployed":
+      return {
+        what: "An AsaApi plugin build from the plugin library was put on this server.",
+        suggestion:
+          "The previous build is kept in the plugin library. Open AsaApi → Fleet to compare servers or roll back.",
+      };
     case "rcon_command":
       return {
         what: "An RCON command was sent to the running server.",
