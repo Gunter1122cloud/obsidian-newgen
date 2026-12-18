@@ -4,6 +4,12 @@ import type { SupplyCrateEdit } from "./ini/supply-crate-entries";
 import type { IniSemanticOp } from "./ini/ini-semantic-ops";
 import type { OnboardingRecord } from "./settings/onboarding";
 import type {
+  AsaApiPluginDeployRequest,
+  AsaApiPluginDeployResult,
+  AsaApiPluginFleetReport,
+  AsaApiPluginLibraryEntry,
+} from "./asa-api/asa-api-plugin-fleet";
+import type {
   AppEvent,
   AsaApiInstallProgress,
   AsaApiStatus,
@@ -119,6 +125,12 @@ export const IPC = {
   serversAsaApiOpenWin64: "servers:asa-api-open-win64",
   serversAsaApiOpenPlugins: "servers:asa-api-open-plugins",
   serversAsaApiClearCache: "servers:asa-api-clear-cache",
+  asaApiPluginFleet: "asa-api:plugin-fleet",
+  asaApiPluginLibraryAddZip: "asa-api:plugin-library-add-zip",
+  asaApiPluginLibrarySnapshot: "asa-api:plugin-library-snapshot",
+  asaApiPluginLibraryRemove: "asa-api:plugin-library-remove",
+  asaApiPluginDeploy: "asa-api:plugin-deploy",
+  asaApiPluginLibraryOpen: "asa-api:plugin-library-open",
   serversStatuses: "servers:statuses",
   serversInstallation: "servers:installation",
   steamcmdStatus: "steamcmd:status",
@@ -551,6 +563,12 @@ export interface RendererApi {
   openAsaApiWin64(id: string): Promise<IpcResult<void>>;
   openAsaApiPlugins(id: string): Promise<IpcResult<void>>;
   clearAsaApiCache(): Promise<IpcResult<void>>;
+  getAsaApiPluginFleet(): Promise<IpcResult<AsaApiPluginFleetReport>>;
+  addAsaApiPluginLibraryZip(): Promise<IpcResult<AsaApiPluginLibraryEntry | null>>;
+  snapshotAsaApiPlugin(serverId: string, pluginName: string): Promise<IpcResult<AsaApiPluginLibraryEntry>>;
+  removeAsaApiPluginBuild(pluginName: string, buildId: string): Promise<IpcResult<void>>;
+  deployAsaApiPlugin(request: AsaApiPluginDeployRequest): Promise<IpcResult<AsaApiPluginDeployResult>>;
+  openAsaApiPluginLibrary(): Promise<IpcResult<void>>;
   installSteamCmd(): Promise<IpcResult<string>>;
   cancelSteamCmd(): Promise<IpcResult<boolean>>;
   pauseSteamCmd(): Promise<IpcResult<boolean>>;

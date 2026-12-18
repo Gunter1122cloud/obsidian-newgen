@@ -184,3 +184,24 @@ operators can confirm Load/Unload against a local running server with RCON.
 
 Process-manager / launch coverage for loader adopt and loading chrome lives with
 the broader lifecycle unit tests.
+
+## Plugin fleet and plugin library (NewGen)
+
+AsaApi tab → **Plugin fleet** opens a fleet-wide view of one plugin:
+
+- **Servers**: running/stopped, Plugins or Disabled_Plugins, installed build
+  (first 12 hex of the `<Name>.dll` SHA-256, plus `PluginInfo.json` `Version`)
+  and the main config hash (`config.json`, …). Values that differ from the
+  majority are coloured; the plugin picker marks build and config drift.
+- **Plugin library** (`<userData>\plugin-library\<Name>\<buildId>\`): builds
+  added from a zip, or saved from a server (**Save to library**; logs,
+  databases, `.new`/`.bak` files and files over 50 MB are skipped).
+- **Deploy**: one library build to the selected servers, one server at a time,
+  under the server's file lock. The server's current build is saved to the
+  library first (rollback target). Running + enabled: `plugins.unload` (an
+  unload failure leaves the files untouched), swap, `plugins.load`; if the
+  load is not confirmed, the previous build is swapped back and loaded.
+  Stopped: swap only. Disabled plugins stay in `Disabled_Plugins`. Operator
+  configs are kept (same carry-over as Add zip). Each server gets a
+  `plugin_deployed` event.
+

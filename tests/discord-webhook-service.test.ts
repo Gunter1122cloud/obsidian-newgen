@@ -109,4 +109,57 @@ describe("DiscordWebhookService", () => {
     expect(startedBody.embeds[0]?.description).toBe("Island is welcoming survivors!");
     expect(stoppedBody.embeds[0]?.description).toBe("**Island** stopped cleanly.");
   });
+  it("sends one maintenance message per window and routes failures to the failure toggle", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const raw = JSON.stringify({
+      enabled: true,
+      webhookUrl: "https://discord.com/api/webhooks/123/secret-token",
+      events: { maintenanceCompleted: false, maintenanceFailed: true },
+      customMessages: {},
+    });
+    const service = new DiscordWebhookService(settingsWith(raw), fetchImpl as typeof fetch);
+
+    service.notifyMaintenance({ serverId: "a", serverName: "Island", restartOk: true, wipe: "ok", detail: "" });
+    service.notifyMaintenance({
+      serverId: "b",
+      serverName: "Ragnarok",
+      restartOk: true,
+      wipe: "failed",
+      detail: "DestroyWildDinos unconfirmed",
+    });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+
+    const body = JSON.parse(String((fetchImpl.mock.calls[0] as [URL, RequestInit])[1].body)) as {
+      embeds: Array<{ title: string; description: string }>;
+    };
+    expect(body.embeds[0]?.title).toBe("Scheduled restart problem");
+    expect(body.embeds[0]?.description).toContain("Ragnarok");
+    expect(body.embeds[0]?.description).toContain("Wild wipe failed.");
+    expect(body.embeds[0]?.description).toContain("DestroyWildDinos unconfirmed");
+  });
+
+  it("announces plugin deploys", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const raw = JSON.stringify({
+      enabled: true,
+      webhookUrl: "https://discord.com/api/webhooks/123/secret-token",
+      events: {},
+      customMessages: {},
+    });
+    const service = new DiscordWebhookService(settingsWith(raw), fetchImpl as typeof fetch);
+
+    service.notifyPluginDeployed({
+      serverId: "a",
+      serverName: "Island",
+      severity: "warning",
+      message: "Plugin ArkShop (0123456789ab): rolled-back.",
+    });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+
+    const body = JSON.parse(String((fetchImpl.mock.calls[0] as [URL, RequestInit])[1].body)) as {
+      embeds: Array<{ title: string; description: string }>;
+    };
+    expect(body.embeds[0]?.title).toBe("Plugin deploy problem");
+    expect(body.embeds[0]?.description).toContain("rolled-back");
+  });
 });

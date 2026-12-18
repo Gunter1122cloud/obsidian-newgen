@@ -68,6 +68,8 @@ export const nonEmptyStringSchema = (label: string, max = MAX_STRING_PARAM_LENGT
   z.string().trim().min(1, `${label} required`).max(max, `${label} too long`);
 
 /** AsaApi plugin folder name (no path separators / `..`). */
+export const asaApiPluginBuildIdSchema = z.string().regex(/^[0-9a-f]{12}$/, { message: "Invalid plugin build id" });
+
 export const asaApiPluginNameSchema = nonEmptyStringSchema("Plugin name", 128).refine(
   (value) => !/[\\/]/.test(value) && !value.includes("..") && value !== "." && value !== "..",
   { message: "Invalid plugin name" },

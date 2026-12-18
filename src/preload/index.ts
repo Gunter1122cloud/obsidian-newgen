@@ -3,6 +3,7 @@ import type { NamedEngramEdit } from "../shared/ini/engram-named-entries";
 import type { SupplyCrateEdit } from "../shared/ini/supply-crate-entries";
 import type { IniSemanticOp } from "../shared/ini/ini-semantic-ops";
 import { IPC, IPC_PUSH, type RendererApi } from "../shared/ipc";
+import type { AsaApiPluginDeployRequest } from "../shared/asa-api/asa-api-plugin-fleet";
 import type { AppUpdateStatus } from "../shared/settings/app-update";
 import type {
   BackupKind,
@@ -88,6 +89,14 @@ const api: RendererApi = {
   openAsaApiWin64: (id: string) => ipcRenderer.invoke(IPC.serversAsaApiOpenWin64, id),
   openAsaApiPlugins: (id: string) => ipcRenderer.invoke(IPC.serversAsaApiOpenPlugins, id),
   clearAsaApiCache: () => ipcRenderer.invoke(IPC.serversAsaApiClearCache),
+  getAsaApiPluginFleet: () => ipcRenderer.invoke(IPC.asaApiPluginFleet),
+  addAsaApiPluginLibraryZip: () => ipcRenderer.invoke(IPC.asaApiPluginLibraryAddZip),
+  snapshotAsaApiPlugin: (serverId: string, pluginName: string) =>
+    ipcRenderer.invoke(IPC.asaApiPluginLibrarySnapshot, serverId, pluginName),
+  removeAsaApiPluginBuild: (pluginName: string, buildId: string) =>
+    ipcRenderer.invoke(IPC.asaApiPluginLibraryRemove, pluginName, buildId),
+  deployAsaApiPlugin: (request: AsaApiPluginDeployRequest) => ipcRenderer.invoke(IPC.asaApiPluginDeploy, request),
+  openAsaApiPluginLibrary: () => ipcRenderer.invoke(IPC.asaApiPluginLibraryOpen),
   installSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdInstall),
   cancelSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdCancel),
   pauseSteamCmd: () => ipcRenderer.invoke(IPC.steamcmdPause),

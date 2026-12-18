@@ -249,6 +249,8 @@ describe("MaintenanceRestartRuntime", () => {
         wipeSaveWorldFirst: true,
       };
       const { runtime, instances, processes } = makeRuntime(policy);
+      const outcomes: unknown[] = [];
+      runtime.setOutcomeNotify((outcome) => outcomes.push(outcome));
       instances.restart.mockImplementation(async () => {
         processes.getStatus.mockReturnValue({
           serverId: "s1",
@@ -275,6 +277,7 @@ describe("MaintenanceRestartRuntime", () => {
       expect(status.lastRestartOk).toBe(true);
       expect(status.lastWipeOk).toBe(true);
       expect(status.countdownPhase).toBe("idle");
+      expect(outcomes).toEqual([{ serverId: "s1", restartOk: true, wipe: "ok", detail: "" }]);
     } finally {
       vi.useRealTimers();
     }
@@ -456,11 +459,14 @@ describe("MaintenanceRestartRuntime", () => {
         restartWarnings: { preset: "none" as const, customOffsets: [], lastMinuteChat: false, template: "Restart" },
       };
       const { runtime, instances } = makeRuntime(policy);
+      const outcomes: unknown[] = [];
+      runtime.setOutcomeNotify((outcome) => outcomes.push(outcome));
       await runtime.runScheduledCycle();
       await vi.advanceTimersByTimeAsync(31_000);
       await runtime.runScheduledCycle();
       await vi.advanceTimersByTimeAsync(610_000);
       expect(instances.restart).toHaveBeenCalledTimes(1);
+      expect(outcomes).toEqual([{ serverId: "s1", restartOk: true, wipe: "off", detail: "" }]);
       expect(instances.execRcon).not.toHaveBeenCalledWith("s1", "DestroyWildDinos", expect.anything());
       expect(runtime.enrichStatus(policy).lastRestartOk).toBe(true);
     } finally {

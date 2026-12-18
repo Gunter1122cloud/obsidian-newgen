@@ -55,6 +55,7 @@ export function useServerAsaApiPanel(
   closeConfirm: () => void;
   runConfirm: () => void;
   onAddPluginZip: () => Promise<void>;
+  refresh: () => Promise<void>;
 } {
   const { runtime, onSendRcon } = options;
   const [status, setStatus] = useState<AsaApiStatus | null>(null);
@@ -380,5 +381,6 @@ export function useServerAsaApiPanel(
     closeConfirm,
     runConfirm,
     onAddPluginZip,
+    refresh,
   };
 }

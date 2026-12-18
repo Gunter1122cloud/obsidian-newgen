@@ -80,6 +80,16 @@ function delay(ms: number): Promise<void> {
   });
 }
 
+/** Result of one scheduled restart window (restart, then optional wild wipe). */
+export interface MaintenanceRunOutcome {
+  serverId: string;
+  restartOk: boolean;
+  /** `off`: no wipe planned; `skipped`: the restart failed first. */
+  wipe: "off" | "ok" | "failed" | "skipped";
+  /** Error text when something failed. */
+  detail: string;
+}
+
 export class MaintenanceRestartRuntime {
   /**
    * Session-only pause / fail streak / completed schedule keys / last outcome.
@@ -96,6 +106,7 @@ export class MaintenanceRestartRuntime {
 
   private peerBusy: ((serverId: string) => boolean) | null = null;
   private peerPauseNotify: ((serverId: string) => void) | null = null;
+  private outcomeNotify: ((outcome: MaintenanceRunOutcome) => void) | null = null;
   /** Called when a countdown arms/tears down so main can re-push status (#573). */
   private runtimeChange: (serverId: string) => void = () => {};
 
@@ -114,6 +125,19 @@ export class MaintenanceRestartRuntime {
   /** When this runtime hits the fail-streak pause, pause the peer job too. */
   setPeerPauseNotify(notify: (serverId: string) => void): void {
     this.peerPauseNotify = notify;
+  }
+
+  /** One call per scheduled restart window, after the restart and any wipe finished. */
+  setOutcomeNotify(notify: (outcome: MaintenanceRunOutcome) => void): void {
+    this.outcomeNotify = notify;
+  }
+
+  private emitOutcome(outcome: MaintenanceRunOutcome): void {
+    try {
+      this.outcomeNotify?.(outcome);
+    } catch {
+      // Notifications must never break the maintenance window.
+    }
   }
 
   /** Called when the live countdown state changes so main can re-push status. */
@@ -612,7 +636,9 @@ export class MaintenanceRestartRuntime {
         this.failStreak.delete(serverId);
         this.markOccurrenceDone(state);
 
-        if (wipe) {
+        if (!wipe) {
+          this.emitOutcome({ serverId, restartOk: true, wipe: "off", detail: "" });
+        } else {
           const still = this.isCurrentTick(serverId, expectedTargetAtMs);
           if (still === null) return;
           still.phase = "wiping";
@@ -622,12 +648,14 @@ export class MaintenanceRestartRuntime {
               atIso: new Date().toISOString(),
               ok: true,
             });
+            this.emitOutcome({ serverId, restartOk: true, wipe: "ok", detail: "" });
           } catch (wipeError) {
             const message = wipeError instanceof Error ? wipeError.message : String(wipeError);
             this.lastWipe.set(serverId, {
               atIso: new Date().toISOString(),
               ok: false,
             });
+            this.emitOutcome({ serverId, restartOk: true, wipe: "failed", detail: message });
             // Restart already succeeded — do not inflate restart fail-streak.
             this.servers.addEvent(serverId, "error", "error", "Maintenance wild wipe failed", {
               what: "Post-restart wild wipe did not complete or could not be confirmed.",
@@ -645,6 +673,7 @@ export class MaintenanceRestartRuntime {
         });
         this.markOccurrenceDone(state);
         this.recordFail(serverId, message);
+        this.emitOutcome({ serverId, restartOk: false, wipe: "skipped", detail: message });
       } finally {
         this.clearTimer(state);
         const current = this.active.get(serverId);

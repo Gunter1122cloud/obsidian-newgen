@@ -561,6 +561,7 @@ export interface AppEvent {
     | "install_move_cleanup_failed"
     | "logs_retention_completed"
     | "logs_retention_failed"
+    | "plugin_deployed"
     | "error";
   severity: "info" | "warning" | "error";
   message: string;

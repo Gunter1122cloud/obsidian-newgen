@@ -4,7 +4,7 @@ import type { ServerRepository } from "../../infra/db/server-repository";
 import type { ProcessManager } from "../../infra/process/process-manager";
 import type { InstanceService } from "../instances/instance-service";
 import type { UpdateService } from "../updates/update-service";
-import { MaintenanceRestartRuntime } from "./maintenance-restart-runtime";
+import { MaintenanceRestartRuntime, type MaintenanceRunOutcome } from "./maintenance-restart-runtime";
 import { MaintenanceUpdateRuntime } from "./maintenance-update-runtime";
 
 /**
@@ -85,6 +85,11 @@ export class MaintenanceService {
   }
 
   /** Live countdown changes (arm/teardown) so main can re-push runtime status. */
+  /** Restart-window results (restart + wipe) for Discord and other listeners. */
+  setOutcomeNotify(notify: (outcome: MaintenanceRunOutcome) => void): void {
+    this.restartRuntime.setOutcomeNotify(notify);
+  }
+
   setRuntimeChangeNotify(notify: (serverId: string) => void): void {
     this.restartRuntime.setRuntimeChangeNotify(notify);
   }

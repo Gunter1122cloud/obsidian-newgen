@@ -32,6 +32,24 @@ export const DISCORD_SERVER_EVENTS: ReadonlyArray<DiscordEventOption> = [
     description: "When a dedicated server exits unexpectedly.",
     usesDetail: false,
   },
+  {
+    id: "maintenanceCompleted",
+    label: "Scheduled restart done",
+    description: "One message per map after the scheduled restart and its wild wipe finished.",
+    usesDetail: true,
+  },
+  {
+    id: "maintenanceFailed",
+    label: "Scheduled restart failed",
+    description: "When the scheduled restart or its wild wipe did not complete.",
+    usesDetail: true,
+  },
+  {
+    id: "pluginDeployed",
+    label: "Plugin deployed",
+    description: "When Plugin fleet puts an AsaApi plugin build on a server (and when it rolls back).",
+    usesDetail: true,
+  },
 ];
 
 export const DISCORD_STEAMCMD_EVENTS: ReadonlyArray<DiscordEventOption> = [

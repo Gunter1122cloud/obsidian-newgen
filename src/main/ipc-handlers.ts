@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, shell, type OpenDialogOptions, type SaveDialogOptions } from "electron";
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { IPC, IPC_PUSH } from "../shared/ipc";
 import type { createLocalCurseForgeKeyStore } from "./local-curseforge-key";
 import { ipcArgSchemas } from "../shared/ipc/channel-schemas";
@@ -30,6 +31,13 @@ import type { LogsService } from "../backend/domains/logs/logs-service";
 import { normalizeModId, type ModsService } from "../backend/domains/mods/mods-service";
 import { NO_LOCAL_MOD_FILES_OPEN } from "../backend/domains/mods/asa-mod-local-files";
 import { AsaApiService } from "../backend/domains/asa-api/asa-api-service";
+import { AsaApiPluginLibrary } from "../backend/domains/asa-api/asa-api-plugin-library";
+import {
+  deployAsaApiPlugin,
+  readAsaApiPluginFleet,
+  snapshotServerPlugin,
+  type AsaApiPluginFleetDeps,
+} from "../backend/domains/asa-api/asa-api-plugin-fleet";
 import type { UpdateService } from "../backend/domains/updates/update-service";
 import type { MoveInstallService } from "../backend/domains/instances/move-install-service";
 import type { AppSettingsRepository } from "../backend/infra/db/app-settings-repository";
@@ -135,6 +143,28 @@ export function registerIpcHandlers(
   curseForgeKey: ReturnType<typeof createLocalCurseForgeKeyStore>,
 ): void {
   const asaApi = new AsaApiService(appDataFolders.asaApiCache);
+  const pluginLibrary = new AsaApiPluginLibrary(join(appDataFolders.app, "plugin-library"));
+  const pluginFleetDeps: AsaApiPluginFleetDeps = {
+    library: pluginLibrary,
+    servers: () =>
+      instances.list().map((profile) => ({
+        id: profile.id,
+        name: profile.name,
+        installDir: instances.installDirFor(profile.id),
+      })),
+    isRunning: (serverId) => instances.statuses().some((s) => s.serverId === serverId && s.processLive),
+    sendRcon: (serverId, command) => instances.sendRcon(serverId, command),
+    withExclusiveServerFiles: (serverId, purpose, work) => instances.withExclusiveServerFiles(serverId, purpose, work),
+    addEvent: (serverId, type, severity, message) => {
+      repo.addEvent(serverId, type, severity, message);
+      discordWebhook.notifyPluginDeployed({
+        serverId,
+        serverName: repo.get(serverId)?.name ?? serverId,
+        severity,
+        message,
+      });
+    },
+  };
 
   handleValidated(IPC.serversList, ipcArgSchemas[IPC.serversList], () => instances.list());
 
@@ -455,6 +485,56 @@ export function registerIpcHandlers(
     const error = await shell.openPath(targetPath);
     if (error.length > 0) {
       throw new Error(`Could not open Win64 folder: ${error}`);
+    }
+  });
+
+  handleValidated(IPC.asaApiPluginFleet, ipcArgSchemas[IPC.asaApiPluginFleet], () =>
+    readAsaApiPluginFleet(pluginFleetDeps),
+  );
+
+  handleValidated(IPC.asaApiPluginLibraryAddZip, ipcArgSchemas[IPC.asaApiPluginLibraryAddZip], async () => {
+    const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+    const openOptions: OpenDialogOptions = {
+      title: "Add plugin zip to the plugin library",
+      properties: ["openFile"],
+      filters: [{ name: "ZIP archives", extensions: ["zip"] }],
+    };
+    const picked =
+      win !== undefined ? await dialog.showOpenDialog(win, openOptions) : await dialog.showOpenDialog(openOptions);
+    const zipPath = picked.canceled ? undefined : picked.filePaths[0];
+    if (zipPath === undefined || zipPath.length === 0) {
+      return null;
+    }
+    return pluginLibrary.addFromZip(zipPath);
+  });
+
+  handleValidated(
+    IPC.asaApiPluginLibrarySnapshot,
+    ipcArgSchemas[IPC.asaApiPluginLibrarySnapshot],
+    async ([serverId, pluginName]) =>
+      instances.withExclusiveServerFiles(serverId, "asa-api-plugin-snapshot", () =>
+        snapshotServerPlugin(pluginFleetDeps, serverId, pluginName),
+      ),
+  );
+
+  handleValidated(
+    IPC.asaApiPluginLibraryRemove,
+    ipcArgSchemas[IPC.asaApiPluginLibraryRemove],
+    async ([pluginName, buildId]) => {
+      await pluginLibrary.remove(pluginName, buildId);
+    },
+  );
+
+  handleValidated(IPC.asaApiPluginDeploy, ipcArgSchemas[IPC.asaApiPluginDeploy], async ([request]) =>
+    deployAsaApiPlugin(pluginFleetDeps, request),
+  );
+
+  handleValidated(IPC.asaApiPluginLibraryOpen, ipcArgSchemas[IPC.asaApiPluginLibraryOpen], async () => {
+    const target = pluginLibrary.rootDir();
+    await mkdir(target, { recursive: true });
+    const error = await shell.openPath(target);
+    if (error.length > 0) {
+      throw new Error(`Could not open the plugin library folder: ${error}`);
     }
   });
 

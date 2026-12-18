@@ -509,6 +509,12 @@ if (isPrimaryInstance) {
     crashRecoveryService.setRuntimeChangeNotify((serverId) => {
       sendToRenderer(IPC_PUSH.serverStatus, crashRecoveryService.annotateStatus(processManager.getStatus(serverId)));
     });
+    maintenanceService.setOutcomeNotify((outcome) => {
+      discordWebhook.notifyMaintenance({
+        ...outcome,
+        serverName: repo.get(outcome.serverId)?.name ?? outcome.serverId,
+      });
+    });
     maintenanceService.setRuntimeChangeNotify((serverId) => {
       sendToRenderer(
         IPC_PUSH.serverStatus,

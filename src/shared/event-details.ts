@@ -160,6 +160,12 @@ function catalogFor(event: AppEvent): AppEventDetails {
         what: "Operational log retention could not finish cleanly.",
         suggestion: "Check disk permissions on the update-logs folder, then retry Clean up now from Settings.",
       };
+    case "plugin_deployed":
+      return {
+        what: "An AsaApi plugin build from the plugin library was put on this server.",
+        suggestion:
+          "The previous build is kept in the plugin library. Open AsaApi → Fleet to compare servers or roll back.",
+      };
     case "rcon_command":
       return {
         what: "An RCON command was sent to the running server.",

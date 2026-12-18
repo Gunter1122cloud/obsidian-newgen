@@ -9,7 +9,10 @@ export type DiscordWebhookEvent =
   | "serverCrashed"
   | "updateStarted"
   | "updateCompleted"
-  | "updateFailed";
+  | "updateFailed"
+  | "maintenanceCompleted"
+  | "maintenanceFailed"
+  | "pluginDeployed";
 
 export interface DiscordWebhookPreferences {
   enabled: boolean;
@@ -33,6 +36,9 @@ export const DEFAULT_DISCORD_WEBHOOK_PREFERENCES: DiscordWebhookPreferences = {
     updateStarted: true,
     updateCompleted: true,
     updateFailed: true,
+    maintenanceCompleted: true,
+    maintenanceFailed: true,
+    pluginDeployed: true,
   },
   customMessages: {},
 };
@@ -115,6 +121,9 @@ export function parseDiscordWebhookPreferences(raw: string | null): DiscordWebho
       "updateStarted",
       "updateCompleted",
       "updateFailed",
+      "maintenanceCompleted",
+      "maintenanceFailed",
+      "pluginDeployed",
     ] as const satisfies readonly DiscordWebhookEvent[];
     for (const event of EVENT_KEYS) {
       if (typeof rawMessages[event] === "string") {
@@ -133,6 +142,9 @@ export function parseDiscordWebhookPreferences(raw: string | null): DiscordWebho
         updateStarted: events.updateStarted !== false,
         updateCompleted: events.updateCompleted !== false,
         updateFailed: events.updateFailed !== false,
+        maintenanceCompleted: events.maintenanceCompleted !== false,
+        maintenanceFailed: events.maintenanceFailed !== false,
+        pluginDeployed: events.pluginDeployed !== false,
       },
       customMessages,
     };
