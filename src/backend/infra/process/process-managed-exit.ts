@@ -1,5 +1,6 @@
 import type { AsaStartupFailure } from "@shared/asa/asa-startup-failure";
 import { diagnoseAsaStartupFailure } from "@shared/asa/asa-startup-failure";
+import { diagnoseLatestAsaCrash } from "./asa-crash-report";
 import { readAsaLogSessionExcerpt, type AsaLogSessionAnchor } from "./asa-log-tail";
 import {
   formatProcessExitLogLine,
@@ -85,12 +86,13 @@ export function handleManagedProcessExit(
     return;
   }
 
-  const diagnosis = diagnoseAsaStartupFailure(
-    [
-      host.getRuntimeLogSnapshot(serverId, 400).join("\n"),
-      readAsaLogSessionExcerpt(managed.installDir, managed.logSessionAnchor),
-    ].join("\n"),
-  );
+  const diagnosis =
+    diagnoseAsaStartupFailure(
+      [
+        host.getRuntimeLogSnapshot(serverId, 400).join("\n"),
+        readAsaLogSessionExcerpt(managed.installDir, managed.logSessionAnchor),
+      ].join("\n"),
+    ) ?? crashDoctorDiagnosis(managed);
   if (diagnosis !== null) {
     host.appendRuntimeLog(serverId, "error", diagnosis.summary);
     for (const line of diagnosis.excerpt.split("\n")) {
@@ -114,4 +116,19 @@ export function handleManagedProcessExit(
     diagnosis,
   });
   host.emitStatus(serverId);
+}
+
+/** Crash Doctor (#14): the Unreal crash report of this session, as a startup-failure diagnosis. */
+function crashDoctorDiagnosis(managed: ManagedExitProcess): AsaStartupFailure | null {
+  const crash = diagnoseLatestAsaCrash(managed.installDir, managed.logSessionAnchor.mtimeMs);
+  if (crash === null) return null;
+  const plugins = crash.pluginsInStack.length > 0 ? `\nPlugins in stack: ${crash.pluginsInStack.join(", ")}` : "";
+  return {
+    kind: "crash",
+    summary: crash.summary,
+    cause: crash.cause,
+    suggestion: `${crash.suggestion} Report: ${crash.reportPath}`,
+    excerpt: `${crash.excerpt}${plugins}\nConfidence: ${crash.confidence}`,
+    missingModIds: [],
+  };
 }
