@@ -563,6 +563,7 @@ export interface AppEvent {
     | "logs_retention_failed"
     | "plugin_deployed"
     | "operator_action"
+    | "update_gate"
     | "error";
   severity: "info" | "warning" | "error";
   message: string;

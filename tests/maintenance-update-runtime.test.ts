@@ -243,3 +243,56 @@ describe("MaintenanceUpdateRuntime T0 stop-before-queue (#489)", () => {
     }
   });
 });
+
+describe("MaintenanceUpdateRuntime canary update gate (#11)", () => {
+  function gateStub(opts: { canary: boolean; allow: boolean }) {
+    return {
+      tick: vi.fn(async () => undefined),
+      status: vi.fn(() => ({ build: "999" })),
+      mayAutoUpdate: vi.fn(() => opts.allow),
+      isCanary: vi.fn(() => opts.canary),
+      checkIntervalMs: 600_000,
+    };
+  }
+
+  it("does not arm a follower's auto-update while the gate is closed", async () => {
+    const policy = { ...defaultMaintenancePolicy("s1", "2026-01-01T00:00:00.000Z"), updateEnabled: true };
+    const { runtime, processes, updates } = makeRuntime(policy);
+    processes.isActive.mockReturnValue(false);
+    const gate = gateStub({ canary: false, allow: false });
+    runtime.setUpdateGate(gate as never);
+    await runtime.runScheduledCycle();
+    expect(gate.mayAutoUpdate).toHaveBeenCalledWith("s1", "build 999");
+    expect(updates.updateServer).not.toHaveBeenCalled();
+    expect(runtime.hasActiveCountdown("s1")).toBe(false);
+  });
+
+  it("updates a follower once the gate is green", async () => {
+    const policy = { ...defaultMaintenancePolicy("s1", "2026-01-01T00:00:00.000Z"), updateEnabled: true };
+    const { runtime, processes, updates } = makeRuntime(policy);
+    processes.isActive.mockReturnValue(false);
+    runtime.setUpdateGate(gateStub({ canary: false, allow: true }) as never);
+    await runtime.runScheduledCycle();
+    await vi.waitFor(() => expect(updates.updateServer).toHaveBeenCalledWith("s1"));
+  });
+
+  it("never pauses the canary after repeated failures", async () => {
+    const policy = { ...defaultMaintenancePolicy("s1", "2026-01-01T00:00:00.000Z"), updateEnabled: true };
+    const { runtime, processes, updates, servers } = makeRuntime(policy);
+    processes.isActive.mockReturnValue(false);
+    updates.updateServer.mockRejectedValue(new Error("SteamCMD failed"));
+    runtime.setUpdateGate(gateStub({ canary: true, allow: true }) as never);
+    vi.useFakeTimers();
+    try {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        await runtime.runScheduledCycle();
+        await vi.advanceTimersByTimeAsync(10 * 60_000 + 1_000);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(updates.updateServer.mock.calls.length).toBeGreaterThanOrEqual(4);
+    expect(runtime.isSchedulePaused("s1")).toBe(false);
+    expect(servers.addEvent).toHaveBeenCalled();
+  });
+});

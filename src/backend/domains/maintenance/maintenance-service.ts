@@ -6,6 +6,8 @@ import type { InstanceService } from "../instances/instance-service";
 import type { UpdateService } from "../updates/update-service";
 import { MaintenanceRestartRuntime, type MaintenanceRunOutcome } from "./maintenance-restart-runtime";
 import { MaintenanceUpdateRuntime } from "./maintenance-update-runtime";
+import type { UpdateGateRuntime } from "./update-gate-runtime";
+import type { UpdateGateStatus } from "@shared/maintenance/update-gate";
 
 /**
  * Maintenance policies, restart countdown (#487), wipe hook (#488 when present),
@@ -14,6 +16,7 @@ import { MaintenanceUpdateRuntime } from "./maintenance-update-runtime";
 export class MaintenanceService {
   private readonly restartRuntime: MaintenanceRestartRuntime;
   private readonly updateRuntime: MaintenanceUpdateRuntime;
+  private updateGate: UpdateGateRuntime | null = null;
 
   constructor(
     private readonly repo: MaintenanceRepository,
@@ -88,6 +91,23 @@ export class MaintenanceService {
   /** Restart-window results (restart + wipe) for Discord and other listeners. */
   setOutcomeNotify(notify: (outcome: MaintenanceRunOutcome) => void): void {
     this.restartRuntime.setOutcomeNotify(notify);
+  }
+
+  /** Canary update gate (#11), or null to let every server auto-update on its own. */
+  setUpdateGate(gate: UpdateGateRuntime | null): void {
+    this.updateGate = gate;
+    this.updateRuntime.setUpdateGate(gate);
+  }
+
+  /** Null when `update-gate.json` is not set up on this machine. */
+  updateGateStatus(): UpdateGateStatus | null {
+    return this.updateGate?.status() ?? null;
+  }
+
+  async releaseUpdateGate(build: string): Promise<UpdateGateStatus | null> {
+    if (this.updateGate === null) throw new Error("The update gate is not set up on this machine");
+    await this.updateGate.releaseManually(build);
+    return this.updateGate.status();
   }
 
   setRuntimeChangeNotify(notify: (serverId: string) => void): void {

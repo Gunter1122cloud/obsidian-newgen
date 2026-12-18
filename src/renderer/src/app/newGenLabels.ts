@@ -3,6 +3,17 @@ import { useNewGenVisualPreferences } from "./NewGenVisualPreferences";
 const HU: Readonly<Record<string, string>> = {
   "Plugin fleet": "Plugin-flotta",
   "Export CSV": "CSV-export",
+  "Update gate": "Frissítési kapu",
+  "Waiting for the first gate check.": "Várakozás az első ellenőrzésre.",
+  "Build {build} is green: every map may update.": "A(z) {build} build zöld: minden map frissülhet.",
+  "{canary} is not running on build {build}. The other maps wait; NewGen keeps retrying.":
+    "{canary} nem fut a(z) {build} builden. A többi map vár, a NewGen tovább próbálkozik.",
+  "{canary} is taking build {build} first. The other maps wait until it runs green.":
+    "{canary} kapja elsőként a(z) {build} buildet. A többi map vár, amíg zöld nem lesz.",
+  "No gate result for build {build} yet. The other maps wait.":
+    "A(z) {build} buildre még nincs kapu-eredmény. A többi map vár.",
+  "Release update by hand": "Frissítés engedése kézzel",
+  "Click again to let every map update": "Kattints újra: minden map frissülhet",
   "CSV exported": "CSV elmentve",
   "Operator actions": "Műveletek",
   "Compare one AsaApi plugin across all servers and deploy a build from the plugin library.":

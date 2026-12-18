@@ -164,6 +164,11 @@ function catalogFor(event: AppEvent): AppEventDetails {
       return {
         what: "Someone started, stopped or restarted this server, or the schedule did. The source (app, Discord user, schedule) is in the details.",
       };
+    case "update_gate":
+      return {
+        what: "The canary update gate changed: one map takes a new ARK build first, the others update after it runs green.",
+        suggestion: "When the canary map does not come up, its crash event explains why.",
+      };
     case "plugin_deployed":
       return {
         what: "An AsaApi plugin build from the plugin library was put on this server.",

@@ -45,6 +45,8 @@ export function discordFeedChannel(
       if (source === "schedule") return problem ? "alerts" : "updates";
       return "audit";
     }
+    case "update_gate":
+      return event.severity === "error" ? "alerts" : "updates";
     case "plugin_deployed":
     case "update_started":
     case "update_completed":

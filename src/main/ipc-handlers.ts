@@ -1266,6 +1266,12 @@ export function registerIpcHandlers(
     maintenance.runUpdateNow(serverId),
   );
 
+  handleValidated(IPC.updateGateStatus, ipcArgSchemas[IPC.updateGateStatus], () => maintenance.updateGateStatus());
+
+  handleValidated(IPC.updateGateRelease, ipcArgSchemas[IPC.updateGateRelease], ([build]) =>
+    maintenance.releaseUpdateGate(build),
+  );
+
   handleValidated(IPC.maintenanceCancelUpcoming, ipcArgSchemas[IPC.maintenanceCancelUpcoming], ([serverId]) =>
     maintenance.cancelUpcoming(serverId),
   );

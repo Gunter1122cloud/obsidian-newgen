@@ -70,6 +70,7 @@ import type {
   DeleteServerOptions,
 } from "./types";
 import type { AppUpdateStatus } from "./settings/app-update";
+import type { UpdateGateStatus } from "./maintenance/update-gate";
 import type { UiDensity } from "./settings/ui-density";
 import type { PlayerSessionSaveMode } from "./settings/player-session-save-mode";
 import type { HangWatchdogMode } from "./settings/hang-watchdog";
@@ -252,6 +253,8 @@ export const IPC = {
   maintenanceRunRestartNow: "maintenance:run-restart-now",
   maintenanceRunRestartWarning: "maintenance:run-restart-warning",
   maintenanceRunUpdateNow: "maintenance:run-update-now",
+  updateGateStatus: "update-gate:status",
+  updateGateRelease: "update-gate:release",
   maintenanceCancelUpcoming: "maintenance:cancel-upcoming",
   crashRecoveryGetPolicy: "crash-recovery:get-policy",
   crashRecoverySetPolicy: "crash-recovery:set-policy",
@@ -778,6 +781,8 @@ export interface RendererApi {
   runMaintenanceRestartNow(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   runMaintenanceRestartWarning(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   runMaintenanceUpdateNow(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
+  updateGateStatus(): Promise<IpcResult<UpdateGateStatus | null>>;
+  releaseUpdateGate(build: string): Promise<IpcResult<UpdateGateStatus | null>>;
   cancelMaintenanceUpcoming(serverId: string): Promise<IpcResult<MaintenancePolicyStatus>>;
   getCrashRecoveryPolicy(serverId: string): Promise<IpcResult<CrashRecoveryPolicy>>;
   setCrashRecoveryPolicy(

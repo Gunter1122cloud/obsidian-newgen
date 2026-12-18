@@ -181,6 +181,26 @@ When **Wild dino wipe** is On (toggle in Up next; turning wipe On enables restar
 `ensurePolicy` / `ensurePoliciesForServers` (`INSERT OR IGNORE`) from UI open + each
 scheduler cycle.
 
+## Canary update gate (NewGen #11)
+
+One map (the **canary**, e.g. Aberration) takes a new ARK build first. All other maps, on this manager and on other machines, auto-update to that build only after the canary ran it **green**. The state lives in a shared MariaDB table, so the two machines never need to reach each other.
+
+- **Off** unless `update-gate.json` is in the app data folder (`%APPDATA%\yark-server-manager\`). The DB password stays in that local file only.
+  ```json
+  { "role": "canary", "canaryServerName": "Aberration",
+    "db": { "host": "192.168.1.200", "port": 3306, "user": "…", "password": "…", "database": "lethalquests" },
+    "checkIntervalMinutes": 10, "stableMinutes": 5 }
+  ```
+  `role: "follower"` (no `canaryServerName`) on every other manager. `table` defaults to `newgen_update_gate`.
+- **Table** (created by the operator, not by NewGen):
+  `CREATE TABLE newgen_update_gate (build_id VARCHAR(20) PRIMARY KEY, state ENUM('pending','green','failed') NOT NULL, detail VARCHAR(500) NOT NULL DEFAULT '', reported_by VARCHAR(64) NOT NULL, updated_utc DATETIME NOT NULL);`
+- **Check**: every `checkIntervalMinutes` (and at once when Steam shows a new build). One short connection per check (connect → one query → close).
+- **Canary** (needs Auto-update on): it updates as before. It is **green** when it runs the official build, the process has been up for `stableMinutes` and RCON answers. When it is down on the new build (status `error`), the row becomes `failed`, one alert event is written, and NewGen starts it again on every check, unless crash recovery is about to. A canary that someone stopped (`stopped`) is not started. Failed canary updates retry on the gate interval and never hit the fail-streak pause: **no fixed retry limit**.
+- **Followers** (every other server with Auto-update): they skip the new build while its row is not `green`. A database error counts as "wait", never as green. One `update_gate` info event per build explains the wait.
+- **Manual release**: Overview → Update gate → *Release update by hand* writes `green` (logged as a warning `update_gate` event). A green row is never written back down.
+- Manual **Update** / **Update all outdated** in the app are operator actions and are not gated.
+- `update_gate` events go to the Discord bot feed (failures to alerts, the rest to updates).
+
 ## Crash recovery (#563)
 
 **Optional, default off** per-server policy (block at the bottom of this tab) that

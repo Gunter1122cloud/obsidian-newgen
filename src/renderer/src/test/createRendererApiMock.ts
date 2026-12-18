@@ -414,6 +414,8 @@ export function createRendererApiMock(overrides: Partial<RendererApi> = {}): Ren
     runMaintenanceRestartNow: vi.fn(),
     runMaintenanceRestartWarning: vi.fn(),
     runMaintenanceUpdateNow: vi.fn(),
+    updateGateStatus: vi.fn().mockResolvedValue({ ok: true, data: null }),
+    releaseUpdateGate: vi.fn().mockResolvedValue({ ok: true, data: null }),
     cancelMaintenanceUpcoming: vi.fn(),
     getCrashRecoveryPolicy: vi.fn().mockResolvedValue({
       ok: true,

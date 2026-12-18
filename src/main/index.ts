@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, dialog, screen, shell, type Tray } from "electron";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { hostname } from "node:os";
 import type { DatabaseSync } from "node:sqlite";
 import { AppSettingsRepository } from "../backend/infra/db/app-settings-repository";
 import {
@@ -14,6 +15,9 @@ import { ProcessManager } from "../backend/infra/process/process-manager";
 import { spawnAsaProcess } from "../backend/infra/process/process-spawn";
 import { optimizeRamBeforeStart } from "../backend/infra/process/windows-ram-optimization";
 import { startDiscordControl } from "./discord-control";
+import { readUpdateGateConfig } from "./update-gate-config";
+import { UpdateGateRuntime } from "../backend/domains/maintenance/update-gate-runtime";
+import { MariaDbUpdateGateStore } from "../backend/domains/maintenance/update-gate-store";
 import { planOperatorActionEvent } from "../shared/audit/operator-action";
 import { bootstrapBackgroundFromStored } from "../shared/app-chrome";
 import { APPEARANCE_SETTINGS_KEY } from "../shared/settings/appearance";
@@ -526,6 +530,28 @@ if (isPrimaryInstance) {
       });
       repo.addEvent(outcome.serverId, planned.type, planned.severity, planned.message, planned.details);
     });
+    const updateGateConfig = readUpdateGateConfig(userData);
+    if (updateGateConfig !== null) {
+      maintenanceService.setUpdateGate(
+        new UpdateGateRuntime({
+          config: updateGateConfig,
+          store: new MariaDbUpdateGateStore(updateGateConfig),
+          hostName: hostname(),
+          servers: () => repo.list(),
+          installation: () => instances.installationInfo(false),
+          runtime: (serverId) => processManager.getStatus(serverId),
+          recoveryPending: (serverId) =>
+            crashRecoveryService.annotateStatus(processManager.getStatus(serverId)).crashRecovery != null,
+          rconAlive: async (serverId) => {
+            await instances.execRcon(serverId, "ListPlayers", { recordEvent: false });
+            return true;
+          },
+          startServer: (serverId) => instances.start(serverId),
+          addEvent: (serverId, type, severity, message, details) =>
+            repo.addEvent(serverId, type, severity, message, details),
+        }),
+      );
+    }
     maintenanceService.setRuntimeChangeNotify((serverId) => {
       sendToRenderer(
         IPC_PUSH.serverStatus,

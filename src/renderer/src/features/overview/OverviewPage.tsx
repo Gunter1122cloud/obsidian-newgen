@@ -26,6 +26,7 @@ import { OverviewHeader } from "./components/OverviewHeader";
 import { RecentActivityPanel } from "./components/RecentActivityPanel";
 import { ServerGrid, type SteamCmdCardJobRef } from "./components/ServerGrid";
 import { UpdateAllOutdatedModal } from "./components/UpdateAllOutdatedModal/UpdateAllOutdatedModal";
+import { UpdateGateBanner } from "./components/UpdateGateBanner/UpdateGateBanner";
 import classes from "./OverviewPage.module.css";
 
 type Refresh = ReturnType<typeof useAppFleetRefresh>["refresh"];
@@ -142,6 +143,7 @@ export function OverviewPage(props: Props): ReactElement {
         />
 
         <div className={classes.content} data-overview-content>
+          <UpdateGateBanner />
           <ServerGrid
             header={(summary, toolbar) => (
               <OverviewHeader
