@@ -27,6 +27,29 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.36.0",
+    date: "2026-12-18",
+    sections: [
+      {
+        title: "Highlights",
+        items: [
+          "Canary update gate: one map takes a new ARK build first, and the other maps (also on other machines) auto-update only after it runs green. Overview shows the gate; it is off unless update-gate.json is set up.",
+          "Crash Doctor: after a crash NewGen reads the Unreal crash report and says where it happened, which AsaApi hook it passed and which plugins were in the stack.",
+          "Plugin fleet (AsaApi tab): compare one plugin across all servers and deploy a library build with automatic roll back.",
+          "Logs → Operator actions: who started, stopped or restarted what (app, Discord, schedule), with CSV export.",
+        ],
+      },
+      {
+        title: "Changed",
+        items: [
+          "SteamCMD retries a transient update failure twice before giving up.",
+          "The Discord bot can show scheduled restarts, plugin deploys, updates and crashes in its own channels.",
+          "AsaApi plugins can be loaded and unloaded on a running server; Stop waits for the world save before DoExit; Dragontopia map support (from upstream YARK).",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.35.0",
     date: "2026-12-17",
     sections: [

@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-18
+
 ### Added
 
 - **Canary update gate**: one map (e.g. Aberration) takes a new ARK build first; every other map, on this manager and on other machines, auto-updates only after that map ran the build green (running for 5 minutes on the new build and answering RCON). The state is shared through a small MariaDB table, checked every 10 minutes. The canary has no fixed retry limit: a failed update is retried and a crashed canary is started again on every check, while the other maps wait. Overview shows the gate state and has a _Release update by hand_ button. Off unless `update-gate.json` is set up (see docs/maintenance.md).
