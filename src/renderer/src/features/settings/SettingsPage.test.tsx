@@ -39,6 +39,8 @@ function stubSettingsApi(overrides: Record<string, unknown> = {}): void {
     listAppDataFolders: vi.fn().mockResolvedValue({ ok: true, data: [] }),
     getOptimizeRamBeforeStart: vi.fn().mockResolvedValue({ ok: true, data: false }),
     setOptimizeRamBeforeStart: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
+    getKeepTimerResolution: vi.fn().mockResolvedValue({ ok: true, data: true }),
+    setKeepTimerResolution: vi.fn().mockImplementation(async (enabled) => ({ ok: true, data: enabled })),
     getPlayerSessionSaveMode: vi.fn().mockResolvedValue({ ok: true, data: "transfer-safe" }),
     setPlayerSessionSaveMode: vi.fn().mockImplementation(async (mode) => ({ ok: true, data: mode })),
     getHangWatchdogMode: vi.fn().mockResolvedValue({ ok: true, data: "restart" }),

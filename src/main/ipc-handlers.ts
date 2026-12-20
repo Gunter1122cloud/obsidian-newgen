@@ -64,6 +64,10 @@ import {
 } from "../shared/settings/open-native-console";
 import { LAST_SEEN_CHANGELOG_VERSION_SETTING_KEY } from "../shared/settings/changelog";
 import {
+  isTimerResolutionGuardEnabled,
+  TIMER_RESOLUTION_SETTING_KEY,
+} from "../backend/infra/process/windows-timer-resolution";
+import {
   PLAYER_SESSION_SAVE_MODE_SETTING_KEY,
   parsePlayerSessionSaveMode,
   type PlayerSessionSaveMode,
@@ -842,6 +846,14 @@ export function registerIpcHandlers(
       return enabled;
     },
   );
+
+  handleValidated(IPC.appGetKeepTimerResolution, ipcArgSchemas[IPC.appGetKeepTimerResolution], (): boolean => {
+    return isTimerResolutionGuardEnabled(settings.get(TIMER_RESOLUTION_SETTING_KEY));
+  });
+  handleValidated(IPC.appSetKeepTimerResolution, ipcArgSchemas[IPC.appSetKeepTimerResolution], ([enabled]): boolean => {
+    settings.set(TIMER_RESOLUTION_SETTING_KEY, enabled ? "1" : "0");
+    return enabled;
+  });
 
   handleValidated(
     IPC.appGetPlayerSessionSaveMode,
