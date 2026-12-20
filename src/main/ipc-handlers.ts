@@ -850,14 +850,10 @@ export function registerIpcHandlers(
   handleValidated(IPC.appGetKeepTimerResolution, ipcArgSchemas[IPC.appGetKeepTimerResolution], (): boolean => {
     return isTimerResolutionGuardEnabled(settings.get(TIMER_RESOLUTION_SETTING_KEY));
   });
-  handleValidated(
-    IPC.appSetKeepTimerResolution,
-    ipcArgSchemas[IPC.appSetKeepTimerResolution],
-    ([enabled]): boolean => {
-      settings.set(TIMER_RESOLUTION_SETTING_KEY, enabled ? "1" : "0");
-      return enabled;
-    },
-  );
+  handleValidated(IPC.appSetKeepTimerResolution, ipcArgSchemas[IPC.appSetKeepTimerResolution], ([enabled]): boolean => {
+    settings.set(TIMER_RESOLUTION_SETTING_KEY, enabled ? "1" : "0");
+    return enabled;
+  });
 
   handleValidated(
     IPC.appGetPlayerSessionSaveMode,

@@ -195,7 +195,8 @@ export class TimerResolutionGuard {
 
   private report(results: readonly TimerResolutionProcessResult[]): void {
     for (const { pid, outcome } of results) {
-      if (outcome === "set") this.log(`kept 1 ms timer for ASA server pid ${pid} (minimized windows no longer drop to ~21 FPS)`);
+      if (outcome === "set")
+        this.log(`kept 1 ms timer for ASA server pid ${pid} (minimized windows no longer drop to ~21 FPS)`);
       else if (outcome !== "already") this.log(`could not update ASA server pid ${pid}: ${outcome}`);
     }
   }
