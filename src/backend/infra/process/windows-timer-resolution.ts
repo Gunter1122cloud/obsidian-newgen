@@ -10,11 +10,11 @@ import { execFileBounded } from "./exec-file-bounded";
  */
 
 const SWEEP_TIMEOUT_MS = 30_000;
-export const TIMER_RESOLUTION_SWEEP_INTERVAL_MS = 5 * 60_000;
+const TIMER_RESOLUTION_SWEEP_INTERVAL_MS = 5 * 60_000;
 export const TIMER_RESOLUTION_SETTING_KEY = "keepTimerResolutionWhenMinimized";
 
 /** Per-process outcome codes printed by the PowerShell helper. */
-export type TimerResolutionOutcome = "already" | "set" | "open_failed" | "set_failed";
+type TimerResolutionOutcome = "already" | "set" | "open_failed" | "set_failed";
 
 export interface TimerResolutionProcessResult {
   pid: number;
