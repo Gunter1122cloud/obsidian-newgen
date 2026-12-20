@@ -27,6 +27,18 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.37.0",
+    date: "2026-12-20",
+    sections: [
+      {
+        title: "Changed",
+        items: [
+          "Minimized server consoles keep full FPS: NewGen tells Windows 11 to honour the 1 ms timer of every ArkAscendedServer.exe, so a minimized 30 FPS map no longer drops to about 21 FPS. Settings → Servers, on by default.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.36.0",
     date: "2026-12-18",
     sections: [

@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-20
+
 ### Fixed
 
 - **Minimized server consoles no longer drop to ~21 FPS.** Windows 11 (22H2 and later) ignores the 1 ms timer request of a process whose window is minimized, so ASA's frame limiter sleeps in 15.6 ms steps and a 30 FPS server runs at about 21.3 FPS with almost no game-thread work (ServerPerf: flat `fps≈21.5`, low `gtMs`). NewGen now sets `PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION` on every `ArkAscendedServer.exe`: right after each server spawn, once at startup (covers reattached servers and servers started outside NewGen) and every 5 minutes. It applies live, changes nothing else on the process, and logs only changes and failures. Settings → Servers → **Keep full server FPS when the console is minimized** (on by default). Measured on a live host: a minimized map went from 21.5 to 29.9 FPS.
