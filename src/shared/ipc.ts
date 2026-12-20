@@ -178,6 +178,8 @@ export const IPC = {
   appSetAppearance: "app:set-appearance",
   appGetOptimizeRamBeforeStart: "app:get-optimize-ram-before-start",
   appSetOptimizeRamBeforeStart: "app:set-optimize-ram-before-start",
+  appGetKeepTimerResolution: "app:get-keep-timer-resolution",
+  appSetKeepTimerResolution: "app:set-keep-timer-resolution",
   appGetPlayerSessionSaveMode: "app:get-player-session-save-mode",
   appSetPlayerSessionSaveMode: "app:set-player-session-save-mode",
   appGetHangWatchdogMode: "app:get-hang-watchdog-mode",
@@ -640,6 +642,9 @@ export interface RendererApi {
   getOpenNativeConsole(): Promise<IpcResult<boolean | null>>;
   getOptimizeRamBeforeStart(): Promise<IpcResult<boolean>>;
   setOptimizeRamBeforeStart(enabled: boolean): Promise<IpcResult<boolean>>;
+  /** Keep ASA servers on the 1 ms Windows timer when their console is minimized (default on). */
+  getKeepTimerResolution(): Promise<IpcResult<boolean>>;
+  setKeepTimerResolution(enabled: boolean): Promise<IpcResult<boolean>>;
   getPlayerSessionSaveMode(): Promise<IpcResult<PlayerSessionSaveMode>>;
   setPlayerSessionSaveMode(mode: PlayerSessionSaveMode): Promise<IpcResult<PlayerSessionSaveMode>>;
   getHangWatchdogMode(): Promise<IpcResult<HangWatchdogMode>>;

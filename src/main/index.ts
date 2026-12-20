@@ -14,6 +14,11 @@ import { ServerRepository } from "../backend/infra/db/server-repository";
 import { ProcessManager } from "../backend/infra/process/process-manager";
 import { spawnAsaProcess } from "../backend/infra/process/process-spawn";
 import { optimizeRamBeforeStart } from "../backend/infra/process/windows-ram-optimization";
+import {
+  isTimerResolutionGuardEnabled,
+  TIMER_RESOLUTION_SETTING_KEY,
+  TimerResolutionGuard,
+} from "../backend/infra/process/windows-timer-resolution";
 import { startDiscordControl } from "./discord-control";
 import { readUpdateGateConfig } from "./update-gate-config";
 import { UpdateGateRuntime } from "../backend/domains/maintenance/update-gate-runtime";
@@ -453,10 +458,16 @@ if (isPrimaryInstance) {
     const backupRepo = new BackupRepository(db);
     const maintenanceRepo = new MaintenanceRepository(db);
     const crashRecoveryRepo = new CrashRecoveryRepository(db);
+    // Minimized ASA consoles lose the 1 ms timer on Windows 11 and drop to ~21 FPS.
+    const timerResolutionGuard = new TimerResolutionGuard({
+      isEnabled: () => isTimerResolutionGuardEnabled(settings.get(TIMER_RESOLUTION_SETTING_KEY)),
+    });
     const processManager = new ProcessManager({
       spawnProcess: (...args) => {
         if (settings.get("optimizeRamBeforeStart") === "1") optimizeRamBeforeStart();
-        return spawnAsaProcess(...args);
+        const child = spawnAsaProcess(...args);
+        timerResolutionGuard.onServerSpawned(child.pid);
+        return child;
       },
       onProcessCheckpoint: (record) => upsertLeftRunningProcess(settings, record),
       onProcessCheckpointCleared: (serverId) => removeLeftRunningProcess(settings, serverId),
@@ -668,6 +679,8 @@ if (isPrimaryInstance) {
 
     // Before UI / auto-start: reclaim ASA left after crash / unexpected exit (#59).
     const reattachOutcomes = await reattachLeftRunningProcesses(settings, repo, processManager);
+    // First sweep also covers servers reattached above or started outside Obsidian.
+    timerResolutionGuard.start();
 
     // Auto-start after the main window is shown (splash dismissed). Native
     // consoles must not open over the splash (#350). Re-read the console pref
@@ -1232,6 +1245,7 @@ if (isPrimaryInstance) {
       transferSafeSaves.dispose();
       hangWatchdog.stop();
       processMetricsSampler.stop();
+      timerResolutionGuard.stop();
       void hostedResources.dispose();
       if (trayRefreshTimer !== null) {
         clearTimeout(trayRefreshTimer);

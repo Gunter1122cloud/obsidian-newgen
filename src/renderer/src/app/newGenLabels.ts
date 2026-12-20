@@ -101,6 +101,9 @@ const HU: Readonly<Record<string, string>> = {
   "Show server console on start": "Szerverkonzol megjelenítése indításkor",
   "Show native console when a server starts": "Natív konzol megjelenítése indításkor",
   "Optimize system RAM before starting a server": "Rendszermemória optimalizálása szerverindítás előtt",
+  "Keep full server FPS when the console is minimized": "Teljes szerver-FPS kicsinyített konzolablakkal is",
+  "Windows 11 slows the timer of minimized windows, so a minimized server drops from 30 to about 21 FPS. Keeps every ASA server on the precise timer; applied live, no restart needed.":
+    "A Windows 11 lelassítja a kicsinyített ablakok időzítőjét, ezért egy tálcára tett szerver 30 helyett kb. 21 FPS-en fut. Minden ASA szervert a pontos időzítőn tart; élőben hat, újraindítás nem kell.",
   "World save when players join or leave": "Világmentés játékos be- és kilépésekor",
   "Transfer-safe: no save on login or logout; one delayed save after a cluster transfer arrival protects the character. Legacy saves the whole world on every join and leave (lag spike).":
     "Transzferbiztos: be- és kilépéskor nincs mentés; klaszterátvitellel érkező játékos után egy késleltetett mentés védi a karaktert. A régi mód minden be- és kilépésnél a teljes világot menti (laggal jár).",

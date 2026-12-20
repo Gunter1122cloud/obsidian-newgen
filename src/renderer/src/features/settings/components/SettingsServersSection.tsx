@@ -32,6 +32,15 @@ export function SettingsServersSection(props: Props): ReactElement {
       })
       .catch(() => undefined);
   }, []);
+  const [keepTimer, setKeepTimer] = useState(true);
+  useEffect(() => {
+    void window.api
+      ?.getKeepTimerResolution?.()
+      .then((result) => {
+        if (result.ok) setKeepTimer(result.data);
+      })
+      .catch(() => undefined);
+  }, []);
   const [saveMode, setSaveMode] = useState<PlayerSessionSaveMode>(DEFAULT_PLAYER_SESSION_SAVE_MODE);
   const [watchdogMode, setWatchdogMode] = useState<HangWatchdogMode>(DEFAULT_HANG_WATCHDOG_MODE);
   useEffect(() => {
@@ -93,6 +102,33 @@ export function SettingsServersSection(props: Props): ReactElement {
                   .setOptimizeRamBeforeStart(event.currentTarget.checked)
                   .then((result) => {
                     if (result.ok) setOptimizeRam(result.data);
+                  })
+                  .catch(() => undefined);
+              }}
+            />
+          </div>
+        </div>
+
+        <div className={classes.settingRow}>
+          <div className={classes.settingCopy}>
+            <Text size="sm" fw={600}>
+              {tr("Keep full server FPS when the console is minimized")}
+            </Text>
+            <Text size="xs" c="dimmed" mt={2}>
+              {tr(
+                "Windows 11 slows the timer of minimized windows, so a minimized server drops from 30 to about 21 FPS. Keeps every ASA server on the precise timer; applied live, no restart needed.",
+              )}
+            </Text>
+          </div>
+          <div className={classes.settingControl}>
+            <Switch
+              checked={keepTimer}
+              aria-label={tr("Keep full server FPS when the console is minimized")}
+              onChange={(event) => {
+                void window.api
+                  .setKeepTimerResolution(event.currentTarget.checked)
+                  .then((result) => {
+                    if (result.ok) setKeepTimer(result.data);
                   })
                   .catch(() => undefined);
               }}
