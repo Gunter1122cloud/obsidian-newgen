@@ -9,6 +9,8 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-28
+
 ### Added
 
 - **Full Discord control**: the Discord control link can now also force close, run the warned maintenance restart (with the wild wipe set for that map), cancel a countdown, update, back up, send a chat message, list and kick players, reconnect RCON, reset crash restarts and resume paused schedules. Backup restore, ban, unban and free RCON commands need a role listed in `ownerRoleIds` of `discord-control.json` and stay refused without it. Every action runs once, is logged with the Discord user id, and the bot can ask how it really ended.

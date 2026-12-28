@@ -27,6 +27,24 @@ const DEFAULT_RECENT_CHANGELOG_LIMIT = 8;
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: "0.38.0",
+    date: "2026-12-28",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "Full control from Discord: force close, warned restart, update, backup and restore, chat messages, player list, kick and ban, RCON commands and crash restart reset. Every action runs once, is logged, and reports how it really ended.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "The Discord control link keeps trying when its address is not ready at startup, instead of staying cut off until the next restart.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.37.0",
     date: "2026-12-20",
     sections: [
