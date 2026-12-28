@@ -352,6 +352,7 @@ export function startDiscordControl(
   audit?: DiscordControlAudit,
   readEvents?: DiscordEventReader,
   services?: DiscordControlServices,
+  listenRetryMs = 15_000,
 ): Server | null {
   const configPath = join(profileRoot, "discord-control.json");
   if (!existsSync(configPath)) return null;
@@ -428,7 +429,12 @@ export function startDiscordControl(
         });
       },
     );
-    server.on("error", () => console.warn("Discord control listener unavailable"));
+    // The address can be missing right after sign-in (DHCP) or the port still held
+    // by the previous app: keep trying, or the bot stays cut off until a restart.
+    server.on("error", () => {
+      console.warn("Discord control listener unavailable; retrying");
+      if (!server.listening) setTimeout(() => server.listen(s.port, s.bindIp), listenRetryMs).unref();
+    });
     // Receipts only need to outlive the ±60 s request window (L4).
     const pruneTimer = setInterval(() => pruneDiscordReceipts(receipts), DISCORD_RECEIPT_MAX_AGE_MS);
     pruneTimer.unref();
