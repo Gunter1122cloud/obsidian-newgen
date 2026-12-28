@@ -3,7 +3,27 @@ import type { AppEvent, AppEventDetails } from "../types";
 /** Who started a lifecycle action (NewGen #20 audit trail). */
 export type OperatorActionSource = "ui" | "discord" | "schedule";
 
-export type OperatorAction = "start" | "stop" | "restart" | "kill" | "save" | "wipe" | "scheduled-restart";
+export type OperatorAction =
+  | "start"
+  | "stop"
+  | "restart"
+  | "kill"
+  | "save"
+  | "wipe"
+  | "scheduled-restart"
+  | "restart-warned"
+  | "cancel-countdown"
+  | "update"
+  | "backup"
+  | "restore"
+  | "broadcast"
+  | "kick"
+  | "ban"
+  | "unban"
+  | "rcon"
+  | "rcon-retry"
+  | "crash-reset"
+  | "schedule-resume";
 
 const ACTION_LABEL: Readonly<Record<OperatorAction, string>> = {
   start: "Start",
@@ -13,6 +33,19 @@ const ACTION_LABEL: Readonly<Record<OperatorAction, string>> = {
   save: "SaveWorld",
   wipe: "Wild dino wipe",
   "scheduled-restart": "Scheduled restart",
+  "restart-warned": "Warned restart",
+  "cancel-countdown": "Cancel countdown",
+  update: "Update",
+  backup: "Backup",
+  restore: "Backup restore",
+  broadcast: "Chat message",
+  kick: "Kick player",
+  ban: "Ban player",
+  unban: "Unban player",
+  rcon: "RCON command",
+  "rcon-retry": "RCON reconnect",
+  "crash-reset": "Reset crash restarts",
+  "schedule-resume": "Resume schedules",
 };
 
 const SOURCE_LABEL: Readonly<Record<OperatorActionSource, string>> = {

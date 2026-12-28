@@ -775,6 +775,14 @@ if (isPrimaryInstance) {
             repo.addEvent(serverId, planned.type, planned.severity, planned.message, planned.details);
           },
           (limit) => repo.recentEvents(limit),
+          {
+            instances,
+            backups: backupService,
+            maintenance: maintenanceService,
+            crashRecovery: crashRecoveryService,
+            updates: updateService,
+            readEvents: (limit) => repo.recentEvents(limit),
+          },
         )
       : null;
 
