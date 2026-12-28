@@ -9,6 +9,14 @@ How to bump versions and cut releases: see [docs/versioning.md](docs/versioning.
 
 ## [Unreleased]
 
+### Added
+
+- **Full Discord control**: the Discord control link can now also force close, run the warned maintenance restart (with the wild wipe set for that map), cancel a countdown, update, back up, send a chat message, list and kick players, reconnect RCON, reset crash restarts and resume paused schedules. Backup restore, ban, unban and free RCON commands need a role listed in `ownerRoleIds` of `discord-control.json` and stay refused without it. Every action runs once, is logged with the Discord user id, and the bot can ask how it really ended.
+
+### Fixed
+
+- The Discord control link now keeps trying every 15 seconds when its address or port is not available at startup. Before, one failed attempt cut the bot off until NewGen was restarted.
+
 ## [0.37.0] - 2026-12-20
 
 ### Fixed
